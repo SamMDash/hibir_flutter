@@ -1,0 +1,30 @@
+name: Expo Publish
+
+on:
+  push:
+    branches:
+      - main  # Change to your main branch if different
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v2
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v2
+      with:
+        node-version: '22'  # Adjust based on your project's requirements
+
+    - name: Install dependencies
+      run: npm install
+
+    - name: Install EAS CLI
+      run: npm install -g eas-cli
+
+    - name: Publish to Expo
+      env:
+        EAS_TOKEN: ${{ secrets.EAS_TOKEN }}  # Make sure to add your EAS token in GitHub Secrets
+      run: eas publish --non-interactive
