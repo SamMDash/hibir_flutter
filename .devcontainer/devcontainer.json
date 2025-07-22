@@ -1,0 +1,13 @@
+{
+  "name": "Flutter Codespace",
+  "image": "ghcr.io/cirruslabs/flutter:latest",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dart-code.flutter"
+      ]
+    }
+  },
+  "forwardPorts": [5000],
+  "postCreateCommand": "flutter doctor"
+}
