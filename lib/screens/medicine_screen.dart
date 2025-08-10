@@ -22,28 +22,43 @@ class _MedicineScreenState extends State<MedicineScreen>
   final List<Map<String, dynamic>> calculators = [
     {
       'name': 'CHA2DS2-VASc Calculator',
+      'description': 'Stroke risk assessment in atrial fibrillation patients',
       'route': 'CHA2DS2VASc',
       'widget': const CHA2DS2VAScCalculator(),
+      'icon': Icons.favorite,
+      'color': Colors.red,
     },
     {
       'name': 'CURB-65 Calculator',
+      'description': 'Pneumonia severity assessment and management',
       'route': 'Curb65',
       'widget': const Curb65Calculator(),
+      'icon': Icons.air,
+      'color': Colors.blue,
     },
     {
       'name': 'Wells Score Calculator',
+      'description': 'Deep vein thrombosis probability assessment',
       'route': 'DVT',
       'widget': const WellsScoreCalculator(),
+      'icon': Icons.bloodtype,
+      'color': Colors.purple,
     },
     {
       'name': 'SOFA Score Calculator',
+      'description': 'Sequential organ failure assessment in ICU',
       'route': 'Sofa',
       'widget': const SofaScoreCalculator(),
+      'icon': Icons.monitor_heart,
+      'color': Colors.orange,
     },
     {
       'name': 'Vasopressor Calculator',
+      'description': 'Critical care vasopressor dosing calculations',
       'route': 'Vasopressor',
       'widget': const VasopressorCalculator(),
+      'icon': Icons.medication,
+      'color': Colors.green,
     },
   ];
 
@@ -92,7 +107,7 @@ class _MedicineScreenState extends State<MedicineScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppTheme.primaryColor.withOpacity(0.03),
+                AppTheme.primaryColor.withValues(alpha: 0.03),
                 AppTheme.surfaceLight,
               ],
             ),
@@ -122,26 +137,13 @@ class _MedicineScreenState extends State<MedicineScreen>
 
     return Scaffold(
       backgroundColor: AppTheme.surfaceLight,
-      appBar: AppBar(
-        title: const Text(
-          'Internal Medicine',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Nyala',
-          ),
-        ),
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-      ),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppTheme.primaryColor.withOpacity(0.03),
+              AppTheme.primaryColor.withValues(alpha: 0.03),
               AppTheme.surfaceLight,
             ],
           ),
@@ -161,7 +163,7 @@ class _MedicineScreenState extends State<MedicineScreen>
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Icon(
@@ -218,7 +220,7 @@ class _MedicineScreenState extends State<MedicineScreen>
     
     return Card(
       elevation: 4,
-      shadowColor: theme.colorScheme.primary.withOpacity(0.2),
+      shadowColor: theme.colorScheme.primary.withValues(alpha: 0.2),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -278,16 +280,27 @@ class _MedicineScreenState extends State<MedicineScreen>
   }
 
   Widget _buildCalculatorCard(BuildContext context, Map<String, dynamic> calculator, int index) {
+    final theme = Theme.of(context);
+    final colors = [
+      [Colors.red.shade400, Colors.red.shade600],
+      [Colors.blue.shade400, Colors.blue.shade600],
+      [Colors.purple.shade400, Colors.purple.shade600],
+      [Colors.orange.shade400, Colors.orange.shade600],
+      [Colors.green.shade400, Colors.green.shade600],
+    ];
+    
+    final colorPair = colors[index % colors.length];
+    
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: 8),
       child: Card(
-        elevation: 2,
-        shadowColor: Colors.black.withOpacity(0.05),
+        elevation: 6,
+        shadowColor: theme.colorScheme.primary.withValues(alpha: 0.3),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           onTap: () {
             if (calculator['widget'] != null) {
               Navigator.push(
@@ -312,71 +325,86 @@ class _MedicineScreenState extends State<MedicineScreen>
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('${calculator['name']} - Coming Soon!'),
-                  backgroundColor: AppTheme.primaryColor,
+                  backgroundColor: theme.colorScheme.primary,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               );
             }
           },
           child: Container(
-            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              color: Colors.white,
-              border: Border.all(
-                color: Colors.grey.shade200,
-                width: 1,
+              borderRadius: BorderRadius.circular(16),
+              gradient: LinearGradient(
+                colors: [
+                  colorPair[0].withValues(alpha: 0.1),
+                  colorPair[1].withValues(alpha: 0.05),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    Icons.medical_services,
-                    color: AppTheme.primaryColor,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        calculator['name']!,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.textPrimary,
-                          fontFamily: 'Nyala',
-                        ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: colorPair,
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Professional medical calculator',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.textTertiary,
-                          fontFamily: 'Nyala',
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: colorPair[1].withValues(alpha: 0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                    child: Icon(
+                      calculator['icon'],
+                      color: Colors.white,
+                      size: 28,
+                    ),
                   ),
-                ),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  color: Colors.grey.shade400,
-                  size: 14,
-                ),
-              ],
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          calculator['name'],
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: colorPair[1],
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          calculator['description'],
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 14,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_forward_ios,
+                    color: colorPair[1],
+                    size: 20,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

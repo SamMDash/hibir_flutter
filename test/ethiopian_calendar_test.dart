@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/models/ethiopian_date.dart';
-import '../lib/utils/ga_calculator.dart';
+import 'package:hibir/models/ethiopian_date.dart';
+import 'package:hibir/utils/ga_calculator.dart';
 
 void main() {
   group('Ethiopian Calendar Tests', () {
@@ -172,8 +172,8 @@ void main() {
       expect(pagume.daysInMonth, 5);
       
       // Test 13th month in leap year
-      final pagume_leap = EthiopianDate(year: 2015, month: 13, day: 6);
-      expect(pagume_leap.daysInMonth, 6);
+      final pagumeLeap = EthiopianDate(year: 2015, month: 13, day: 6);
+      expect(pagumeLeap.daysInMonth, 6);
     });
 
     test('Date arithmetic', () {

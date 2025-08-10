@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/ethiopian_date.dart';
+import '../constants/theme.dart';
 
 class EthiopianCalendarPicker extends StatefulWidget {
   final EthiopianDate? initialDate;
@@ -46,17 +47,20 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
           onPressed: () => _showCalendarDialog(),
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-            backgroundColor: const Color(0xFF4CAF50),
+            backgroundColor: AppTheme.primaryColor,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(12),
             ),
+            elevation: 2,
+            shadowColor: AppTheme.primaryColor.withValues(alpha: 0.3),
           ),
           child: Text(
             widget.buttonText,
             style: const TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Nyala',
             ),
           ),
         ),
@@ -257,14 +261,16 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                     Navigator.of(context).pop();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.deepPurple,
+                    backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    elevation: 2,
+                    shadowColor: AppTheme.primaryColor.withValues(alpha: 0.3),
                   ),
                   child: const Text(
                     'ምረጥ',
-                    style: TextStyle(fontSize: 16, fontFamily: 'Nyala'),
+                    style: TextStyle(fontSize: 16, fontFamily: 'Nyala', fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -288,68 +294,86 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
     
     return Stack(
       children: [
-        // Scroll wheel
-        ListWheelScrollView.useDelegate(
-          controller: controller,
-          itemExtent: 50,
-          perspective: 0.005,
-          diameterRatio: 1.2,
-          physics: const BouncingScrollPhysics(),
-          onSelectedItemChanged: (index) {
-            if (isInfinite) {
-              // Calculate the actual index by wrapping around
-              final actualIndex = index % itemCount;
-              onSelectedItemChanged(actualIndex);
-            } else {
-              onSelectedItemChanged(index);
-            }
-          },
-          childDelegate: ListWheelChildBuilderDelegate(
-            childCount: totalItems,
-            builder: (context, index) {
-              final actualIndex = isInfinite ? index % itemCount : index;
+        // Scroll wheel with snap-to-center behavior
+        NotificationListener<ScrollEndNotification>(
+          onNotification: (scrollEnd) {
+            // When scrolling ends, snap to the nearest item center
+            if (controller.hasClients) {
+              final currentPosition = controller.offset;
+              final itemExtent = 50.0;
+              final nearestIndex = (currentPosition / itemExtent).round();
               
-              return AnimatedBuilder(
-                animation: controller,
-                builder: (context, child) {
-                  double distance = 0;
-                  if (controller.hasClients) {
-                    final centerIndex = controller.selectedItem;
-                    distance = (index - centerIndex).abs().toDouble();
-                  }
-                  
-                  // Calculate opacity and scale based on distance from center
-                  double opacity = 1.0;
-                  double scale = 1.0;
-                  if (distance >= 1) {
-                    opacity = 0.4; // Less transparent for better visibility
-                    scale = 0.85; // Slightly smaller for non-selected items
-                  } else if (distance > 0) {
-                    opacity = 1.0 - (distance * 0.6); // Gradual fade
-                    scale = 1.0 - (distance * 0.15); // Gradual scale
-                  }
+              // Animate to the nearest item center for smooth snapping
+              controller.animateToItem(
+                nearestIndex,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+              );
+            }
+            return true;
+          },
+          child: ListWheelScrollView.useDelegate(
+            controller: controller,
+            itemExtent: 50,
+            perspective: 0.005,
+            diameterRatio: 1.2,
+            physics: const BouncingScrollPhysics(),
+            onSelectedItemChanged: (index) {
+              if (isInfinite) {
+                // Calculate the actual index by wrapping around
+                final actualIndex = index % itemCount;
+                onSelectedItemChanged(actualIndex);
+              } else {
+                onSelectedItemChanged(index);
+              }
+            },
+            childDelegate: ListWheelChildBuilderDelegate(
+              childCount: totalItems,
+              builder: (context, index) {
+                final actualIndex = isInfinite ? index % itemCount : index;
+                
+                return AnimatedBuilder(
+                  animation: controller,
+                  builder: (context, child) {
+                    double distance = 0;
+                    if (controller.hasClients) {
+                      final centerIndex = controller.selectedItem;
+                      distance = (index - centerIndex).abs().toDouble();
+                    }
+                    
+                    // Calculate opacity and scale based on distance from center
+                    double opacity = 1.0;
+                    double scale = 1.0;
+                    if (distance >= 1) {
+                      opacity = 0.4; // Less transparent for better visibility
+                      scale = 0.85; // Slightly smaller for non-selected items
+                    } else if (distance > 0) {
+                      opacity = 1.0 - (distance * 0.6); // Gradual fade
+                      scale = 1.0 - (distance * 0.15); // Gradual scale
+                    }
 
-                  return Transform.scale(
-                    scale: scale,
-                    child: Opacity(
-                      opacity: opacity,
-                      child: Center(
-                        child: AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 200),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: distance == 0 ? 20 : 18, // Larger text for selected item
-                            fontFamily: 'Nyala',
-                            fontWeight: distance == 0 ? FontWeight.bold : FontWeight.w500,
+                    return Transform.scale(
+                      scale: scale,
+                      child: Opacity(
+                        opacity: opacity,
+                        child: Center(
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 200),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: distance == 0 ? 20 : 18, // Larger text for selected item
+                              fontFamily: 'Nyala',
+                              fontWeight: distance == 0 ? FontWeight.bold : FontWeight.w500,
+                            ),
+                            child: Text(itemBuilder(actualIndex)),
                           ),
-                          child: Text(itemBuilder(actualIndex)),
                         ),
                       ),
-                    ),
-                  );
-                },
-              );
-            },
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
         // Top divider (above selected item)

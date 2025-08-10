@@ -112,7 +112,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                theme.colorScheme.primary.withOpacity(0.05),
+                theme.colorScheme.primary.withValues(alpha: 0.05),
                 theme.colorScheme.surface,
               ],
             ),
@@ -149,7 +149,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
             gradient: LinearGradient(
               colors: [
                 theme.colorScheme.primary,
-                theme.colorScheme.primary.withOpacity(0.8),
+                theme.colorScheme.primary.withValues(alpha: 0.8),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -163,7 +163,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              theme.colorScheme.primary.withOpacity(0.05),
+              theme.colorScheme.primary.withValues(alpha: 0.05),
               theme.colorScheme.surface,
             ],
           ),
@@ -200,7 +200,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
     
     return Card(
       elevation: 6,
-      shadowColor: theme.colorScheme.primary.withOpacity(0.3),
+      shadowColor: theme.colorScheme.primary.withValues(alpha: 0.3),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
@@ -226,7 +226,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(
@@ -253,7 +253,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
                 'World Health Organization child growth standards for accurate nutritional assessment and monitoring',
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontSize: 15,
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                   height: 1.4,
                 ),
               ),
@@ -269,7 +269,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Card(
         elevation: 12,
-        shadowColor: Colors.teal.withOpacity(0.4),
+        shadowColor: Colors.teal.withValues(alpha: 0.4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -316,7 +316,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Icon(
@@ -333,7 +333,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
@@ -360,7 +360,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
                               calculator['description']!,
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.white.withOpacity(0.9),
+                                color: Colors.white.withValues(alpha: 0.9),
                                 height: 1.3,
                               ),
                             ),
@@ -374,7 +374,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -423,7 +423,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Card(
         elevation: 6,
-        shadowColor: theme.colorScheme.primary.withOpacity(0.3),
+        shadowColor: theme.colorScheme.primary.withValues(alpha: 0.3),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -454,8 +454,8 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
               borderRadius: BorderRadius.circular(16),
               gradient: LinearGradient(
                 colors: [
-                  colorPair[0].withOpacity(0.1),
-                  colorPair[1].withOpacity(0.05),
+                  colorPair[0].withValues(alpha: 0.1),
+                  colorPair[1].withValues(alpha: 0.05),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -476,7 +476,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: colorPair[1].withOpacity(0.3),
+                          color: colorPair[1].withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -506,7 +506,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
                           calculator['description']!,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontSize: 13,
-                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                             height: 1.3,
                           ),
                         ),

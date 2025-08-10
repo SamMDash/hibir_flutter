@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'constants/theme.dart';
 import 'widgets/main_navigation.dart';
-import 'widgets/welcome_screen.dart';
 
 void main() {
   runApp(const HibirApp());
@@ -30,33 +29,7 @@ class HibirApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light, // Force light mode for now
-      home: const AppEntry(),
+      home: const MainNavigationScreen(),
     );
-  }
-}
-
-class AppEntry extends StatefulWidget {
-  const AppEntry({super.key});
-
-  @override
-  State<AppEntry> createState() => _AppEntryState();
-}
-
-class _AppEntryState extends State<AppEntry> {
-  bool _showWelcome = true;
-
-  @override
-  Widget build(BuildContext context) {
-    if (_showWelcome) {
-      return WelcomeScreen(
-        onComplete: () {
-          setState(() {
-            _showWelcome = false;
-          });
-        },
-      );
-    }
-
-    return const MainNavigationScreen();
   }
 }

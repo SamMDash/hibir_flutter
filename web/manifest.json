@@ -1,11 +1,11 @@
 {
-    "name": "hibir",
-    "short_name": "hibir",
+    "name": "Hibir Medicos",
+    "short_name": "Hibir Medicos",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#hexcode",
+    "theme_color": "#hexcode",
+    "description": "Medical app with Ethiopian calendar support for EDD and GA calculations.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

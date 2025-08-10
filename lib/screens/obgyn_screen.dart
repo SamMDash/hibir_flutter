@@ -24,23 +24,18 @@ class ObGynView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.surfaceLight,
-      appBar: AppBar(
-        title: const Text(
-          'ObGyn Calculator',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 20,
-            letterSpacing: -0.5,
-            fontFamily: 'Nyala',
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppTheme.primaryColor.withValues(alpha: 0.03),
+              AppTheme.surfaceLight,
+            ],
           ),
         ),
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        shadowColor: AppTheme.obgynColor.withOpacity(0.3),
-      ),
-      body: Consumer<ObGynProvider>(
+        child: Consumer<ObGynProvider>(
         builder: (context, provider, child) {
           return ScrollConfiguration(
             behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
@@ -49,60 +44,35 @@ class ObGynView extends StatelessWidget {
               child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Header Card
-                Card(
-                  elevation: 8,
-                  shadowColor: AppTheme.obgynColor.withOpacity(0.3),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(28),
-                    decoration: AppTheme.createGradientDecoration(
-                      startColor: AppTheme.obgynColor,
-                      endColor: AppTheme.obgynColor.withOpacity(0.8),
-                      borderRadius: 20,
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Icon(
-                            Icons.pregnant_woman,
-                            size: 52,
-                            color: Colors.white,
-                          ),
+                const SizedBox(height: 40),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Pregnancy Calculator',
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 24,
-                            letterSpacing: -0.5,
-                            fontFamily: 'Nyala',
-                          ),
-                          textAlign: TextAlign.center,
+                        child: Icon(
+                          Icons.pregnant_woman,
+                          size: 48,
+                          color: AppTheme.primaryColor,
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Calculate gestational age for ongoing pregnancies',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.9),
-                            fontSize: 16,
-                            fontWeight: FontWeight.w400,
-                            fontFamily: 'Nyala',
-                          ),
-                          textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'ObGyn Calculator',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.primaryColor,
+                          fontFamily: 'Nyala',
                         ),
-                      ],
-                    ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
                 ),
                 
@@ -111,7 +81,7 @@ class ObGynView extends StatelessWidget {
                 // LNMP Section
                 Card(
                   elevation: 4,
-                  shadowColor: Colors.grey.withOpacity(0.2),
+                  shadowColor: Colors.grey.withValues(alpha: 0.2),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -120,7 +90,7 @@ class ObGynView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                       color: Colors.white,
                       border: Border.all(
-                        color: Colors.grey.withOpacity(0.1),
+                        color: Colors.grey.withValues(alpha: 0.1),
                         width: 1,
                       ),
                     ),
@@ -134,7 +104,7 @@ class ObGynView extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1E40AF).withOpacity(0.1),
+                                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Icon(
@@ -188,7 +158,7 @@ class ObGynView extends StatelessWidget {
                   const SizedBox(height: 32),
                   Card(
                     elevation: 8,
-                    shadowColor: Colors.green.withOpacity(0.25),
+                    shadowColor: Colors.green.withValues(alpha: 0.25),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -224,7 +194,7 @@ class ObGynView extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(16),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(0xFF10B981).withOpacity(0.3),
+                                        color: const Color(0xFF10B981).withValues(alpha: 0.3),
                                         blurRadius: 12,
                                         offset: const Offset(0, 4),
                                       ),
@@ -323,7 +293,7 @@ class ObGynView extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(20),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF1E40AF).withOpacity(0.3),
+                                      color: const Color(0xFF1E40AF).withValues(alpha: 0.3),
                                       blurRadius: 16,
                                       offset: const Offset(0, 8),
                                     ),
@@ -334,7 +304,7 @@ class ObGynView extends StatelessWidget {
                                     Text(
                                       'Current Gestational Age',
                                       style: TextStyle(
-                                        color: Colors.white.withOpacity(0.9),
+                                        color: Colors.white.withValues(alpha: 0.9),
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,
                                         fontFamily: 'Nyala',
@@ -355,7 +325,7 @@ class ObGynView extends StatelessWidget {
                                     Text(
                                       provider.results!['currentStage'] ?? 'N/A',
                                       style: TextStyle(
-                                        color: Colors.white.withOpacity(0.9),
+                                        color: Colors.white.withValues(alpha: 0.9),
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,
                                         fontFamily: 'Nyala',
@@ -402,6 +372,7 @@ class ObGynView extends StatelessWidget {
           );
         },
       ),
+      ),
     );
   }
 
@@ -412,12 +383,12 @@ class ObGynView extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: color.withOpacity(0.2),
+          color: color.withValues(alpha: 0.2),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -431,7 +402,7 @@ class ObGynView extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(

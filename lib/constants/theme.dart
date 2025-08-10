@@ -69,7 +69,7 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: cardLight,
         elevation: 2, // Reduced elevation for subtlety
-        shadowColor: Colors.black.withOpacity(0.05), // Very subtle shadow
+        shadowColor: Colors.black.withValues(alpha: 0.05), // Very subtle shadow
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12), // Slightly less rounded
         ),
@@ -183,7 +183,7 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: const Color(0xFF1E293B),
         elevation: 3,
-        shadowColor: Colors.black.withOpacity(0.3),
+        shadowColor: Colors.black.withValues(alpha: 0.3),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -321,8 +321,8 @@ class AppTheme {
       gradient: hasGradient && primaryColor != null && secondaryColor != null
           ? LinearGradient(
               colors: [
-                primaryColor.withOpacity(0.95), 
-                secondaryColor.withOpacity(0.90)
+                primaryColor.withValues(alpha: 0.95), 
+                secondaryColor.withValues(alpha: 0.90)
               ], // Very subtle gradient
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -330,7 +330,7 @@ class AppTheme {
           : null,
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.04), // Very subtle shadow
+          color: Colors.black.withValues(alpha: 0.04), // Very subtle shadow
           blurRadius: 6,
           offset: const Offset(0, 2),
         ),
@@ -352,7 +352,7 @@ class AppTheme {
       backgroundColor: backgroundColor ?? primaryColor,
       foregroundColor: foregroundColor ?? Colors.white,
       elevation: 1, // Minimal elevation
-      shadowColor: (backgroundColor ?? primaryColor).withOpacity(0.2),
+      shadowColor: (backgroundColor ?? primaryColor).withValues(alpha: 0.2),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),
       ),

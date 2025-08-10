@@ -362,7 +362,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
   Widget _buildHeaderCard() {
     return Card(
       elevation: 8,
-      shadowColor: Colors.teal.withOpacity(0.3),
+      shadowColor: Colors.teal.withValues(alpha: 0.3),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         decoration: BoxDecoration(
@@ -382,7 +382,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(
@@ -409,7 +409,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
                 'Calculate all WHO growth parameters at once: HCFA, LHFA, WFA, and WFH',
                 style: TextStyle(
                   fontSize: 15,
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                   height: 1.4,
                 ),
               ),
@@ -691,9 +691,9 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

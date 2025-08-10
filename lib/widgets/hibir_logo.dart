@@ -27,7 +27,7 @@ class HibirLogo extends StatelessWidget {
             gradient: LinearGradient(
               colors: [
                 logoColor,
-                logoColor.withOpacity(0.8),
+                logoColor.withValues(alpha: 0.8),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -35,7 +35,7 @@ class HibirLogo extends StatelessWidget {
             borderRadius: BorderRadius.circular(size * 0.2),
             boxShadow: [
               BoxShadow(
-                color: logoColor.withOpacity(0.3),
+                color: logoColor.withValues(alpha: 0.3),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -57,7 +57,7 @@ class HibirLogo extends StatelessWidget {
                 child: Icon(
                   Icons.healing,
                   size: size * 0.2,
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                 ),
               ),
             ],
@@ -110,7 +110,7 @@ class SpecialtyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 2, // Reduced elevation
-      shadowColor: Colors.black.withOpacity(0.05), // Very subtle shadow
+      shadowColor: Colors.black.withValues(alpha: 0.05), // Very subtle shadow
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12), // Less rounded
       ),
@@ -135,7 +135,7 @@ class SpecialtyCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10), // Smaller icon container
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withOpacity(0.1), // Very subtle background
+                      color: AppTheme.primaryColor.withValues(alpha: 0.1), // Very subtle background
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(

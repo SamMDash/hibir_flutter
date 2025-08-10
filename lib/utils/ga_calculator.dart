@@ -10,6 +10,8 @@ class GACalculationResult {
   final bool isPreterm;
   final bool isPostterm;
   final String trimester;
+  final String detailedClassification;
+  final String classificationDescription;
 
   GACalculationResult({
     required this.diffInDays,
@@ -21,6 +23,8 @@ class GACalculationResult {
     required this.isPreterm,
     required this.isPostterm,
     required this.trimester,
+    required this.detailedClassification,
+    required this.classificationDescription,
   });
 }
 
@@ -50,12 +54,58 @@ class GAUtils {
     bool isTerm = false;
     bool isPreterm = false;
     bool isPostterm = false;
+    String detailedClassification = '';
+    String classificationDescription = '';
     
     if (dod != null) {
-      // Baby was delivered - we can classify the delivery
-      isTerm = weeks >= 37 && weeks < 42;
-      isPreterm = weeks < 37;
-      isPostterm = weeks >= 42;
+      // Baby was delivered - we can classify the delivery using standard medical classifications
+      
+      if (weeks < 22) {
+        // Extremely early preterm (non-viable)
+        isPreterm = true;
+        detailedClassification = 'Extremely Early Preterm';
+        classificationDescription = 'Less than 22 weeks (non-viable)';
+      } else if (weeks < 28) {
+        // Extremely preterm (WHO classification)
+        isPreterm = true;
+        detailedClassification = 'Extremely Preterm';
+        classificationDescription = '22-27 weeks + 6 days';
+      } else if (weeks < 32) {
+        // Very preterm (WHO classification)
+        isPreterm = true;
+        detailedClassification = 'Very Preterm';
+        classificationDescription = '28-31 weeks + 6 days';
+      } else if (weeks < 34) {
+        // Moderate preterm (subcategory of moderate to late preterm)
+        isPreterm = true;
+        detailedClassification = 'Moderate Preterm';
+        classificationDescription = '32-33 weeks + 6 days';
+      } else if (weeks < 37) {
+        // Late preterm (subcategory of moderate to late preterm)
+        isPreterm = true;
+        detailedClassification = 'Late Preterm';
+        classificationDescription = '34-36 weeks + 6 days';
+      } else if (weeks < 39) {
+        // Early term (ACOG classification)
+        isTerm = true;
+        detailedClassification = 'Early Term';
+        classificationDescription = '37-38 weeks + 6 days';
+      } else if (weeks < 41) {
+        // Full term (ACOG classification) - optimal timing
+        isTerm = true;
+        detailedClassification = 'Full Term';
+        classificationDescription = '39-40 weeks + 6 days (optimal)';
+      } else if (weeks < 42) {
+        // Late term (ACOG classification)
+        isTerm = true;
+        detailedClassification = 'Late Term';
+        classificationDescription = '41 weeks + 0-6 days';
+      } else {
+        // Postterm (≥42 weeks)
+        isPostterm = true;
+        detailedClassification = 'Postterm';
+        classificationDescription = '42 weeks or more';
+      }
     }
     
     String trimester;
@@ -77,6 +127,8 @@ class GAUtils {
       isPreterm: isPreterm,
       isPostterm: isPostterm,
       trimester: trimester,
+      detailedClassification: detailedClassification,
+      classificationDescription: classificationDescription,
     );
   }
 

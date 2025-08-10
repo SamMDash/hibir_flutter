@@ -74,7 +74,7 @@ class _SurgeryScreenState extends State<SurgeryScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppTheme.surgeryColor.withOpacity(0.05),
+                AppTheme.surgeryColor.withValues(alpha: 0.05),
                 AppTheme.surfaceLight,
               ],
             ),
@@ -102,26 +102,13 @@ class _SurgeryScreenState extends State<SurgeryScreen>
 
     return Scaffold(
       backgroundColor: AppTheme.surfaceLight,
-      appBar: AppBar(
-        title: const Text(
-          'Surgery',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Nyala',
-          ),
-        ),
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-      ),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppTheme.surgeryColor.withOpacity(0.05),
+              AppTheme.surgeryColor.withValues(alpha: 0.05),
               AppTheme.surfaceLight,
             ],
           ),
@@ -179,7 +166,7 @@ class _SurgeryScreenState extends State<SurgeryScreen>
     
     return Card(
       elevation: 4,
-      shadowColor: theme.colorScheme.primary.withOpacity(0.2),
+      shadowColor: theme.colorScheme.primary.withValues(alpha: 0.2),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -256,7 +243,7 @@ class _SurgeryScreenState extends State<SurgeryScreen>
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Card(
         elevation: 6,
-        shadowColor: theme.colorScheme.primary.withOpacity(0.3),
+        shadowColor: theme.colorScheme.primary.withValues(alpha: 0.3),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -300,8 +287,8 @@ class _SurgeryScreenState extends State<SurgeryScreen>
               borderRadius: BorderRadius.circular(16),
               gradient: LinearGradient(
                 colors: [
-                  colorPair[0].withOpacity(0.1),
-                  colorPair[1].withOpacity(0.05),
+                  colorPair[0].withValues(alpha: 0.1),
+                  colorPair[1].withValues(alpha: 0.05),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -322,7 +309,7 @@ class _SurgeryScreenState extends State<SurgeryScreen>
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: colorPair[1].withOpacity(0.3),
+                          color: colorPair[1].withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -350,7 +337,7 @@ class _SurgeryScreenState extends State<SurgeryScreen>
                         Text(
                           'Tap to calculate',
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface.withOpacity(0.6),
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                           ),
                         ),
                       ],

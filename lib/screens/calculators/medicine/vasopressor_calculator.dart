@@ -261,7 +261,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
   Widget _buildHeaderCard() {
     return Card(
       elevation: 4,
-      shadowColor: AppTheme.primaryColor.withOpacity(0.2),
+      shadowColor: AppTheme.primaryColor.withValues(alpha: 0.2),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         decoration: BoxDecoration(
@@ -269,7 +269,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
           gradient: LinearGradient(
             colors: [
               AppTheme.primaryColor,
-              AppTheme.primaryColor.withOpacity(0.8),
+              AppTheme.primaryColor.withValues(alpha: 0.8),
             ],
           ),
         ),
@@ -280,7 +280,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
@@ -305,7 +305,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 'Calculate drip rates and doses for shock medications',
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                   fontFamily: 'Nyala',
                 ),
                 textAlign: TextAlign.center,
@@ -442,10 +442,10 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: _drugInfo[_selectedDrug]!['color'].withOpacity(0.1),
+                color: _drugInfo[_selectedDrug]!['color'].withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: _drugInfo[_selectedDrug]!['color'].withOpacity(0.3),
+                  color: _drugInfo[_selectedDrug]!['color'].withValues(alpha: 0.3),
                 ),
               ),
               child: Text(

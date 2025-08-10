@@ -98,7 +98,7 @@ class _PediatricsScreenState extends State<PediatricsScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppTheme.pediatricsColor.withOpacity(0.05),
+                AppTheme.pediatricsColor.withValues(alpha: 0.05),
                 AppTheme.surfaceLight,
               ],
             ),
@@ -126,26 +126,13 @@ class _PediatricsScreenState extends State<PediatricsScreen>
 
     return Scaffold(
       backgroundColor: AppTheme.surfaceLight,
-      appBar: AppBar(
-        title: const Text(
-          'Pediatrics',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Nyala',
-          ),
-        ),
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-      ),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppTheme.pediatricsColor.withOpacity(0.05),
+              AppTheme.pediatricsColor.withValues(alpha: 0.05),
               AppTheme.surfaceLight,
             ],
           ),
@@ -158,7 +145,36 @@ class _PediatricsScreenState extends State<PediatricsScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 40),
-                _buildHeaderCard(context),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Icon(
+                          Icons.child_care,
+                          size: 48,
+                          color: AppTheme.primaryColor,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Pediatrics',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.primaryColor,
+                          fontFamily: 'Nyala',
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 24),
                 ...calculators.asMap().entries.map((entry) {
                   final index = entry.key;
@@ -170,75 +186,6 @@ class _PediatricsScreenState extends State<PediatricsScreen>
                 }),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderCard(BuildContext context) {
-    final theme = Theme.of(context);
-    
-    return Card(
-      elevation: 6,
-      shadowColor: theme.colorScheme.primary.withOpacity(0.3),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            colors: [
-              theme.colorScheme.primary,
-              theme.colorScheme.primary.withOpacity(0.8),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(
-                      Icons.child_care,
-                      color: Colors.white,
-                      size: 32,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      'Pediatric Calculators',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Essential tools for pediatric clinical assessment and child health monitoring',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontSize: 16,
-                  color: Colors.white.withOpacity(0.9),
-                  height: 1.4,
-                ),
-              ),
-            ],
           ),
         ),
       ),
@@ -259,7 +206,7 @@ class _PediatricsScreenState extends State<PediatricsScreen>
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Card(
         elevation: 6,
-        shadowColor: theme.colorScheme.primary.withOpacity(0.3),
+        shadowColor: theme.colorScheme.primary.withValues(alpha: 0.3),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -303,8 +250,8 @@ class _PediatricsScreenState extends State<PediatricsScreen>
               borderRadius: BorderRadius.circular(16),
               gradient: LinearGradient(
                 colors: [
-                  colorPair[0].withOpacity(0.1),
-                  colorPair[1].withOpacity(0.05),
+                  colorPair[0].withValues(alpha: 0.1),
+                  colorPair[1].withValues(alpha: 0.05),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -325,7 +272,7 @@ class _PediatricsScreenState extends State<PediatricsScreen>
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: colorPair[1].withOpacity(0.3),
+                          color: colorPair[1].withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -355,7 +302,7 @@ class _PediatricsScreenState extends State<PediatricsScreen>
                           calculator['description'],
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontSize: 14,
-                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                             height: 1.3,
                           ),
                         ),
