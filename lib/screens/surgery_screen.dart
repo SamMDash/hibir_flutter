@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/theme.dart';
 import 'calculators/surgery/parkland_calculator.dart';
 import 'calculators/surgery/braden_calculator.dart';
 
@@ -66,14 +67,15 @@ class _SurgeryScreenState extends State<SurgeryScreen>
     
     if (_isLoading) {
       return Scaffold(
+        backgroundColor: AppTheme.surfaceLight,
         body: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                theme.colorScheme.primary.withOpacity(0.05),
-                theme.colorScheme.surface,
+                AppTheme.surgeryColor.withOpacity(0.05),
+                AppTheme.surfaceLight,
               ],
             ),
           ),
@@ -99,14 +101,28 @@ class _SurgeryScreenState extends State<SurgeryScreen>
     }
 
     return Scaffold(
+      backgroundColor: AppTheme.surfaceLight,
+      appBar: AppBar(
+        title: const Text(
+          'Surgery',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontFamily: 'Nyala',
+          ),
+        ),
+        backgroundColor: AppTheme.primaryColor,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: true,
+      ),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              theme.colorScheme.primary.withOpacity(0.05),
-              theme.colorScheme.surface,
+              AppTheme.surgeryColor.withOpacity(0.05),
+              AppTheme.surfaceLight,
             ],
           ),
         ),

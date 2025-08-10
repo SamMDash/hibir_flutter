@@ -25,23 +25,23 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   final List<BottomNavigationBarItem> _navItems = [
-    const BottomNavigationBarItem(
+    BottomNavigationBarItem(
       icon: Icon(Icons.pregnant_woman),
       label: 'ObGyn',
     ),
-    const BottomNavigationBarItem(
+    BottomNavigationBarItem(
       icon: Icon(Icons.local_hospital),
       label: 'IM',
     ),
-    const BottomNavigationBarItem(
+    BottomNavigationBarItem(
       icon: Icon(Icons.healing),
       label: 'Surgery',
     ),
-    const BottomNavigationBarItem(
+    BottomNavigationBarItem(
       icon: Icon(Icons.child_care),
       label: 'Pediatrics',
     ),
-    const BottomNavigationBarItem(
+    BottomNavigationBarItem(
       icon: Icon(Icons.info_outline),
       label: 'About',
     ),

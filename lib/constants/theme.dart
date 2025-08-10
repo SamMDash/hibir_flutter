@@ -1,22 +1,45 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // Modern medical app primary color - sophisticated teal
-  static const Color primaryColor = Color(0xFF2E7D7B);
-  static const Color primaryLight = Color(0xFF4A9B98);
-  static const Color primaryDark = Color(0xFF1B5E5C);
+  // Professional Medical App Color Palette - Sophisticated & Uniform
+  // Primary: Deep Medical Blue-Grey - Professional, trustworthy, clinical
+  static const Color primaryColor = Color(0xFF37474F); // Blue Grey 700
+  static const Color primaryLight = Color(0xFF62727B); // Blue Grey 500
+  static const Color primaryDark = Color(0xFF263238); // Blue Grey 800
   
-  // Accent colors for medical app
-  static const Color accentBlue = Color(0xFF3B82F6);
-  static const Color accentGreen = Color(0xFF10B981);
-  static const Color accentOrange = Color(0xFFFF8C42);
-  static const Color accentPurple = Color(0xFF8B5CF6);
-  static const Color accentPink = Color(0xFFEC4899);
+  // Secondary: Muted Medical Blue - Subtle professional accent
+  static const Color secondaryColor = Color(0xFF546E7A); // Blue Grey 600
+  static const Color secondaryLight = Color(0xFF78909C); // Blue Grey 400
+  static const Color secondaryDark = Color(0xFF455A64); // Blue Grey 700
   
-  // Surface and background colors
-  static const Color surfaceLight = Color(0xFFF8FAFC);
+  // Subtle accent colors - Very muted, professional tones
+  static const Color accentTeal = Color(0xFF607D8B); // Blue Grey 500
+  static const Color accentBlue = Color(0xFF5D7A9A); // Muted blue
+  static const Color accentGreen = Color(0xFF689F7A); // Muted green
+  static const Color accentOrange = Color(0xFF8D7A5F); // Muted brown-orange
+  
+  // Unified specialty colors - All variations of the same professional tone
+  static const Color obgynColor = Color(0xFF546E7A); // Blue Grey 600
+  static const Color medicineColor = Color(0xFF37474F); // Blue Grey 700  
+  static const Color surgeryColor = Color(0xFF455A64); // Blue Grey 700
+  static const Color pediatricsColor = Color(0xFF62727B); // Blue Grey 500
+  static const Color infoColor = Color(0xFF546E7A); // Blue Grey 600
+  
+  // Status colors - Muted professional tones
+  static const Color successColor = Color(0xFF689F7A); // Muted green
+  static const Color warningColor = Color(0xFF8D7A5F); // Muted brown
+  static const Color errorColor = Color(0xFF8F5A5A); // Muted red
+  static const Color infoCardColor = Color(0xFF5D7A9A); // Muted blue
+  
+  // Surface and background colors - Clean, clinical
+  static const Color surfaceLight = Color(0xFFFAFAFA); // Very light grey
   static const Color backgroundLight = Color(0xFFFFFFFF);
   static const Color cardLight = Color(0xFFFFFFFF);
+  
+  // Text colors - Professional hierarchy
+  static const Color textPrimary = Color(0xFF263238); // Dark blue-grey
+  static const Color textSecondary = Color(0xFF37474F); // Medium blue-grey
+  static const Color textTertiary = Color(0xFF546E7A); // Light blue-grey
   
   static ThemeData get lightTheme {
     return ThemeData(
@@ -25,7 +48,7 @@ class AppTheme {
         seedColor: primaryColor,
         brightness: Brightness.light,
         primary: primaryColor,
-        secondary: accentBlue,
+        secondary: secondaryColor,
       ),
       scaffoldBackgroundColor: surfaceLight,
       appBarTheme: AppBarTheme(
@@ -37,16 +60,20 @@ class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: Colors.white,
+          fontFamily: 'Nyala',
+        ),
+        iconTheme: const IconThemeData(
+          color: Colors.white,
         ),
       ),
       cardTheme: CardThemeData(
         color: cardLight,
-        elevation: 3,
-        shadowColor: Colors.black.withOpacity(0.1),
+        elevation: 2, // Reduced elevation for subtlety
+        shadowColor: Colors.black.withOpacity(0.05), // Very subtle shadow
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12), // Slightly less rounded
         ),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6), // Tighter spacing
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -67,18 +94,18 @@ class AppTheme {
         filled: true,
         fillColor: Colors.grey.shade50,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8), // Less rounded
           borderSide: BorderSide(color: Colors.grey.shade300),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: Colors.grey.shade300),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: primaryColor, width: 2),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: primaryColor, width: 1.5), // Thinner border
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: backgroundLight,
@@ -92,30 +119,36 @@ class AppTheme {
         headlineLarge: TextStyle(
           fontSize: 28,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF1E293B),
+          color: textPrimary,
+          fontFamily: 'Nyala',
         ),
         headlineMedium: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF1E293B),
+          color: textPrimary,
+          fontFamily: 'Nyala',
         ),
         titleLarge: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF1E293B),
+          color: textPrimary,
+          fontFamily: 'Nyala',
         ),
         titleMedium: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w500,
-          color: Color(0xFF334155),
+          color: textSecondary,
+          fontFamily: 'Nyala',
         ),
         bodyLarge: TextStyle(
           fontSize: 16,
-          color: Color(0xFF475569),
+          color: textSecondary,
+          fontFamily: 'Nyala',
         ),
         bodyMedium: TextStyle(
           fontSize: 14,
-          color: Color(0xFF64748B),
+          color: textTertiary,
+          fontFamily: 'Nyala',
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -133,7 +166,7 @@ class AppTheme {
         seedColor: primaryColor,
         brightness: Brightness.dark,
         primary: primaryColor,
-        secondary: accentBlue,
+        secondary: secondaryColor,
       ),
       scaffoldBackgroundColor: const Color(0xFF0F172A),
       appBarTheme: AppBarTheme(
@@ -254,4 +287,81 @@ class AppTheme {
   static const Duration fastAnimation = Duration(milliseconds: 200);
   static const Duration normalAnimation = Duration(milliseconds: 300);
   static const Duration slowAnimation = Duration(milliseconds: 500);
+
+  // Specialty Colors Helper - Now returns unified professional tones
+  static Color getSpecialtyColor(String specialty) {
+    switch (specialty.toLowerCase()) {
+      case 'obgyn':
+        return obgynColor;
+      case 'medicine':
+      case 'internal medicine':
+        return medicineColor;
+      case 'surgery':
+        return surgeryColor;
+      case 'pediatrics':
+        return pediatricsColor;
+      case 'about':
+      case 'info':
+        return infoColor;
+      default:
+        return primaryColor;
+    }
+  }
+
+  // Professional Medical Card Decoration - Subtle and clean
+  static BoxDecoration createMedicalCardDecoration({
+    Color? primaryColor,
+    Color? secondaryColor,
+    double borderRadius = 12,
+    bool hasGradient = false,
+  }) {
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(borderRadius),
+      color: hasGradient ? null : Colors.white,
+      gradient: hasGradient && primaryColor != null && secondaryColor != null
+          ? LinearGradient(
+              colors: [
+                primaryColor.withOpacity(0.95), 
+                secondaryColor.withOpacity(0.90)
+              ], // Very subtle gradient
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            )
+          : null,
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.04), // Very subtle shadow
+          blurRadius: 6,
+          offset: const Offset(0, 2),
+        ),
+      ],
+      border: Border.all(
+        color: Colors.grey.shade200, // Light border instead of colored
+        width: 1,
+      ),
+    );
+  }
+
+  // Professional Button Style - Clean and minimal
+  static ButtonStyle createProfessionalButtonStyle({
+    Color? backgroundColor,
+    Color? foregroundColor,
+    double borderRadius = 8,
+  }) {
+    return ElevatedButton.styleFrom(
+      backgroundColor: backgroundColor ?? primaryColor,
+      foregroundColor: foregroundColor ?? Colors.white,
+      elevation: 1, // Minimal elevation
+      shadowColor: (backgroundColor ?? primaryColor).withOpacity(0.2),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(borderRadius),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14), // Slightly smaller
+      textStyle: const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w500, // Less bold
+        fontFamily: 'Nyala',
+      ),
+    );
+  }
 }

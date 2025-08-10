@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../constants/theme.dart';
 import '../models/ethiopian_date.dart';
 import '../utils/ga_calculator.dart';
 import '../widgets/ethiopian_calendar_picker.dart';
@@ -22,7 +23,7 @@ class ObGynView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppTheme.surfaceLight,
       appBar: AppBar(
         title: const Text(
           'ObGyn Calculator',
@@ -33,11 +34,11 @@ class ObGynView extends StatelessWidget {
             fontFamily: 'Nyala',
           ),
         ),
-        backgroundColor: const Color(0xFF1E40AF),
+        backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        shadowColor: Colors.blue.withOpacity(0.3),
+        shadowColor: AppTheme.obgynColor.withOpacity(0.3),
       ),
       body: Consumer<ObGynProvider>(
         builder: (context, provider, child) {
@@ -51,31 +52,17 @@ class ObGynView extends StatelessWidget {
                 // Header Card
                 Card(
                   elevation: 8,
-                  shadowColor: Colors.blue.withOpacity(0.3),
+                  shadowColor: AppTheme.obgynColor.withOpacity(0.3),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(28),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          const Color(0xFF1E40AF),
-                          const Color(0xFF3B82F6),
-                          const Color(0xFF60A5FA),
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.blue.withOpacity(0.2),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
+                    decoration: AppTheme.createGradientDecoration(
+                      startColor: AppTheme.obgynColor,
+                      endColor: AppTheme.obgynColor.withOpacity(0.8),
+                      borderRadius: 20,
                     ),
                     child: Column(
                       children: [
