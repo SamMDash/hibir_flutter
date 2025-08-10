@@ -1,50 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:vibration/vibration.dart';
 import '../models/ethiopian_date.dart';
 import '../utils/ga_calculator.dart';
 import '../widgets/ethiopian_calendar_picker.dart';
-
-class ObGynProvider extends ChangeNotifier {
-  EthiopianDate _lnmp = EthiopianDate.now();
-  EthiopianDate? _dod;
-  GACalculationResult? _ga;
-  final bool _showLnmp = true;
-  bool _showDod = false;
-
-  EthiopianDate get lnmp => _lnmp;
-  EthiopianDate? get dod => _dod;
-  GACalculationResult? get ga => _ga;
-  bool get showLnmp => _showLnmp;
-  bool get showDod => _showDod;
-
-  EthiopianDate get edd => GAUtils.calculateEDD(_lnmp);
-
-  void setLnmp(EthiopianDate date) {
-    _lnmp = date;
-    _calculateGA();
-    notifyListeners();
-  }
-
-  void setDod(EthiopianDate date) {
-    _dod = date;
-    _showDod = true;
-    _calculateGA();
-    notifyListeners();
-  }
-
-  void reset() {
-    _lnmp = EthiopianDate.now();
-    _dod = null;
-    _showDod = false;
-    _calculateGA();
-    notifyListeners();
-  }
-
-  void _calculateGA() {
-    _ga = GAUtils.calculateGA(_lnmp, _dod);
-  }
-}
 
 class ObGynScreen extends StatelessWidget {
   const ObGynScreen({super.key});
@@ -52,425 +10,518 @@ class ObGynScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => ObGynProvider(),
-      child: const _ObGynContent(),
+      create: (context) => ObGynProvider(),
+      child: const ObGynView(),
     );
   }
 }
 
-class _ObGynContent extends StatelessWidget {
-  const _ObGynContent();
+class ObGynView extends StatelessWidget {
+  const ObGynView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              theme.colorScheme.primary.withOpacity(0.05),
-              theme.colorScheme.surface,
-            ],
+      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: const Text(
+          'ObGyn Calculator',
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 20,
+            letterSpacing: -0.5,
+            fontFamily: 'Nyala',
           ),
         ),
-        child: RefreshIndicator(
-          color: theme.colorScheme.primary,
-          onRefresh: () async {
-            final hasVibrator = await Vibration.hasVibrator();
-            if (hasVibrator == true) {
-              Vibration.vibrate(duration: 100);
-            }
-            if (context.mounted) {
-              context.read<ObGynProvider>().reset();
-            }
-          },
-          child: Consumer<ObGynProvider>(
-            builder: (context, provider, child) {
-              return SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 40),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
+        backgroundColor: const Color(0xFF1E40AF),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: true,
+        shadowColor: Colors.blue.withOpacity(0.3),
+      ),
+      body: Consumer<ObGynProvider>(
+        builder: (context, provider, child) {
+          return ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Header Card
+                Card(
+                  elevation: 8,
+                  shadowColor: Colors.blue.withOpacity(0.3),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          const Color(0xFF1E40AF),
+                          const Color(0xFF3B82F6),
+                          const Color(0xFF60A5FA),
+                        ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.blue.withOpacity(0.2),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Icon(
+                            Icons.pregnant_woman,
+                            size: 52,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Pregnancy Calculator',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 24,
+                            letterSpacing: -0.5,
+                            fontFamily: 'Nyala',
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Calculate gestational age for ongoing pregnancies',
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                            fontFamily: 'Nyala',
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                
+                const SizedBox(height: 32),
+                
+                // LNMP Section
+                Card(
+                  elevation: 4,
+                  shadowColor: Colors.grey.withOpacity(0.2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: Colors.white,
+                      border: Border.all(
+                        color: Colors.grey.withOpacity(0.1),
+                        width: 1,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
                       child: Column(
                         children: [
-                          Icon(
-                            Icons.pregnant_woman,
-                            size: 48,
-                            color: theme.colorScheme.primary,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1E40AF).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  Icons.calendar_today,
+                                  color: const Color(0xFF1E40AF),
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                'Last Normal Menstrual Period',
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF1F2937),
+                                  fontSize: 18,
+                                  fontFamily: 'Nyala',
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 8),
                           Text(
-                            'EDD and GA Calculator',
-                            style: theme.textTheme.headlineLarge?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.bold,
+                            'Select the first day of your last menstrual period',
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              fontFamily: 'Nyala',
                             ),
                             textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 24),
+                          Center(
+                            child: EthiopianCalendarPicker(
+                              buttonText: 'Select LNMP Date',
+                              showSelectedDate: true,
+                              initialDate: provider.lnmp ?? EthiopianDate.now(),
+                              onDateSelected: (date) {
+                                provider.setLnmp(date);
+                              },
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    _buildNoteCard(context),
-                    const SizedBox(height: 24),
-                    _buildDatePickers(context, provider),
-                    const SizedBox(height: 24),
-                    _buildResultCards(context, provider),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNoteCard(BuildContext context) {
-    final theme = Theme.of(context);
-    
-    return Card(
-      elevation: 4,
-      shadowColor: theme.colorScheme.primary.withOpacity(0.2),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: [
-              Colors.orange.shade50,
-              Colors.orange.shade100,
-            ],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.shade200,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.info_outline,
-                      color: Colors.orange.shade700,
-                      size: 20,
-                    ),
                   ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Important Note',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.orange.shade700,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text(
-                '*If you select a "Date of Delivery" (DOD) for a born child please '
-                'refresh the page by swiping down to reset the data and start '
-                'calculating the Gestational Age (GA) for the unborn child.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontSize: 14,
-                  height: 1.4,
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDatePickers(BuildContext context, ObGynProvider provider) {
-    return Column(
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          child: EthiopianCalendarPicker(
-            initialDate: provider.lnmp,
-            onDateSelected: provider.setLnmp,
-            buttonText: 'Select LNMP',
-            showSelectedDate: provider.showLnmp,
-          ),
-        ),
-        const SizedBox(height: 20),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          child: EthiopianCalendarPicker(
-            initialDate: provider.dod,
-            onDateSelected: provider.setDod,
-            buttonText: 'Select DOD',
-            showSelectedDate: provider.showDod,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildResultCards(BuildContext context, ObGynProvider provider) {
-    return Column(
-      children: [
-        _buildEddCard(context, provider.edd),
-        const SizedBox(height: 16),
-        _buildGaCard(context, provider.ga, provider.edd, provider.dod),
-      ],
-    );
-  }
-
-  Widget _buildEddCard(BuildContext context, EthiopianDate edd) {
-    final theme = Theme.of(context);
-    
-    return Card(
-      elevation: 6,
-      shadowColor: theme.colorScheme.primary.withOpacity(0.3),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: [
-              Colors.blue.shade50,
-              Colors.blue.shade100,
-            ],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade200,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.blue.shade300.withOpacity(0.5),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                
+                // Results Section
+                if (provider.results != null) ...[
+                  const SizedBox(height: 32),
+                  Card(
+                    elevation: 8,
+                    shadowColor: Colors.green.withOpacity(0.25),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Colors.white,
+                            const Color(0xFFF0FDF4),
+                            const Color(0xFFECFDF5),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.baby_changing_station,
-                      color: Colors.blue.shade700,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      'ተጠባቂ የመውለጃ ቀን | EDD',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Nyala',
-                        color: Colors.blue.shade800,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          children: [
+                            // Header with icon and title
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        const Color(0xFF10B981),
+                                        const Color(0xFF059669),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(16),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFF10B981).withOpacity(0.3),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    Icons.pregnant_woman,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Pregnancy Results',
+                                        style: TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.bold,
+                                          color: const Color(0xFF059669),
+                                          letterSpacing: -0.5,
+                                          fontFamily: 'Nyala',
+                                        ),
+                                      ),
+                                      Text(
+                                        'Based on your LNMP date',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.grey[600],
+                                          fontWeight: FontWeight.w500,
+                                          fontFamily: 'Nyala',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            
+                            const SizedBox(height: 28),
+                            
+                            if (provider.results!.containsKey('error')) ...[
+                              Container(
+                                padding: const EdgeInsets.all(20),
+                                decoration: BoxDecoration(
+                                  color: Colors.red.shade50,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: Colors.red.shade200,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.red.shade100,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Icon(
+                                        Icons.error_outline,
+                                        color: Colors.red.shade600,
+                                        size: 24,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Text(
+                                        provider.results!['error']!,
+                                        style: TextStyle(
+                                          color: Colors.red.shade700,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                          fontFamily: 'Nyala',
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ] else ...[
+                              // Current GA - Main highlight
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(24),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      const Color(0xFF1E40AF),
+                                      const Color(0xFF3B82F6),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF1E40AF).withOpacity(0.3),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 8),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      'Current Gestational Age',
+                                      style: TextStyle(
+                                        color: Colors.white.withOpacity(0.9),
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        fontFamily: 'Nyala',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      provider.results!['currentGA'] ?? 'N/A',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 36,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: -1,
+                                        fontFamily: 'Nyala',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      provider.results!['currentStage'] ?? 'N/A',
+                                      style: TextStyle(
+                                        color: Colors.white.withOpacity(0.9),
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        fontFamily: 'Nyala',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              
+                              const SizedBox(height: 20),
+                              
+                              // Other details in a grid
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildInfoCard(
+                                      'Expected Due Date',
+                                      provider.results!['edd'] ?? 'N/A',
+                                      Icons.event,
+                                      const Color(0xFF7C3AED),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: _buildInfoCard(
+                                      'Conception Date',
+                                      provider.results!['conceptionDate'] ?? 'N/A',
+                                      Icons.favorite,
+                                      const Color(0xFFEC4899),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.blue.shade200),
-                ),
-                child: Text(
-                  edd.toString(),
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontSize: 18,
-                    fontFamily: 'Nyala',
-                    color: Colors.blue.shade800,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGaCard(BuildContext context, GACalculationResult? ga, EthiopianDate edd, EthiopianDate? dod) {
-    final theme = Theme.of(context);
-    
-    return Card(
-      elevation: 6,
-      shadowColor: theme.colorScheme.primary.withOpacity(0.3),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: [
-              Colors.green.shade50,
-              Colors.green.shade100,
-            ],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.green.shade200,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.green.shade300.withOpacity(0.5),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.calendar_today,
-                      color: Colors.green.shade700,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      'የእርግዝና ዕድሜ | GA',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Nyala',
-                        color: Colors.green.shade800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.green.shade200),
-                ),
-                child: _buildGaContent(context, ga, edd, dod),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGaContent(BuildContext context, GACalculationResult? ga, EthiopianDate edd, EthiopianDate? dod) {
-    final theme = Theme.of(context);
-    
-    if (ga == null) {
-      return Text(
-        'መረጃው ትክክል አይደለም!',
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontSize: 16,
-          fontFamily: 'Nyala',
-          color: Colors.red,
-          fontWeight: FontWeight.w600,
-        ),
-        textAlign: TextAlign.center,
-      );
-    }
-
-    if (ga.weeks < 0) {
-      return Text(
-        'እርጉዝ አይደሉም!',
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontSize: 16,
-          fontFamily: 'Nyala',
-          color: Colors.red,
-          fontWeight: FontWeight.w600,
-        ),
-        textAlign: TextAlign.center,
-      );
-    }
-
-    return Column(
-      children: [
-        if (ga.diffInDays > 375) ...[
-          Container(
-            padding: const EdgeInsets.all(12),
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: Colors.red.shade50,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.red.shade200),
+              ],
             ),
-            child: Text(
-              'Your Data is probably incorrect.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-                color: Colors.red.shade700,
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w500,
+          ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(String title, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: color.withOpacity(0.2),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  icon,
+                  color: color,
+                  size: 20,
+                ),
               ),
-              textAlign: TextAlign.center,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[600],
+                    letterSpacing: 0.5,
+                    fontFamily: 'Nyala',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF1F2937),
+              fontFamily: 'Nyala',
             ),
           ),
         ],
-        Text(
-          'በወር፡ ${ga.months} ወር ከ ${ga.daysInMonth} ቀን',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontSize: 16,
-            fontFamily: 'Nyala',
-            color: Colors.green.shade800,
-            fontWeight: FontWeight.w600,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'በሳምንት፡ ${ga.weeks} ሳምንት ከ ${ga.daysInWeek} ቀን',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontSize: 16,
-            fontFamily: 'Nyala',
-            color: Colors.green.shade800,
-            fontWeight: FontWeight.w600,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
+      ),
     );
+  }
+}
+
+class ObGynProvider extends ChangeNotifier {
+  EthiopianDate? _lnmp;
+  Map<String, String>? _results;
+
+  EthiopianDate? get lnmp => _lnmp;
+  Map<String, String>? get results => _results;
+
+  void setLnmp(EthiopianDate date) {
+    _lnmp = date;
+    _results = null; // Clear previous results
+    notifyListeners();
+    // Auto-calculate when LNMP is set
+    calculateGA();
+  }
+
+  void calculateGA() {
+    if (_lnmp == null) return;
+
+    try {
+      final gaResults = GAUtils.calculateGA(_lnmp!, null);
+      if (gaResults != null) {
+        _results = {
+          'currentGA': '${gaResults.weeks}w ${gaResults.daysInWeek}d',
+          'edd': _lnmp!.addDays(280).toString(),
+          'conceptionDate': _lnmp!.addDays(14).toString(),
+          'currentStage': gaResults.trimester,
+        };
+      } else {
+        _results = {
+          'error': 'Invalid date - LNMP cannot be in the future',
+        };
+      }
+      notifyListeners();
+    } catch (e) {
+      _results = {
+        'error': 'Error calculating: ${e.toString()}',
+      };
+      notifyListeners();
+    }
   }
 }

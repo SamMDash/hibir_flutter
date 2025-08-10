@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'calculators/pediatrics/ga_delivery_calculator.dart';
 import 'calculators/pediatrics/apgar_calculator.dart';
 import 'calculators/pediatrics/maintenance_fluid_calculator.dart';
 import 'growth_assessment_screen.dart';
@@ -17,6 +18,14 @@ class _PediatricsScreenState extends State<PediatricsScreen>
   bool _isLoading = true;
 
   final List<Map<String, dynamic>> calculators = [
+    {
+      'name': 'Gestational Age at Delivery',
+      'description': 'Calculate GA at delivery and classify term/preterm status',
+      'route': 'ga_delivery',
+      'widget': const GADeliveryCalculator(),
+      'icon': Icons.schedule,
+      'color': Colors.purple,
+    },
     {
       'name': 'Apgar Score Calculator',
       'description': 'Newborn assessment tool for immediate postnatal care',

@@ -22,6 +22,9 @@ class EthiopianCalendarPicker extends StatefulWidget {
 class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
   late EthiopianDate selectedDate;
   late EthiopianDate displayDate;
+  late EthiopianDate today;
+  int minYear = 2000;
+  int maxYear = 2100;
 
   @override
   void initState() {
@@ -32,6 +35,7 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
       month: selectedDate.month,
       day: 1,
     );
+    today = EthiopianDate.now();
   }
 
   @override
@@ -73,226 +77,302 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
   void _showCalendarDialog() {
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        child: Container(
-          width: 350,
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildHeader(),
-              const SizedBox(height: 16),
-              _buildWeekdaysHeader(),
-              const SizedBox(height: 8),
-              _buildCalendarGrid(),
-              const SizedBox(height: 16),
-              Row(
+      builder: (context) => _SamsungStyleDatePicker(
+        initialDay: selectedDate.day,
+        initialMonth: selectedDate.month,
+        initialYear: selectedDate.year,
+        onDateSelected: (day, month, year) {
+          setState(() {
+            selectedDate = EthiopianDate(year: year, month: month, day: day);
+          });
+          widget.onDateSelected(selectedDate);
+        },
+      ),
+    );
+  }
+
+}
+
+class _SamsungStyleDatePicker extends StatefulWidget {
+  final int initialDay;
+  final int initialMonth;
+  final int initialYear;
+  final Function(int day, int month, int year) onDateSelected;
+
+
+  const _SamsungStyleDatePicker({
+    required this.initialDay,
+    required this.initialMonth,
+    required this.initialYear,
+    required this.onDateSelected,
+  });
+
+  @override
+  State<_SamsungStyleDatePicker> createState() => _SamsungStyleDatePickerState();
+}
+
+class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
+  late FixedExtentScrollController dayController;
+  late FixedExtentScrollController monthController;
+  late FixedExtentScrollController yearController;
+  
+  late int selectedDay;
+  late int selectedMonth;
+  late int selectedYear;
+  
+  final int minYear = 2000;
+  final int maxYear = 2100;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedDay = widget.initialDay;
+    selectedMonth = widget.initialMonth;
+    selectedYear = widget.initialYear;
+    
+    // For infinite scroll on day and month, start from middle of large array
+    final dayStartIndex = (selectedDay - 1) + (EthiopianDate(year: selectedYear, month: selectedMonth, day: 1).daysInMonth * 500);
+    final monthStartIndex = (selectedMonth - 1) + (13 * 500);
+    
+    dayController = FixedExtentScrollController(initialItem: dayStartIndex);
+    monthController = FixedExtentScrollController(initialItem: monthStartIndex);
+    yearController = FixedExtentScrollController(initialItem: selectedYear - minYear);
+  }
+
+  @override
+  void dispose() {
+    dayController.dispose();
+    monthController.dispose();
+    yearController.dispose();
+    super.dispose();
+  }
+
+  int get maxDaysInSelectedMonth {
+    final tempDate = EthiopianDate(year: selectedYear, month: selectedMonth, day: 1);
+    return tempDate.daysInMonth;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: Colors.black87,
+      child: Container(
+        height: 400,
+        width: 280,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+            Expanded(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('ዝጋ'),
+                  // Day picker
+                  SizedBox(
+                    width: 80,
+                    child: _buildScrollPicker(
+                      controller: dayController,
+                      itemCount: maxDaysInSelectedMonth,
+                      itemBuilder: (index) => '${index + 1}',
+                      onSelectedItemChanged: (index) {
+                        setState(() {
+                          selectedDay = index + 1;
+                        });
+                      },
+                      label: 'ቀን',
+                    ),
                   ),
-                  ElevatedButton(
-                    onPressed: () {
-                      widget.onDateSelected(selectedDate);
-                      Navigator.of(context).pop();
-                    },
-                    child: const Text('ምረጥ'),
+                  // Month picker
+                  SizedBox(
+                    width: 80,
+                    child: _buildScrollPicker(
+                      controller: monthController,
+                      itemCount: 13,
+                      itemBuilder: (index) => EthiopianDate.monthsAmharic[index],
+                      onSelectedItemChanged: (index) {
+                        setState(() {
+                          selectedMonth = index + 1;
+                          // Adjust day if it exceeds the new month's days
+                          final maxDays = EthiopianDate(year: selectedYear, month: selectedMonth, day: 1).daysInMonth;
+                          if (selectedDay > maxDays) {
+                            selectedDay = maxDays;
+                            // Use smoother animation for day adjustment with infinite scroll
+                            final newDayIndex = (selectedDay - 1) + (maxDays * 500);
+                            dayController.animateToItem(
+                              newDayIndex,
+                              duration: const Duration(milliseconds: 400),
+                              curve: Curves.easeInOutCubic,
+                            );
+                          }
+                        });
+                      },
+                      label: 'ወር',
+                    ),
+                  ),
+                  // Year picker
+                  SizedBox(
+                    width: 80,
+                    child: _buildScrollPicker(
+                      controller: yearController,
+                      itemCount: maxYear - minYear + 1,
+                      itemBuilder: (index) => '${minYear + index}',
+                      onSelectedItemChanged: (index) {
+                        setState(() {
+                          selectedYear = minYear + index;
+                          // Adjust day if needed for leap year calculations
+                          final maxDays = EthiopianDate(year: selectedYear, month: selectedMonth, day: 1).daysInMonth;
+                          if (selectedDay > maxDays) {
+                            selectedDay = maxDays;
+                            // Use smoother animation for day adjustment with infinite scroll
+                            final newDayIndex = (selectedDay - 1) + (maxDays * 500);
+                            dayController.animateToItem(
+                              newDayIndex,
+                              duration: const Duration(milliseconds: 400),
+                              curve: Curves.easeInOutCubic,
+                            );
+                          }
+                        });
+                      },
+                      label: 'ዓመት',
+                    ),
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        IconButton(
-          onPressed: _previousMonth,
-          icon: const Icon(Icons.chevron_left),
-        ),
-        GestureDetector(
-          onTap: _showMonthYearPicker,
-          child: Text(
-            '${displayDate.monthAmharic} ${displayDate.year}',
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Nyala',
             ),
-          ),
-        ),
-        IconButton(
-          onPressed: _nextMonth,
-          icon: const Icon(Icons.chevron_right),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildWeekdaysHeader() {
-    return Row(
-      children: EthiopianDate.weekdaysAmharic
-          .map((weekday) => Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    weekday,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      fontFamily: 'Nyala',
-                    ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text(
+                    'ዝጋ',
+                    style: TextStyle(color: Colors.white70, fontSize: 16),
                   ),
                 ),
-              ))
-          .toList(),
-    );
-  }
-
-  Widget _buildCalendarGrid() {
-    final firstDayOfMonth = EthiopianDate(
-      year: displayDate.year,
-      month: displayDate.month,
-      day: 1,
-    );
-    
-    final firstWeekday = firstDayOfMonth.weekday;
-    final daysInMonth = firstDayOfMonth.daysInMonth;
-
-    return GridView.builder(
-      shrinkWrap: true,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 7,
-        childAspectRatio: 1,
-      ),
-      itemCount: 42, // 6 weeks * 7 days
-      itemBuilder: (context, index) {
-        final dayIndex = index - firstWeekday;
-        
-        if (dayIndex < 0 || dayIndex >= daysInMonth) {
-          return Container(); // Empty cell
-        }
-        
-        final day = dayIndex + 1;
-        final date = EthiopianDate(
-          year: displayDate.year,
-          month: displayDate.month,
-          day: day,
-        );
-        
-        final isSelected = date == selectedDate;
-        final isToday = date == EthiopianDate.now();
-
-        return GestureDetector(
-          onTap: () => setState(() => selectedDate = date),
-          child: Container(
-            margin: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? Theme.of(context).primaryColor
-                  : isToday
-                      ? Theme.of(context).primaryColor.withAlpha(76)
-                      : null,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(
-              child: Text(
-                '$day',
-                style: TextStyle(
-                  color: isSelected ? Colors.white : null,
-                  fontWeight: isSelected || isToday ? FontWeight.bold : null,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void _previousMonth() {
-    setState(() {
-      if (displayDate.month == 1) {
-        displayDate = EthiopianDate(
-          year: displayDate.year - 1,
-          month: 13,
-          day: 1,
-        );
-      } else {
-        displayDate = EthiopianDate(
-          year: displayDate.year,
-          month: displayDate.month - 1,
-          day: 1,
-        );
-      }
-    });
-  }
-
-  void _nextMonth() {
-    setState(() {
-      if (displayDate.month == 13) {
-        displayDate = EthiopianDate(
-          year: displayDate.year + 1,
-          month: 1,
-          day: 1,
-        );
-      } else {
-        displayDate = EthiopianDate(
-          year: displayDate.year,
-          month: displayDate.month + 1,
-          day: 1,
-        );
-      }
-    });
-  }
-
-  void _showMonthYearPicker() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('ወር እና ዓመት ምረጥ'),
-        content: SizedBox(
-          width: 300,
-          height: 300,
-          child: Column(
-            children: [
-              // Month picker
-              Expanded(
-                child: ListView.builder(
-                  itemCount: EthiopianDate.monthsAmharic.length,
-                  itemBuilder: (context, index) {
-                    return ListTile(
-                      title: Text(
-                        EthiopianDate.monthsAmharic[index],
-                        style: const TextStyle(fontFamily: 'Nyala'),
-                      ),
-                      onTap: () {
-                        setState(() {
-                          displayDate = EthiopianDate(
-                            year: displayDate.year,
-                            month: index + 1,
-                            day: 1,
-                          );
-                        });
-                        Navigator.of(context).pop();
-                      },
-                      selected: displayDate.month == index + 1,
-                    );
+                ElevatedButton(
+                  onPressed: () {
+                    widget.onDateSelected(selectedDay, selectedMonth, selectedYear);
+                    Navigator.of(context).pop();
                   },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.deepPurple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  ),
+                  child: const Text(
+                    'ምረጥ',
+                    style: TextStyle(fontSize: 16, fontFamily: 'Nyala'),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildScrollPicker({
+    required FixedExtentScrollController controller,
+    required int itemCount,
+    required String Function(int) itemBuilder,
+    required ValueChanged<int> onSelectedItemChanged,
+    required String label,
+  }) {
+    // For infinite scroll, we'll use a large number of items and handle wrapping
+    final bool isInfinite = label == 'ቀን' || label == 'ወር'; // Make day and month infinite
+    final int totalItems = isInfinite ? itemCount * 1000 : itemCount; // Large multiplier for infinite effect
+    
+    return Stack(
+      children: [
+        // Scroll wheel
+        ListWheelScrollView.useDelegate(
+          controller: controller,
+          itemExtent: 50,
+          perspective: 0.005,
+          diameterRatio: 1.2,
+          physics: const BouncingScrollPhysics(),
+          onSelectedItemChanged: (index) {
+            if (isInfinite) {
+              // Calculate the actual index by wrapping around
+              final actualIndex = index % itemCount;
+              onSelectedItemChanged(actualIndex);
+            } else {
+              onSelectedItemChanged(index);
+            }
+          },
+          childDelegate: ListWheelChildBuilderDelegate(
+            childCount: totalItems,
+            builder: (context, index) {
+              final actualIndex = isInfinite ? index % itemCount : index;
+              
+              return AnimatedBuilder(
+                animation: controller,
+                builder: (context, child) {
+                  double distance = 0;
+                  if (controller.hasClients) {
+                    final centerIndex = controller.selectedItem;
+                    distance = (index - centerIndex).abs().toDouble();
+                  }
+                  
+                  // Calculate opacity and scale based on distance from center
+                  double opacity = 1.0;
+                  double scale = 1.0;
+                  if (distance >= 1) {
+                    opacity = 0.4; // Less transparent for better visibility
+                    scale = 0.85; // Slightly smaller for non-selected items
+                  } else if (distance > 0) {
+                    opacity = 1.0 - (distance * 0.6); // Gradual fade
+                    scale = 1.0 - (distance * 0.15); // Gradual scale
+                  }
+
+                  return Transform.scale(
+                    scale: scale,
+                    child: Opacity(
+                      opacity: opacity,
+                      child: Center(
+                        child: AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 200),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: distance == 0 ? 20 : 18, // Larger text for selected item
+                            fontFamily: 'Nyala',
+                            fontWeight: distance == 0 ? FontWeight.bold : FontWeight.w500,
+                          ),
+                          child: Text(itemBuilder(actualIndex)),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        // Top divider (above selected item)
+        Center(
+          child: Transform.translate(
+            offset: const Offset(0, -25),
+            child: Container(
+              height: 1,
+              color: Colors.grey.shade600,
+            ),
+          ),
+        ),
+        // Bottom divider (below selected item)
+        Center(
+          child: Transform.translate(
+            offset: const Offset(0, 25),
+            child: Container(
+              height: 1,
+              color: Colors.grey.shade600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

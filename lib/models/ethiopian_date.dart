@@ -45,44 +45,130 @@ class EthiopianDate {
 
   // Convert from Gregorian to Ethiopian
   factory EthiopianDate.fromGregorian(DateTime gregorian) {
-    // Simplified conversion (this is a basic implementation)
-    // For production, you'd want a more accurate conversion algorithm
-    int ethYear = gregorian.year - 7;
-    int ethMonth = gregorian.month;
-    int ethDay = gregorian.day;
+    // More accurate Ethiopian calendar conversion
+    final jd = _gregorianToJulianDay(gregorian);
+    return _julianDayToEthiopian(jd);
+  }
 
-    // Basic adjustment for Ethiopian calendar differences
-    if (gregorian.month >= 9) {
-      ethYear += 1;
-      ethMonth = gregorian.month - 8;
+  // Helper method to convert Gregorian to Julian Day Number
+  static int _gregorianToJulianDay(DateTime gregorian) {
+    int year = gregorian.year;
+    int month = gregorian.month;
+    int day = gregorian.day;
+    
+    if (month <= 2) {
+      year -= 1;
+      month += 12;
+    }
+    
+    int a = (year / 100).floor();
+    int b = 2 - a + (a / 4).floor();
+    
+    return (365.25 * (year + 4716)).floor() + 
+           (30.6001 * (month + 1)).floor() + 
+           day + b - 1524;
+  }
+
+  // Helper method to convert Julian Day Number to Ethiopian
+  static EthiopianDate _julianDayToEthiopian(int jd) {
+    // Ethiopian calendar epoch: September 11, 8 AD Julian = August 29, 8 AD Gregorian
+    // This corresponds to Meskerem 1, 1 Ethiopian
+    const int ethiopianEpoch = 1724221; // Corrected epoch
+    
+    int daysSinceEpoch = jd - ethiopianEpoch;
+    
+    // Each Ethiopian year has 365 days, plus 1 every 4 years
+    // Calculate the cycle (4-year period)
+    int cycle = (daysSinceEpoch / 1461).floor(); // 1461 = 365*4 + 1
+    int dayInCycle = daysSinceEpoch % 1461;
+    
+    // Calculate year within the cycle
+    int yearInCycle;
+    int dayInYear;
+    
+    if (dayInCycle < 365) {
+      yearInCycle = 0;
+      dayInYear = dayInCycle;
+    } else if (dayInCycle < 730) {
+      yearInCycle = 1;
+      dayInYear = dayInCycle - 365;
+    } else if (dayInCycle < 1095) {
+      yearInCycle = 2;
+      dayInYear = dayInCycle - 730;
     } else {
-      ethMonth = gregorian.month + 4;
+      yearInCycle = 3;
+      dayInYear = dayInCycle - 1095;
     }
-
-    // Ensure valid Ethiopian date ranges
-    if (ethMonth > 13) {
-      ethMonth = 13;
-      ethDay = ethDay > 5 ? 5 : ethDay;
+    
+    int year = (cycle * 4) + yearInCycle + 1;
+    
+    // Calculate month and day
+    int month = (dayInYear / 30).floor() + 1;
+    int day = (dayInYear % 30) + 1;
+    
+    // Handle the 13th month (Pagume)
+    if (month > 13) {
+      year += 1;
+      month = 1;
+      day = day - 30;
+    } else if (month == 13) {
+      // Pagume has 5 days normally, 6 in leap years
+      bool isLeapYear = (year % 4) == 3;
+      int maxDaysInPagume = isLeapYear ? 6 : 5;
+      
+      if (day > maxDaysInPagume) {
+        year += 1;
+        month = 1;
+        day = day - maxDaysInPagume;
+      }
     }
-
-    return EthiopianDate(year: ethYear, month: ethMonth, day: ethDay);
+    
+    return EthiopianDate(year: year, month: month, day: day);
   }
 
   // Convert to Gregorian
   DateTime toGregorian() {
-    // Simplified conversion back to Gregorian
-    int gregYear = year + 7;
-    int gregMonth = month;
-    int gregDay = day;
+    // Convert Ethiopian date to Julian Day Number first
+    int jd = _ethiopianToJulianDay();
+    return _julianDayToGregorian(jd);
+  }
 
-    if (month <= 4) {
-      gregMonth = month + 8;
-      gregYear -= 1;
-    } else {
-      gregMonth = month - 4;
-    }
+  // Helper method to convert Ethiopian to Julian Day Number
+  int _ethiopianToJulianDay() {
+    // Ethiopian calendar epoch
+    const int ethiopianEpoch = 1724221; // Corrected epoch
+    
+    // Calculate days since Ethiopian epoch
+    int daysSinceEpoch = 0;
+    
+    // Add days for complete years
+    int completeYears = year - 1;
+    daysSinceEpoch += completeYears * 365;
+    daysSinceEpoch += (completeYears / 4).floor(); // Add leap days
+    
+    // Add days for complete months in current year
+    daysSinceEpoch += (month - 1) * 30;
+    
+    // Add days in current month
+    daysSinceEpoch += day - 1;
+    
+    return ethiopianEpoch + daysSinceEpoch;
+  }
 
-    return DateTime(gregYear, gregMonth, gregDay);
+  // Helper method to convert Julian Day Number to Gregorian
+  static DateTime _julianDayToGregorian(int jd) {
+    int a = jd + 32044;
+    int b = (4 * a + 3) ~/ 146097;
+    int c = a - (146097 * b) ~/ 4;
+    int d = (4 * c + 3) ~/ 1461;
+    int e = c - (1461 * d) ~/ 4;
+    int m = (5 * e + 2) ~/ 153;
+    
+    int day = e - (153 * m + 2) ~/ 5 + 1;
+    int month = m + 3 - 12 * (m ~/ 10);
+    int year = 100 * b + d - 4800 + m ~/ 10;
+    
+    return DateTime(year, month, day);
   }
 
   // Get month name in Amharic
@@ -93,27 +179,13 @@ class EthiopianDate {
 
   // Calculate fixed day number (for calculations)
   int get fixed {
-    // Simplified fixed day calculation
-    return year * 365 + month * 30 + day;
+    // More accurate fixed day calculation using Julian Day Number
+    return _ethiopianToJulianDay();
   }
 
-  // Create from fixed day
-  factory EthiopianDate.fromFixed(int fixed) {
-    int year = (fixed / 365).floor();
-    int remaining = fixed % 365;
-    int month = (remaining / 30).floor() + 1;
-    int day = (remaining % 30) + 1;
-
-    if (month > 13) {
-      year += 1;
-      month = 1;
-    }
-
-    if (month == 13 && day > 5) {
-      day = 5;
-    }
-
-    return EthiopianDate(year: year, month: month, day: day);
+  // Create from fixed day (Julian Day Number)
+  factory EthiopianDate.fromFixed(int jd) {
+    return _julianDayToEthiopian(jd);
   }
 
   // Add days
