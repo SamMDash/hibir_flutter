@@ -3,6 +3,7 @@ import 'calculators/pediatrics/hcfa_calculator.dart';
 import 'calculators/pediatrics/lhfa_calculator.dart';
 import 'calculators/pediatrics/wfa_calculator.dart';
 import 'calculators/pediatrics/wfh_calculator.dart';
+import 'calculators/pediatrics/comprehensive_growth_calculator.dart';
 
 class GrowthAssessmentScreen extends StatefulWidget {
   const GrowthAssessmentScreen({super.key});
@@ -18,6 +19,15 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
   bool _isLoading = true;
 
   final List<Map<String, dynamic>> calculators = [
+    {
+      'name': 'Complete Growth Assessment',
+      'description': 'Calculate all WHO growth parameters at once',
+      'route': 'comprehensive',
+      'widget': const ComprehensiveGrowthCalculator(),
+      'icon': Icons.assessment,
+      'color': Colors.teal,
+      'featured': true,
+    },
     {
       'name': 'Head Circumference for Age (HCFA)',
       'description': 'WHO standards for brain growth assessment',
@@ -172,7 +182,9 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
                   final calc = entry.value;
                   return AnimatedContainer(
                     duration: Duration(milliseconds: 200 + (index * 100)),
-                    child: _buildCalculatorCard(context, calc, index),
+                    child: calc['featured'] == true 
+                        ? _buildFeaturedCard(context, calc)
+                        : _buildCalculatorCard(context, calc, index),
                   );
                 }),
               ],
@@ -252,6 +264,148 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
     );
   }
 
+  Widget _buildFeaturedCard(BuildContext context, Map<String, dynamic> calculator) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      child: Card(
+        elevation: 12,
+        shadowColor: Colors.teal.withOpacity(0.4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            Navigator.push(
+              context,
+              PageRouteBuilder(
+                pageBuilder: (context, animation, secondaryAnimation) =>
+                    calculator['widget'],
+                transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                  return SlideTransition(
+                    position: animation.drive(
+                      Tween(begin: const Offset(1.0, 0.0), end: Offset.zero).chain(
+                        CurveTween(curve: Curves.easeOutCubic),
+                      ),
+                    ),
+                    child: child,
+                  );
+                },
+                transitionDuration: const Duration(milliseconds: 300),
+              ),
+            );
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: LinearGradient(
+                colors: [
+                  Colors.teal.shade600,
+                  Colors.teal.shade400,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Icon(
+                          calculator['icon'],
+                          color: Colors.white,
+                          size: 32,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                'FEATURED',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                  letterSpacing: 1,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              calculator['name']!,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              calculator['description']!,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.white.withOpacity(0.9),
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.flash_on,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Calculate All Parameters at Once',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCalculatorCard(BuildContext context, Map<String, dynamic> calculator, int index) {
     final theme = Theme.of(context);
     final colors = [
@@ -261,7 +415,9 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       [Colors.orange.shade400, Colors.orange.shade600],
     ];
     
-    final colorPair = colors[index % colors.length];
+    // Adjust index for color mapping since comprehensive calculator is at index 0
+    final colorIndex = calculator['featured'] == true ? 0 : (index - 1) % colors.length;
+    final colorPair = colors[colorIndex];
     
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
