@@ -4,6 +4,7 @@ import 'calculators/medicine/cha2ds2_vasc_calculator.dart';
 import 'calculators/medicine/curb65_calculator.dart';
 import 'calculators/medicine/wells_score_calculator.dart';
 import 'calculators/medicine/sofa_calculator.dart';
+import 'calculators/medicine/vasopressor_calculator.dart';
 
 class MedicineScreen extends StatefulWidget {
   const MedicineScreen({super.key});
@@ -38,6 +39,11 @@ class _MedicineScreenState extends State<MedicineScreen>
       'name': 'SOFA Score Calculator',
       'route': 'Sofa',
       'widget': const SofaScoreCalculator(),
+    },
+    {
+      'name': 'Vasopressor Calculator',
+      'route': 'Vasopressor',
+      'widget': const VasopressorCalculator(),
     },
   ];
 
@@ -75,7 +81,7 @@ class _MedicineScreenState extends State<MedicineScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    Theme.of(context);
     
     if (_isLoading) {
       return Scaffold(
