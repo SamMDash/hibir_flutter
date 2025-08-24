@@ -109,41 +109,72 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
     final fluidVolume = double.tryParse(_fluidVolumeController.text);
     final dose = double.tryParse(_doseController.text);
 
-    if (weight == null || drugAmount == null || fluidVolume == null || dose == null ||
-        weight <= 0 || drugAmount <= 0 || fluidVolume <= 0 || dose < 0) {
+    // Validate inputs - weight not required for vasopressin
+    bool isValidWeight = _selectedDrug == 'vasopressin' || (weight != null && weight > 0);
+    
+    if (!isValidWeight || drugAmount == null || fluidVolume == null || dose == null ||
+        drugAmount <= 0 || fluidVolume <= 0 || dose < 0) {
       setState(() {
-        _results = null;
+        _results = {
+          'error': true,
+          'message': _getValidationErrorMessage(weight, drugAmount, fluidVolume, dose),
+        };
       });
       return;
     }
 
-    // Calculate concentration in mcg/ml (or units/ml for vasopressin)
-    double concentration;
-    if (_selectedDrug == 'vasopressin') {
-      concentration = (drugAmount * 1000) / fluidVolume; // units to milliunits/ml
-    } else {
-      concentration = (drugAmount * 1000) / fluidVolume; // mg to mcg/ml
+    try {
+      // Calculate concentration in mcg/ml (or units/ml for vasopressin)
+      double concentration;
+      if (_selectedDrug == 'vasopressin') {
+        concentration = (drugAmount * 1000) / fluidVolume; // units to milliunits/ml
+      } else {
+        concentration = (drugAmount * 1000) / fluidVolume; // mg to mcg/ml
+      }
+
+      // Calculate infusion rate in ml/hr
+      double infusionRate;
+      if (_selectedDrug == 'vasopressin') {
+        infusionRate = (dose * 60 * 1000) / concentration; // units/min to ml/hr
+      } else {
+        infusionRate = (dose * weight! * 60) / concentration; // mcg/kg/min to ml/hr
+      }
+
+      // Calculate daily drug consumption
+      double dailyConsumption = (infusionRate * 24 * concentration) / 1000; // mg per day
+
+      setState(() {
+        _results = {
+          'concentration': concentration,
+          'infusion_rate': infusionRate,
+          'daily_consumption': dailyConsumption,
+          'calculation_type': 'dose_to_rate',
+        };
+      });
+    } catch (e) {
+      setState(() {
+        _results = {
+          'error': true,
+          'message': 'Calculation error. Please check your inputs and try again.',
+        };
+      });
     }
+  }
 
-    // Calculate infusion rate in ml/hr
-    double infusionRate;
-    if (_selectedDrug == 'vasopressin') {
-      infusionRate = (dose * 60 * 1000) / concentration; // units/min to ml/hr
-    } else {
-      infusionRate = (dose * weight * 60) / concentration; // mcg/kg/min to ml/hr
+  String _getValidationErrorMessage(double? weight, double? drugAmount, double? fluidVolume, double? dose) {
+    if (_selectedDrug != 'vasopressin' && (weight == null || weight <= 0)) {
+      return 'Please enter a valid patient weight (greater than 0).';
     }
-
-    // Calculate daily drug consumption
-    double dailyConsumption = (infusionRate * 24 * concentration) / 1000; // mg per day
-
-    setState(() {
-      _results = {
-        'concentration': concentration,
-        'infusion_rate': infusionRate,
-        'daily_consumption': dailyConsumption,
-        'calculation_type': 'dose_to_rate',
-      };
-    });
+    if (drugAmount == null || drugAmount <= 0) {
+      return 'Please enter a valid drug amount (greater than 0).';
+    }
+    if (fluidVolume == null || fluidVolume <= 0) {
+      return 'Please enter a valid fluid volume (greater than 0).';
+    }
+    if (dose == null || dose < 0) {
+      return 'Please enter a valid dose (0 or greater).';
+    }
+    return 'Please check all input values and try again.';
   }
 
   void _calculateRateToDose() {
@@ -152,49 +183,77 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
     final fluidVolume = double.tryParse(_fluidVolumeController.text);
     final rate = double.tryParse(_doseController.text);
 
-    if (weight == null || drugAmount == null || fluidVolume == null || rate == null ||
-        weight <= 0 || drugAmount <= 0 || fluidVolume <= 0 || rate < 0) {
+    // Validate inputs - weight not required for vasopressin
+    bool isValidWeight = _selectedDrug == 'vasopressin' || (weight != null && weight > 0);
+
+    if (!isValidWeight || drugAmount == null || fluidVolume == null || rate == null ||
+        drugAmount <= 0 || fluidVolume <= 0 || rate < 0) {
       setState(() {
-        _results = null;
+        _results = {
+          'error': true,
+          'message': _getValidationErrorMessage(weight, drugAmount, fluidVolume, rate),
+        };
       });
       return;
     }
 
-    // Calculate concentration in mcg/ml (or units/ml for vasopressin)
-    double concentration;
-    if (_selectedDrug == 'vasopressin') {
-      concentration = (drugAmount * 1000) / fluidVolume; // units to milliunits/ml
-    } else {
-      concentration = (drugAmount * 1000) / fluidVolume; // mg to mcg/ml
+    try {
+      // Calculate concentration in mcg/ml (or units/ml for vasopressin)
+      double concentration;
+      if (_selectedDrug == 'vasopressin') {
+        concentration = (drugAmount * 1000) / fluidVolume; // units to milliunits/ml
+      } else {
+        concentration = (drugAmount * 1000) / fluidVolume; // mg to mcg/ml
+      }
+
+      // Calculate dose from infusion rate
+      double dose;
+      if (_selectedDrug == 'vasopressin') {
+        dose = (rate * concentration) / (60 * 1000); // ml/hr to units/min
+      } else {
+        dose = (rate * concentration) / (weight! * 60); // ml/hr to mcg/kg/min
+      }
+
+      // Calculate daily drug consumption
+      double dailyConsumption = (rate * 24 * concentration) / 1000; // mg per day
+
+      setState(() {
+        _results = {
+          'concentration': concentration,
+          'dose': dose,
+          'daily_consumption': dailyConsumption,
+          'calculation_type': 'rate_to_dose',
+        };
+      });
+    } catch (e) {
+      setState(() {
+        _results = {
+          'error': true,
+          'message': 'Calculation error. Please check your inputs and try again.',
+        };
+      });
     }
-
-    // Calculate dose from infusion rate
-    double dose;
-    if (_selectedDrug == 'vasopressin') {
-      dose = (rate * concentration) / (60 * 1000); // ml/hr to units/min
-    } else {
-      dose = (rate * concentration) / (weight * 60); // ml/hr to mcg/kg/min
-    }
-
-    // Calculate daily drug consumption
-    double dailyConsumption = (rate * 24 * concentration) / 1000; // mg per day
-
-    setState(() {
-      _results = {
-        'concentration': concentration,
-        'dose': dose,
-        'daily_consumption': dailyConsumption,
-        'calculation_type': 'rate_to_dose',
-      };
-    });
   }
 
   void _calculate() {
-    if (_calculationType == 'dose_to_rate') {
-      _calculateDoseToRate();
-    } else {
-      _calculateRateToDose();
-    }
+    // Clear any previous results
+    setState(() {
+      _results = null;
+    });
+
+    // Show loading state briefly
+    setState(() {
+      _results = {'loading': true};
+    });
+
+    // Perform calculation after a brief delay to show loading state
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (_calculationType == 'dose_to_rate') {
+        _calculateDoseToRate();
+      } else {
+        _calculateRateToDose();
+      }
+    });
   }
 
   void _onDrugChanged(String? newDrug) {
@@ -232,16 +291,16 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(MediaQuery.of(context).size.width < 600 ? 16 : 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildHeaderCard(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               _buildCalculationTypeCard(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               _buildDrugSelectionCard(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               _buildInputCard(),
               const SizedBox(height: 20),
               _buildCalculateButton(),
@@ -251,6 +310,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               ],
               const SizedBox(height: 20),
               _buildNotesCard(),
+              // Add extra padding at bottom for mobile keyboards
+              SizedBox(height: MediaQuery.of(context).size.width < 600 ? 100 : 20),
             ],
           ),
         ),
@@ -406,38 +467,25 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 ),
               ),
               isExpanded: true,
+              menuMaxHeight: 200,
               items: _drugInfo.keys.map((drug) {
                 final info = _drugInfo[drug]!;
                 return DropdownMenuItem<String>(
                   value: drug,
-                  child: Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          info['name'],
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        ),
-                        Text(
-                          'Range: ${info['typical_dose_range']} ${info['unit']}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade600,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        ),
-                      ],
+                  child: Text(
+                    info['name'],
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 );
               }).toList(),
               onChanged: _onDrugChanged,
             ),
             const SizedBox(height: 12),
+            // Show selected drug details below dropdown
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
@@ -448,15 +496,29 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                   color: _drugInfo[_selectedDrug]!['color'].withValues(alpha: 0.3),
                 ),
               ),
-              child: Text(
-                _drugInfo[_selectedDrug]!['description'],
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textSecondary,
-                  height: 1.4,
-                ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Range: ${_drugInfo[_selectedDrug]!['typical_dose_range']} ${_drugInfo[_selectedDrug]!['unit']}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _drugInfo[_selectedDrug]!['color'],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _drugInfo[_selectedDrug]!['description'],
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.textSecondary,
+                      height: 1.3,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
             ),
           ],
@@ -484,14 +546,18 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               ),
             ),
             const SizedBox(height: 16),
-            if (_selectedDrug != 'vasopressin')
+            // Only show weight input for non-vasopressin drugs
+            if (_selectedDrug != 'vasopressin') ...[
               _buildTextField(
                 controller: _weightController,
                 label: 'Patient Weight (kg)',
                 icon: Icons.scale,
                 keyboardType: TextInputType.number,
+                hintText: 'Enter patient weight',
+                helperText: 'Weight is required for dose calculations',
               ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
             _buildTextField(
               controller: _drugAmountController,
               label: _selectedDrug == 'vasopressin' 
@@ -499,6 +565,10 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                   : 'Drug Amount (mg)',
               icon: Icons.medical_services,
               keyboardType: TextInputType.number,
+              hintText: _selectedDrug == 'vasopressin' 
+                  ? 'e.g., 20 units'
+                  : 'e.g., ${_drugInfo[_selectedDrug]!['concentration_mg']} mg',
+              helperText: 'Total amount of drug in the solution',
             ),
             const SizedBox(height: 16),
             _buildTextField(
@@ -506,6 +576,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               label: 'Total Fluid Volume (ml)',
               icon: Icons.local_drink,
               keyboardType: TextInputType.number,
+              hintText: 'e.g., 250 ml',
+              helperText: 'Total volume of the diluted solution',
             ),
             const SizedBox(height: 16),
             _buildTextField(
@@ -517,6 +589,12 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                   ? Icons.speed 
                   : Icons.av_timer,
               keyboardType: TextInputType.number,
+              hintText: _calculationType == 'dose_to_rate'
+                  ? 'Enter desired dose'
+                  : 'Enter infusion rate',
+              helperText: _calculationType == 'dose_to_rate'
+                  ? 'Target dose to achieve'
+                  : 'Current pump rate in ml/hr',
             ),
           ],
         ),
@@ -529,11 +607,16 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
     required String label,
     required IconData icon,
     required TextInputType keyboardType,
+    String? hintText,
+    String? helperText,
   }) {
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(
         labelText: label,
+        hintText: hintText,
+        helperText: helperText,
+        helperMaxLines: 2,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
         ),
@@ -577,6 +660,106 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
   Widget _buildResultsCard() {
     if (_results == null) return const SizedBox.shrink();
 
+    // Show loading state
+    if (_results!.containsKey('loading')) {
+      return Card(
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            gradient: LinearGradient(
+              colors: [
+                Colors.blue.shade50,
+                Colors.blue.shade100,
+              ],
+            ),
+          ),
+          child: const Padding(
+            padding: EdgeInsets.all(40),
+            child: Center(
+              child: Column(
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text(
+                    'Calculating...',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Show error state
+    if (_results!.containsKey('error') && _results!['error'] == true) {
+      return Card(
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            gradient: LinearGradient(
+              colors: [
+                Colors.red.shade50,
+                Colors.red.shade100,
+              ],
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade200,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.error_outline,
+                        color: Colors.red.shade700,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Input Error',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red.shade700,
+                          fontFamily: 'Nyala',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  _results!['message'] ?? 'Please check your inputs and try again.',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.red.shade600,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -610,13 +793,15 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    'Calculation Results',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.green.shade700,
-                      fontFamily: 'Nyala',
+                  Expanded(
+                    child: Text(
+                      'Calculation Results',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green.shade700,
+                        fontFamily: 'Nyala',
+                      ),
                     ),
                   ),
                 ],
@@ -653,13 +838,25 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: Colors.orange.shade200),
                 ),
-                child: Text(
-                  'Normal range: ${_drugInfo[_selectedDrug]!['typical_dose_range']} ${_getDoseUnit()}',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.orange.shade700,
-                  ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      color: Colors.orange.shade700,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Normal range: ${_drugInfo[_selectedDrug]!['typical_dose_range']} ${_getDoseUnit()}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.orange.shade700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

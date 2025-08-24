@@ -172,8 +172,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
         
         // Ensure volumes are positive
         if (highConcVolume >= 0 && lowConcVolume >= 0) {
-          mixingInstructions = "Mix ${highConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(highConc)} " +
-                             "with ${lowConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(lowConc)} " +
+          mixingInstructions = "Mix ${highConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(highConc)} " "with ${lowConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(lowConc)} " +
                              "to make ${totalVolume.toStringAsFixed(0)} ml of ${_formatConcentration(desiredConc)}.";
         } else {
           isPossible = false;
@@ -181,7 +180,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
         }
       } else {
         isPossible = false;
-        mixingInstructions = "Desired concentration (${desiredConc}%) is outside the range of available concentrations (${lowConc}% - ${highConc}%).";
+        mixingInstructions = "Desired concentration ($desiredConc%) is outside the range of available concentrations ($lowConc% - $highConc%).";
       }
     }
     
@@ -446,387 +445,510 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pediatric Maintenance Fluid Calculator'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildInputCard(),
-            if (_results != null) ...[
-              const SizedBox(height: 20),
-              _buildDetailedResultsCard(),
+      backgroundColor: const Color(0xFFF8FAFC), // Light surface color like ObGyn
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFF6366F1).withValues(alpha: 0.03), // Very light purple tint
+              const Color(0xFFF8FAFC), // Light surface
             ],
-            const SizedBox(height: 16),
-            _buildDisclaimerCard(),
-          ],
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                // Header section
+                Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 20),
+                      // Icon and title
+                      Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Icon(
+                              Icons.local_hospital,
+                              size: 48,
+                              color: Color(0xFF6366F1),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Maintenance Fluid Calculator',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF6366F1),
+                              fontFamily: 'Nyala',
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 32),
+                      
+                      // Input section - transparent background like ObGyn
+                      Container(
+                        decoration: const BoxDecoration(
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                          color: Colors.transparent,
+                        ),
+                        child: _buildInputCard(),
+                      ),
+                    ],
+                  ),
+                ),
+                
+                // Results Section - full width with rounded top corners
+                if (_results != null)
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(24),
+                        topRight: Radius.circular(24),
+                      ),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white,
+                          Color(0xFFF0F9FF),
+                          Color(0xFFE0F2FE),
+                        ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, -2),
+                        ),
+                      ],
+                    ),
+                    child: _buildDetailedResultsCard(),
+                  ),
+                
+                // Disclaimer
+                if (_results != null)
+                  Container(
+                    width: double.infinity,
+                    color: Colors.white, // Continue white background
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: _buildDisclaimerCard(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildInputCard() {
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'Patient Information & Fluid Parameters',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Title section
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.monitor_weight,
+                  color: Color(0xFF1E40AF),
+                  size: 20,
+                ),
               ),
-              textAlign: TextAlign.center,
+              const SizedBox(width: 12),
+              Text(
+                'Patient Information & Fluid Parameters',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1F2937),
+                  fontSize: 18,
+                  fontFamily: 'Nyala',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Enter patient details to calculate maintenance fluid requirements',
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              fontFamily: 'Nyala',
             ),
-            const SizedBox(height: 20),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          
+          // Weight input with unit selection
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: TextFormField(
+                  controller: _weightController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Patient Weight',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    prefixIcon: const Icon(Icons.monitor_weight),
+                    filled: true,
+                    fillColor: Colors.white.withValues(alpha: 0.8),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  value: _selectedWeightUnit,
+                  decoration: InputDecoration(
+                    labelText: 'Unit',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white.withValues(alpha: 0.8),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'kg', child: Text('kg')),
+                    DropdownMenuItem(value: 'lbs', child: Text('lbs')),
+                  ],
+                  onChanged: (value) => setState(() => _selectedWeightUnit = value!),
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 16),
+          
+          // Calculation method selection
+          DropdownButtonFormField<String>(
+            value: _selectedMethod,
+            decoration: InputDecoration(
+              labelText: 'Calculation Method',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              prefixIcon: const Icon(Icons.calculate),
+              filled: true,
+              fillColor: Colors.white.withValues(alpha: 0.8),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'holliday-segar',
+                child: Text('Holliday-Segar Method (Standard)'),
+              ),
+              DropdownMenuItem(
+                value: 'surface-area',
+                child: Text('Body Surface Area Method'),
+              ),
+            ],
+            onChanged: (value) => setState(() => _selectedMethod = value!),
+          ),
+
+          const SizedBox(height: 16),
+          const Divider(),
+          
+          // Dextrose preparation section
+          Row(
+            children: [
+              Icon(Icons.science, color: Colors.orange.shade700, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Dextrose Preparation Options',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.orange.shade700,
+                  ),
+                ),
+              ),
+              ElevatedButton.icon(
+                onPressed: _toggleAdvancedOptions,
+                icon: Icon(
+                  _showAdvancedOptions ? Icons.expand_less : Icons.expand_more,
+                  size: 20,
+                ),
+                label: Text(
+                  _showAdvancedOptions ? 'Hide' : 'Custom',
+                  style: const TextStyle(fontSize: 12),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange.shade50,
+                  foregroundColor: Colors.orange.shade700,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
+          ),
+
+          if (_showAdvancedOptions) ...[
+            const SizedBox(height: 12),
             
-            // Weight input with unit selection
+            // Quick preparation presets
+            Text(
+              'Common Preparations:',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey.shade700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: getCommonPreparations().map((prep) {
+                final bool isSelected = _selectedPreparation == prep['name'];
+                
+                return ActionChip(
+                  label: Text(
+                    prep['name'], 
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isSelected ? Colors.white : (prep['name'] == 'Custom' ? Colors.grey.shade700 : Colors.blue.shade700),
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _selectedPreparation = prep['name'];
+                      if (prep['name'] == 'Custom') {
+                        // Clear all fields for custom entry
+                        _highConcController.clear();
+                        _lowConcController.clear();
+                        _desiredConcController.clear();
+                      } else {
+                        _highConcController.text = prep['high'].toString();
+                        _lowConcController.text = prep['low'].toString();
+                        _desiredConcController.text = prep['desired'].toString();
+                      }
+                    });
+                  },
+                  backgroundColor: isSelected 
+                      ? (prep['name'] == 'Custom' ? Colors.orange.shade600 : Colors.blue.shade600)
+                      : (prep['name'] == 'Custom' ? Colors.grey.shade200 : Colors.blue.shade50),
+                  side: isSelected ? BorderSide(
+                    color: prep['name'] == 'Custom' ? Colors.orange.shade800 : Colors.blue.shade800, 
+                    width: 2
+                  ) : null,
+                );
+              }).toList(),
+            ),
+            
+            const SizedBox(height: 16),
+            
+            // Custom concentration inputs
+            Text(
+              'Available Stock Solutions:',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Colors.indigo.shade600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            
             Row(
               children: [
                 Expanded(
-                  flex: 3,
                   child: TextFormField(
-                    controller: _weightController,
+                    controller: _highConcController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Patient Weight',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.monitor_weight),
+                    onChanged: (value) => _checkForCustomPreparation(),
+                    decoration: InputDecoration(
+                      labelText: 'Higher Concentration',
+                      hintText: 'e.g., 50 (for D50%)',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      suffixText: '%',
+                      isDense: true,
+                      filled: true,
+                      fillColor: Colors.white.withValues(alpha: 0.8),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: _selectedWeightUnit,
-                    decoration: const InputDecoration(
-                      labelText: 'Unit',
-                      border: OutlineInputBorder(),
+                  child: TextFormField(
+                    controller: _lowConcController,
+                    keyboardType: TextInputType.number,
+                    onChanged: (value) => _checkForCustomPreparation(),
+                    decoration: InputDecoration(
+                      labelText: 'Lower Concentration',
+                      hintText: 'e.g., 0 (for NS)',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      suffixText: '%',
+                      isDense: true,
+                      filled: true,
+                      fillColor: Colors.white.withValues(alpha: 0.8),
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 'kg', child: Text('kg')),
-                      DropdownMenuItem(value: 'lbs', child: Text('lbs')),
-                    ],
-                    onChanged: (value) => setState(() => _selectedWeightUnit = value!),
                   ),
                 ),
               ],
             ),
             
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             
-            // Calculation method selection
-            DropdownButtonFormField<String>(
-              value: _selectedMethod,
-              decoration: const InputDecoration(
-                labelText: 'Calculation Method',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.calculate),
+            Text(
+              'Desired Final Concentration:',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Colors.green.shade600,
               ),
-              items: const [
-                DropdownMenuItem(
-                  value: 'holliday-segar',
-                  child: Text('Holliday-Segar Method (Standard)'),
-                ),
-                DropdownMenuItem(
-                  value: 'surface-area',
-                  child: Text('Body Surface Area Method'),
-                ),
-              ],
-              onChanged: (value) => setState(() => _selectedMethod = value!),
             ),
-
-            const SizedBox(height: 16),
-            const Divider(),
-            Row(
-              children: [
-                Icon(Icons.science, color: Colors.orange.shade700, size: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Dextrose Preparation Options',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.orange.shade700,
-                    ),
-                  ),
+            const SizedBox(height: 8),
+            
+            TextFormField(
+              controller: _desiredConcController,
+              keyboardType: TextInputType.number,
+              onChanged: (value) => _checkForCustomPreparation(),
+              decoration: InputDecoration(
+                labelText: 'Target Concentration',
+                hintText: 'e.g., 10 (for D10%)',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                ElevatedButton.icon(
-                  onPressed: _toggleAdvancedOptions,
-                  icon: Icon(
-                    _showAdvancedOptions ? Icons.expand_less : Icons.expand_more,
-                    size: 25,
-                    color: Colors.orange.shade700,
-                  ),
-                  label: Text(
-                    _showAdvancedOptions ? 'Hide' : 'Custom',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.orange.shade700,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange.shade50,
-                    foregroundColor: Colors.orange.shade700,
-                    elevation: 1,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-              ],
-            ),
-
-            if (_showAdvancedOptions) ...[
-              const SizedBox(height: 12),
-              
-              // Quick preparation presets
-              Text(
-                'Common Preparations:',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey.shade700,
-                ),
+                suffixText: '%',
+                prefixIcon: const Icon(Icons.my_location),
+                isDense: true,
+                filled: true,
+                fillColor: Colors.white.withValues(alpha: 0.8),
               ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: getCommonPreparations().map((prep) {
-                  final bool isSelected = _selectedPreparation == prep['name'];
-                  
-                  if (prep['name'] == 'Custom') {
-                    return ActionChip(
-                      label: Text(
-                        prep['name'], 
+            ),
+            
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.amber.shade50,
+                border: Border.all(color: Colors.amber.shade300),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.lightbulb_outline, color: Colors.amber.shade700, size: 16),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Clinical Tips:',
                         style: TextStyle(
                           fontSize: 12,
-                          color: isSelected ? Colors.white : Colors.grey.shade700,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.amber.shade700,
                         ),
                       ),
-                      onPressed: () {
-                        setState(() {
-                          _selectedPreparation = prep['name'];
-                          // Clear all fields for custom entry
-                          _highConcController.clear();
-                          _lowConcController.clear();
-                          _desiredConcController.clear();
-                        });
-                      },
-                      backgroundColor: isSelected ? Colors.orange.shade600 : Colors.grey.shade200,
-                      side: isSelected ? BorderSide(color: Colors.orange.shade800, width: 2) : null,
-                    );
-                  }
-                  return ActionChip(
-                    label: Text(
-                      prep['name'], 
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    '• D5% is commonly used for maintenance in adults\n'
+                    '• D10% is preferred for pediatric patients\n'
+                    '• D40% is widely available in hospitals as stock solution\n'
+                    '• D50% and D25% are also common stock solutions\n'
+                    '• Always verify calculations before administration',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.blue.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, color: Colors.blue.shade600, size: 16),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Using default D10% preparation from D40% and NS.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: isSelected ? Colors.white : Colors.blue.shade700,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _selectedPreparation = prep['name'];
-                        _highConcController.text = prep['high'].toString();
-                        _lowConcController.text = prep['low'].toString();
-                        _desiredConcController.text = prep['desired'].toString();
-                      });
-                    },
-                    backgroundColor: isSelected ? Colors.blue.shade600 : Colors.blue.shade50,
-                    side: isSelected ? BorderSide(color: Colors.blue.shade800, width: 2) : null,
-                  );
-                }).toList(),
-              ),
-              
-              const SizedBox(height: 16),
-              
-              // Custom concentration inputs
-              Text(
-                'Available Stock Solutions:',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.indigo.shade600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _highConcController,
-                      keyboardType: TextInputType.number,
-                      onChanged: (value) {
-                        // Check if this matches any preset, otherwise set to Custom
-                        _checkForCustomPreparation();
-                      },
-                      decoration: const InputDecoration(
-                        labelText: 'Higher Concentration',
-                        hintText: 'e.g., 50 (for D50%)',
-                        border: OutlineInputBorder(),
-                        suffixText: '%',
-                        isDense: true,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _lowConcController,
-                      keyboardType: TextInputType.number,
-                      onChanged: (value) {
-                        // Check if this matches any preset, otherwise set to Custom
-                        _checkForCustomPreparation();
-                      },
-                      decoration: const InputDecoration(
-                        labelText: 'Lower Concentration',
-                        hintText: 'e.g., 0 (for NS)',
-                        border: OutlineInputBorder(),
-                        suffixText: '%',
-                        isDense: true,
+                        color: Colors.blue.shade700,
                       ),
                     ),
                   ),
                 ],
               ),
-              
-              const SizedBox(height: 12),
-              
-              Text(
-                'Desired Final Concentration:',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.green.shade600,
+            ),
+          ],
+          
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: ElevatedButton.icon(
+                  onPressed: _calculate,
+                  icon: const Icon(Icons.calculate),
+                  label: const Text('Calculate Fluids'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green.shade600,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              
-              TextFormField(
-                controller: _desiredConcController,
-                keyboardType: TextInputType.number,
-                onChanged: (value) {
-                  // Check if this matches any preset, otherwise set to Custom
-                  _checkForCustomPreparation();
-                },
-                decoration: const InputDecoration(
-                  labelText: 'Target Concentration',
-                  hintText: 'e.g., 10 (for D10%)',
-                  border: OutlineInputBorder(),
-                  suffixText: '%',
-                  prefixIcon: Icon(Icons.my_location),
-                  isDense: true,
-                ),
-              ),
-              
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.amber.shade50,
-                  border: Border.all(color: Colors.amber.shade300),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.lightbulb_outline, color: Colors.amber.shade700, size: 16),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Clinical Tips:',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.amber.shade700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      '• D5% is commonly used for maintenance in adults\n'
-                      '• D10% is preferred for pediatric patients\n'
-                      '• D40% is widely available in hospitals as stock solution\n'
-                      '• D50% and D25% are also common stock solutions\n'
-                      '• Always verify calculations before administration',
-                      style: TextStyle(fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-            ] else ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.blue.shade200),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.info_outline, color: Colors.blue.shade600, size: 16),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Using default D10% preparation from D40% and NS.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.blue.shade700,
-                        ),
-                      ),
-                    ),
-                  ],
+              const SizedBox(width: 12),
+              IconButton(
+                onPressed: _clearAll,
+                icon: const Icon(Icons.refresh),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.grey.shade200,
+                  foregroundColor: Colors.grey.shade700,
+                  padding: const EdgeInsets.all(16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ],
-            
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: _calculate,
-                    icon: const Icon(Icons.calculate),
-                    label: const Text('Calculate Fluids'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _clearAll,
-                    icon: const Icon(Icons.clear),
-                    label: const Text('Clear All'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -837,304 +959,405 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
     final recommendations = results['recommendations'] as List<String>;
     final warnings = results['warnings'] as List<String>;
     
-    return Card(
-      elevation: 3,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Main Results Header
-            Row(
-              children: [
-                Icon(Icons.check_circle, color: Colors.green.shade700),
-                const SizedBox(width: 8),
-                Text(
-                  'Maintenance Fluid Calculation Results',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green.shade700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Method: ${results['method'] == 'holliday-segar' ? 'Holliday-Segar' : 'Body Surface Area'} | Weight: ${results['weight'].toStringAsFixed(1)} kg',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            
-            // Clinical Alerts/Warnings
-            if (warnings.isNotEmpty) ...[
-              const SizedBox(height: 12),
+    return Padding(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with icon and title - matching ObGyn style
+          Row(
+            children: [
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
-                  border: Border.all(color: Colors.orange.shade300),
-                  borderRadius: BorderRadius.circular(8),
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFF3B82F6),
+                      Color(0xFF1D4ED8),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
+                child: const Icon(
+                  Icons.local_hospital,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Clinical Alerts:',
+                    const Text(
+                      'Fluid Calculation Results',
                       style: TextStyle(
+                        fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: Colors.orange.shade700,
+                        color: Color(0xFF1D4ED8),
+                        letterSpacing: -0.5,
+                        fontFamily: 'Nyala',
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    ...warnings.map((warning) => Text(
-                      warning,
+                    Text(
+                      'Method: ${results['method'] == 'holliday-segar' ? 'Holliday-Segar' : 'Body Surface Area'} | Weight: ${results['weight'].toStringAsFixed(1)} kg',
                       style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.orange.shade700,
+                        fontSize: 14,
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w500,
+                        fontFamily: 'Nyala',
                       ),
-                    )),
+                    ),
                   ],
                 ),
               ),
             ],
-            
-            const SizedBox(height: 16),
-            
-            // Primary Results
+          ),
+          
+          const SizedBox(height: 28),
+          
+          // Clinical Alerts/Warnings
+          if (warnings.isNotEmpty) ...[
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(8),
+                color: Colors.red.shade50,
+                border: Border.all(
+                  color: Colors.red.shade200,
+                  width: 1,
+                ),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.warning_amber, color: Colors.red.shade700),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Clinical Alerts:',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red.shade700,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ...warnings.map((warning) => Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      warning,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.red.shade700,
+                      ),
+                    ),
+                  )),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          
+          // Primary Results
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                _buildResultRow(
+                  'Total Daily Volume',
+                  '${results['totalMF'].toStringAsFixed(0)} ml/24hrs',
+                  isHighlight: true,
+                ),
+                _buildResultRow(
+                  'Hourly Rate',
+                  '${results['hourlyRate'].toStringAsFixed(1)} ml/hr',
+                  isHighlight: true,
+                ),
+                const Divider(),
+                _buildResultRow('4-Hour Volume', '${results['volume4hrs'].toStringAsFixed(1)} ml'),
+                _buildResultRow('8-Hour Volume', '${results['volume8hrs'].toStringAsFixed(1)} ml'),
+                _buildResultRow('12-Hour Volume', '${results['volume12hrs'].toStringAsFixed(1)} ml'),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 24),
+          
+          // IV Drip Rates
+          Text(
+            'IV Drip Rates:',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.blue.shade700,
+              fontFamily: 'Nyala',
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                _buildResultRow('Macro Drip (15 drops/ml)', '${results['dropsPerMinute15'].toStringAsFixed(1)} drops/min'),
+                _buildResultRow('Standard Drip (20 drops/ml)', '${results['dropsPerMinute20'].toStringAsFixed(1)} drops/min'),
+                _buildResultRow('Micro Drip (60 drops/ml)', '${results['dropsPerMinute60'].toStringAsFixed(1)} drops/min'),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 24),
+          
+          // Detailed Fluid Composition & Mixing Instructions
+          Text(
+            'Fluid Composition & Mixing Instructions',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.indigo.shade700,
+              fontFamily: 'Nyala',
+            ),
+          ),
+          const SizedBox(height: 16),
+          
+          // Fluid Composition
+          Text(
+            'Total Fluid Breakdown:',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.indigo.shade600,
+              fontFamily: 'Nyala',
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.indigo.shade50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                _buildResultRow('Maintenance Saline (0.45% NaCl)', '${results['maintenanceSaline'].toStringAsFixed(0)} ml'),
+                _buildResultRow('Dextrose Solution (${results['desiredConcLabel']})', '${results['dextroseVolume'].toStringAsFixed(0)} ml'),
+              ],
+            ),
+          ),
+          
+          if (results['mixingPossible'] == true && results['highConcVolume'] > 0) ...[
+            const SizedBox(height: 16),
+            Text(
+              'Dextrose Component Volumes:',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.green.shade600,
+                fontFamily: 'Nyala',
+              ),
+            ),
+            const SizedBox(height: 8),
+            
+            // Daily volumes
+            Container(
+              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: Colors.green.shade50,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 children: [
-                  _buildResultRow(
-                    'Total Daily Volume',
-                    '${results['totalMF'].toStringAsFixed(0)} ml/24hrs',
-                    isHighlight: true,
+                  Text(
+                    '24-Hour Volumes:',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.green.shade700,
+                    ),
                   ),
-                  _buildResultRow(
-                    'Hourly Rate',
-                    '${results['hourlyRate'].toStringAsFixed(1)} ml/hr',
-                    isHighlight: true,
-                  ),
-                  const Divider(),
-                  _buildResultRow('4-Hour Volume', '${results['volume4hrs'].toStringAsFixed(1)} ml'),
-                  _buildResultRow('8-Hour Volume', '${results['volume8hrs'].toStringAsFixed(1)} ml'),
-                  _buildResultRow('12-Hour Volume', '${results['volume12hrs'].toStringAsFixed(1)} ml'),
+                  const SizedBox(height: 8),
+                  _buildResultRow('${results['highConcLabel']}', '${results['highConcVolume'].toStringAsFixed(1)} ml'),
+                  _buildResultRow('Normal Saline Required', '${(results['lowConcVolume'] + results['maintenanceSaline']).toStringAsFixed(1)} ml'),
+                  _buildResultRow('Total Mixed Volume', '${(results['highConcVolume'] + results['lowConcVolume']).toStringAsFixed(1)} ml'),
                 ],
               ),
             ),
             
-            const SizedBox(height: 16),
-            
-            // IV Drip Rates
-            Text(
-              'IV Drip Rates:',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue.shade700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _buildResultRow('Macro Drip (15 drops/ml)', '${results['dropsPerMinute15'].toStringAsFixed(1)} drops/min'),
-            _buildResultRow('Standard Drip (20 drops/ml)', '${results['dropsPerMinute20'].toStringAsFixed(1)} drops/min'),
-            _buildResultRow('Micro Drip (60 drops/ml)', '${results['dropsPerMinute60'].toStringAsFixed(1)} drops/min'),
-            
-            const SizedBox(height: 16),
-            const Divider(),
-            
-            // Detailed Fluid Composition & Mixing Instructions
-            Text(
-              'Fluid Composition & Mixing Instructions',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.indigo.shade700,
-              ),
-            ),
-            const SizedBox(height: 16),
-            
-            // Fluid Composition
-            Text(
-              'Total Fluid Breakdown:',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.indigo.shade600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _buildResultRow('Maintenance Saline (0.45% NaCl)', '${results['maintenanceSaline'].toStringAsFixed(0)} ml'),
-            _buildResultRow('Dextrose Solution (${results['desiredConcLabel']})', '${results['dextroseVolume'].toStringAsFixed(0)} ml'),
-            
-            if (results['mixingPossible'] == true && results['highConcVolume'] > 0) ...[
-              const SizedBox(height: 8),
-              const Divider(),
-              Text(
-                'Dextrose Component Volumes:',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.green.shade600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              
-              // Daily volumes
-              Container(
-                padding: const EdgeInsets.all(8),
-                margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(
-                  color: Colors.green.shade50,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      '24-Hour Volumes:',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green.shade700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    _buildResultRow('${results['highConcLabel']}', '${results['highConcVolume'].toStringAsFixed(1)} ml'),
-                    _buildResultRow('Normal Saline Required', '${(results['lowConcVolume'] + results['maintenanceSaline']).toStringAsFixed(1)} ml (${results['lowConcVolume'].toStringAsFixed(1)} + ${results['maintenanceSaline'].toStringAsFixed(1)})'),
-                    _buildResultRow('Total Mixed Volume', '${(results['highConcVolume'] + results['lowConcVolume']).toStringAsFixed(1)} ml'),
-                  ],
-                ),
-              ),
-              
-              // 8-hour volumes
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      '8-Hour Shift Volumes:',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue.shade700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    _buildResultRow('${results['highConcLabel']}', '${(results['highConcVolume'] / 3).toStringAsFixed(1)} ml'),
-                    _buildResultRow('Normal Saline Required', '${((results['lowConcVolume'] + results['maintenanceSaline']) / 3).toStringAsFixed(1)} ml (${(results['lowConcVolume'] / 3).toStringAsFixed(1)} + ${(results['maintenanceSaline'] / 3).toStringAsFixed(1)})'),
-                    _buildResultRow('Total Mixed Volume', '${((results['highConcVolume'] + results['lowConcVolume']) / 3).toStringAsFixed(1)} ml'),
-                  ],
-                ),
-              ),
-            ],
-            
-            const Divider(),
-            
-            // Clinical Recommendations
-            if (recommendations.isNotEmpty) ...[
-              Text(
-                'Clinical Recommendations:',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.purple.shade700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...recommendations.map((rec) => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  rec,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.purple.shade600,
-                  ),
-                ),
-              )),
-              const Divider(),
-            ],
-            
-            // Electrolyte Requirements
-            Text(
-              'Daily Electrolyte Requirements:',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.green.shade700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _buildResultRow('Sodium (Na⁺)', '${electrolytes['sodium']!.toStringAsFixed(1)} mEq/day'),
-            _buildResultRow('Potassium (K⁺)', '${electrolytes['potassium']!.toStringAsFixed(1)} mEq/day'),
-            _buildResultRow('Chloride (Cl⁻)', '${electrolytes['chloride']!.toStringAsFixed(1)} mEq/day'),
-            
-            const SizedBox(height: 12),
+            // 8-hour volumes
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(6),
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                'Calculated at: ${DateTime.now().toString().substring(0, 19)}',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Colors.grey,
-                ),
+              child: Column(
+                children: [
+                  Text(
+                    '8-Hour Shift Volumes:',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue.shade700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _buildResultRow('${results['highConcLabel']}', '${(results['highConcVolume'] / 3).toStringAsFixed(1)} ml'),
+                  _buildResultRow('Normal Saline Required', '${((results['lowConcVolume'] + results['maintenanceSaline']) / 3).toStringAsFixed(1)} ml'),
+                  _buildResultRow('Total Mixed Volume', '${((results['highConcVolume'] + results['lowConcVolume']) / 3).toStringAsFixed(1)} ml'),
+                ],
               ),
             ),
           ],
-        ),
+          
+          const SizedBox(height: 24),
+          
+          // Clinical Recommendations
+          if (recommendations.isNotEmpty) ...[
+            Text(
+              'Clinical Recommendations:',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.purple.shade700,
+                fontFamily: 'Nyala',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.purple.shade50,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: recommendations.map((rec) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    rec,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.purple.shade600,
+                    ),
+                  ),
+                )).toList(),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          
+          // Electrolyte Requirements
+          Text(
+            'Daily Electrolyte Requirements:',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.green.shade700,
+              fontFamily: 'Nyala',
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.green.shade50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                _buildResultRow('Sodium (Na⁺)', '${electrolytes['sodium']!.toStringAsFixed(1)} mEq/day'),
+                _buildResultRow('Potassium (K⁺)', '${electrolytes['potassium']!.toStringAsFixed(1)} mEq/day'),
+                _buildResultRow('Chloride (Cl⁻)', '${electrolytes['chloride']!.toStringAsFixed(1)} mEq/day'),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              'Calculated at: ${DateTime.now().toString().substring(0, 19)}',
+              style: const TextStyle(
+                fontSize: 11,
+                color: Colors.grey,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildDisclaimerCard() {
-    return Card(
-      color: Colors.red.shade50,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.warning_amber, color: Colors.red.shade700),
-                const SizedBox(width: 8),
-                Text(
-                  'Important Medical Disclaimer',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.red.shade700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'This calculator is for educational and reference purposes only. Always consider:\n'
-              '• Patient\'s clinical condition and comorbidities\n'
-              '• Ongoing fluid losses and requirements\n'
-              '• Laboratory values and electrolyte status\n'
-              '• Institutional protocols and guidelines\n'
-              '• Individual patient factors and contraindications\n\n'
-              'Clinical judgment should always supersede calculator results. '
-              'Consult appropriate medical personnel for patient care decisions.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.red.shade700,
-              ),
-            ),
-          ],
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.red.shade50,
+        border: Border.all(
+          color: Colors.red.shade200,
+          width: 1,
         ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.warning_amber, color: Colors.red.shade700),
+              const SizedBox(width: 12),
+              Text(
+                'Important Medical Disclaimer',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.red.shade700,
+                  fontFamily: 'Nyala',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'This calculator is for educational and reference purposes only. Always consider:\n'
+            '• Patient\'s clinical condition and comorbidities\n'
+            '• Ongoing fluid losses and requirements\n'
+            '• Laboratory values and electrolyte status\n'
+            '• Institutional protocols and guidelines\n'
+            '• Individual patient factors and contraindications\n\n'
+            'Clinical judgment should always supersede calculator results. '
+            'Consult appropriate medical personnel for patient care decisions.',
+            style: TextStyle(
+              fontSize: 13,
+              color: Colors.red.shade700,
+              height: 1.4,
+            ),
+          ),
+        ],
       ),
     );
   }

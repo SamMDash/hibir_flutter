@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../widgets/calculator_widgets.dart';
+import '../../../services/growth_data_service.dart';
 
 class SofaScoreCalculator extends StatefulWidget {
   const SofaScoreCalculator({super.key});
@@ -9,227 +10,279 @@ class SofaScoreCalculator extends StatefulWidget {
 }
 
 class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
-  String? paO2FiO2;
-  String? platelets;
-  String? bilirubin;
-  String? bloodPressure;
-  String? gcs;
-  String? creatinine;
+  final TextEditingController _yearsController = TextEditingController();
+  final TextEditingController _monthsController = TextEditingController();
+  final TextEditingController _daysController = TextEditingController();
+  final TextEditingController _weightController = TextEditingController();
+  
+  String? _selectedSex;
+  Map<String, dynamic>? _results;
+  bool _isCalculating = false;
 
-  final List<CalculatorOption> paO2FiO2Options = [
-    CalculatorOption(label: ">400 mmHg (0 points)", value: "0"),
-    CalculatorOption(label: "301 to 400 mmHg (1 point)", value: "1"),
-    CalculatorOption(label: "≤300 mmHg (2 points)", value: "2"),
-    CalculatorOption(label: "101 to 200 mmHg with ventilatory support (3 points)", value: "3"),
-    CalculatorOption(label: "≤100 mmHg with ventilatory support (4 points)", value: "4"),
+  final List<CalculatorOption> sexOptions = [
+    CalculatorOption(label: "Male", value: "Male"),
+    CalculatorOption(label: "Female", value: "Female"),
   ];
 
-  final List<CalculatorOption> plateletsOptions = [
-    CalculatorOption(label: ">150 x10³/mm³ (0 points)", value: "0"),
-    CalculatorOption(label: "101 to 150 x10³/mm³ (1 point)", value: "1"),
-    CalculatorOption(label: "51 to 100 x10³/mm³ (2 points)", value: "2"),
-    CalculatorOption(label: "21 to 50 x10³/mm³ (3 points)", value: "3"),
-    CalculatorOption(label: "≤20 x10³/mm³ (4 points)", value: "4"),
-  ];
-
-  final List<CalculatorOption> bilirubinOptions = [
-    CalculatorOption(label: "<1.2 mg/dL (0 points)", value: "0"),
-    CalculatorOption(label: "1.2 to 1.9 mg/dL (1 point)", value: "1"),
-    CalculatorOption(label: "2 to 5.9 mg/dL (2 points)", value: "2"),
-    CalculatorOption(label: "6 to 11.9 mg/dL (3 points)", value: "3"),
-    CalculatorOption(label: ">12 mg/dL (4 points)", value: "4"),
-  ];
-
-  final List<CalculatorOption> bloodPressureOptions = [
-    CalculatorOption(label: "Hypotension absent (0 points)", value: "0"),
-    CalculatorOption(label: "Mean arterial pressure <70 mmHg (1 point)", value: "1"),
-    CalculatorOption(label: "On dopamine ≤5 mcg/kg/min or any dobutamine (2 points)", value: "2"),
-    CalculatorOption(label: "On dopamine >5 mcg/kg/min, epinephrine ≤0.1 mcg/kg/min, or norepinephrine ≤0.1 mcg/kg/min (3 points)", value: "3"),
-    CalculatorOption(label: "On dopamine >15 mcg/kg/min, epinephrine >0.1 mcg/kg/min, or norepinephrine >0.1 mcg/kg/min (4 points)", value: "4"),
-  ];
-
-  final List<CalculatorOption> gcsOptions = [
-    CalculatorOption(label: "15 (0 points)", value: "0"),
-    CalculatorOption(label: "13 to 14 (1 point)", value: "1"),
-    CalculatorOption(label: "10 to 12 (2 points)", value: "2"),
-    CalculatorOption(label: "6 to 9 (3 points)", value: "3"),
-    CalculatorOption(label: "<6 (4 points)", value: "4"),
-  ];
-
-  final List<CalculatorOption> creatinineOptions = [
-    CalculatorOption(label: "<1.2 mg/dL (0 points)", value: "0"),
-    CalculatorOption(label: "1.2 to 1.9 mg/dL (1 point)", value: "1"),
-    CalculatorOption(label: "2 to 3.4 mg/dL (2 points)", value: "2"),
-    CalculatorOption(label: "3.5 to 4.9 mg/dL (3 points)", value: "3"),
-    CalculatorOption(label: ">5 mg/dL (4 points)", value: "4"),
-  ];
-
-  int calculateScore() {
-    int score = 0;
-    
-    if (paO2FiO2 != null) score += int.parse(paO2FiO2!);
-    if (platelets != null) score += int.parse(platelets!);
-    if (bilirubin != null) score += int.parse(bilirubin!);
-    if (bloodPressure != null) score += int.parse(bloodPressure!);
-    if (gcs != null) score += int.parse(gcs!);
-    if (creatinine != null) score += int.parse(creatinine!);
-    
-    return score;
+  int calculateAgeInDays() {
+    final years = int.tryParse(_yearsController.text) ?? 0;
+    final months = int.tryParse(_monthsController.text) ?? 0;
+    final days = int.tryParse(_daysController.text) ?? 0;
+    return years * 365 + months * 30 + days; // Approximate month as 30 days
   }
 
-  String getInterpretation(int score) {
-    if (score <= 6) return "Low risk of mortality";
-    if (score <= 9) return "Intermediate risk of mortality";
-    if (score <= 12) return "High risk of mortality";
-    return "Very high risk of mortality";
+  String getInterpretation(double percentile) {
+    if (percentile < 2) return "Underweight";
+    if (percentile >= 2 && percentile < 85) return "Normal weight";
+    if (percentile >= 85 && percentile < 97) return "Risk of overweight";
+    if (percentile >= 97) return "Overweight";
+    return "";
   }
 
-  Color getScoreColor(int score) {
-    if (score <= 6) return Colors.green;
-    if (score <= 9) return Colors.orange;
-    if (score <= 12) return Colors.red.shade400;
-    return Colors.red.shade700;
+  Color getResultColor(double percentile) {
+    if (percentile < 2 || percentile >= 97) return Colors.red;
+    if (percentile >= 85) return Colors.orange;
+    return Colors.green;
   }
 
-  bool get allFieldsSelected => 
-      paO2FiO2 != null &&
-      platelets != null &&
-      bilirubin != null &&
-      bloodPressure != null &&
-      gcs != null &&
-      creatinine != null;
+  Future<void> _calculate() async {
+    if (_selectedSex == null) {
+      _showErrorDialog("Please select sex.");
+      return;
+    }
+
+    final weight = double.tryParse(_weightController.text);
+    if (weight == null || weight <= 0) {
+      _showErrorDialog("Please enter a valid weight.");
+      return;
+    }
+
+    final ageInDays = calculateAgeInDays();
+    if (ageInDays < 0) {
+      _showErrorDialog("Please enter a valid age.");
+      return;
+    }
+
+    setState(() {
+      _isCalculating = true;
+    });
+
+    try {
+      final lmsData = await GrowthDataService.getLMSValues(_selectedSex!, ageInDays, 'wfa');
+      
+      if (lmsData == null) {
+        _showErrorDialog("No growth standard data found for the given age.");
+        setState(() {
+          _isCalculating = false;
+        });
+        return;
+      }
+
+      final zScore = GrowthDataService.calculateZScore(
+        weight, 
+        lmsData.l, 
+        lmsData.m, 
+        lmsData.s
+      );
+      
+      final percentile = GrowthDataService.zToPercentile(zScore);
+      final interpretation = getInterpretation(percentile);
+
+      setState(() {
+        _results = {
+          'zScore': zScore,
+          'percentile': percentile,
+          'interpretation': interpretation,
+          'ageInDays': ageInDays,
+          'weight': weight,
+          'ageUsed': lmsData.day, // The actual age from the data
+        };
+        _isCalculating = false;
+      });
+    } catch (e) {
+      _showErrorDialog("Error calculating: $e");
+      setState(() {
+        _isCalculating = false;
+      });
+    }
+  }
+
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Error'),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _clearAll() {
+    setState(() {
+      _yearsController.clear();
+      _monthsController.clear();
+      _daysController.clear();
+      _weightController.clear();
+      _selectedSex = null;
+      _results = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final score = calculateScore();
-    final interpretation = getInterpretation(score);
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SOFA Score Calculator'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildNoteCard(),
-            const SizedBox(height: 20),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'SOFA Score Calculator',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
-                    CalculatorOptionButton(
-                      selectedValue: paO2FiO2,
-                      placeholder: "Select PaO2/FiO2",
-                      options: paO2FiO2Options,
-                      onSelected: (value) => setState(() => paO2FiO2 = value),
-                    ),
-                    CalculatorOptionButton(
-                      selectedValue: platelets,
-                      placeholder: "Select Platelets",
-                      options: plateletsOptions,
-                      onSelected: (value) => setState(() => platelets = value),
-                    ),
-                    CalculatorOptionButton(
-                      selectedValue: bilirubin,
-                      placeholder: "Select Bilirubin",
-                      options: bilirubinOptions,
-                      onSelected: (value) => setState(() => bilirubin = value),
-                    ),
-                    CalculatorOptionButton(
-                      selectedValue: bloodPressure,
-                      placeholder: "Select Blood Pressure",
-                      options: bloodPressureOptions,
-                      onSelected: (value) => setState(() => bloodPressure = value),
-                    ),
-                    CalculatorOptionButton(
-                      selectedValue: gcs,
-                      placeholder: "Select Glasgow Coma Scale",
-                      options: gcsOptions,
-                      onSelected: (value) => setState(() => gcs = value),
-                    ),
-                    CalculatorOptionButton(
-                      selectedValue: creatinine,
-                      placeholder: "Select Creatinine",
-                      options: creatinineOptions,
-                      onSelected: (value) => setState(() => creatinine = value),
-                    ),
-                    if (allFieldsSelected) ...[
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFF6366F1).withValues(alpha: 0.03),
+              const Color(0xFFF8FAFC),
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    children: [
                       const SizedBox(height: 20),
+                      Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Icon(
+                              Icons.monitor_weight,
+                              size: 48,
+                              color: Color(0xFF6366F1),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Weight for Age',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF6366F1),
+                              fontFamily: 'Nyala',
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 32),
                       Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: getScoreColor(score).withAlpha(26),
-                          borderRadius: BorderRadius.circular(8),
+                        decoration: const BoxDecoration(
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                          color: Colors.transparent,
                         ),
-                        child: Column(
-                          children: [
-                            Text(
-                              'SOFA Score: $score',
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: getScoreColor(score),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              interpretation,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
+                        child: _buildNoteCard(),
+                      ),
+                      const SizedBox(height: 16),
+                      Container(
+                        decoration: const BoxDecoration(
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                          color: Colors.transparent,
                         ),
+                        child: _buildInputCard(),
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
+                if (_results != null)
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(24),
+                        topRight: Radius.circular(24),
+                      ),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white,
+                          Color(0xFFF0F9FF),
+                          Color(0xFFE0F2FE),
+                        ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, -2),
+                        ),
+                      ],
+                    ),
+                    child: _buildResultsCard(),
+                  ),
+                if (_results != null)
+                  Container(
+                    width: double.infinity,
+                    color: Colors.white,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: _buildInfoCard(),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 16),
-            _buildInterpretationCard(),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildNoteCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade50,
+          border: Border.all(
+            color: Colors.orange.shade200,
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Note:',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.orange.shade700,
-              ),
+            Row(
+              children: [
+                Icon(Icons.info_outline, color: Colors.orange.shade700),
+                const SizedBox(width: 8),
+                Text(
+                  'Important Note',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.orange.shade700,
+                    fontFamily: 'Nyala',
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             const Text(
-              'The SOFA score is used to assess the severity of organ dysfunction. It evaluates respiratory, coagulation, liver, cardiovascular, neurological, and renal functions.',
-              style: TextStyle(fontSize: 14),
+              '*If the child\'s age is less than the respective value, please leave the field empty or set it to zero. Head circumference should be measured at the largest occipital-frontal circumference.',
+              style: TextStyle(fontSize: 14, height: 1.4),
             ),
           ],
         ),
@@ -237,47 +290,389 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
     );
   }
 
-  Widget _buildInterpretationCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Score Interpretation:',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue.shade700,
+  Widget _buildInputCard() {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Title section
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.child_care,
+                  color: Color(0xFF1E40AF),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Patient Information',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1F2937),
+                  fontSize: 18,
+                  fontFamily: 'Nyala',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Enter child details to calculate weight percentile',
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              fontFamily: 'Nyala',
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          
+          CalculatorInputField(
+            controller: _weightController,
+            label: 'Weight',
+            keyboardType: TextInputType.number,
+            suffixText: 'kg',
+          ),
+          const SizedBox(height: 16),
+          
+          // Age input row
+          Row(
+            children: [
+              Expanded(
+                child: CalculatorInputField(
+                  controller: _yearsController,
+                  label: 'Years',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: CalculatorInputField(
+                  controller: _monthsController,
+                  label: 'Months',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: CalculatorInputField(
+                  controller: _daysController,
+                  label: 'Days',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 16),
+          CalculatorOptionButton(
+            selectedValue: _selectedSex,
+            placeholder: "Select Sex",
+            options: sexOptions,
+            onSelected: (value) => setState(() => _selectedSex = value),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: ElevatedButton.icon(
+                  onPressed: _isCalculating ? null : _calculate,
+                  icon: _isCalculating 
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Icon(Icons.calculate),
+                  label: const Text('Calculate'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green.shade600,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              IconButton(
+                onPressed: _clearAll,
+                icon: const Icon(Icons.refresh),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.grey.shade200,
+                  foregroundColor: Colors.grey.shade700,
+                  padding: const EdgeInsets.all(16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultsCard() {
+    final results = _results!;
+    final percentile = results['percentile'] as double;
+    
+    return Padding(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with icon and title - matching ObGyn style
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      getResultColor(percentile),
+                      getResultColor(percentile).withValues(alpha: 0.8),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: getResultColor(percentile).withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.monitor_weight,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Weight for Age Reference',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: getResultColor(percentile),
+                        letterSpacing: -0.5,
+                        fontFamily: 'Nyala',
+                      ),
+                    ),
+                    Text(
+                      'Weight for Age Assessment',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w500,
+                        fontFamily: 'Nyala',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 28),
+          
+          // Main Results
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: getResultColor(percentile).withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: getResultColor(percentile).withValues(alpha: 0.2),
+                width: 1,
               ),
             ),
-            const SizedBox(height: 12),
-            const Text('• 0-6: Low risk of mortality', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: 4),
-            const Text('• 7-9: Intermediate risk of mortality', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: 4),
-            const Text('• 10-12: High risk of mortality', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: 4),
-            const Text('• >12: Very high risk of mortality', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: 12),
-            Text(
-              'Parameters:',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue.shade700,
-              ),
+            child: Column(
+              children: [
+                _buildResultRow('Z-Score (WAZ)', results['zScore'].toStringAsFixed(1), isHighlight: true),
+                const Divider(),
+                _buildResultRow('Percentile', '${percentile.toStringAsFixed(1)}%', isHighlight: true),
+                const Divider(),
+                _buildResultRow('Interpretation', results['interpretation'], isHighlight: true, textColor: getResultColor(percentile)),
+              ],
             ),
-            const SizedBox(height: 8),
-            const Text('• Respiratory: PaO2/FiO2 ratio', style: TextStyle(fontSize: 13)),
-            const Text('• Coagulation: Platelet count', style: TextStyle(fontSize: 13)),
-            const Text('• Liver: Bilirubin level', style: TextStyle(fontSize: 13)),
-            const Text('• Cardiovascular: Blood pressure/vasopressors', style: TextStyle(fontSize: 13)),
-            const Text('• Neurological: Glasgow Coma Scale', style: TextStyle(fontSize: 13)),
-            const Text('• Renal: Creatinine level', style: TextStyle(fontSize: 13)),
+          ),
+          
+          const SizedBox(height: 20),
+          
+          // Additional Details
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                _buildResultRow('Weight', '${results['weight']} kg'),
+                _buildResultRow('Age (days)', '${results['ageInDays']} days'),
+                if (results['ageUsed'] != results['ageInDays'])
+                  _buildResultRow('Data Age Used', '${results['ageUsed']} days', 
+                    subtitle: 'Closest available reference data'),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 20),
+          
+          // Clinical Information
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.blue.shade200),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.info_outline, color: Colors.blue.shade700),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Head Circumference Categories:',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue.shade700,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  '• < 2nd percentile: Underweight\n'
+                  '• 2nd - 85th percentile: Normal weight\n'
+                  '• 85th - 97th percentile: Risk of overweight\n'
+                  '• ≥ 97th percentile: Overweight/Obese',
+                  style: TextStyle(fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultRow(String label, String value, {bool isHighlight = false, Color? textColor, String? subtitle}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                flex: 2,
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: isHighlight ? 15 : 14,
+                    fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
+                    color: textColor ?? (isHighlight ? Colors.blue.shade700 : null),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: isHighlight ? 15 : 14,
+                    fontWeight: FontWeight.bold,
+                    color: textColor ?? (isHighlight ? Colors.blue.shade700 : null),
+                  ),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+            ],
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[600],
+                      fontStyle: FontStyle.italic,
+                    ),
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+              ],
+            ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoCard() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.purple.shade50,
+        border: Border.all(
+          color: Colors.purple.shade200,
+          width: 1,
         ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.medical_information, color: Colors.purple.shade700),
+              const SizedBox(width: 8),
+              Text(
+                'Clinical Significance',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.purple.shade700,
+                  fontFamily: 'Nyala',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Weight-for-age reflects past nutritional experience and is used to assess underweight but not overweight or obesity. Clinical evaluation recommended for children below the 2nd percentile or above the 97th percentile. Assessment based on WHO Child Growth Standards.',
+            style: TextStyle(fontSize: 13, height: 1.4),
+          ),
+        ],
       ),
     );
   }

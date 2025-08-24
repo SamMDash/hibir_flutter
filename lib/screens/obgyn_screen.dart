@@ -36,135 +36,126 @@ class ObGynView extends StatelessWidget {
           ),
         ),
         child: Consumer<ObGynProvider>(
-        builder: (context, provider, child) {
-          return ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
+          builder: (context, provider, child) {
+            return SingleChildScrollView(
               child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 40),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Icon(
-                          Icons.pregnant_woman,
-                          size: 48,
-                          color: AppTheme.primaryColor,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'ObGyn Calculator',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryColor,
-                          fontFamily: 'Nyala',
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-                
-                const SizedBox(height: 32),
-                
-                // LNMP Section
-                Card(
-                  elevation: 4,
-                  shadowColor: Colors.grey.withValues(alpha: 0.2),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: Colors.white,
-                      border: Border.all(
-                        color: Colors.grey.withValues(alpha: 0.1),
-                        width: 1,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Main content with padding
+                  Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: 40),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          child: Column(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Icon(
-                                  Icons.calendar_today,
-                                  color: const Color(0xFF1E40AF),
-                                  size: 20,
+                                  Icons.pregnant_woman,
+                                  size: 48,
+                                  color: AppTheme.primaryColor,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(height: 16),
                               Text(
-                                'Last Normal Menstrual Period',
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF1F2937),
-                                  fontSize: 18,
+                                'ObGyn Calculator',
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryColor,
                                   fontFamily: 'Nyala',
                                 ),
+                                textAlign: TextAlign.center,
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Select the first day of your last menstrual period',
-                            style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              fontFamily: 'Nyala',
-                            ),
-                            textAlign: TextAlign.center,
+                        ),
+                        
+                        const SizedBox(height: 32),
+                        
+                        // LNMP Section - transparent background
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: Colors.transparent,
                           ),
-                          const SizedBox(height: 24),
-                          Center(
-                            child: EthiopianCalendarPicker(
-                              buttonText: 'Select LNMP Date',
-                              showSelectedDate: true,
-                              initialDate: provider.lnmp ?? EthiopianDate.now(),
-                              onDateSelected: (date) {
-                                provider.setLnmp(date);
-                              },
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Icon(
+                                        Icons.calendar_today,
+                                        color: const Color(0xFF1E40AF),
+                                        size: 20,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text(
+                                      'Last Normal Menstrual Period',
+                                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFF1F2937),
+                                        fontSize: 18,
+                                        fontFamily: 'Nyala',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Select the first day of your last menstrual period',
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w400,
+                                    fontFamily: 'Nyala',
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 24),
+                                Center(
+                                  child: EthiopianCalendarPicker(
+                                    buttonText: 'Select LNMP Date',
+                                    showSelectedDate: true,
+                                    initialDate: provider.lnmp ?? EthiopianDate.now(),
+                                    onDateSelected: (date) {
+                                      provider.setLnmp(date);
+                                    },
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                
-                // Results Section
-                if (provider.results != null) ...[
-                  const SizedBox(height: 32),
-                  Card(
-                    elevation: 8,
-                    shadowColor: Colors.green.withValues(alpha: 0.25),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Container(
+                  
+                  // Full width results section - no padding
+                  if (provider.results != null)
+                    Container(
+                      width: double.infinity,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(24),
+                          topRight: Radius.circular(24),
+                        ),
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -174,10 +165,18 @@ class ObGynView extends StatelessWidget {
                             const Color(0xFFECFDF5),
                           ],
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.green.withValues(alpha: 0.25),
+                            blurRadius: 8,
+                            offset: const Offset(0, -2),
+                          ),
+                        ],
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(28),
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             // Header with icon and title
                             Row(
@@ -342,7 +341,7 @@ class ObGynView extends StatelessWidget {
                                 children: [
                                   Expanded(
                                     child: _buildInfoCard(
-                                      'Expected Due Date',
+                                      'Expected Date of Delivery',
                                       provider.results!['edd'] ?? 'N/A',
                                       Icons.event,
                                       const Color(0xFF7C3AED),
@@ -364,14 +363,11 @@ class ObGynView extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
                 ],
-              ],
-            ),
-          ),
-          );
-        },
-      ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

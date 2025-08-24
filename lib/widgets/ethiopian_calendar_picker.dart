@@ -21,22 +21,26 @@ class EthiopianCalendarPicker extends StatefulWidget {
 }
 
 class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
-  late EthiopianDate selectedDate;
+  EthiopianDate? selectedDate; // Changed to nullable
   late EthiopianDate displayDate;
   late EthiopianDate today;
   int minYear = 2000;
   int maxYear = 2100;
+  bool userHasSelected = false; // Track if user has actually selected
 
   @override
   void initState() {
     super.initState();
-    selectedDate = widget.initialDate ?? EthiopianDate.now();
+    selectedDate = widget.initialDate; // Don't default to current date
     displayDate = EthiopianDate(
-      year: selectedDate.year,
-      month: selectedDate.month,
+      year: (widget.initialDate ?? EthiopianDate.now()).year,
+      month: (widget.initialDate ?? EthiopianDate.now()).month,
       day: 1,
     );
     today = EthiopianDate.now();
+    // Only mark as selected if initialDate was explicitly provided and it's not just today's date
+    // We'll be more conservative - never show initially, only after user selection
+    userHasSelected = false;
   }
 
   @override
@@ -64,10 +68,11 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
             ),
           ),
         ),
-        if (widget.showSelectedDate) ...[
+        // Only show date if showSelectedDate is true AND user has actually selected a date
+        if (widget.showSelectedDate && userHasSelected && selectedDate != null) ...[
           const SizedBox(height: 10),
           Text(
-            selectedDate.toString(),
+            selectedDate!.toString(),
             style: const TextStyle(
               fontSize: 16,
               fontFamily: 'Nyala',
@@ -79,17 +84,19 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
   }
 
   void _showCalendarDialog() {
+    final currentDate = selectedDate ?? EthiopianDate.now();
     showDialog(
       context: context,
       builder: (context) => _SamsungStyleDatePicker(
-        initialDay: selectedDate.day,
-        initialMonth: selectedDate.month,
-        initialYear: selectedDate.year,
+        initialDay: currentDate.day,
+        initialMonth: currentDate.month,
+        initialYear: currentDate.year,
         onDateSelected: (day, month, year) {
           setState(() {
             selectedDate = EthiopianDate(year: year, month: month, day: day);
+            userHasSelected = true; // Mark that user has made a selection
           });
-          widget.onDateSelected(selectedDate);
+          widget.onDateSelected(selectedDate!);
         },
       ),
     );
@@ -294,86 +301,68 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
     
     return Stack(
       children: [
-        // Scroll wheel with snap-to-center behavior
-        NotificationListener<ScrollEndNotification>(
-          onNotification: (scrollEnd) {
-            // When scrolling ends, snap to the nearest item center
-            if (controller.hasClients) {
-              final currentPosition = controller.offset;
-              final itemExtent = 50.0;
-              final nearestIndex = (currentPosition / itemExtent).round();
-              
-              // Animate to the nearest item center for smooth snapping
-              controller.animateToItem(
-                nearestIndex,
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-              );
+        // Scroll wheel with proper snapping physics
+        ListWheelScrollView.useDelegate(
+          controller: controller,
+          itemExtent: 50,
+          perspective: 0.005,
+          diameterRatio: 1.2,
+          physics: const FixedExtentScrollPhysics(), // This provides proper snapping
+          onSelectedItemChanged: (index) {
+            if (isInfinite) {
+              // Calculate the actual index by wrapping around
+              final actualIndex = index % itemCount;
+              onSelectedItemChanged(actualIndex);
+            } else {
+              onSelectedItemChanged(index);
             }
-            return true;
           },
-          child: ListWheelScrollView.useDelegate(
-            controller: controller,
-            itemExtent: 50,
-            perspective: 0.005,
-            diameterRatio: 1.2,
-            physics: const BouncingScrollPhysics(),
-            onSelectedItemChanged: (index) {
-              if (isInfinite) {
-                // Calculate the actual index by wrapping around
-                final actualIndex = index % itemCount;
-                onSelectedItemChanged(actualIndex);
-              } else {
-                onSelectedItemChanged(index);
-              }
-            },
-            childDelegate: ListWheelChildBuilderDelegate(
-              childCount: totalItems,
-              builder: (context, index) {
-                final actualIndex = isInfinite ? index % itemCount : index;
-                
-                return AnimatedBuilder(
-                  animation: controller,
-                  builder: (context, child) {
-                    double distance = 0;
-                    if (controller.hasClients) {
-                      final centerIndex = controller.selectedItem;
-                      distance = (index - centerIndex).abs().toDouble();
-                    }
-                    
-                    // Calculate opacity and scale based on distance from center
-                    double opacity = 1.0;
-                    double scale = 1.0;
-                    if (distance >= 1) {
-                      opacity = 0.4; // Less transparent for better visibility
-                      scale = 0.85; // Slightly smaller for non-selected items
-                    } else if (distance > 0) {
-                      opacity = 1.0 - (distance * 0.6); // Gradual fade
-                      scale = 1.0 - (distance * 0.15); // Gradual scale
-                    }
+          childDelegate: ListWheelChildBuilderDelegate(
+            childCount: totalItems,
+            builder: (context, index) {
+              final actualIndex = isInfinite ? index % itemCount : index;
+              
+              return AnimatedBuilder(
+                animation: controller,
+                builder: (context, child) {
+                  double distance = 0;
+                  if (controller.hasClients) {
+                    final centerIndex = controller.selectedItem;
+                    distance = (index - centerIndex).abs().toDouble();
+                  }
+                  
+                  // Calculate opacity and scale based on distance from center
+                  double opacity = 1.0;
+                  double scale = 1.0;
+                  if (distance >= 1) {
+                    opacity = 0.4; // Less transparent for better visibility
+                    scale = 0.85; // Slightly smaller for non-selected items
+                  } else if (distance > 0) {
+                    opacity = 1.0 - (distance * 0.6); // Gradual fade
+                    scale = 1.0 - (distance * 0.15); // Gradual scale
+                  }
 
-                    return Transform.scale(
-                      scale: scale,
-                      child: Opacity(
-                        opacity: opacity,
-                        child: Center(
-                          child: AnimatedDefaultTextStyle(
-                            duration: const Duration(milliseconds: 200),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: distance == 0 ? 20 : 18, // Larger text for selected item
-                              fontFamily: 'Nyala',
-                              fontWeight: distance == 0 ? FontWeight.bold : FontWeight.w500,
-                            ),
-                            child: Text(itemBuilder(actualIndex)),
+                  return Transform.scale(
+                    scale: scale,
+                    child: Opacity(
+                      opacity: opacity,
+                      child: Center(
+                        child: AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 200),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: distance == 0 ? 20 : 18, // Larger text for selected item
+                            fontFamily: 'Nyala',
+                            fontWeight: distance == 0 ? FontWeight.bold : FontWeight.w500,
                           ),
+                          child: Text(itemBuilder(actualIndex)),
                         ),
                       ),
-                    );
-                  },
-                );
-              },
-            ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ),
         // Top divider (above selected item)

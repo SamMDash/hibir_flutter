@@ -28,199 +28,130 @@ class GADeliveryView extends StatelessWidget {
           return ScrollConfiguration(
             behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
               child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Header Section - matching pediatrics screen style
-                const SizedBox(height: 40),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.purple.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(16),
+                children: [
+                  // Main content with padding
+                  Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Header Section - matching pediatrics screen style
+                        const SizedBox(height: 40),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          child: Column(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.purple.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Icon(
+                                  Icons.baby_changing_station,
+                                  size: 48,
+                                  color: Colors.purple,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'GA at Delivery',
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.purple,
+                                  fontFamily: 'Nyala',
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Calculate gestational age at time of delivery\nbased on LNMP and delivery date',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.black,
+                                  fontFamily: 'Nyala',
+                                  height: 1.4,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Icon(
-                          Icons.baby_changing_station,
-                          size: 48,
-                          color: Colors.purple,
+                        
+                        const SizedBox(height: 32),
+                        
+                        // LNMP and DOD Section - Side by Side
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // LNMP Section - transparent background
+                            Expanded(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
+                                  color: Colors.transparent,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Column(
+                                    children: [
+                                      EthiopianCalendarPicker(
+                                        buttonText: 'Select LNMP',
+                                        showSelectedDate: true,
+                                        initialDate: provider.lnmp ?? EthiopianDate.now(),
+                                        onDateSelected: (date) {
+                                          provider.setLnmp(date);
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            
+                            const SizedBox(width: 16),
+                            
+                            // DOD Section - transparent background
+                            Expanded(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
+                                  color: Colors.transparent,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Column(
+                                    children: [
+                                      EthiopianCalendarPicker(
+                                        buttonText: 'Select DoD',
+                                        showSelectedDate: true,
+                                        initialDate: provider.dod ?? EthiopianDate.now(),
+                                        onDateSelected: (date) {
+                                          provider.setDod(date);
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'GA at Delivery',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.purple,
-                          fontFamily: 'Nyala',
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                
-                const SizedBox(height: 32),
-                
-                // LNMP and DOD Section - Side by Side
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // LNMP Section
-                    Expanded(
-                      child: Card(
-                        elevation: 4,
-                        shadowColor: Colors.grey.withValues(alpha: 0.2),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            color: Colors.white,
-                            border: Border.all(
-                              color: Colors.grey.withValues(alpha: 0.1),
-                              width: 1,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(6),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF62727B).withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Icon(
-                                        Icons.calendar_today,
-                                        color: const Color(0xFF37474F),
-                                        size: 18,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(
-                                        'LNMP',
-                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          color: const Color(0xFF1F2937),
-                                          fontSize: 16,
-                                          fontFamily: 'Nyala',
-                                        ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 20),
-                                EthiopianCalendarPicker(
-                                  buttonText: 'Select LNMP',
-                                  showSelectedDate: true,
-                                  initialDate: provider.lnmp ?? EthiopianDate.now(),
-                                  onDateSelected: (date) {
-                                    provider.setLnmp(date);
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    
-                    const SizedBox(width: 16),
-                    
-                    // DOD Section
-                    Expanded(
-                      child: Card(
-                        elevation: 4,
-                        shadowColor: Colors.grey.withValues(alpha: 0.2),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            color: Colors.white,
-                            border: Border.all(
-                              color: Colors.grey.withValues(alpha: 0.1),
-                              width: 1,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(6),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF62727B).withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Icon(
-                                        Icons.event_available,
-                                        color: const Color(0xFF37474F),
-                                        size: 18,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(
-                                        'Delivery Date',
-                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          color: const Color(0xFF1F2937),
-                                          fontSize: 16,
-                                          fontFamily: 'Nyala',
-                                        ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 20),
-                                EthiopianCalendarPicker(
-                                  buttonText: 'Select Delivery Date',
-                                  showSelectedDate: true,
-                                  initialDate: provider.dod ?? EthiopianDate.now(),
-                                  onDateSelected: (date) {
-                                    provider.setDod(date);
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                
-                // Results Section
-                if (provider.results != null) ...[
-                  const SizedBox(height: 32),
-                  Card(
-                    elevation: 8,
-                    shadowColor: Colors.purple.withValues(alpha: 0.25),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Container(
+                  
+                  // Results Section - Full width with no bottom border radius
+                  if (provider.results != null) ...[
+                    Container(
+                      width: double.infinity,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(24),
+                          topRight: Radius.circular(24),
+                        ),
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -230,6 +161,13 @@ class GADeliveryView extends StatelessWidget {
                             const Color(0xFFF3E8FF),
                           ],
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.purple.withValues(alpha: 0.15),
+                            blurRadius: 20,
+                            offset: const Offset(0, -5),
+                          ),
+                        ],
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(28),
@@ -496,31 +434,6 @@ class GADeliveryView extends StatelessWidget {
                               const SizedBox(height: 24),
                             ],
                             
-                            // Other details in a grid
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _buildInfoCard(
-                                    'Expected Due Date',
-                                    provider.lnmp!.addDays(280).toString(),
-                                    Icons.event,
-                                    const Color(0xFF546E7A),
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: _buildInfoCard(
-                                    'Conception Date',
-                                    provider.lnmp!.addDays(14).toString(),
-                                    Icons.favorite,
-                                    const Color(0xFF62727B),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            
-                            const SizedBox(height: 20),
-                            
                             // Medical Standards Reference
                             Container(
                               width: double.infinity,
@@ -575,11 +488,10 @@ class GADeliveryView extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
           );
         },
       ),
@@ -750,71 +662,6 @@ class GADeliveryView extends StatelessWidget {
       default:
         return '';
     }
-  }
-
-  Widget _buildInfoCard(String title, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: color.withValues(alpha: 0.2),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  icon,
-                  color: color,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey[600],
-                    letterSpacing: 0.5,
-                    fontFamily: 'Nyala',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF1F2937),
-              fontFamily: 'Nyala',
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

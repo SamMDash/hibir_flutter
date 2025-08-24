@@ -306,114 +306,94 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Comprehensive Growth Assessment'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Colors.teal.shade600,
-                Colors.teal.shade400,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
-        foregroundColor: Colors.white,
-      ),
+      backgroundColor: const Color(0xFFF8FAFC),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Colors.teal.shade50,
-              Colors.white,
+              const Color(0xFF6366F1).withValues(alpha: 0.03),
+              const Color(0xFFF8FAFC),
             ],
           ),
         ),
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeaderCard(),
-                const SizedBox(height: 20),
-                _buildInputCard(),
-                if (_results != null) ...[
-                  const SizedBox(height: 20),
-                  _buildResultsSection(),
-                ],
-                const SizedBox(height: 20),
-                _buildInfoCard(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderCard() {
-    return Card(
-      elevation: 8,
-      shadowColor: Colors.teal.withValues(alpha: 0.3),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            colors: [Colors.teal.shade600, Colors.teal.shade400],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Row(
+        child: SafeArea(
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: SingleChildScrollView(
+              child: Column(
                 children: [
+                  // Header section
+                  Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 20),
+                        // Icon and title
+                        Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: const Icon(
+                                Icons.analytics,
+                                size: 48,
+                                color: Color(0xFF6366F1),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Comprehensive Growth',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1F2937),
+                                fontFamily: 'Nyala',
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Complete WHO Growth Assessment',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey[600],
+                                fontWeight: FontWeight.w400,
+                                fontFamily: 'Nyala',
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Transparent input section
                   Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(
-                      Icons.assessment,
-                      color: Colors.white,
-                      size: 32,
+                    color: Colors.transparent,
+                    child: Column(
+                      children: [
+                        _buildInputCard(),
+                        _buildNoteCard(),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      'Complete Growth Assessment',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+
+                  // Results section
+                  if (_results != null) ...[
+                    const SizedBox(height: 20),
+                    _buildResultsCard(),
+                  ],
+                  const SizedBox(height: 16),
+                  _buildInfoCard(),
                 ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Calculate all WHO growth parameters at once: HCFA, LHFA, WFA, and WFH',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.white.withValues(alpha: 0.9),
-                  height: 1.4,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -421,262 +401,395 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
   }
 
   Widget _buildInputCard() {
-    return Card(
-      elevation: 6,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Child Information',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.teal.shade700,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            
-            // Sex Selection
-            CalculatorOptionButton(
-              selectedValue: _selectedSex,
-              placeholder: "Select Sex",
-              options: sexOptions,
-              onSelected: (value) => setState(() => _selectedSex = value),
-            ),
-            const SizedBox(height: 16),
-            
-            // Age Section
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Age',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.teal.shade700,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: CalculatorInputField(
-                          controller: _yearsController,
-                          label: 'Years',
-                          keyboardType: TextInputType.number,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: CalculatorInputField(
-                          controller: _monthsController,
-                          label: 'Months',
-                          keyboardType: TextInputType.number,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: CalculatorInputField(
-                          controller: _daysController,
-                          label: 'Days',
-                          keyboardType: TextInputType.number,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            
-            // Measurements Section
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Measurements',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.teal.shade700,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  CalculatorInputField(
-                    controller: _weightController,
-                    label: 'Weight',
-                    keyboardType: TextInputType.number,
-                    suffixText: 'kg',
-                  ),
-                  const SizedBox(height: 12),
-                  CalculatorInputField(
-                    controller: _heightController,
-                    label: 'Height/Length',
-                    keyboardType: TextInputType.number,
-                    suffixText: 'cm',
-                  ),
-                  const SizedBox(height: 12),
-                  CalculatorInputField(
-                    controller: _headCircumferenceController,
-                    label: 'Head Circumference',
-                    keyboardType: TextInputType.number,
-                    suffixText: 'cm',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            
-            // Action Buttons
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _isCalculating ? null : _calculateAll,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.teal.shade600,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 4,
-                    ),
-                    child: _isCalculating 
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              const Text('Calculating...'),
-                            ],
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.calculate, size: 20),
-                              const SizedBox(width: 8),
-                              const Text('Calculate All Parameters'),
-                            ],
-                          ),
-                  ),
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Title section
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                const SizedBox(width: 12),
-                OutlinedButton(
-                  onPressed: _clearAll,
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                child: const Icon(
+                  Icons.child_care,
+                  color: Color(0xFF1E40AF),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Child Measurements',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1F2937),
+                  fontSize: 18,
+                  fontFamily: 'Nyala',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Enter complete measurements for comprehensive growth assessment',
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              fontFamily: 'Nyala',
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          
+          // Age inputs
+          Text(
+            'Age',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF1F2937),
+              fontFamily: 'Nyala',
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: CalculatorInputField(
+                  controller: _yearsController,
+                  label: 'Years',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: CalculatorInputField(
+                  controller: _monthsController,
+                  label: 'Months',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: CalculatorInputField(
+                  controller: _daysController,
+                  label: 'Days',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 20),
+          
+          // Physical measurements
+          Text(
+            'Physical Measurements',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF1F2937),
+              fontFamily: 'Nyala',
+            ),
+          ),
+          const SizedBox(height: 8),
+          
+          CalculatorInputField(
+            controller: _weightController,
+            label: 'Weight',
+            keyboardType: TextInputType.number,
+            suffixText: 'kg',
+          ),
+          const SizedBox(height: 16),
+          
+          CalculatorInputField(
+            controller: _heightController,
+            label: 'Height/Length',
+            keyboardType: TextInputType.number,
+            suffixText: 'cm',
+          ),
+          const SizedBox(height: 16),
+          
+          CalculatorInputField(
+            controller: _headCircumferenceController,
+            label: 'Head Circumference',
+            keyboardType: TextInputType.number,
+            suffixText: 'cm',
+          ),
+          
+          const SizedBox(height: 16),
+          CalculatorOptionButton(
+            selectedValue: _selectedSex,
+            placeholder: "Select Sex",
+            options: sexOptions,
+            onSelected: (value) => setState(() => _selectedSex = value),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: ElevatedButton.icon(
+                  onPressed: _isCalculating ? null : _calculateAll,
+                  icon: _isCalculating 
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Icon(Icons.analytics),
+                  label: const Text('Calculate All'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green.shade600,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    side: BorderSide(color: Colors.teal.shade600),
-                    foregroundColor: Colors.teal.shade600,
                   ),
-                  child: const Icon(Icons.clear_all),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: 12),
+              IconButton(
+                onPressed: _clearAll,
+                icon: const Icon(Icons.refresh),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.grey.shade200,
+                  foregroundColor: Colors.grey.shade700,
+                  padding: const EdgeInsets.all(16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildResultsSection() {
-    if (_results == null || _results!.isEmpty) return const SizedBox();
-
-    return Card(
-      elevation: 8,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
+  Widget _buildNoteCard() {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Container(
         padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade50,
+          border: Border.all(
+            color: Colors.orange.shade200,
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.assessment, color: Colors.teal.shade700, size: 24),
+                Icon(Icons.info_outline, color: Colors.orange.shade700),
                 const SizedBox(width: 8),
                 Text(
-                  'Growth Assessment Results',
+                  'Comprehensive Assessment',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.teal.shade700,
+                    color: Colors.orange.shade700,
+                    fontFamily: 'Nyala',
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            ..._results!.entries.map((entry) => _buildParameterResult(entry.key, entry.value)),
+            const SizedBox(height: 12),
+            const Text(
+              'This calculator provides a complete growth assessment including weight-for-age, height-for-age, weight-for-height, and head circumference-for-age percentiles according to WHO standards.',
+              style: TextStyle(fontSize: 14, height: 1.4),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildParameterResult(String type, Map<String, dynamic> result) {
-    if (!result['valid']) {
+  Widget _buildResultsCard() {
+    if (_results == null || _results!.isEmpty) return const SizedBox();
+    
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(24),
+          topRight: Radius.circular(24),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+            offset: const Offset(0, -4),
+            blurRadius: 20,
+            spreadRadius: 0,
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Header with gradient
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xFF6366F1).withValues(alpha: 0.1),
+                  const Color(0xFF6366F1).withValues(alpha: 0.03),
+                ],
+              ),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(24),
+                topRight: Radius.circular(24),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.analytics,
+                        color: Color(0xFF6366F1),
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Results',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF1F2937),
+                        fontFamily: 'Nyala',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Comprehensive Growth Assessment',
+                  style: TextStyle(
+                    color: Colors.grey[600],
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    fontFamily: 'Nyala',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+          
+          // Results content
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            child: Column(
+              children: [
+                ..._results!.entries.map((entry) => _buildParameterCard(entry.key, entry.value)),
+                
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    border: Border.all(
+                      color: Colors.blue.shade200,
+                      width: 1,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.info_outline, 
+                              color: Colors.blue.shade700, size: 18),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Clinical Summary',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: Colors.blue.shade700,
+                              fontSize: 14,
+                              fontFamily: 'Nyala',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Complete growth assessment based on WHO Child Growth Standards. Review all parameters for comprehensive evaluation of child\'s growth status.',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: Color(0xFF374151),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildParameterCard(String parameter, Map<String, dynamic> data) {
+    if (data['valid'] != true) {
       return Container(
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(12),
+          color: Colors.grey.shade50,
           border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(getParameterIcon(type), color: Colors.grey.shade600, size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    getParameterName(type),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey.shade700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    result['error'] ?? 'Data not available',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade600,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ],
+            Text(
+              _getParameterTitle(parameter),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+                fontFamily: 'Nyala',
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              data['error'] ?? 'Data not available',
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 14,
               ),
             ),
           ],
@@ -684,76 +797,77 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
       );
     }
 
-    final percentile = result['percentile'] as double;
-    final color = getResultColor(percentile);
-    
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: _getParameterColor(data['percentile']).withValues(alpha: 0.1),
+        border: Border.all(color: _getParameterColor(data['percentile'])),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(getParameterIcon(type), color: color, size: 24),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  getParameterName(type),
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Measurement: ${result['value'].toStringAsFixed(1)} ${result['unit']}',
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Z-Score: ${result['zScore'].toStringAsFixed(2)}',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Percentile: ${percentile.toStringAsFixed(1)}%',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Text(
+            _getParameterTitle(parameter),
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              color: _getParameterColor(data['percentile']),
+              fontFamily: 'Nyala',
+            ),
           ),
           const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(8),
+          _buildResultRow('Value', '${data['value']} ${data['unit']}'),
+          _buildResultRow('Z-Score', data['zScore'].toStringAsFixed(2)),
+          _buildResultRow('Percentile', '${data['percentile'].toStringAsFixed(1)}%'),
+          _buildResultRow('Interpretation', data['interpretation']),
+        ],
+      ),
+    );
+  }
+
+  String _getParameterTitle(String parameter) {
+    switch (parameter) {
+      case 'HCFA': return 'Head Circumference for Age';
+      case 'LHFA': return 'Length/Height for Age';
+      case 'WFA': return 'Weight for Age';
+      case 'WFH': return 'Weight for Height';
+      default: return parameter;
+    }
+  }
+
+  Color _getParameterColor(double percentile) {
+    if (percentile < 3 || percentile > 97) return Colors.red;
+    if (percentile < 10 || percentile > 90) return Colors.orange;
+    return Colors.green;
+  }
+
+  Widget _buildResultRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF6B7280),
+              fontFamily: 'Nyala',
             ),
+          ),
+          Flexible(
             child: Text(
-              result['interpretation'],
+              value,
               style: const TextStyle(
-                color: Colors.white,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
+                color: Color(0xFF1F2937),
+                fontFamily: 'Nyala',
               ),
+              textAlign: TextAlign.end,
             ),
           ),
         ],
@@ -762,44 +876,49 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
   }
 
   Widget _buildInfoCard() {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.info_outline, color: Colors.blue.shade700, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  'Growth Parameters Information',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.blue.shade700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _buildInfoItem('HCFA', 'Head Circumference for Age - Monitors brain growth and development'),
-            _buildInfoItem('LHFA', 'Length/Height for Age - Assesses linear growth and chronic nutritional status'),
-            _buildInfoItem('WFA', 'Weight for Age - General indicator of overall growth and nutrition'),
-            _buildInfoItem('WFH', 'Weight for Height - Detects acute malnutrition and wasting'),
-            const SizedBox(height: 8),
-            Text(
-              'Note: Results are based on WHO Child Growth Standards. Values below 2nd percentile or above 98th percentile may require clinical evaluation.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade600,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.purple.shade50,
+        border: Border.all(
+          color: Colors.purple.shade200,
+          width: 1,
         ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.medical_information, color: Colors.purple.shade700),
+              const SizedBox(width: 8),
+              Text(
+                'Growth Parameters Information',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.purple.shade700,
+                  fontFamily: 'Nyala',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildInfoItem('HCFA', 'Head Circumference for Age - Monitors brain growth and development'),
+          _buildInfoItem('LHFA', 'Length/Height for Age - Assesses linear growth and chronic nutritional status'),
+          _buildInfoItem('WFA', 'Weight for Age - General indicator of overall growth and nutrition'),
+          _buildInfoItem('WFH', 'Weight for Height - Detects acute malnutrition and wasting'),
+          const SizedBox(height: 8),
+          Text(
+            'Note: Results are based on WHO Child Growth Standards. Values below 2nd percentile or above 98th percentile may require clinical evaluation.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.grey.shade600,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
       ),
     );
   }
