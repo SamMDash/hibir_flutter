@@ -132,6 +132,50 @@ class GAUtils {
     );
   }
 
+  // Calculate gestational age based on an ultrasound measurement (date + GA at scan)
+  // usWeeks/usDays represent gestational age reported on the ultrasound at usDate.
+  // We compute an equivalent LNMP by subtracting the GA (in days) from the ultrasound date,
+  // then reuse calculateGA to compute current GA/trimester etc.
+  static GACalculationResult? calculateGAFromUltrasound(
+      EthiopianDate usDate, int usWeeks, int usDays, EthiopianDate? dod) {
+    final totalUsDays = (usWeeks * 7) + usDays;
+    // Derive LNMP equivalent
+    final derivedLnmp = EthiopianDate.fromFixed(usDate.fixed - totalUsDays);
+    return calculateGA(derivedLnmp, dod);
+  }
+
+  // Compute EDD directly from ultrasound: EDD = usDate + (280 - GA_at_scan)
+  static EthiopianDate calculateEDDFromUltrasound(EthiopianDate usDate, int usWeeks, int usDays) {
+    final totalUsDays = (usWeeks * 7) + usDays;
+    final remainingDays = 280 - totalUsDays;
+    return EthiopianDate.fromFixed(usDate.fixed + remainingDays);
+  }
+
+  // Return the typical margin of error (in days) for ultrasound dating
+  // based on gestational age at the time of the scan. The thresholds below
+  // follow commonly used clinical guidance: earlier scans (first trimester)
+  // are more accurate (CRL-based), with increasing error later in pregnancy
+  // when measurements such as BPD/HC/AC/FL are used.
+  // Implemented ranges (days):
+  //   <= 8w6d   : 5 days (CRL most accurate)
+  //   9w0d-13w6d: 7 days (CRL)
+  //   14w0d-20w6d: 10 days (BPD/HC/AC/FL composite)
+  //   21w0d-27w6d: 14 days (biometry)
+  //   >=28w     : 21 days (later 2nd/3rd trimester biometry)
+  // These values are conservative, based on standard obstetric practice
+  // (textbooks and practice guidelines). If you have a specific guideline
+  // (Jimma University, MedStar, ACOG) with exact margins, I can update these
+  // numbers to match that source.
+  static int ultrasoundMarginDays(int usWeeks, int usDays) {
+    final totalDays = usWeeks * 7 + usDays;
+    final weeks = (totalDays / 7).floor();
+    if (weeks <= 8) return 5;
+    if (weeks <= 13) return 7;
+    if (weeks <= 20) return 10;
+    if (weeks <= 27) return 14;
+    return 21;
+  }
+
   static EthiopianDate calculateEDD(EthiopianDate lnmp) {
     // Standard pregnancy is 280 days (40 weeks)
     return EthiopianDate.fromFixed(lnmp.fixed + 280);

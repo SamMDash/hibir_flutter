@@ -80,7 +80,7 @@ class ObGynView extends StatelessWidget {
                         
                         const SizedBox(height: 32),
                         
-                        // LNMP Section - transparent background
+                        // Method selection and LNMP / Ultrasound Sections
                         Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(16),
@@ -90,55 +90,151 @@ class ObGynView extends StatelessWidget {
                             padding: const EdgeInsets.all(24),
                             child: Column(
                               children: [
+                                // Inputs: LNMP (left) and Early U/S (right)
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Icon(
-                                        Icons.calendar_today,
-                                        color: const Color(0xFF1E40AF),
-                                        size: 20,
+                                    Expanded(
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Container(
+                                                padding: const EdgeInsets.all(8),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                child: Icon(
+                                                  Icons.calendar_today,
+                                                  color: const Color(0xFF1E40AF),
+                                                  size: 20,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Text(
+                                                'Last Normal Menstrual Period',
+                                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                  color: const Color(0xFF1F2937),
+                                                  fontSize: 18,
+                                                  fontFamily: 'Nyala',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            'Select the first day of your last menstrual period',
+                                            style: TextStyle(
+                                              color: Colors.grey[600],
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w400,
+                                              fontFamily: 'Nyala',
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          const SizedBox(height: 12),
+                                          Center(
+                                            child: EthiopianCalendarPicker(
+                                              buttonText: 'Select LNMP Date',
+                                              showSelectedDate: true,
+                                              initialDate: provider.lnmp ?? EthiopianDate.now(),
+                                              onDateSelected: (date) {
+                                                provider.setLnmp(date);
+                                              },
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
-                                    Text(
-                                      'Last Normal Menstrual Period',
-                                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: const Color(0xFF1F2937),
-                                        fontSize: 18,
-                                        fontFamily: 'Nyala',
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Container(
+                                                padding: const EdgeInsets.all(8),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                child: Icon(
+                                                  Icons.medical_services,
+                                                  color: const Color(0xFF1E40AF),
+                                                  size: 20,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Text(
+                                                'Early Ultrasound',
+                                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                  color: const Color(0xFF1F2937),
+                                                  fontSize: 18,
+                                                  fontFamily: 'Nyala',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            'Select the ultrasound date and enter GA at scan (weeks + days)',
+                                            style: TextStyle(
+                                              color: Colors.grey[600],
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w400,
+                                              fontFamily: 'Nyala',
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          const SizedBox(height: 12),
+                                          EthiopianCalendarPicker(
+                                            buttonText: 'Select U/S Date',
+                                            showSelectedDate: true,
+                                            initialDate: provider.usDate ?? EthiopianDate.now(),
+                                            onDateSelected: (date) => provider.setUsDate(date),
+                                          ),
+                                          const SizedBox(height: 12),
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Column(
+                                                children: [
+                                                  const Text('Weeks'),
+                                                  const SizedBox(height: 8),
+                                                  DropdownButton<int>(
+                                                    value: provider.usWeeks,
+                                                    items: List.generate(45, (i) => i).map((i) => DropdownMenuItem(value: i, child: Text('$i'))).toList(),
+                                                    onChanged: (v) {
+                                                      if (v != null) provider.setUsWeeks(v);
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(width: 24),
+                                              Column(
+                                                children: [
+                                                  const Text('Days'),
+                                                  const SizedBox(height: 8),
+                                                  DropdownButton<int>(
+                                                    value: provider.usDays,
+                                                    items: List.generate(7, (i) => i).map((i) => DropdownMenuItem(value: i, child: Text('$i'))).toList(),
+                                                    onChanged: (v) {
+                                                      if (v != null) provider.setUsDays(v);
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Select the first day of your last menstrual period',
-                                  style: TextStyle(
-                                    color: Colors.grey[600],
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    fontFamily: 'Nyala',
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 24),
-                                Center(
-                                  child: EthiopianCalendarPicker(
-                                    buttonText: 'Select LNMP Date',
-                                    showSelectedDate: true,
-                                    initialDate: provider.lnmp ?? EthiopianDate.now(),
-                                    onDateSelected: (date) {
-                                      provider.setLnmp(date);
-                                    },
-                                  ),
-                                ),
+                                )
                               ],
                             ),
                           ),
@@ -221,7 +317,11 @@ class ObGynView extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        'Based on your LNMP date',
+                                        (provider.lnmp != null && provider.usDate != null)
+                                            ? 'Based on LNMP and early U/S'
+                                            : (provider.usDate != null)
+                                                ? 'Based on early U/S'
+                                                : 'Based on your LNMP date',
                                         style: TextStyle(
                                           fontSize: 14,
                                           color: Colors.grey[600],
@@ -278,86 +378,134 @@ class ObGynView extends StatelessWidget {
                                 ),
                               ),
                             ] else ...[
-                              // Current GA - Main highlight
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(24),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      const Color(0xFF1E40AF),
-                                      const Color(0xFF3B82F6),
+                              // Show results: LNMP and/or U/S based
+                              if (provider.lnmp != null && provider.usDate != null) ...[
+                                // Both selected: show LNMP card then U/S card
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(18),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.blue.withValues(alpha: 0.04)),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('LNMP-based', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primaryColor)),
+                                      const SizedBox(height: 8),
+                                      Text(provider.results!['lnmp_currentGA'] ?? 'N/A', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                                      const SizedBox(height: 12),
+                                      Row(
+                                        children: [
+                                          Expanded(child: _buildInfoCard('EDD (LNMP)', provider.results!['lnmp_edd'] ?? 'N/A', Icons.event, const Color(0xFF7C3AED))),
+                                          const SizedBox(width: 12),
+                                          Expanded(child: _buildInfoCard('Conception (LNMP)', provider.results!['lnmp_conceptionDate'] ?? 'N/A', Icons.favorite, const Color(0xFFEC4899))),
+                                        ],
+                                      ),
                                     ],
                                   ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF1E40AF).withValues(alpha: 0.3),
-                                      blurRadius: 16,
-                                      offset: const Offset(0, 8),
-                                    ),
-                                  ],
                                 ),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      'Current Gestational Age',
-                                      style: TextStyle(
-                                        color: Colors.white.withValues(alpha: 0.9),
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        fontFamily: 'Nyala',
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      provider.results!['currentGA'] ?? 'N/A',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 36,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: -1,
-                                        fontFamily: 'Nyala',
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      provider.results!['currentStage'] ?? 'N/A',
-                                      style: TextStyle(
-                                        color: Colors.white.withValues(alpha: 0.9),
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        fontFamily: 'Nyala',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              
-                              const SizedBox(height: 20),
-                              
-                              // Other details in a grid
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildInfoCard(
-                                      'Expected Date of Delivery',
-                                      provider.results!['edd'] ?? 'N/A',
-                                      Icons.event,
-                                      const Color(0xFF7C3AED),
-                                    ),
+                                const SizedBox(height: 14),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(18),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.green.withValues(alpha: 0.04)),
                                   ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: _buildInfoCard(
-                                      'Conception Date',
-                                      provider.results!['conceptionDate'] ?? 'N/A',
-                                      Icons.favorite,
-                                      const Color(0xFFEC4899),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('U/S-based', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF059669))),
+                                      const SizedBox(height: 8),
+                                      Text(provider.results!['us_currentGA'] ?? 'N/A', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                                      const SizedBox(height: 12),
+                                      Row(
+                                        children: [
+                                          Expanded(child: _buildInfoCard('EDD (U/S)', provider.results!['us_edd'] ?? 'N/A', Icons.event, const Color(0xFF7C3AED))),
+                                          const SizedBox(width: 12),
+                                          Expanded(child: _buildInfoCard('Conception (U/S)', provider.results!['us_conceptionDate'] ?? 'N/A', Icons.favorite, const Color(0xFFEC4899))),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                // Recommendation card (when both LNMP and U/S provided)
+                                if (provider.lnmp != null && provider.usDate != null && provider.results!.containsKey('recommendation')) ...[
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.yellow.shade50,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: Colors.yellow.shade200),
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(Icons.info_outline, color: Colors.orange.shade700),
+                                        const SizedBox(width: 12),
+                                        Expanded(child: Text(provider.results!['recommendation'] ?? '', style: TextStyle(color: Colors.orange.shade800, fontWeight: FontWeight.w600))),
+                                      ],
                                     ),
                                   ),
                                 ],
-                              ),
+                              ] else if (provider.usDate != null) ...[
+                                // Only U/S selected
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(24),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        const Color(0xFF059669),
+                                        const Color(0xFF10B981),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text('Current Gestational Age (U/S)', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 16, fontWeight: FontWeight.w500, fontFamily: 'Nyala')),
+                                      const SizedBox(height: 8),
+                                      Text(provider.results!['us_currentGA'] ?? 'N/A', style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold)),
+                                      const SizedBox(height: 8),
+                                      Text(provider.results!['us_currentStage'] ?? 'N/A', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 16, fontWeight: FontWeight.w500)),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                Row(children: [Expanded(child: _buildInfoCard('EDD (U/S)', provider.results!['us_edd'] ?? 'N/A', Icons.event, const Color(0xFF7C3AED))), const SizedBox(width: 12), Expanded(child: _buildInfoCard('Conception (U/S)', provider.results!['us_conceptionDate'] ?? 'N/A', Icons.favorite, const Color(0xFFEC4899)))]),
+                              ] else ...[
+                                // Only LNMP selected (default)
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(24),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        const Color(0xFF1E40AF),
+                                        const Color(0xFF3B82F6),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text('Current Gestational Age (LNMP)', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 16, fontWeight: FontWeight.w500, fontFamily: 'Nyala')),
+                                      const SizedBox(height: 8),
+                                      Text(provider.results!['lnmp_currentGA'] ?? provider.results!['currentGA'] ?? 'N/A', style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold)),
+                                      const SizedBox(height: 8),
+                                      Text(provider.results!['lnmp_currentStage'] ?? provider.results!['currentStage'] ?? 'N/A', style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 16, fontWeight: FontWeight.w500)),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                Row(children: [Expanded(child: _buildInfoCard('EDD (LNMP)', provider.results!['lnmp_edd'] ?? provider.results!['edd'] ?? 'N/A', Icons.event, const Color(0xFF7C3AED))), const SizedBox(width: 12), Expanded(child: _buildInfoCard('Conception (LNMP)', provider.results!['lnmp_conceptionDate'] ?? provider.results!['conceptionDate'] ?? 'N/A', Icons.favorite, const Color(0xFFEC4899)))]),
+                              ],
                             ],
                           ],
                         ),
@@ -440,9 +588,16 @@ class ObGynView extends StatelessWidget {
 
 class ObGynProvider extends ChangeNotifier {
   EthiopianDate? _lnmp;
+  
+  EthiopianDate? _usDate;
+  int _usWeeks = 0;
+  int _usDays = 0;
   Map<String, String>? _results;
 
   EthiopianDate? get lnmp => _lnmp;
+  EthiopianDate? get usDate => _usDate;
+  int get usWeeks => _usWeeks;
+  int get usDays => _usDays;
   Map<String, String>? get results => _results;
 
   void setLnmp(EthiopianDate date) {
@@ -453,23 +608,85 @@ class ObGynProvider extends ChangeNotifier {
     calculateGA();
   }
 
-  void calculateGA() {
-    if (_lnmp == null) return;
 
+  void setUsDate(EthiopianDate date) {
+    _usDate = date;
+    _results = null;
+    notifyListeners();
+    calculateGA();
+  }
+
+  void setUsWeeks(int w) {
+    _usWeeks = w;
+    _results = null;
+    notifyListeners();
+    calculateGA();
+  }
+
+  void setUsDays(int d) {
+    _usDays = d;
+    _results = null;
+    notifyListeners();
+    calculateGA();
+  }
+
+  void calculateGA() {
     try {
-      final gaResults = GAUtils.calculateGA(_lnmp!, null);
-      if (gaResults != null) {
-        _results = {
-          'currentGA': '${gaResults.weeks}w ${gaResults.daysInWeek}d',
-          'edd': _lnmp!.addDays(280).toString(),
-          'conceptionDate': _lnmp!.addDays(14).toString(),
-          'currentStage': gaResults.trimester,
-        };
-      } else {
-        _results = {
-          'error': 'Invalid date - LNMP cannot be in the future',
-        };
+      final Map<String, String> out = {};
+
+      // LNMP-based (if LNMP provided)
+      if (_lnmp != null) {
+        final gaLnmp = GAUtils.calculateGA(_lnmp!, null);
+        if (gaLnmp != null) {
+          out['lnmp_currentGA'] = '${gaLnmp.weeks}w ${gaLnmp.daysInWeek}d';
+          out['lnmp_edd'] = _lnmp!.addDays(280).toString();
+          out['lnmp_conceptionDate'] = _lnmp!.addDays(14).toString();
+          out['lnmp_currentStage'] = gaLnmp.trimester;
+        } else {
+          out['lnmp_error'] = 'Invalid LNMP date (cannot be in the future)';
+        }
       }
+
+      // U/S-based (if U/S provided)
+      if (_usDate != null) {
+        final gaUs = GAUtils.calculateGAFromUltrasound(_usDate!, _usWeeks, _usDays, null);
+        if (gaUs != null) {
+          final eddUs = GAUtils.calculateEDDFromUltrasound(_usDate!, _usWeeks, _usDays);
+          final derivedLnmp = EthiopianDate.fromFixed(_usDate!.fixed - (_usWeeks * 7 + _usDays));
+          out['us_currentGA'] = '${gaUs.weeks}w ${gaUs.daysInWeek}d';
+          out['us_edd'] = eddUs.toString();
+          out['us_conceptionDate'] = derivedLnmp.addDays(14).toString();
+          out['us_currentStage'] = gaUs.trimester;
+        } else {
+          out['us_error'] = 'Invalid ultrasound data';
+        }
+      }
+
+      // Recommendation when both are provided and valid
+      if (_lnmp != null && _usDate != null && !out.containsKey('lnmp_error') && !out.containsKey('us_error')) {
+        try {
+          final gaLnmp = GAUtils.calculateGA(_lnmp!, null);
+          if (gaLnmp != null) {
+            final lnmpTotal = gaLnmp.weeks * 7 + gaLnmp.daysInWeek;
+            final usTotal = _usWeeks * 7 + _usDays;
+            final diff = (lnmpTotal - usTotal).abs();
+            final margin = GAUtils.ultrasoundMarginDays(_usWeeks, _usDays);
+            if (diff > margin) {
+              out['recommendation'] = 'Recommendation: prefer U/S dating — discrepancy of $diff days exceeds the expected U/S margin of $margin days for a scan at ${_usWeeks}w ${_usDays}d.';
+            } else {
+              out['recommendation'] = 'Recommendation: LNMP and U/S are concordant (discrepancy $diff days ≤ margin $margin days). Either method is acceptable; if LNMP recall is unreliable prefer U/S.';
+            }
+          }
+        } catch (e) {
+          // ignore recommendation on error
+        }
+      }
+
+      if (out.isEmpty) {
+        out['error'] = 'Select LNMP and/or early U/S to calculate';
+      }
+
+      _results = out;
       notifyListeners();
     } catch (e) {
       _results = {
