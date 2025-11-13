@@ -172,8 +172,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
         
         // Ensure volumes are positive
         if (highConcVolume >= 0 && lowConcVolume >= 0) {
-          mixingInstructions = "Mix ${highConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(highConc)} " "with ${lowConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(lowConc)} " +
-                             "to make ${totalVolume.toStringAsFixed(0)} ml of ${_formatConcentration(desiredConc)}.";
+          mixingInstructions = "Mix ${highConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(highConc)} " "with ${lowConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(lowConc)} " "to make ${totalVolume.toStringAsFixed(0)} ml of ${_formatConcentration(desiredConc)}.";
         } else {
           isPossible = false;
           mixingInstructions = "Invalid mixing calculation - negative volumes result.";
@@ -625,7 +624,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
               const SizedBox(width: 12),
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  value: _selectedWeightUnit,
+                  initialValue: _selectedWeightUnit,
                   decoration: InputDecoration(
                     labelText: 'Unit',
                     border: OutlineInputBorder(
@@ -648,7 +647,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
           
           // Calculation method selection
           DropdownButtonFormField<String>(
-            value: _selectedMethod,
+            initialValue: _selectedMethod,
             decoration: InputDecoration(
               labelText: 'Calculation Method',
               border: OutlineInputBorder(

@@ -455,7 +455,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _selectedDrug,
+              initialValue: _selectedDrug,
               decoration: InputDecoration(
                 labelText: 'Medication',
                 border: OutlineInputBorder(

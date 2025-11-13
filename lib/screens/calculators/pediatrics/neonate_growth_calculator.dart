@@ -107,14 +107,18 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
         ? correctedAgeInDays
         : chronAge;
 
-    if (chronAge <= 0)
+    if (chronAge <= 0) {
       return _showErrorDialog('Please enter postnatal age in days.');
-    if (weight == null || weight <= 0)
+    }
+    if (weight == null || weight <= 0) {
       return _showErrorDialog('Please enter current weight (kg).');
-    if (length == null || length <= 0)
+    }
+    if (length == null || length <= 0) {
       return _showErrorDialog('Please enter length (cm).');
-    if (head == null || head <= 0)
+    }
+    if (head == null || head <= 0) {
       return _showErrorDialog('Please enter head circumference (cm).');
+    }
 
     setState(() {
       _isCalculating = true;
@@ -123,6 +127,45 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
 
     try {
       final results = <String, Map<String, dynamic>>{};
+
+      // Birthweight-for-gestational-age classification (BWGA)
+      try {
+        final birthW = birthWeight;
+        if (birthW != null && birthW > 0) {
+          final bwAssessment = await GrowthDataService.assessGrowth(
+            _selectedSex!,
+            gestationalAgeInDays,
+            'bwga',
+            birthW,
+          );
+          if (bwAssessment != null) {
+            final p = bwAssessment.percentile;
+            String classification;
+            if (p < 3) {
+              classification = 'Severe SGA';
+            } else if (p < 10)
+              classification = 'SGA';
+            else if (p >= 97)
+              classification = 'Very LGA';
+            else if (p >= 90)
+              classification = 'LGA';
+            else
+              classification = 'AGA (Appropriate for GA)';
+
+            results['BWGA'] = {
+              'zScore': bwAssessment.zScore,
+              'percentile': bwAssessment.percentile,
+              'interpretation': bwAssessment.interpretation,
+              'classification': classification,
+              'value': birthW,
+              'unit': 'kg',
+              'valid': true,
+            };
+          }
+        }
+      } catch (e) {
+        results['BWGA'] = {'valid': false, 'error': 'BWGA data not available'};
+      }
 
       // Weight for age
       try {
@@ -455,9 +498,66 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
+          if (_results!.containsKey('BWGA') &&
+              _results!['BWGA']?['valid'] == true) ...[
+            _bwgaSummary(_results!['BWGA'] as Map<String, dynamic>),
+            const SizedBox(height: 12),
+          ],
           ..._results!.entries
+              .where((e) => e.key != 'BWGA')
               .map((e) => _parameterCard(e.key, e.value))
-              .toList(),
+              ,
+        ],
+      ),
+    );
+  }
+
+  Widget _bwgaSummary(Map<String, dynamic> data) {
+    final percentile = (data['percentile'] as double);
+    final classification = (data['classification'] as String?) ?? '';
+    Color color = percentile < 10 || percentile > 90
+        ? Colors.red
+        : Colors.green;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Birthweight for GA',
+                style: TextStyle(fontWeight: FontWeight.w700, color: color),
+              ),
+              Text(
+                classification,
+                style: TextStyle(fontWeight: FontWeight.bold, color: color),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Birthweight'),
+              Text('${data['value']} ${data['unit']}'),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Percentile'),
+              Text('${percentile.toStringAsFixed(1)}%'),
+            ],
+          ),
         ],
       ),
     );
