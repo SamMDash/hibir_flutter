@@ -3,6 +3,7 @@ import '../constants/theme.dart';
 import 'calculators/pediatrics/ga_delivery_calculator.dart';
 import 'calculators/pediatrics/apgar_calculator.dart';
 import 'calculators/pediatrics/maintenance_fluid_calculator.dart';
+import 'calculators/pediatrics/neonate_growth_calculator.dart';
 import 'growth_assessment_screen.dart';
 
 class PediatricsScreen extends StatefulWidget {
@@ -21,7 +22,8 @@ class _PediatricsScreenState extends State<PediatricsScreen>
   final List<Map<String, dynamic>> calculators = [
     {
       'name': 'Gestational Age at Delivery',
-      'description': 'Calculate GA at delivery and classify term/preterm status',
+      'description':
+          'Calculate GA at delivery and classify term/preterm status',
       'route': 'ga_delivery',
       'widget': const GADeliveryCalculator(),
       'icon': Icons.schedule,
@@ -51,6 +53,15 @@ class _PediatricsScreenState extends State<PediatricsScreen>
       'icon': Icons.child_care,
       'color': Colors.blue,
     },
+    {
+      'name': 'Neonate Growth Calculator',
+      'description':
+          'Corrected-age growth assessment for neonates (WFA, WFH, LHFA, HCFA)',
+      'route': 'neonate_growth',
+      'widget': const NeonateGrowthCalculator(),
+      'icon': Icons.baby_changing_station,
+      'color': Colors.teal,
+    },
   ];
 
   @override
@@ -60,13 +71,9 @@ class _PediatricsScreenState extends State<PediatricsScreen>
       duration: const Duration(milliseconds: 300),
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeIn,
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
+    );
 
     // Simulate loading
     Future.delayed(const Duration(milliseconds: 500), () {
@@ -88,7 +95,7 @@ class _PediatricsScreenState extends State<PediatricsScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     if (_isLoading) {
       return Scaffold(
         backgroundColor: AppTheme.surfaceLight,
@@ -107,9 +114,7 @@ class _PediatricsScreenState extends State<PediatricsScreen>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(
-                  color: theme.colorScheme.primary,
-                ),
+                CircularProgressIndicator(color: theme.colorScheme.primary),
                 const SizedBox(height: 16),
                 Text(
                   'Loading Pediatric Calculators...',
@@ -192,24 +197,26 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     );
   }
 
-  Widget _buildCalculatorCard(BuildContext context, Map<String, dynamic> calculator, int index) {
+  Widget _buildCalculatorCard(
+    BuildContext context,
+    Map<String, dynamic> calculator,
+    int index,
+  ) {
     final theme = Theme.of(context);
     final colors = [
       [Colors.pink.shade400, Colors.pink.shade600],
       [Colors.cyan.shade400, Colors.cyan.shade600],
       [Colors.blue.shade400, Colors.blue.shade600],
     ];
-    
+
     final colorPair = colors[index % colors.length];
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Card(
         elevation: 6,
         shadowColor: theme.colorScheme.primary.withValues(alpha: 0.3),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () {
@@ -219,16 +226,18 @@ class _PediatricsScreenState extends State<PediatricsScreen>
                 PageRouteBuilder(
                   pageBuilder: (context, animation, secondaryAnimation) =>
                       calculator['widget'],
-                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                    return SlideTransition(
-                      position: animation.drive(
-                        Tween(begin: const Offset(1.0, 0.0), end: Offset.zero).chain(
-                          CurveTween(curve: Curves.easeOutCubic),
-                        ),
-                      ),
-                      child: child,
-                    );
-                  },
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) {
+                        return SlideTransition(
+                          position: animation.drive(
+                            Tween(
+                              begin: const Offset(1.0, 0.0),
+                              end: Offset.zero,
+                            ).chain(CurveTween(curve: Curves.easeOutCubic)),
+                          ),
+                          child: child,
+                        );
+                      },
                   transitionDuration: const Duration(milliseconds: 300),
                 ),
               );
@@ -302,18 +311,16 @@ class _PediatricsScreenState extends State<PediatricsScreen>
                           calculator['description'],
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontSize: 14,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.7,
+                            ),
                             height: 1.3,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    color: colorPair[1],
-                    size: 20,
-                  ),
+                  Icon(Icons.arrow_forward_ios, color: colorPair[1], size: 20),
                 ],
               ),
             ),
