@@ -13,8 +13,9 @@ class _HCFACalculatorState extends State<HCFACalculator> {
   final TextEditingController _yearsController = TextEditingController();
   final TextEditingController _monthsController = TextEditingController();
   final TextEditingController _daysController = TextEditingController();
-  final TextEditingController _headCircumferenceController = TextEditingController();
-  
+  final TextEditingController _headCircumferenceController =
+      TextEditingController();
+
   String? _selectedSex;
   Map<String, dynamic>? _results;
   bool _isCalculating = false;
@@ -49,7 +50,9 @@ class _HCFACalculatorState extends State<HCFACalculator> {
       return;
     }
 
-    final headCircumference = double.tryParse(_headCircumferenceController.text);
+    final headCircumference = double.tryParse(
+      _headCircumferenceController.text,
+    );
     if (headCircumference == null || headCircumference <= 0) {
       _showErrorDialog("Please enter a valid head circumference.");
       return;
@@ -66,8 +69,12 @@ class _HCFACalculatorState extends State<HCFACalculator> {
     });
 
     try {
-      final lmsData = await GrowthDataService.getLMSValues(_selectedSex!, ageInDays, 'hcfa');
-      
+      final lmsData = await GrowthDataService.getLMSValues(
+        _selectedSex!,
+        ageInDays,
+        'hcfa',
+      );
+
       if (lmsData == null) {
         _showErrorDialog("No growth standard data found for the given age.");
         setState(() {
@@ -77,12 +84,12 @@ class _HCFACalculatorState extends State<HCFACalculator> {
       }
 
       final zScore = GrowthDataService.calculateZScore(
-        headCircumference, 
-        lmsData.l, 
-        lmsData.m, 
-        lmsData.s
+        headCircumference,
+        lmsData.l,
+        lmsData.m,
+        lmsData.s,
       );
-      
+
       final percentile = GrowthDataService.zToPercentile(zScore);
       final interpretation = getInterpretation(percentile);
 
@@ -135,7 +142,10 @@ class _HCFACalculatorState extends State<HCFACalculator> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: const Text('Head Circumference for Age'),
+        elevation: 0,
+      ),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -155,35 +165,48 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                   padding: const EdgeInsets.all(24.0),
                   child: Column(
                     children: [
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
                       Column(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                              gradient: LinearGradient(
+                                colors: [
+                                  const Color(0xFF6366F1),
+                                  const Color(0xFF4F46E5),
+                                ],
+                              ),
                               borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF6366F1,
+                                  ).withValues(alpha: 0.3),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
                             child: const Icon(
                               Icons.psychology,
-                              size: 48,
-                              color: Color(0xFF6366F1),
+                              size: 32,
+                              color: Colors.white,
                             ),
                           ),
                           const SizedBox(height: 16),
                           const Text(
                             'Head Circumference for Age',
                             style: TextStyle(
-                              fontSize: 28,
+                              fontSize: 24,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF6366F1),
-                              fontFamily: 'Nyala',
+                              color: Color(0xFF1F2937),
                             ),
                             textAlign: TextAlign.center,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 20),
                       Container(
                         decoration: const BoxDecoration(
                           borderRadius: BorderRadius.all(Radius.circular(16)),
@@ -253,10 +276,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.orange.shade50,
-          border: Border.all(
-            color: Colors.orange.shade200,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.orange.shade200, width: 1),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -334,7 +354,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
-          
+
           CalculatorInputField(
             controller: _headCircumferenceController,
             label: 'Head Circumference',
@@ -342,7 +362,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             suffixText: 'cm',
           ),
           const SizedBox(height: 16),
-          
+
           // Age input row
           Row(
             children: [
@@ -371,7 +391,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
           CalculatorOptionButton(
             selectedValue: _selectedSex,
@@ -386,13 +406,15 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                 flex: 3,
                 child: ElevatedButton.icon(
                   onPressed: _isCalculating ? null : _calculate,
-                  icon: _isCalculating 
+                  icon: _isCalculating
                       ? const SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : const Icon(Icons.calculate),
@@ -430,7 +452,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
   Widget _buildResultsCard() {
     final results = _results!;
     final percentile = results['percentile'] as double;
-    
+
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
@@ -492,9 +514,9 @@ class _HCFACalculatorState extends State<HCFACalculator> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 28),
-          
+
           // Main Results
           Container(
             padding: const EdgeInsets.all(20),
@@ -508,17 +530,30 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             ),
             child: Column(
               children: [
-                _buildResultRow('Z-Score', results['zScore'].toStringAsFixed(1), isHighlight: true),
+                _buildResultRow(
+                  'Z-Score',
+                  results['zScore'].toStringAsFixed(1),
+                  isHighlight: true,
+                ),
                 const Divider(),
-                _buildResultRow('Percentile', '${percentile.toStringAsFixed(1)}%', isHighlight: true),
+                _buildResultRow(
+                  'Percentile',
+                  '${percentile.toStringAsFixed(1)}%',
+                  isHighlight: true,
+                ),
                 const Divider(),
-                _buildResultRow('Interpretation', results['interpretation'], isHighlight: true, textColor: getResultColor(percentile)),
+                _buildResultRow(
+                  'Interpretation',
+                  results['interpretation'],
+                  isHighlight: true,
+                  textColor: getResultColor(percentile),
+                ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Additional Details
           Container(
             padding: const EdgeInsets.all(16),
@@ -528,17 +563,23 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             ),
             child: Column(
               children: [
-                _buildResultRow('Head Circumference', '${results['headCircumference']} cm'),
+                _buildResultRow(
+                  'Head Circumference',
+                  '${results['headCircumference']} cm',
+                ),
                 _buildResultRow('Age (days)', '${results['ageInDays']} days'),
                 if (results['ageUsed'] != results['ageInDays'])
-                  _buildResultRow('Data Age Used', '${results['ageUsed']} days', 
-                    subtitle: 'Closest available reference data'),
+                  _buildResultRow(
+                    'Data Age Used',
+                    '${results['ageUsed']} days',
+                    subtitle: 'Closest available reference data',
+                  ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Clinical Information
           Container(
             padding: const EdgeInsets.all(16),
@@ -579,7 +620,13 @@ class _HCFACalculatorState extends State<HCFACalculator> {
     );
   }
 
-  Widget _buildResultRow(String label, String value, {bool isHighlight = false, Color? textColor, String? subtitle}) {
+  Widget _buildResultRow(
+    String label,
+    String value, {
+    bool isHighlight = false,
+    Color? textColor,
+    String? subtitle,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -593,8 +640,12 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                   label,
                   style: TextStyle(
                     fontSize: isHighlight ? 15 : 14,
-                    fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
-                    color: textColor ?? (isHighlight ? Colors.blue.shade700 : null),
+                    fontWeight: isHighlight
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    color:
+                        textColor ??
+                        (isHighlight ? Colors.blue.shade700 : null),
                   ),
                 ),
               ),
@@ -604,7 +655,9 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                   style: TextStyle(
                     fontSize: isHighlight ? 15 : 14,
                     fontWeight: FontWeight.bold,
-                    color: textColor ?? (isHighlight ? Colors.blue.shade700 : null),
+                    color:
+                        textColor ??
+                        (isHighlight ? Colors.blue.shade700 : null),
                   ),
                   textAlign: TextAlign.right,
                 ),
@@ -640,10 +693,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.purple.shade50,
-        border: Border.all(
-          color: Colors.purple.shade200,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.purple.shade200, width: 1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

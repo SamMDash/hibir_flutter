@@ -17,7 +17,8 @@ class EthiopianCalendarPicker extends StatefulWidget {
   });
 
   @override
-  State<EthiopianCalendarPicker> createState() => _EthiopianCalendarPickerState();
+  State<EthiopianCalendarPicker> createState() =>
+      _EthiopianCalendarPickerState();
 }
 
 class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
@@ -69,14 +70,13 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
           ),
         ),
         // Only show date if showSelectedDate is true AND user has actually selected a date
-        if (widget.showSelectedDate && userHasSelected && selectedDate != null) ...[
+        if (widget.showSelectedDate &&
+            userHasSelected &&
+            selectedDate != null) ...[
           const SizedBox(height: 10),
           Text(
             selectedDate!.toString(),
-            style: const TextStyle(
-              fontSize: 16,
-              fontFamily: 'Nyala',
-            ),
+            style: const TextStyle(fontSize: 16, fontFamily: 'Nyala'),
           ),
         ],
       ],
@@ -101,7 +101,6 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
       ),
     );
   }
-
 }
 
 class _SamsungStyleDatePicker extends StatefulWidget {
@@ -109,7 +108,6 @@ class _SamsungStyleDatePicker extends StatefulWidget {
   final int initialMonth;
   final int initialYear;
   final Function(int day, int month, int year) onDateSelected;
-
 
   const _SamsungStyleDatePicker({
     required this.initialDay,
@@ -119,35 +117,62 @@ class _SamsungStyleDatePicker extends StatefulWidget {
   });
 
   @override
-  State<_SamsungStyleDatePicker> createState() => _SamsungStyleDatePickerState();
+  State<_SamsungStyleDatePicker> createState() =>
+      _SamsungStyleDatePickerState();
 }
 
 class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
   late FixedExtentScrollController dayController;
   late FixedExtentScrollController monthController;
   late FixedExtentScrollController yearController;
-  
+
   late int selectedDay;
   late int selectedMonth;
   late int selectedYear;
-  
-  final int minYear = 2000;
-  final int maxYear = 2100;
+  late int minYear;
+  late int maxYear;
+  late EthiopianDate today;
 
   @override
   void initState() {
     super.initState();
+    today = EthiopianDate.now();
+    // For pregnancy dating, only show current year and previous year
+    minYear = today.year - 1;
+    maxYear = today.year;
+
     selectedDay = widget.initialDay;
     selectedMonth = widget.initialMonth;
-    selectedYear = widget.initialYear;
-    
+    selectedYear = widget.initialYear.clamp(minYear, maxYear);
+
+    // Prevent defaulting to a future date - clamp to today if needed
+    final initialCandidate = EthiopianDate(
+      year: selectedYear,
+      month: selectedMonth,
+      day: selectedDay,
+    );
+    if (initialCandidate.toGregorian().isAfter(today.toGregorian())) {
+      selectedYear = today.year;
+      selectedMonth = today.month;
+      selectedDay = today.day;
+    }
+
     // For infinite scroll on day and month, start from middle of large array
-    final dayStartIndex = (selectedDay - 1) + (EthiopianDate(year: selectedYear, month: selectedMonth, day: 1).daysInMonth * 500);
+    final dayStartIndex =
+        (selectedDay - 1) +
+        (EthiopianDate(
+              year: selectedYear,
+              month: selectedMonth,
+              day: 1,
+            ).daysInMonth *
+            500);
     final monthStartIndex = (selectedMonth - 1) + (13 * 500);
-    
+
     dayController = FixedExtentScrollController(initialItem: dayStartIndex);
     monthController = FixedExtentScrollController(initialItem: monthStartIndex);
-    yearController = FixedExtentScrollController(initialItem: selectedYear - minYear);
+    yearController = FixedExtentScrollController(
+      initialItem: (selectedYear - minYear).clamp(0, maxYear - minYear),
+    );
   }
 
   @override
@@ -159,7 +184,11 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
   }
 
   int get maxDaysInSelectedMonth {
-    final tempDate = EthiopianDate(year: selectedYear, month: selectedMonth, day: 1);
+    final tempDate = EthiopianDate(
+      year: selectedYear,
+      month: selectedMonth,
+      day: 1,
+    );
     return tempDate.daysInMonth;
   }
 
@@ -189,6 +218,19 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                       onSelectedItemChanged: (index) {
                         setState(() {
                           selectedDay = index + 1;
+                          // Prevent selecting future dates
+                          final tentative = EthiopianDate(
+                            year: selectedYear,
+                            month: selectedMonth,
+                            day: selectedDay,
+                          );
+                          if (tentative.toGregorian().isAfter(
+                            today.toGregorian(),
+                          )) {
+                            selectedDay = today.day;
+                            selectedMonth = today.month;
+                            selectedYear = today.year;
+                          }
                         });
                       },
                       label: 'ቀን',
@@ -200,21 +242,40 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                     child: _buildScrollPicker(
                       controller: monthController,
                       itemCount: 13,
-                      itemBuilder: (index) => EthiopianDate.monthsAmharic[index],
+                      itemBuilder: (index) =>
+                          EthiopianDate.monthsAmharic[index],
                       onSelectedItemChanged: (index) {
                         setState(() {
                           selectedMonth = index + 1;
                           // Adjust day if it exceeds the new month's days
-                          final maxDays = EthiopianDate(year: selectedYear, month: selectedMonth, day: 1).daysInMonth;
+                          final maxDays = EthiopianDate(
+                            year: selectedYear,
+                            month: selectedMonth,
+                            day: 1,
+                          ).daysInMonth;
                           if (selectedDay > maxDays) {
                             selectedDay = maxDays;
                             // Use smoother animation for day adjustment with infinite scroll
-                            final newDayIndex = (selectedDay - 1) + (maxDays * 500);
+                            final newDayIndex =
+                                (selectedDay - 1) + (maxDays * 500);
                             dayController.animateToItem(
                               newDayIndex,
                               duration: const Duration(milliseconds: 400),
                               curve: Curves.easeInOutCubic,
                             );
+                          }
+                          // Prevent selecting future dates
+                          final tentative = EthiopianDate(
+                            year: selectedYear,
+                            month: selectedMonth,
+                            day: selectedDay,
+                          );
+                          if (tentative.toGregorian().isAfter(
+                            today.toGregorian(),
+                          )) {
+                            selectedDay = today.day;
+                            selectedMonth = today.month;
+                            selectedYear = today.year;
                           }
                         });
                       },
@@ -231,12 +292,29 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                       onSelectedItemChanged: (index) {
                         setState(() {
                           selectedYear = minYear + index;
+                          // Clamp selected date to today if user scrolls into future
+                          final tentative = EthiopianDate(
+                            year: selectedYear,
+                            month: selectedMonth,
+                            day: selectedDay,
+                          );
+                          if (tentative.toGregorian().isAfter(
+                            today.toGregorian(),
+                          )) {
+                            selectedYear = today.year;
+                            selectedMonth = today.month;
+                            selectedDay = today.day;
+                          }
                           // Adjust day if needed for leap year calculations
-                          final maxDays = EthiopianDate(year: selectedYear, month: selectedMonth, day: 1).daysInMonth;
+                          final maxDays = EthiopianDate(
+                            year: selectedYear,
+                            month: selectedMonth,
+                            day: 1,
+                          ).daysInMonth;
                           if (selectedDay > maxDays) {
                             selectedDay = maxDays;
-                            // Use smoother animation for day adjustment with infinite scroll
-                            final newDayIndex = (selectedDay - 1) + (maxDays * 500);
+                            final newDayIndex =
+                                (selectedDay - 1) + (maxDays * 500);
                             dayController.animateToItem(
                               newDayIndex,
                               duration: const Duration(milliseconds: 400),
@@ -264,20 +342,41 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                 ),
                 ElevatedButton(
                   onPressed: () {
-                    widget.onDateSelected(selectedDay, selectedMonth, selectedYear);
+                    var chosen = EthiopianDate(
+                      year: selectedYear,
+                      month: selectedMonth,
+                      day: selectedDay,
+                    );
+                    if (chosen.toGregorian().isAfter(today.toGregorian())) {
+                      chosen = today;
+                    }
+                    widget.onDateSelected(
+                      chosen.day,
+                      chosen.month,
+                      chosen.year,
+                    );
                     Navigator.of(context).pop();
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
                     elevation: 2,
                     shadowColor: AppTheme.primaryColor.withValues(alpha: 0.3),
                   ),
                   child: const Text(
                     'ምረጥ',
-                    style: TextStyle(fontSize: 16, fontFamily: 'Nyala', fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'Nyala',
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -296,9 +395,12 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
     required String label,
   }) {
     // For infinite scroll, we'll use a large number of items and handle wrapping
-    final bool isInfinite = label == 'ቀን' || label == 'ወር'; // Make day and month infinite
-    final int totalItems = isInfinite ? itemCount * 1000 : itemCount; // Large multiplier for infinite effect
-    
+    final bool isInfinite =
+        label == 'ቀን' || label == 'ወር'; // Make day and month infinite
+    final int totalItems = isInfinite
+        ? itemCount * 1000
+        : itemCount; // Large multiplier for infinite effect
+
     return Stack(
       children: [
         // Scroll wheel with proper snapping physics
@@ -307,7 +409,8 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
           itemExtent: 50,
           perspective: 0.005,
           diameterRatio: 1.2,
-          physics: const FixedExtentScrollPhysics(), // This provides proper snapping
+          physics:
+              const FixedExtentScrollPhysics(), // This provides proper snapping
           onSelectedItemChanged: (index) {
             if (isInfinite) {
               // Calculate the actual index by wrapping around
@@ -321,7 +424,7 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
             childCount: totalItems,
             builder: (context, index) {
               final actualIndex = isInfinite ? index % itemCount : index;
-              
+
               return AnimatedBuilder(
                 animation: controller,
                 builder: (context, child) {
@@ -330,7 +433,7 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                     final centerIndex = controller.selectedItem;
                     distance = (index - centerIndex).abs().toDouble();
                   }
-                  
+
                   // Calculate opacity and scale based on distance from center
                   double opacity = 1.0;
                   double scale = 1.0;
@@ -351,9 +454,13 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                           duration: const Duration(milliseconds: 200),
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: distance == 0 ? 20 : 18, // Larger text for selected item
+                            fontSize: distance == 0
+                                ? 20
+                                : 18, // Larger text for selected item
                             fontFamily: 'Nyala',
-                            fontWeight: distance == 0 ? FontWeight.bold : FontWeight.w500,
+                            fontWeight: distance == 0
+                                ? FontWeight.bold
+                                : FontWeight.w500,
                           ),
                           child: Text(itemBuilder(actualIndex)),
                         ),
@@ -369,20 +476,14 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
         Center(
           child: Transform.translate(
             offset: const Offset(0, -25),
-            child: Container(
-              height: 1,
-              color: Colors.grey.shade600,
-            ),
+            child: Container(height: 1, color: Colors.grey.shade600),
           ),
         ),
         // Bottom divider (below selected item)
         Center(
           child: Transform.translate(
             offset: const Offset(0, 25),
-            child: Container(
-              height: 1,
-              color: Colors.grey.shade600,
-            ),
+            child: Container(height: 1, color: Colors.grey.shade600),
           ),
         ),
       ],

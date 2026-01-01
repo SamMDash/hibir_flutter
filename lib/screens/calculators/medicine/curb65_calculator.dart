@@ -24,18 +24,14 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
   void calculateScore() {
     int totalScore = 0;
 
-    // Check for confusion
     if (confusion == "yes") totalScore += 1;
 
-    // Check for urea level
     final ureaValue = double.tryParse(_ureaController.text);
     if (ureaValue != null && ureaValue > 7) totalScore += 1;
 
-    // Check for respiratory rate
     final respiratoryRateValue = double.tryParse(_respiratoryRateController.text);
     if (respiratoryRateValue != null && respiratoryRateValue >= 30) totalScore += 1;
 
-    // Check for blood pressure
     final bloodPressure = _bloodPressureController.text;
     if (bloodPressure.contains('/')) {
       final parts = bloodPressure.split('/');
@@ -48,7 +44,6 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
       }
     }
 
-    // Check for age
     final ageValue = int.tryParse(_ageController.text);
     if (ageValue != null && ageValue >= 65) totalScore += 1;
 
@@ -96,6 +91,17 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
       _bloodPressureController.text.isNotEmpty &&
       _ageController.text.isNotEmpty;
 
+  void _clearAll() {
+    setState(() {
+      confusion = null;
+      _ureaController.clear();
+      _respiratoryRateController.clear();
+      _bloodPressureController.clear();
+      _ageController.clear();
+      score = null;
+    });
+  }
+
   @override
   void dispose() {
     _ureaController.dispose();
@@ -107,192 +113,283 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('CURB-65 Calculator'),
-        backgroundColor: Colors.transparent,
         elevation: 0,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildNoteCard(),
-            const SizedBox(height: 20),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'CURB-65 Severity Score Calculator',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.blue.shade50,
+                  Colors.indigo.shade50,
+                ],
+              ),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Colors.blue.shade400, Colors.indigo.shade600],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                    const SizedBox(height: 20),
-                    CalculatorOptionButton(
-                      selectedValue: confusion,
-                      placeholder: "Select Confusion",
-                      options: confusionOptions,
-                      onSelected: (value) => setState(() => confusion = value),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _ureaController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Blood Urea Nitrogen (BUN) in mmol/L',
-                        border: OutlineInputBorder(),
-                        hintText: 'Enter BUN value',
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.blue.withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _respiratoryRateController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Respiratory Rate (breaths/min)',
-                        border: OutlineInputBorder(),
-                        hintText: 'Enter respiratory rate',
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _bloodPressureController,
-                      decoration: const InputDecoration(
-                        labelText: 'Blood Pressure (systolic/diastolic)',
-                        border: OutlineInputBorder(),
-                        hintText: 'e.g., 120/80',
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _ageController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Age (years)',
-                        border: OutlineInputBorder(),
-                        hintText: 'Enter age',
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    ElevatedButton(
-                      onPressed: allFieldsFilled ? calculateScore : null,
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.all(16),
-                      ),
-                      child: const Text(
-                        'Calculate Score',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                    ),
-                    if (score != null) ...[
-                      const SizedBox(height: 20),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: getSeverityColor(score!).withAlpha(26),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Column(
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.medical_services,
+                    size: 36,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'CURB-65 Score',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue.shade700,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Pneumonia Severity Assessment',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            Text(
-                              'CURB-65 Score: $score',
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: getSeverityColor(score!),
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                Icons.medical_information,
+                                color: theme.colorScheme.onPrimaryContainer,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(width: 12),
                             Text(
-                              getSeverityInterpretation(score!),
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
+                              'Risk Factors',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
                               ),
-                              textAlign: TextAlign.center,
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ],
+                        const SizedBox(height: 20),
+                        CalculatorOptionButton(
+                          selectedValue: confusion,
+                          placeholder: "Select Confusion Status",
+                          options: confusionOptions,
+                          onSelected: (value) => setState(() => confusion = value),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _ureaController,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: 'Blood Urea Nitrogen (mmol/L)',
+                            hintText: 'Enter BUN value',
+                            prefixIcon: const Icon(Icons.bloodtype),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _respiratoryRateController,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: 'Respiratory Rate (breaths/min)',
+                            hintText: 'Enter respiratory rate',
+                            prefixIcon: const Icon(Icons.air),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _bloodPressureController,
+                          decoration: InputDecoration(
+                            labelText: 'Blood Pressure (systolic/diastolic)',
+                            hintText: 'e.g., 120/80',
+                            prefixIcon: const Icon(Icons.favorite),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _ageController,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: 'Age (years)',
+                            hintText: 'Enter age',
+                            prefixIcon: const Icon(Icons.person),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: FilledButton.icon(
+                                onPressed: allFieldsFilled ? calculateScore : null,
+                                icon: const Icon(Icons.calculate),
+                                label: const Text('Calculate'),
+                                style: FilledButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _clearAll,
+                                icon: const Icon(Icons.refresh),
+                                label: const Text('Clear'),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                if (score != null) ...[
+                  const SizedBox(height: 16),
+                  Card(
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        gradient: LinearGradient(
+                          colors: [
+                            getSeverityColor(score!).withValues(alpha: 0.1),
+                            getSeverityColor(score!).withValues(alpha: 0.05),
+                          ],
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      getSeverityColor(score!),
+                                      getSeverityColor(score!).withValues(alpha: 0.8),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  score! <= 1 ? Icons.check_circle : score! == 2 ? Icons.info : Icons.warning,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                'Assessment Results',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: getSeverityColor(score!),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          _buildResultItem(
+                            'CURB-65 Score',
+                            '$score / 5',
+                            getSeverityColor(score!),
+                            isHighlight: true,
+                          ),
+                          const Divider(height: 24),
+                          _buildResultItem(
+                            'Severity Level',
+                            getSeverityInterpretation(score!),
+                            getSeverityColor(score!),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 16),
-            _buildNotesCard(),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildNoteCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Note:',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.orange.shade700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'The CURB-65 score assesses the severity of pneumonia based on clinical factors. Make sure to fill all fields for an accurate result.',
-              style: TextStyle(fontSize: 14),
-            ),
-          ],
+  Widget _buildResultItem(String label, String value, Color color, {bool isHighlight = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: isHighlight ? 15 : 14,
+            fontWeight: isHighlight ? FontWeight.bold : FontWeight.w500,
+            color: color,
+          ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildNotesCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Interpretation:',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue.shade700,
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              '• 0 to 1 point: Low severity (risk of death <3%)',
-              style: TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              '• 2 points: Moderate severity (risk of death 9%)',
-              style: TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              '• 3 to 5 points: High severity (risk of death 15 to 40%)',
-              style: TextStyle(fontSize: 14),
-            ),
-          ],
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: isHighlight ? 16 : 14,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+          textAlign: TextAlign.right,
         ),
-      ),
+      ],
     );
   }
 }

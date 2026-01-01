@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../constants/theme.dart';
 import 'calculators/pediatrics/ga_delivery_calculator.dart';
 import 'calculators/pediatrics/apgar_calculator.dart';
 import 'calculators/pediatrics/maintenance_fluid_calculator.dart';
@@ -98,100 +97,44 @@ class _PediatricsScreenState extends State<PediatricsScreen>
 
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: AppTheme.surfaceLight,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                AppTheme.pediatricsColor.withValues(alpha: 0.05),
-                AppTheme.surfaceLight,
-              ],
-            ),
-          ),
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircularProgressIndicator(color: theme.colorScheme.primary),
-                const SizedBox(height: 16),
-                Text(
-                  'Loading Pediatric Calculators...',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ],
-            ),
+        appBar: AppBar(title: const Text('Pediatrics')),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(color: theme.colorScheme.primary),
+              const SizedBox(height: 16),
+              const Text('Loading Pediatric Calculators...'),
+            ],
           ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: AppTheme.surfaceLight,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppTheme.pediatricsColor.withValues(alpha: 0.05),
-              AppTheme.surfaceLight,
-            ],
-          ),
-        ),
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 40),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Icon(
-                          Icons.child_care,
-                          size: 48,
-                          color: AppTheme.primaryColor,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Pediatrics',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryColor,
-                          fontFamily: 'Nyala',
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                ...calculators.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final calc = entry.value;
-                  return AnimatedContainer(
-                    duration: Duration(milliseconds: 200 + (index * 100)),
-                    child: _buildCalculatorCard(context, calc, index),
-                  );
-                }),
-              ],
+      appBar: AppBar(title: const Text('Pediatrics')),
+      body: FadeTransition(
+        opacity: _fadeAnimation,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.child_care),
+                title: const Text('Pediatric calculators'),
+                subtitle: const Text('Neonatal, fluids, growth and more'),
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+            ...calculators.asMap().entries.map((entry) {
+              final index = entry.key;
+              final calc = entry.value;
+              return AnimatedContainer(
+                duration: Duration(milliseconds: 200 + (index * 100)),
+                child: _buildCalculatorCard(context, calc, index),
+              );
+            }),
+          ],
         ),
       ),
     );
@@ -212,13 +155,10 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     final colorPair = colors[index % colors.length];
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
+      margin: const EdgeInsets.symmetric(vertical: 6),
       child: Card(
-        elevation: 6,
-        shadowColor: theme.colorScheme.primary.withValues(alpha: 0.3),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           onTap: () {
             if (calculator['widget'] != null) {
               Navigator.push(
@@ -254,76 +194,14 @@ class _PediatricsScreenState extends State<PediatricsScreen>
               );
             }
           },
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: LinearGradient(
-                colors: [
-                  colorPair[0].withValues(alpha: 0.1),
-                  colorPair[1].withValues(alpha: 0.05),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: colorPair[0].withValues(alpha: 0.15),
+              child: Icon(calculator['icon'], color: colorPair[1]),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: colorPair,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colorPair[1].withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      calculator['icon'],
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          calculator['name'],
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: colorPair[1],
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          calculator['description'],
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontSize: 14,
-                            color: theme.colorScheme.onSurface.withValues(
-                              alpha: 0.7,
-                            ),
-                            height: 1.3,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_ios, color: colorPair[1], size: 20),
-                ],
-              ),
-            ),
+            title: Text(calculator['name']),
+            subtitle: Text(calculator['description']),
+            trailing: const Icon(Icons.chevron_right),
           ),
         ),
       ),

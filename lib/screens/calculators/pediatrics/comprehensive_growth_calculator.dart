@@ -6,10 +6,12 @@ class ComprehensiveGrowthCalculator extends StatefulWidget {
   const ComprehensiveGrowthCalculator({super.key});
 
   @override
-  State<ComprehensiveGrowthCalculator> createState() => _ComprehensiveGrowthCalculatorState();
+  State<ComprehensiveGrowthCalculator> createState() =>
+      _ComprehensiveGrowthCalculatorState();
 }
 
-class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalculator>
+class _ComprehensiveGrowthCalculatorState
+    extends State<ComprehensiveGrowthCalculator>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
@@ -18,12 +20,13 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
   final TextEditingController _yearsController = TextEditingController();
   final TextEditingController _monthsController = TextEditingController();
   final TextEditingController _daysController = TextEditingController();
-  
+
   // Measurement controllers
   final TextEditingController _weightController = TextEditingController();
   final TextEditingController _heightController = TextEditingController();
-  final TextEditingController _headCircumferenceController = TextEditingController();
-  
+  final TextEditingController _headCircumferenceController =
+      TextEditingController();
+
   String? _selectedSex;
   Map<String, Map<String, dynamic>>? _results;
   bool _isCalculating = false;
@@ -40,13 +43,9 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
       duration: const Duration(milliseconds: 800),
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeInOut,
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
     _animationController.forward();
   }
 
@@ -137,7 +136,9 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
     // Validate required inputs
     final weight = double.tryParse(_weightController.text);
     final height = double.tryParse(_heightController.text);
-    final headCircumference = double.tryParse(_headCircumferenceController.text);
+    final headCircumference = double.tryParse(
+      _headCircumferenceController.text,
+    );
     final ageInDays = calculateAgeInDays();
 
     if (weight == null || weight <= 0) {
@@ -170,10 +171,18 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
 
       // Calculate HCFA (Head Circumference for Age)
       try {
-        final hcfaData = await GrowthDataService.getLMSValues(_selectedSex!, ageInDays, 'hcfa');
+        final hcfaData = await GrowthDataService.getLMSValues(
+          _selectedSex!,
+          ageInDays,
+          'hcfa',
+        );
         if (hcfaData != null) {
           final zScore = GrowthDataService.calculateZScore(
-            headCircumference, hcfaData.l, hcfaData.m, hcfaData.s);
+            headCircumference,
+            hcfaData.l,
+            hcfaData.m,
+            hcfaData.s,
+          );
           final percentile = GrowthDataService.zToPercentile(zScore);
           results['HCFA'] = {
             'zScore': zScore,
@@ -193,10 +202,18 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
 
       // Calculate LHFA (Length/Height for Age)
       try {
-        final lhfaData = await GrowthDataService.getLMSValues(_selectedSex!, ageInDays, 'lhfa');
+        final lhfaData = await GrowthDataService.getLMSValues(
+          _selectedSex!,
+          ageInDays,
+          'lhfa',
+        );
         if (lhfaData != null) {
           final zScore = GrowthDataService.calculateZScore(
-            height, lhfaData.l, lhfaData.m, lhfaData.s);
+            height,
+            lhfaData.l,
+            lhfaData.m,
+            lhfaData.s,
+          );
           final percentile = GrowthDataService.zToPercentile(zScore);
           results['LHFA'] = {
             'zScore': zScore,
@@ -216,10 +233,18 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
 
       // Calculate WFA (Weight for Age)
       try {
-        final wfaData = await GrowthDataService.getLMSValues(_selectedSex!, ageInDays, 'wfa');
+        final wfaData = await GrowthDataService.getLMSValues(
+          _selectedSex!,
+          ageInDays,
+          'wfa',
+        );
         if (wfaData != null) {
           final zScore = GrowthDataService.calculateZScore(
-            weight, wfaData.l, wfaData.m, wfaData.s);
+            weight,
+            wfaData.l,
+            wfaData.m,
+            wfaData.s,
+          );
           final percentile = GrowthDataService.zToPercentile(zScore);
           results['WFA'] = {
             'zScore': zScore,
@@ -240,10 +265,18 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
       // Calculate WFH (Weight for Height)
       try {
         final heightInCm = height.round();
-        final wfhData = await GrowthDataService.getLMSValues(_selectedSex!, heightInCm, 'wfh');
+        final wfhData = await GrowthDataService.getLMSValues(
+          _selectedSex!,
+          heightInCm,
+          'wfh',
+        );
         if (wfhData != null) {
           final zScore = GrowthDataService.calculateZScore(
-            weight, wfhData.l, wfhData.m, wfhData.s);
+            weight,
+            wfhData.l,
+            wfhData.m,
+            wfhData.s,
+          );
           final percentile = GrowthDataService.zToPercentile(zScore);
           results['WFH'] = {
             'zScore': zScore,
@@ -265,7 +298,6 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
         _results = results;
         _isCalculating = false;
       });
-
     } catch (e) {
       _showErrorDialog("Error calculating growth parameters: $e");
       setState(() {
@@ -306,7 +338,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(title: const Text('Comprehensive Growth'), elevation: 0),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -314,7 +346,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
             end: Alignment.bottomCenter,
             colors: [
               const Color(0xFF6366F1).withValues(alpha: 0.03),
-              const Color(0xFFF8FAFC),
+              Colors.white,
             ],
           ),
         ),
@@ -329,30 +361,43 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
                     padding: const EdgeInsets.all(24.0),
                     child: Column(
                       children: [
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 12),
                         // Icon and title
                         Column(
                           children: [
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    const Color(0xFF6366F1),
+                                    const Color(0xFF4F46E5),
+                                  ],
+                                ),
                                 borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(
+                                      0xFF6366F1,
+                                    ).withValues(alpha: 0.3),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
                               child: const Icon(
                                 Icons.analytics,
-                                size: 48,
-                                color: Color(0xFF6366F1),
+                                size: 32,
+                                color: Colors.white,
                               ),
                             ),
                             const SizedBox(height: 16),
                             const Text(
                               'Comprehensive Growth',
                               style: TextStyle(
-                                fontSize: 28,
+                                fontSize: 24,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF1F2937),
-                                fontFamily: 'Nyala',
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -360,10 +405,9 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
                             Text(
                               'Complete WHO Growth Assessment',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: 14,
                                 color: Colors.grey[600],
                                 fontWeight: FontWeight.w400,
-                                fontFamily: 'Nyala',
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -377,10 +421,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
                   Container(
                     color: Colors.transparent,
                     child: Column(
-                      children: [
-                        _buildInputCard(),
-                        _buildNoteCard(),
-                      ],
+                      children: [_buildInputCard(), _buildNoteCard()],
                     ),
                   ),
 
@@ -446,7 +487,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
-          
+
           // Age inputs
           Text(
             'Age',
@@ -485,9 +526,9 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
               ),
             ],
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Physical measurements
           Text(
             'Physical Measurements',
@@ -499,7 +540,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
             ),
           ),
           const SizedBox(height: 8),
-          
+
           CalculatorInputField(
             controller: _weightController,
             label: 'Weight',
@@ -507,7 +548,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
             suffixText: 'kg',
           ),
           const SizedBox(height: 16),
-          
+
           CalculatorInputField(
             controller: _heightController,
             label: 'Height/Length',
@@ -515,14 +556,14 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
             suffixText: 'cm',
           ),
           const SizedBox(height: 16),
-          
+
           CalculatorInputField(
             controller: _headCircumferenceController,
             label: 'Head Circumference',
             keyboardType: TextInputType.number,
             suffixText: 'cm',
           ),
-          
+
           const SizedBox(height: 16),
           CalculatorOptionButton(
             selectedValue: _selectedSex,
@@ -537,13 +578,15 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
                 flex: 3,
                 child: ElevatedButton.icon(
                   onPressed: _isCalculating ? null : _calculateAll,
-                  icon: _isCalculating 
+                  icon: _isCalculating
                       ? const SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : const Icon(Icons.analytics),
@@ -585,10 +628,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.orange.shade50,
-          border: Border.all(
-            color: Colors.orange.shade200,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.orange.shade200, width: 1),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -622,7 +662,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
 
   Widget _buildResultsCard() {
     if (_results == null || _results!.isEmpty) return const SizedBox();
-    
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       width: double.infinity,
@@ -704,24 +744,23 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
               ],
             ),
           ),
-          
+
           // Results content
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             child: Column(
               children: [
-                ..._results!.entries.map((entry) => _buildParameterCard(entry.key, entry.value)),
-                
+                ..._results!.entries.map(
+                  (entry) => _buildParameterCard(entry.key, entry.value),
+                ),
+
                 const SizedBox(height: 16),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.blue.shade50,
-                    border: Border.all(
-                      color: Colors.blue.shade200,
-                      width: 1,
-                    ),
+                    border: Border.all(color: Colors.blue.shade200, width: 1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -729,8 +768,11 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.info_outline, 
-                              color: Colors.blue.shade700, size: 18),
+                          Icon(
+                            Icons.info_outline,
+                            color: Colors.blue.shade700,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Clinical Summary',
@@ -787,10 +829,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
             const SizedBox(height: 8),
             Text(
               data['error'] ?? 'Data not available',
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 14,
-              ),
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
             ),
           ],
         ),
@@ -820,7 +859,10 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
           const SizedBox(height: 8),
           _buildResultRow('Value', '${data['value']} ${data['unit']}'),
           _buildResultRow('Z-Score', data['zScore'].toStringAsFixed(2)),
-          _buildResultRow('Percentile', '${data['percentile'].toStringAsFixed(1)}%'),
+          _buildResultRow(
+            'Percentile',
+            '${data['percentile'].toStringAsFixed(1)}%',
+          ),
           _buildResultRow('Interpretation', data['interpretation']),
         ],
       ),
@@ -829,11 +871,16 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
 
   String _getParameterTitle(String parameter) {
     switch (parameter) {
-      case 'HCFA': return 'Head Circumference for Age';
-      case 'LHFA': return 'Length/Height for Age';
-      case 'WFA': return 'Weight for Age';
-      case 'WFH': return 'Weight for Height';
-      default: return parameter;
+      case 'HCFA':
+        return 'Head Circumference for Age';
+      case 'LHFA':
+        return 'Length/Height for Age';
+      case 'WFA':
+        return 'Weight for Age';
+      case 'WFH':
+        return 'Weight for Height';
+      default:
+        return parameter;
     }
   }
 
@@ -880,10 +927,7 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.purple.shade50,
-        border: Border.all(
-          color: Colors.purple.shade200,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.purple.shade200, width: 1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -905,10 +949,22 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
             ],
           ),
           const SizedBox(height: 12),
-          _buildInfoItem('HCFA', 'Head Circumference for Age - Monitors brain growth and development'),
-          _buildInfoItem('LHFA', 'Length/Height for Age - Assesses linear growth and chronic nutritional status'),
-          _buildInfoItem('WFA', 'Weight for Age - General indicator of overall growth and nutrition'),
-          _buildInfoItem('WFH', 'Weight for Height - Detects acute malnutrition and wasting'),
+          _buildInfoItem(
+            'HCFA',
+            'Head Circumference for Age - Monitors brain growth and development',
+          ),
+          _buildInfoItem(
+            'LHFA',
+            'Length/Height for Age - Assesses linear growth and chronic nutritional status',
+          ),
+          _buildInfoItem(
+            'WFA',
+            'Weight for Age - General indicator of overall growth and nutrition',
+          ),
+          _buildInfoItem(
+            'WFH',
+            'Weight for Height - Detects acute malnutrition and wasting',
+          ),
           const SizedBox(height: 8),
           Text(
             'Note: Results are based on WHO Child Growth Standards. Values below 2nd percentile or above 98th percentile may require clinical evaluation.',
@@ -933,17 +989,11 @@ class _ComprehensiveGrowthCalculatorState extends State<ComprehensiveGrowthCalcu
             width: 50,
             child: Text(
               '$abbreviation:',
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
           Expanded(
-            child: Text(
-              description,
-              style: const TextStyle(fontSize: 13),
-            ),
+            child: Text(description, style: const TextStyle(fontSize: 13)),
           ),
         ],
       ),

@@ -311,203 +311,312 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        title: const Text('Neonate Growth Calculator'),
+        elevation: 0,
+      ),
       body: SafeArea(
         child: FadeTransition(
           opacity: _fadeAnimation,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                const SizedBox(height: 12),
-                _headerSection(),
-                const SizedBox(height: 12),
-                _inputCard(),
-                const SizedBox(height: 12),
-                if (_results != null) _resultsCard(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _headerSection() {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFF6366F1).withOpacity(0.08),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            children: const [
-              Icon(
-                Icons.baby_changing_station,
-                size: 42,
-                color: Color(0xFF6366F1),
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              // Gradient header
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFF6366F1).withValues(alpha: 0.1),
+                      const Color(0xFF6366F1).withValues(alpha: 0.05),
+                    ],
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFF6366F1),
+                            const Color(0xFF4F46E5),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFF6366F1,
+                            ).withValues(alpha: 0.3),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.baby_changing_station,
+                        size: 32,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Neonate Growth Assessment',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1F2937),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'WHO-based growth standards with corrected age for preterm infants',
+                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
               ),
-              SizedBox(height: 8),
-              Text(
-                'Neonate Growth Calculator',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    _inputCard(),
+                    const SizedBox(height: 16),
+                    if (_results != null) _resultsCard(),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        const Text(
-          'Use corrected age for preterm infants (<40 weeks). Inputs: gestational age, postnatal age, weight, length, head circumference.',
-          textAlign: TextAlign.center,
-        ),
-      ],
+      ),
     );
   }
 
   Widget _inputCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'Gestational Age at Birth',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: CalculatorInputField(
-                  controller: _gestWeeksController,
-                  label: 'Weeks',
-                  keyboardType: TextInputType.number,
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.child_care,
+                    color: Color(0xFF6366F1),
+                    size: 20,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: CalculatorInputField(
-                  controller: _gestDaysController,
-                  label: 'Days',
-                  keyboardType: TextInputType.number,
+                const SizedBox(width: 12),
+                const Text(
+                  'Measurement Data',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1F2937),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          const Text(
-            'Postnatal Age',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          CalculatorInputField(
-            controller: _postnatalDaysController,
-            label: 'Postnatal age (days)',
-            keyboardType: TextInputType.number,
-          ),
-          const SizedBox(height: 12),
-
-          const Text(
-            'Measurements',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          CalculatorInputField(
-            controller: _birthWeightController,
-            label: 'Birth weight',
-            keyboardType: TextInputType.number,
-            suffixText: 'kg',
-          ),
-          const SizedBox(height: 8),
-          CalculatorInputField(
-            controller: _currentWeightController,
-            label: 'Current weight',
-            keyboardType: TextInputType.number,
-            suffixText: 'kg',
-          ),
-          const SizedBox(height: 8),
-          CalculatorInputField(
-            controller: _lengthController,
-            label: 'Length',
-            keyboardType: TextInputType.number,
-            suffixText: 'cm',
-          ),
-          const SizedBox(height: 8),
-          CalculatorInputField(
-            controller: _headCircumferenceController,
-            label: 'Head circumference',
-            keyboardType: TextInputType.number,
-            suffixText: 'cm',
-          ),
-          const SizedBox(height: 12),
-          CalculatorOptionButton(
-            selectedValue: _selectedSex,
-            placeholder: 'Select Sex',
-            options: sexOptions,
-            onSelected: (v) => setState(() => _selectedSex = v),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: _isCalculating ? null : _calculate,
-                  icon: _isCalculating
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.calculate),
-                  label: const Text('Calculate'),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Gestational Age at Birth',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: CalculatorInputField(
+                    controller: _gestWeeksController,
+                    label: 'Weeks',
+                    keyboardType: TextInputType.number,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(onPressed: _clear, icon: const Icon(Icons.refresh)),
-            ],
-          ),
-        ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CalculatorInputField(
+                    controller: _gestDaysController,
+                    label: 'Days',
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Postnatal Age',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
+            const SizedBox(height: 8),
+            CalculatorInputField(
+              controller: _postnatalDaysController,
+              label: 'Postnatal age (days)',
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Current Measurements',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
+            const SizedBox(height: 8),
+            CalculatorInputField(
+              controller: _birthWeightController,
+              label: 'Birth weight',
+              keyboardType: TextInputType.number,
+              suffixText: 'kg',
+            ),
+            const SizedBox(height: 12),
+            CalculatorInputField(
+              controller: _currentWeightController,
+              label: 'Current weight',
+              keyboardType: TextInputType.number,
+              suffixText: 'kg',
+            ),
+            const SizedBox(height: 12),
+            CalculatorInputField(
+              controller: _lengthController,
+              label: 'Length',
+              keyboardType: TextInputType.number,
+              suffixText: 'cm',
+            ),
+            const SizedBox(height: 12),
+            CalculatorInputField(
+              controller: _headCircumferenceController,
+              label: 'Head circumference',
+              keyboardType: TextInputType.number,
+              suffixText: 'cm',
+            ),
+            const SizedBox(height: 16),
+            CalculatorOptionButton(
+              selectedValue: _selectedSex,
+              placeholder: 'Select Sex',
+              options: sexOptions,
+              onSelected: (v) => setState(() => _selectedSex = v),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _isCalculating ? null : _calculate,
+                    icon: _isCalculating
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
+                            ),
+                          )
+                        : const Icon(Icons.calculate),
+                    label: const Text('Calculate'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: _clear,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Clear'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _resultsCard() {
     if (_results == null) return const SizedBox();
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            _ageUsedLabel(),
-            style: const TextStyle(fontWeight: FontWeight.w600),
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFF6366F1).withValues(alpha: 0.05),
+              Colors.white,
+            ],
           ),
-          const SizedBox(height: 8),
-          if (_results!.containsKey('BWGA') &&
-              _results!['BWGA']?['valid'] == true) ...[
-            _bwgaSummary(_results!['BWGA'] as Map<String, dynamic>),
+        ),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        const Color(0xFF6366F1),
+                        const Color(0xFF4F46E5),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.analytics,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Growth Assessment Results',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1F2937),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              _ageUsedLabel(),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: Color(0xFF6B7280),
+              ),
+            ),
             const SizedBox(height: 12),
+            if (_results!.containsKey('BWGA') &&
+                _results!['BWGA']?['valid'] == true) ...[
+              _bwgaSummary(_results!['BWGA'] as Map<String, dynamic>),
+              const SizedBox(height: 16),
+            ],
+            ..._results!.entries
+                .where((e) => e.key != 'BWGA')
+                .map((e) => _parameterCard(e.key, e.value))
+                ,
           ],
-          ..._results!.entries
-              .where((e) => e.key != 'BWGA')
-              .map((e) => _parameterCard(e.key, e.value))
-              ,
-        ],
+        ),
       ),
     );
   }

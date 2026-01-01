@@ -12,7 +12,7 @@ class WFHCalculator extends StatefulWidget {
 class _WFHCalculatorState extends State<WFHCalculator> {
   final TextEditingController _weightController = TextEditingController();
   final TextEditingController _heightController = TextEditingController();
-  
+
   String? _selectedSex;
   Map<String, dynamic>? _results;
   bool _isCalculating = false;
@@ -59,10 +59,16 @@ class _WFHCalculatorState extends State<WFHCalculator> {
 
     try {
       // For WFH, we use height as the lookup value instead of age
-      final lmsData = await GrowthDataService.getLMSValues(_selectedSex!, height.round(), 'wfh');
-      
+      final lmsData = await GrowthDataService.getLMSValues(
+        _selectedSex!,
+        height.round(),
+        'wfh',
+      );
+
       if (lmsData == null) {
-        _showErrorDialog("No growth standard data found for the given height. Height range is typically 45-120 cm.");
+        _showErrorDialog(
+          "No growth standard data found for the given height. Height range is typically 45-120 cm.",
+        );
         setState(() {
           _isCalculating = false;
         });
@@ -70,12 +76,12 @@ class _WFHCalculatorState extends State<WFHCalculator> {
       }
 
       final zScore = GrowthDataService.calculateZScore(
-        weight, 
-        lmsData.l, 
-        lmsData.m, 
-        lmsData.s
+        weight,
+        lmsData.l,
+        lmsData.m,
+        lmsData.s,
       );
-      
+
       final percentile = GrowthDataService.zToPercentile(zScore);
       final interpretation = getInterpretation(percentile);
 
@@ -126,7 +132,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(title: const Text('Weight for Height'), elevation: 0),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -147,30 +153,43 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                   padding: const EdgeInsets.all(24.0),
                   child: Column(
                     children: [
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
                       // Icon and title
                       Column(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                              gradient: LinearGradient(
+                                colors: [
+                                  const Color(0xFF6366F1),
+                                  const Color(0xFF4F46E5),
+                                ],
+                              ),
                               borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF6366F1,
+                                  ).withValues(alpha: 0.3),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
                             child: const Icon(
                               Icons.straighten,
-                              size: 48,
-                              color: Color(0xFF6366F1),
+                              size: 32,
+                              color: Colors.white,
                             ),
                           ),
                           const SizedBox(height: 16),
                           const Text(
                             'Weight for Height',
                             style: TextStyle(
-                              fontSize: 28,
+                              fontSize: 24,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF1F2937),
-                              fontFamily: 'Nyala',
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -178,10 +197,9 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                           Text(
                             'WHO Growth Standards Calculator',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               color: Colors.grey[600],
                               fontWeight: FontWeight.w400,
-                              fontFamily: 'Nyala',
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -195,10 +213,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                 Container(
                   color: Colors.transparent,
                   child: Column(
-                    children: [
-                      _buildInputCard(),
-                      _buildNoteCard(),
-                    ],
+                    children: [_buildInputCard(), _buildNoteCard()],
                   ),
                 ),
 
@@ -263,7 +278,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
-          
+
           CalculatorInputField(
             controller: _weightController,
             label: 'Weight',
@@ -271,14 +286,14 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             suffixText: 'kg',
           ),
           const SizedBox(height: 16),
-          
+
           CalculatorInputField(
             controller: _heightController,
             label: 'Height',
             keyboardType: TextInputType.number,
             suffixText: 'cm',
           ),
-          
+
           const SizedBox(height: 16),
           CalculatorOptionButton(
             selectedValue: _selectedSex,
@@ -293,13 +308,15 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                 flex: 3,
                 child: ElevatedButton.icon(
                   onPressed: _isCalculating ? null : _calculate,
-                  icon: _isCalculating 
+                  icon: _isCalculating
                       ? const SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : const Icon(Icons.calculate),
@@ -341,10 +358,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.orange.shade50,
-          border: Border.all(
-            color: Colors.orange.shade200,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.orange.shade200, width: 1),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -379,7 +393,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
   Widget _buildResultsCard() {
     final results = _results!;
     final percentile = results['percentile'] as double;
-    
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       width: double.infinity,
@@ -461,33 +475,42 @@ class _WFHCalculatorState extends State<WFHCalculator> {
               ],
             ),
           ),
-          
+
           // Results content
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             child: Column(
               children: [
-                _buildResultRow('Z-Score (WHZ)', results['zScore'].toStringAsFixed(1)),
-                _buildResultRow('Percentile', '${percentile.toStringAsFixed(1)}%'),
-                _buildResultRow('Classification', '${results['interpretation']}'),
+                _buildResultRow(
+                  'Z-Score (WHZ)',
+                  results['zScore'].toStringAsFixed(1),
+                ),
+                _buildResultRow(
+                  'Percentile',
+                  '${percentile.toStringAsFixed(1)}%',
+                ),
+                _buildResultRow(
+                  'Classification',
+                  '${results['interpretation']}',
+                ),
                 _buildResultRow('Weight', '${results['weight']} kg'),
                 _buildResultRow('Height', '${results['height']} cm'),
-                
+
                 if (results['heightUsed'] != results['height'].round()) ...[
                   const SizedBox(height: 8),
-                  _buildResultRow('Height Used', '${results['heightUsed']} cm (closest available)'),
+                  _buildResultRow(
+                    'Height Used',
+                    '${results['heightUsed']} cm (closest available)',
+                  ),
                 ],
-                
+
                 const SizedBox(height: 16),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.blue.shade50,
-                    border: Border.all(
-                      color: Colors.blue.shade200,
-                      width: 1,
-                    ),
+                    border: Border.all(color: Colors.blue.shade200, width: 1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -495,8 +518,11 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.info_outline, 
-                              color: Colors.blue.shade700, size: 18),
+                          Icon(
+                            Icons.info_outline,
+                            color: Colors.blue.shade700,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Clinical Significance',
@@ -578,10 +604,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.blue.shade50,
-          border: Border.all(
-            color: Colors.blue.shade200,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.blue.shade200, width: 1),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -620,7 +643,11 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             const SizedBox(height: 12),
             Row(
               children: [
-                Icon(Icons.medical_information, color: Colors.orange.shade700, size: 16),
+                Icon(
+                  Icons.medical_information,
+                  color: Colors.orange.shade700,
+                  size: 16,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Clinical Significance',

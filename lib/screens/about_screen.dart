@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:vibration/vibration.dart';
 import '../constants/theme.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -168,11 +167,7 @@ class AboutScreen extends StatelessWidget {
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
-              onTap: () async {
-                final hasVibrator = await Vibration.hasVibrator();
-                if (hasVibrator == true) {
-                  Vibration.vibrate(duration: 50);
-                }
+              onTap: () {
                 (action['onPressed'] as VoidCallback)();
               },
               child: Container(

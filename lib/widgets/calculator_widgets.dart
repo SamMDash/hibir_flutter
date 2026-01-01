@@ -16,71 +16,16 @@ class CalculatorOptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: InkWell(
-        onTap: () => _showOptionsModal(context),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade400),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  _getDisplayText(),
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: selectedValue != null ? Colors.black : Colors.grey.shade600,
-                  ),
-                ),
-              ),
-              Icon(
-                Icons.keyboard_arrow_down,
-                color: Colors.grey.shade600,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _getDisplayText() {
-    if (selectedValue == null) return placeholder;
-    final option = options.firstWhere((o) => o.value == selectedValue);
-    return option.label;
-  }
-
-  void _showOptionsModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              placeholder,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-            ...options.map((option) => ListTile(
-              title: Text(option.label),
-              onTap: () {
-                onSelected(option.value);
-                Navigator.pop(context);
-              },
-              selected: selectedValue == option.value,
-            )),
-          ],
-        ),
+    return DropdownButtonFormField<String>(
+      initialValue: selectedValue,
+      items: options
+          .map((o) => DropdownMenuItem<String>(value: o.value, child: Text(o.label)))
+          .toList(),
+      onChanged: (v) {
+        if (v != null) onSelected(v);
+      },
+      decoration: InputDecoration(
+        labelText: placeholder,
       ),
     );
   }
@@ -109,23 +54,9 @@ class CalculatorToggleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
-      child: ElevatedButton(
-        onPressed: onTap,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isSelected 
-              ? Theme.of(context).primaryColor 
-              : Colors.grey.shade200,
-          foregroundColor: isSelected ? Colors.white : Colors.black87,
-          padding: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 16),
-        ),
-      ),
+      child: (isSelected
+          ? FilledButton(onPressed: onTap, child: Text(label))
+          : FilledButton.tonal(onPressed: onTap, child: Text(label))),
     );
   }
 }
@@ -135,6 +66,7 @@ class CalculatorInputField extends StatelessWidget {
   final String label;
   final TextInputType? keyboardType;
   final String? suffixText;
+  final String? hintText;
 
   const CalculatorInputField({
     super.key,
@@ -142,6 +74,7 @@ class CalculatorInputField extends StatelessWidget {
     required this.label,
     this.keyboardType,
     this.suffixText,
+    this.hintText,
   });
 
   @override
@@ -151,6 +84,7 @@ class CalculatorInputField extends StatelessWidget {
       keyboardType: keyboardType,
       decoration: InputDecoration(
         labelText: label,
+        hintText: hintText,
         suffixText: suffixText,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),

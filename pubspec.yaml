@@ -11,8 +11,6 @@ dependencies:
     sdk: flutter
   # State Management
   provider: ^6.1.5+1
-  # Haptic Feedback
-  vibration: ^3.1.5
   # URL Launching
   url_launcher: ^6.3.2
   # HTTP requests (if needed for future features)

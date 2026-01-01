@@ -4,16 +4,18 @@ class MaintenanceFluidCalculator extends StatefulWidget {
   const MaintenanceFluidCalculator({super.key});
 
   @override
-  State<MaintenanceFluidCalculator> createState() => _MaintenanceFluidCalculatorState();
+  State<MaintenanceFluidCalculator> createState() =>
+      _MaintenanceFluidCalculatorState();
 }
 
-class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator> {
+class _MaintenanceFluidCalculatorState
+    extends State<MaintenanceFluidCalculator> {
   final TextEditingController _weightController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
   final TextEditingController _highConcController = TextEditingController();
   final TextEditingController _lowConcController = TextEditingController();
   final TextEditingController _desiredConcController = TextEditingController();
-  
+
   String _selectedMethod = 'holliday-segar';
   String _selectedWeightUnit = 'kg';
   String _selectedPreparation = 'D10 from D40 + NS'; // Default preparation
@@ -39,10 +41,10 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
     final highConc = double.tryParse(_highConcController.text) ?? 0;
     final lowConc = double.tryParse(_lowConcController.text) ?? 0;
     final desiredConc = double.tryParse(_desiredConcController.text) ?? 0;
-    
+
     final preparations = getCommonPreparations();
     bool foundMatch = false;
-    
+
     for (final prep in preparations) {
       if (prep['name'] != 'Custom' &&
           prep['high'] == highConc &&
@@ -55,7 +57,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
         break;
       }
     }
-    
+
     if (!foundMatch) {
       setState(() {
         _selectedPreparation = 'Custom';
@@ -66,7 +68,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
   // Calculate total fluid volume over 24 hours based on weight using Holliday-Segar method
   double calculateHollidaySegarFluid(double weightKg) {
     double totalFluid = 0.0;
-    
+
     // Standard Holliday-Segar method
     if (weightKg <= 10) {
       totalFluid = weightKg * 100; // 100 ml/kg/day for first 10 kg
@@ -88,11 +90,12 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
   double calculateSurfaceAreaBasedFluid(double weightKg) {
     // Approximate BSA using simplified formula: BSA = sqrt((height × weight)/3600)
     // Since we don't have height, use weight-based BSA estimation
-    double estimatedBSA = 0.024265 * (weightKg * 0.5378); // Simplified estimation
+    double estimatedBSA =
+        0.024265 * (weightKg * 0.5378); // Simplified estimation
     if (weightKg < 40) {
       estimatedBSA = 0.05 * weightKg + 0.05; // Better estimation for children
     }
-    
+
     // Standard maintenance is 1500-1600 ml/m²/day
     return estimatedBSA * 1500;
   }
@@ -105,11 +108,16 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
   }
 
   // Validate inputs with comprehensive error checking
-  String? validateInputs(double? weight, double? highConc, double? lowConc, double? desiredConc) {
+  String? validateInputs(
+    double? weight,
+    double? highConc,
+    double? lowConc,
+    double? desiredConc,
+  ) {
     if (weight == null || weight <= 0) {
       return "Please enter a valid weight greater than 0.";
     }
-    
+
     if (weight < 0.5 || weight > 300) {
       return "Weight should be between 0.5 kg and 300 kg for safety.";
     }
@@ -136,7 +144,10 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
     }
 
     // Check for impossible dilution scenarios
-    if (highConc != null && lowConc != null && highConc == lowConc && highConc > 0) {
+    if (highConc != null &&
+        lowConc != null &&
+        highConc == lowConc &&
+        highConc > 0) {
       return "Cannot mix two identical concentrations. Use direct administration or choose different concentrations.";
     }
 
@@ -144,45 +155,58 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
   }
 
   // Enhanced dextrose mixing calculations with validation
-  Map<String, dynamic> calculateDextroseMixing(double totalVolume, double highConc, double lowConc, double desiredConc) {
+  Map<String, dynamic> calculateDextroseMixing(
+    double totalVolume,
+    double highConc,
+    double lowConc,
+    double desiredConc,
+  ) {
     double highConcVolume = 0;
     double lowConcVolume = 0;
     String mixingInstructions = "";
     bool isPossible = true;
-    
+
     if (highConc == lowConc) {
       // No mixing needed
       if (highConc == desiredConc) {
         highConcVolume = totalVolume;
         lowConcVolume = 0;
-        mixingInstructions = "Use ${totalVolume.toStringAsFixed(0)} ml of ${_formatConcentration(highConc)} directly (no mixing required).";
+        mixingInstructions =
+            "Use ${totalVolume.toStringAsFixed(0)} ml of ${_formatConcentration(highConc)} directly (no mixing required).";
       } else {
         isPossible = false;
-        mixingInstructions = "Cannot achieve desired concentration with identical stock solutions.";
+        mixingInstructions =
+            "Cannot achieve desired concentration with identical stock solutions.";
       }
     } else {
       // Using dilution formula: C1V1 + C2V2 = C3V3
       // where C3V3 = desired concentration × total volume
       // V1 + V2 = total volume
       // Solving: V1 = (C3 - C2) × V3 / (C1 - C2)
-      
+
       if (desiredConc >= lowConc && desiredConc <= highConc) {
-        highConcVolume = ((desiredConc - lowConc) * totalVolume) / (highConc - lowConc);
+        highConcVolume =
+            ((desiredConc - lowConc) * totalVolume) / (highConc - lowConc);
         lowConcVolume = totalVolume - highConcVolume;
-        
+
         // Ensure volumes are positive
         if (highConcVolume >= 0 && lowConcVolume >= 0) {
-          mixingInstructions = "Mix ${highConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(highConc)} " "with ${lowConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(lowConc)} " "to make ${totalVolume.toStringAsFixed(0)} ml of ${_formatConcentration(desiredConc)}.";
+          mixingInstructions =
+              "Mix ${highConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(highConc)} "
+              "with ${lowConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(lowConc)} "
+              "to make ${totalVolume.toStringAsFixed(0)} ml of ${_formatConcentration(desiredConc)}.";
         } else {
           isPossible = false;
-          mixingInstructions = "Invalid mixing calculation - negative volumes result.";
+          mixingInstructions =
+              "Invalid mixing calculation - negative volumes result.";
         }
       } else {
         isPossible = false;
-        mixingInstructions = "Desired concentration ($desiredConc%) is outside the range of available concentrations ($lowConc% - $highConc%).";
+        mixingInstructions =
+            "Desired concentration ($desiredConc%) is outside the range of available concentrations ($lowConc% - $highConc%).";
       }
     }
-    
+
     return {
       'highConcVolume': highConcVolume,
       'lowConcVolume': lowConcVolume,
@@ -211,35 +235,35 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
         'desired': 5.0,
         'high': 40.0,
         'low': 0.0,
-        'description': 'Prepare D5% from D40% and Normal Saline'
+        'description': 'Prepare D5% from D40% and Normal Saline',
       },
       {
         'name': 'D10 from D40 + NS',
         'desired': 10.0,
         'high': 40.0,
         'low': 0.0,
-        'description': 'Prepare D10% from D40% and Normal Saline'
+        'description': 'Prepare D10% from D40% and Normal Saline',
       },
       {
         'name': 'D15 from D40 + NS',
         'desired': 15.0,
         'high': 40.0,
         'low': 0.0,
-        'description': 'Prepare D15% from D40% and Normal Saline'
+        'description': 'Prepare D15% from D40% and Normal Saline',
       },
       {
         'name': 'D20 from D40 + NS',
         'desired': 20.0,
         'high': 40.0,
         'low': 0.0,
-        'description': 'Prepare D20% from D40% and Normal Saline'
+        'description': 'Prepare D20% from D40% and Normal Saline',
       },
       {
         'name': 'D25 from D40 + D10',
         'desired': 25.0,
         'high': 40.0,
         'low': 10.0,
-        'description': 'Prepare D25% from D40% and D10%'
+        'description': 'Prepare D25% from D40% and D10%',
       },
       // Other common preparations
       {
@@ -247,35 +271,35 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
         'desired': 5.0,
         'high': 10.0,
         'low': 0.0,
-        'description': 'Prepare D5% from D10% and Normal Saline'
+        'description': 'Prepare D5% from D10% and Normal Saline',
       },
       {
         'name': 'D5 from D50 + NS',
         'desired': 5.0,
         'high': 50.0,
         'low': 0.0,
-        'description': 'Prepare D5% from D50% and Normal Saline'
+        'description': 'Prepare D5% from D50% and Normal Saline',
       },
       {
         'name': 'D10 from D50 + NS',
         'desired': 10.0,
         'high': 50.0,
         'low': 0.0,
-        'description': 'Prepare D10% from D50% and Normal Saline'
+        'description': 'Prepare D10% from D50% and Normal Saline',
       },
       {
         'name': 'D12.5 from D25 + NS',
         'desired': 12.5,
         'high': 25.0,
         'low': 0.0,
-        'description': 'Prepare D12.5% from D25% and Normal Saline'
+        'description': 'Prepare D12.5% from D25% and Normal Saline',
       },
       {
         'name': 'Custom',
         'desired': 0.0,
         'high': 0.0,
         'low': 0.0,
-        'description': 'Enter custom concentrations'
+        'description': 'Enter custom concentrations',
       },
     ];
   }
@@ -297,10 +321,17 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
     final desiredConc = double.tryParse(_desiredConcController.text) ?? 10;
 
     // Convert weight to kg if needed
-    final weight = weightInput != null ? convertWeight(weightInput, _selectedWeightUnit) : null;
+    final weight = weightInput != null
+        ? convertWeight(weightInput, _selectedWeightUnit)
+        : null;
 
     // Comprehensive input validation
-    final validationError = validateInputs(weight, highConc, lowConc, desiredConc);
+    final validationError = validateInputs(
+      weight,
+      highConc,
+      lowConc,
+      desiredConc,
+    );
     if (validationError != null) {
       _showErrorDialog(validationError);
       return;
@@ -329,8 +360,13 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
     final dextroseVolume = totalMF * 0.7; // 70% as dextrose solution
 
     // Enhanced dextrose mixing calculations
-    final dextroseMixing = calculateDextroseMixing(dextroseVolume, highConc, lowConc, desiredConc);
-    
+    final dextroseMixing = calculateDextroseMixing(
+      dextroseVolume,
+      highConc,
+      lowConc,
+      desiredConc,
+    );
+
     // Calculate IV drip rates (using standard drop factors)
     final dropsPerMinute20 = (hourlyRate * 20) / 60; // 20 drops/ml
     final dropsPerMinute15 = (hourlyRate * 15) / 60; // 15 drops/ml (macro drip)
@@ -346,17 +382,33 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
 
     // Safety warnings
     List<String> warnings = [];
-    if (weightKg < 1) warnings.add("⚠️ Very low weight - consider NICU protocols");
-    if (weightKg > 100) warnings.add("⚠️ Adult weight - consider adult fluid protocols");
-    if (desiredConc > 12.5) warnings.add("⚠️ High dextrose concentration - monitor glucose levels");
-    if (totalMF > 3000) warnings.add("⚠️ High fluid volume - monitor for fluid overload");
-    if (desiredConc < 5 && weightKg < 10) warnings.add("⚠️ Low dextrose concentration for pediatric patient");
-    if (!dextroseMixing['isPossible']) warnings.add("⚠️ Dextrose mixing calculation issue - check concentrations");
+    if (weightKg < 1) {
+      warnings.add("⚠️ Very low weight - consider NICU protocols");
+    }
+    if (weightKg > 100) {
+      warnings.add("⚠️ Adult weight - consider adult fluid protocols");
+    }
+    if (desiredConc > 12.5) {
+      warnings.add("⚠️ High dextrose concentration - monitor glucose levels");
+    }
+    if (totalMF > 3000) {
+      warnings.add("⚠️ High fluid volume - monitor for fluid overload");
+    }
+    if (desiredConc < 5 && weightKg < 10) {
+      warnings.add("⚠️ Low dextrose concentration for pediatric patient");
+    }
+    if (!dextroseMixing['isPossible']) {
+      warnings.add(
+        "⚠️ Dextrose mixing calculation issue - check concentrations",
+      );
+    }
 
     // Clinical recommendations
     List<String> recommendations = [];
     if (weightKg < 10) {
-      recommendations.add("💡 Consider D10% for maintenance in pediatric patients");
+      recommendations.add(
+        "💡 Consider D10% for maintenance in pediatric patients",
+      );
     }
     if (weightKg > 20) {
       recommendations.add("💡 Consider D5% for maintenance in larger patients");
@@ -365,7 +417,9 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
       recommendations.add("💡 D5% is commonly used for maintenance fluid");
     }
     if (desiredConc == 10.0) {
-      recommendations.add("💡 D10% provides adequate caloric support for pediatric patients");
+      recommendations.add(
+        "💡 D10% provides adequate caloric support for pediatric patients",
+      );
     }
 
     setState(() {
@@ -444,111 +498,100 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC), // Light surface color like ObGyn
+      appBar: AppBar(
+        title: const Text('Maintenance Fluid Calculator'),
+        elevation: 0,
+      ),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFF6366F1).withValues(alpha: 0.03), // Very light purple tint
-              const Color(0xFFF8FAFC), // Light surface
+              const Color(0xFF6366F1).withValues(alpha: 0.03),
+              Colors.white,
             ],
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                // Header section
-                Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 20),
-                      // Icon and title
-                      Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF6366F1).withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Icon(
-                              Icons.local_hospital,
-                              size: 48,
-                              color: Color(0xFF6366F1),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Maintenance Fluid Calculator',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF6366F1),
-                              fontFamily: 'Nyala',
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 32),
-                      
-                      // Input section - transparent background like ObGyn
-                      Container(
-                        decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                          color: Colors.transparent,
-                        ),
-                        child: _buildInputCard(),
-                      ),
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              // Gradient header
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFF6366F1).withValues(alpha: 0.15),
+                      const Color(0xFF6366F1).withValues(alpha: 0.05),
                     ],
                   ),
                 ),
-                
-                // Results Section - full width with rounded top corners
-                if (_results != null)
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(24),
-                        topRight: Radius.circular(24),
-                      ),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.white,
-                          Color(0xFFF0F9FF),
-                          Color(0xFFE0F2FE),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFF6366F1),
+                            const Color(0xFF4F46E5),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFF6366F1,
+                            ).withValues(alpha: 0.3),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
                         ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
-                          blurRadius: 8,
-                          offset: const Offset(0, -2),
-                        ),
-                      ],
+                      child: const Icon(
+                        Icons.local_hospital,
+                        size: 36,
+                        color: Colors.white,
+                      ),
                     ),
-                    child: _buildDetailedResultsCard(),
-                  ),
-                
-                // Disclaimer
-                if (_results != null)
-                  Container(
-                    width: double.infinity,
-                    color: Colors.white, // Continue white background
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: _buildDisclaimerCard(),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Maintenance Fluid Calculator',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1F2937),
+                      ),
+                      textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Pediatric fluid requirements with Holliday-Segar & surface area methods',
+                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: _buildInputCard(),
+              ),
+              if (_results != null) _buildDetailedResultsCard(),
+              if (_results != null)
+                Container(
+                  width: double.infinity,
+                  color: Colors.white,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: _buildDisclaimerCard(),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
@@ -601,7 +644,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
-          
+
           // Weight input with unit selection
           Row(
             children: [
@@ -637,14 +680,15 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                     DropdownMenuItem(value: 'kg', child: Text('kg')),
                     DropdownMenuItem(value: 'lbs', child: Text('lbs')),
                   ],
-                  onChanged: (value) => setState(() => _selectedWeightUnit = value!),
+                  onChanged: (value) =>
+                      setState(() => _selectedWeightUnit = value!),
                 ),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Calculation method selection
           DropdownButtonFormField<String>(
             initialValue: _selectedMethod,
@@ -672,7 +716,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
 
           const SizedBox(height: 16),
           const Divider(),
-          
+
           // Dextrose preparation section
           Row(
             children: [
@@ -702,7 +746,10 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                   backgroundColor: Colors.orange.shade50,
                   foregroundColor: Colors.orange.shade700,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -712,7 +759,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
 
           if (_showAdvancedOptions) ...[
             const SizedBox(height: 12),
-            
+
             // Quick preparation presets
             Text(
               'Common Preparations:',
@@ -728,14 +775,20 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
               runSpacing: 4,
               children: getCommonPreparations().map((prep) {
                 final bool isSelected = _selectedPreparation == prep['name'];
-                
+
                 return ActionChip(
                   label: Text(
-                    prep['name'], 
+                    prep['name'],
                     style: TextStyle(
                       fontSize: 12,
-                      color: isSelected ? Colors.white : (prep['name'] == 'Custom' ? Colors.grey.shade700 : Colors.blue.shade700),
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      color: isSelected
+                          ? Colors.white
+                          : (prep['name'] == 'Custom'
+                                ? Colors.grey.shade700
+                                : Colors.blue.shade700),
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                   onPressed: () {
@@ -749,23 +802,32 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                       } else {
                         _highConcController.text = prep['high'].toString();
                         _lowConcController.text = prep['low'].toString();
-                        _desiredConcController.text = prep['desired'].toString();
+                        _desiredConcController.text = prep['desired']
+                            .toString();
                       }
                     });
                   },
-                  backgroundColor: isSelected 
-                      ? (prep['name'] == 'Custom' ? Colors.orange.shade600 : Colors.blue.shade600)
-                      : (prep['name'] == 'Custom' ? Colors.grey.shade200 : Colors.blue.shade50),
-                  side: isSelected ? BorderSide(
-                    color: prep['name'] == 'Custom' ? Colors.orange.shade800 : Colors.blue.shade800, 
-                    width: 2
-                  ) : null,
+                  backgroundColor: isSelected
+                      ? (prep['name'] == 'Custom'
+                            ? Colors.orange.shade600
+                            : Colors.blue.shade600)
+                      : (prep['name'] == 'Custom'
+                            ? Colors.grey.shade200
+                            : Colors.blue.shade50),
+                  side: isSelected
+                      ? BorderSide(
+                          color: prep['name'] == 'Custom'
+                              ? Colors.orange.shade800
+                              : Colors.blue.shade800,
+                          width: 2,
+                        )
+                      : null,
                 );
               }).toList(),
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Custom concentration inputs
             Text(
               'Available Stock Solutions:',
@@ -776,7 +838,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
               ),
             ),
             const SizedBox(height: 8),
-            
+
             Row(
               children: [
                 Expanded(
@@ -818,9 +880,9 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 12),
-            
+
             Text(
               'Desired Final Concentration:',
               style: TextStyle(
@@ -830,7 +892,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
               ),
             ),
             const SizedBox(height: 8),
-            
+
             TextFormField(
               controller: _desiredConcController,
               keyboardType: TextInputType.number,
@@ -848,7 +910,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                 fillColor: Colors.white.withValues(alpha: 0.8),
               ),
             ),
-            
+
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
@@ -862,7 +924,11 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.lightbulb_outline, color: Colors.amber.shade700, size: 16),
+                      Icon(
+                        Icons.lightbulb_outline,
+                        color: Colors.amber.shade700,
+                        size: 16,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'Clinical Tips:',
@@ -897,7 +963,11 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, color: Colors.blue.shade600, size: 16),
+                  Icon(
+                    Icons.info_outline,
+                    color: Colors.blue.shade600,
+                    size: 16,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -912,7 +982,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
               ),
             ),
           ],
-          
+
           const SizedBox(height: 20),
           Row(
             children: [
@@ -957,7 +1027,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
     final electrolytes = results['electrolytes'] as Map<String, double>;
     final recommendations = results['recommendations'] as List<String>;
     final warnings = results['warnings'] as List<String>;
-    
+
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
@@ -970,10 +1040,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF3B82F6),
-                      Color(0xFF1D4ED8),
-                    ],
+                    colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
                   ),
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
@@ -1019,19 +1086,16 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
               ),
             ],
           ),
-          
+
           const SizedBox(height: 28),
-          
+
           // Clinical Alerts/Warnings
           if (warnings.isNotEmpty) ...[
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Colors.red.shade50,
-                border: Border.all(
-                  color: Colors.red.shade200,
-                  width: 1,
-                ),
+                border: Border.all(color: Colors.red.shade200, width: 1),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -1052,22 +1116,24 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                     ],
                   ),
                   const SizedBox(height: 8),
-                  ...warnings.map((warning) => Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text(
-                      warning,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.red.shade700,
+                  ...warnings.map(
+                    (warning) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        warning,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.red.shade700,
+                        ),
                       ),
                     ),
-                  )),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
           ],
-          
+
           // Primary Results
           Container(
             padding: const EdgeInsets.all(20),
@@ -1088,15 +1154,24 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                   isHighlight: true,
                 ),
                 const Divider(),
-                _buildResultRow('4-Hour Volume', '${results['volume4hrs'].toStringAsFixed(1)} ml'),
-                _buildResultRow('8-Hour Volume', '${results['volume8hrs'].toStringAsFixed(1)} ml'),
-                _buildResultRow('12-Hour Volume', '${results['volume12hrs'].toStringAsFixed(1)} ml'),
+                _buildResultRow(
+                  '4-Hour Volume',
+                  '${results['volume4hrs'].toStringAsFixed(1)} ml',
+                ),
+                _buildResultRow(
+                  '8-Hour Volume',
+                  '${results['volume8hrs'].toStringAsFixed(1)} ml',
+                ),
+                _buildResultRow(
+                  '12-Hour Volume',
+                  '${results['volume12hrs'].toStringAsFixed(1)} ml',
+                ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // IV Drip Rates
           Text(
             'IV Drip Rates:',
@@ -1116,15 +1191,24 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
             ),
             child: Column(
               children: [
-                _buildResultRow('Macro Drip (15 drops/ml)', '${results['dropsPerMinute15'].toStringAsFixed(1)} drops/min'),
-                _buildResultRow('Standard Drip (20 drops/ml)', '${results['dropsPerMinute20'].toStringAsFixed(1)} drops/min'),
-                _buildResultRow('Micro Drip (60 drops/ml)', '${results['dropsPerMinute60'].toStringAsFixed(1)} drops/min'),
+                _buildResultRow(
+                  'Macro Drip (15 drops/ml)',
+                  '${results['dropsPerMinute15'].toStringAsFixed(1)} drops/min',
+                ),
+                _buildResultRow(
+                  'Standard Drip (20 drops/ml)',
+                  '${results['dropsPerMinute20'].toStringAsFixed(1)} drops/min',
+                ),
+                _buildResultRow(
+                  'Micro Drip (60 drops/ml)',
+                  '${results['dropsPerMinute60'].toStringAsFixed(1)} drops/min',
+                ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Detailed Fluid Composition & Mixing Instructions
           Text(
             'Fluid Composition & Mixing Instructions',
@@ -1136,7 +1220,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
             ),
           ),
           const SizedBox(height: 16),
-          
+
           // Fluid Composition
           Text(
             'Total Fluid Breakdown:',
@@ -1156,13 +1240,20 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
             ),
             child: Column(
               children: [
-                _buildResultRow('Maintenance Saline (0.45% NaCl)', '${results['maintenanceSaline'].toStringAsFixed(0)} ml'),
-                _buildResultRow('Dextrose Solution (${results['desiredConcLabel']})', '${results['dextroseVolume'].toStringAsFixed(0)} ml'),
+                _buildResultRow(
+                  'Maintenance Saline (0.45% NaCl)',
+                  '${results['maintenanceSaline'].toStringAsFixed(0)} ml',
+                ),
+                _buildResultRow(
+                  'Dextrose Solution (${results['desiredConcLabel']})',
+                  '${results['dextroseVolume'].toStringAsFixed(0)} ml',
+                ),
               ],
             ),
           ),
-          
-          if (results['mixingPossible'] == true && results['highConcVolume'] > 0) ...[
+
+          if (results['mixingPossible'] == true &&
+              results['highConcVolume'] > 0) ...[
             const SizedBox(height: 16),
             Text(
               'Dextrose Component Volumes:',
@@ -1174,7 +1265,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
               ),
             ),
             const SizedBox(height: 8),
-            
+
             // Daily volumes
             Container(
               padding: const EdgeInsets.all(16),
@@ -1194,13 +1285,22 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  _buildResultRow('${results['highConcLabel']}', '${results['highConcVolume'].toStringAsFixed(1)} ml'),
-                  _buildResultRow('Normal Saline Required', '${(results['lowConcVolume'] + results['maintenanceSaline']).toStringAsFixed(1)} ml'),
-                  _buildResultRow('Total Mixed Volume', '${(results['highConcVolume'] + results['lowConcVolume']).toStringAsFixed(1)} ml'),
+                  _buildResultRow(
+                    '${results['highConcLabel']}',
+                    '${results['highConcVolume'].toStringAsFixed(1)} ml',
+                  ),
+                  _buildResultRow(
+                    'Normal Saline Required',
+                    '${(results['lowConcVolume'] + results['maintenanceSaline']).toStringAsFixed(1)} ml',
+                  ),
+                  _buildResultRow(
+                    'Total Mixed Volume',
+                    '${(results['highConcVolume'] + results['lowConcVolume']).toStringAsFixed(1)} ml',
+                  ),
                 ],
               ),
             ),
-            
+
             // 8-hour volumes
             Container(
               padding: const EdgeInsets.all(16),
@@ -1219,16 +1319,25 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  _buildResultRow('${results['highConcLabel']}', '${(results['highConcVolume'] / 3).toStringAsFixed(1)} ml'),
-                  _buildResultRow('Normal Saline Required', '${((results['lowConcVolume'] + results['maintenanceSaline']) / 3).toStringAsFixed(1)} ml'),
-                  _buildResultRow('Total Mixed Volume', '${((results['highConcVolume'] + results['lowConcVolume']) / 3).toStringAsFixed(1)} ml'),
+                  _buildResultRow(
+                    '${results['highConcLabel']}',
+                    '${(results['highConcVolume'] / 3).toStringAsFixed(1)} ml',
+                  ),
+                  _buildResultRow(
+                    'Normal Saline Required',
+                    '${((results['lowConcVolume'] + results['maintenanceSaline']) / 3).toStringAsFixed(1)} ml',
+                  ),
+                  _buildResultRow(
+                    'Total Mixed Volume',
+                    '${((results['highConcVolume'] + results['lowConcVolume']) / 3).toStringAsFixed(1)} ml',
+                  ),
                 ],
               ),
             ),
           ],
-          
+
           const SizedBox(height: 24),
-          
+
           // Clinical Recommendations
           if (recommendations.isNotEmpty) ...[
             Text(
@@ -1249,21 +1358,25 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: recommendations.map((rec) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    rec,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.purple.shade600,
-                    ),
-                  ),
-                )).toList(),
+                children: recommendations
+                    .map(
+                      (rec) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          rec,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.purple.shade600,
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
               ),
             ),
             const SizedBox(height: 16),
           ],
-          
+
           // Electrolyte Requirements
           Text(
             'Daily Electrolyte Requirements:',
@@ -1283,13 +1396,22 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
             ),
             child: Column(
               children: [
-                _buildResultRow('Sodium (Na⁺)', '${electrolytes['sodium']!.toStringAsFixed(1)} mEq/day'),
-                _buildResultRow('Potassium (K⁺)', '${electrolytes['potassium']!.toStringAsFixed(1)} mEq/day'),
-                _buildResultRow('Chloride (Cl⁻)', '${electrolytes['chloride']!.toStringAsFixed(1)} mEq/day'),
+                _buildResultRow(
+                  'Sodium (Na⁺)',
+                  '${electrolytes['sodium']!.toStringAsFixed(1)} mEq/day',
+                ),
+                _buildResultRow(
+                  'Potassium (K⁺)',
+                  '${electrolytes['potassium']!.toStringAsFixed(1)} mEq/day',
+                ),
+                _buildResultRow(
+                  'Chloride (Cl⁻)',
+                  '${electrolytes['chloride']!.toStringAsFixed(1)} mEq/day',
+                ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 20),
           Container(
             padding: const EdgeInsets.all(12),
@@ -1299,10 +1421,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
             ),
             child: Text(
               'Calculated at: ${DateTime.now().toString().substring(0, 19)}',
-              style: const TextStyle(
-                fontSize: 11,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
           ),
@@ -1316,10 +1435,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.red.shade50,
-        border: Border.all(
-          color: Colors.red.shade200,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.red.shade200, width: 1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -1361,7 +1477,11 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
     );
   }
 
-  Widget _buildResultRow(String label, String value, {bool isHighlight = false}) {
+  Widget _buildResultRow(
+    String label,
+    String value, {
+    bool isHighlight = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(

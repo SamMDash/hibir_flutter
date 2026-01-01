@@ -12,23 +12,30 @@ class HibirApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Set the status bar style
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: AppTheme.surfaceLight,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
+    // Set the status bar style (adapts to theme brightness)
+    final lightOverlay = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: AppTheme.surfaceLight,
+      systemNavigationBarIconBrightness: Brightness.dark,
     );
+    final darkOverlay = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+      systemNavigationBarColor: const Color(0xFF0F172A),
+      systemNavigationBarIconBrightness: Brightness.light,
+    );
+    // Apply light overlay by default; Flutter will update automatically per Theme
+    SystemChrome.setSystemUIOverlayStyle(lightOverlay);
 
     return MaterialApp(
       title: 'HIBIR Medical',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.light, // Force light mode for now
+      themeMode: ThemeMode.system,
       home: const MainNavigationScreen(),
     );
   }

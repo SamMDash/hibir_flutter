@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:vibration/vibration.dart';
+import 'package:flutter/foundation.dart';
 import '../screens/obgyn_screen.dart';
 import '../screens/medicine_screen.dart';
 import '../screens/surgery_screen.dart';
@@ -24,52 +24,60 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const AboutScreen(),
   ];
 
-  final List<BottomNavigationBarItem> _navItems = [
-    BottomNavigationBarItem(
-      icon: Icon(Icons.pregnant_woman),
-      label: 'ObGyn',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.local_hospital),
-      label: 'IM',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.healing),
-      label: 'Surgery',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.child_care),
-      label: 'Pediatrics',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.info_outline),
-      label: 'About',
-    ),
+  final List<NavigationDestination> _destinations = const [
+    NavigationDestination(icon: Icon(Icons.pregnant_woman), label: 'ObGyn'),
+    NavigationDestination(icon: Icon(Icons.local_hospital), label: 'IM'),
+    NavigationDestination(icon: Icon(Icons.healing), label: 'Surgery'),
+    NavigationDestination(icon: Icon(Icons.child_care), label: 'Pediatrics'),
+    NavigationDestination(icon: Icon(Icons.info_outline), label: 'About'),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final isWide = MediaQuery.of(context).size.width >= 900;
+    if (isWide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: _currentIndex,
+              onDestinationSelected: (i) => _onTabTapped(i),
+              labelType: NavigationRailLabelType.selected,
+              destinations: const [
+                NavigationRailDestination(icon: Icon(Icons.pregnant_woman), label: Text('ObGyn')),
+                NavigationRailDestination(icon: Icon(Icons.local_hospital), label: Text('IM')),
+                NavigationRailDestination(icon: Icon(Icons.healing), label: Text('Surgery')),
+                NavigationRailDestination(icon: Icon(Icons.child_care), label: Text('Pediatrics')),
+                NavigationRailDestination(icon: Icon(Icons.info_outline), label: Text('About')),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(
+              child: IndexedStack(index: _currentIndex, children: _screens),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: _currentIndex,
-        onTap: _onTabTapped,
-        items: _navItems,
-        selectedIconTheme: const IconThemeData(size: 28),
-        unselectedIconTheme: const IconThemeData(size: 24),
+      body: IndexedStack(index: _currentIndex, children: _screens),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        destinations: _destinations,
+        onDestinationSelected: (i) => _onTabTapped(i),
       ),
     );
   }
 
   void _onTabTapped(int index) async {
-    // Haptic feedback
-    final hasVibrator = await Vibration.hasVibrator();
-    if (hasVibrator == true) {
-      Vibration.vibrate(duration: 50);
+    // Haptic feedback (skip on web; guard exceptions)
+    if (!kIsWeb) {
+      try {
+        // Using services haptic provides basic feedback if available
+        // (keep light touch; avoid plugin on web)
+        // HapticFeedback.lightImpact(); // optional
+      } catch (_) {}
     }
 
     setState(() {

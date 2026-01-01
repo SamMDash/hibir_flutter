@@ -14,7 +14,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
   final TextEditingController _monthsController = TextEditingController();
   final TextEditingController _daysController = TextEditingController();
   final TextEditingController _weightController = TextEditingController();
-  
+
   String? _selectedSex;
   Map<String, dynamic>? _results;
   bool _isCalculating = false;
@@ -68,8 +68,12 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
     });
 
     try {
-      final lmsData = await GrowthDataService.getLMSValues(_selectedSex!, ageInDays, 'wfa');
-      
+      final lmsData = await GrowthDataService.getLMSValues(
+        _selectedSex!,
+        ageInDays,
+        'wfa',
+      );
+
       if (lmsData == null) {
         _showErrorDialog("No growth standard data found for the given age.");
         setState(() {
@@ -79,12 +83,12 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
       }
 
       final zScore = GrowthDataService.calculateZScore(
-        weight, 
-        lmsData.l, 
-        lmsData.m, 
-        lmsData.s
+        weight,
+        lmsData.l,
+        lmsData.m,
+        lmsData.s,
       );
-      
+
       final percentile = GrowthDataService.zToPercentile(zScore);
       final interpretation = getInterpretation(percentile);
 
@@ -137,7 +141,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(title: const Text('Weight for Age (SOFA)'), elevation: 0),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -163,7 +167,9 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                              color: const Color(
+                                0xFF6366F1,
+                              ).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: const Icon(
@@ -255,10 +261,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.orange.shade50,
-          border: Border.all(
-            color: Colors.orange.shade200,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.orange.shade200, width: 1),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -336,7 +339,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
-          
+
           CalculatorInputField(
             controller: _weightController,
             label: 'Weight',
@@ -344,7 +347,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
             suffixText: 'kg',
           ),
           const SizedBox(height: 16),
-          
+
           // Age input row
           Row(
             children: [
@@ -373,7 +376,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
           CalculatorOptionButton(
             selectedValue: _selectedSex,
@@ -388,13 +391,15 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                 flex: 3,
                 child: ElevatedButton.icon(
                   onPressed: _isCalculating ? null : _calculate,
-                  icon: _isCalculating 
+                  icon: _isCalculating
                       ? const SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : const Icon(Icons.calculate),
@@ -432,7 +437,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
   Widget _buildResultsCard() {
     final results = _results!;
     final percentile = results['percentile'] as double;
-    
+
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
@@ -494,9 +499,9 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 28),
-          
+
           // Main Results
           Container(
             padding: const EdgeInsets.all(20),
@@ -510,17 +515,30 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
             ),
             child: Column(
               children: [
-                _buildResultRow('Z-Score (WAZ)', results['zScore'].toStringAsFixed(1), isHighlight: true),
+                _buildResultRow(
+                  'Z-Score (WAZ)',
+                  results['zScore'].toStringAsFixed(1),
+                  isHighlight: true,
+                ),
                 const Divider(),
-                _buildResultRow('Percentile', '${percentile.toStringAsFixed(1)}%', isHighlight: true),
+                _buildResultRow(
+                  'Percentile',
+                  '${percentile.toStringAsFixed(1)}%',
+                  isHighlight: true,
+                ),
                 const Divider(),
-                _buildResultRow('Interpretation', results['interpretation'], isHighlight: true, textColor: getResultColor(percentile)),
+                _buildResultRow(
+                  'Interpretation',
+                  results['interpretation'],
+                  isHighlight: true,
+                  textColor: getResultColor(percentile),
+                ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Additional Details
           Container(
             padding: const EdgeInsets.all(16),
@@ -533,14 +551,17 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                 _buildResultRow('Weight', '${results['weight']} kg'),
                 _buildResultRow('Age (days)', '${results['ageInDays']} days'),
                 if (results['ageUsed'] != results['ageInDays'])
-                  _buildResultRow('Data Age Used', '${results['ageUsed']} days', 
-                    subtitle: 'Closest available reference data'),
+                  _buildResultRow(
+                    'Data Age Used',
+                    '${results['ageUsed']} days',
+                    subtitle: 'Closest available reference data',
+                  ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Clinical Information
           Container(
             padding: const EdgeInsets.all(16),
@@ -582,7 +603,13 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
     );
   }
 
-  Widget _buildResultRow(String label, String value, {bool isHighlight = false, Color? textColor, String? subtitle}) {
+  Widget _buildResultRow(
+    String label,
+    String value, {
+    bool isHighlight = false,
+    Color? textColor,
+    String? subtitle,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -596,8 +623,12 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                   label,
                   style: TextStyle(
                     fontSize: isHighlight ? 15 : 14,
-                    fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
-                    color: textColor ?? (isHighlight ? Colors.blue.shade700 : null),
+                    fontWeight: isHighlight
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    color:
+                        textColor ??
+                        (isHighlight ? Colors.blue.shade700 : null),
                   ),
                 ),
               ),
@@ -607,7 +638,9 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                   style: TextStyle(
                     fontSize: isHighlight ? 15 : 14,
                     fontWeight: FontWeight.bold,
-                    color: textColor ?? (isHighlight ? Colors.blue.shade700 : null),
+                    color:
+                        textColor ??
+                        (isHighlight ? Colors.blue.shade700 : null),
                   ),
                   textAlign: TextAlign.right,
                 ),
@@ -643,10 +676,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.purple.shade50,
-        border: Border.all(
-          color: Colors.purple.shade200,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.purple.shade200, width: 1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

@@ -43,17 +43,28 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
 
   String getStrokeRate(int score) {
     switch (score) {
-      case 0: return "0.2% per year";
-      case 1: return "0.6% per year";
-      case 2: return "2.2% per year";
-      case 3: return "3.2% per year";
-      case 4: return "4.8% per year";
-      case 5: return "7.2% per year";
-      case 6: return "9.7% per year";
-      case 7: return "11.1% per year";
-      case 8: return "11% per year";
-      case 9: return "12.2% per year";
-      default: return "N/A";
+      case 0:
+        return "0.2% per year";
+      case 1:
+        return "0.6% per year";
+      case 2:
+        return "2.2% per year";
+      case 3:
+        return "3.2% per year";
+      case 4:
+        return "4.8% per year";
+      case 5:
+        return "7.2% per year";
+      case 6:
+        return "9.7% per year";
+      case 7:
+        return "11.1% per year";
+      case 8:
+        return "11% per year";
+      case 9:
+        return "12.2% per year";
+      default:
+        return "N/A";
     }
   }
 
@@ -64,142 +75,263 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
     final allSelected = sex != null && age != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('CHA2DS2-VASc Calculator'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildNoteCard(),
-            const SizedBox(height: 20),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'CHA2DS2-VASc Stroke Risk Calculator',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+      appBar: AppBar(title: const Text('CHA2DS2-VASc Score'), elevation: 0),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          // Gradient header
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Colors.blue.shade50, Colors.indigo.shade50],
+              ),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Colors.blue.shade400, Colors.indigo.shade600],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.blue.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
-                    CalculatorOptionButton(
-                      selectedValue: sex,
-                      placeholder: "Select Sex",
-                      options: sexOptions,
-                      onSelected: (value) => setState(() => sex = value),
-                    ),
-                    CalculatorOptionButton(
-                      selectedValue: age,
-                      placeholder: "Select Age",
-                      options: ageOptions,
-                      onSelected: (value) => setState(() => age = value),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Medical History',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    CalculatorToggleButton(
-                      isSelected: heartFailure,
-                      label: "Heart Failure (1 point)",
-                      onTap: () => setState(() => heartFailure = !heartFailure),
-                    ),
-                    CalculatorToggleButton(
-                      isSelected: hypertension,
-                      label: "Hypertension (1 point)",
-                      onTap: () => setState(() => hypertension = !hypertension),
-                    ),
-                    CalculatorToggleButton(
-                      isSelected: diabetes,
-                      label: "Diabetes Mellitus (1 point)",
-                      onTap: () => setState(() => diabetes = !diabetes),
-                    ),
-                    CalculatorToggleButton(
-                      isSelected: strokeHistory,
-                      label: "History of Stroke, TIA, or Thromboembolism (2 points)",
-                      onTap: () => setState(() => strokeHistory = !strokeHistory),
-                    ),
-                    CalculatorToggleButton(
-                      isSelected: vascularDisease,
-                      label: "Vascular Disease (1 point)",
-                      onTap: () => setState(() => vascularDisease = !vascularDisease),
-                    ),
-                    if (allSelected) ...[
-                      const Divider(height: 32),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.shade50,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Column(
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.medical_information,
+                    size: 36,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'CHA2DS2-VASc Score',
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1F2937),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Stroke risk assessment for atrial fibrillation',
+                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
                           children: [
-                            Text(
-                              'Total Score: $score',
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.blue.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.info_outline,
                                 color: Colors.blue,
+                                size: 20,
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Unadjusted Stroke Rate: $strokeRate',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
+                            const SizedBox(width: 12),
+                            const Text(
+                              'Patient Information',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF1F2937),
                               ),
-                              textAlign: TextAlign.center,
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ],
+                        const SizedBox(height: 20),
+                        CalculatorOptionButton(
+                          selectedValue: sex,
+                          placeholder: "Select Sex",
+                          options: sexOptions,
+                          onSelected: (value) => setState(() => sex = value),
+                        ),
+                        const SizedBox(height: 12),
+                        CalculatorOptionButton(
+                          selectedValue: age,
+                          placeholder: "Select Age",
+                          options: ageOptions,
+                          onSelected: (value) => setState(() => age = value),
+                        ),
+                        const SizedBox(height: 20),
+                        const Divider(),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Medical History',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1F2937),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        CalculatorToggleButton(
+                          isSelected: heartFailure,
+                          label: "Heart Failure (1 point)",
+                          onTap: () =>
+                              setState(() => heartFailure = !heartFailure),
+                        ),
+                        CalculatorToggleButton(
+                          isSelected: hypertension,
+                          label: "Hypertension (1 point)",
+                          onTap: () =>
+                              setState(() => hypertension = !hypertension),
+                        ),
+                        CalculatorToggleButton(
+                          isSelected: diabetes,
+                          label: "Diabetes Mellitus (1 point)",
+                          onTap: () => setState(() => diabetes = !diabetes),
+                        ),
+                        CalculatorToggleButton(
+                          isSelected: strokeHistory,
+                          label:
+                              "History of Stroke/TIA/Thromboembolism (2 points)",
+                          onTap: () =>
+                              setState(() => strokeHistory = !strokeHistory),
+                        ),
+                        CalculatorToggleButton(
+                          isSelected: vascularDisease,
+                          label: "Vascular Disease (1 point)",
+                          onTap: () => setState(
+                            () => vascularDisease = !vascularDisease,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                if (allSelected) ...[
+                  const SizedBox(height: 20),
+                  Card(
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Colors.blue.shade50, Colors.indigo.shade50],
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Colors.blue.shade400,
+                                      Colors.indigo.shade600,
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(
+                                  Icons.assessment,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Text(
+                                'Risk Assessment Results',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1F2937),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.blue.shade600,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Total Score: $score',
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Annual Stroke Rate',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  strokeRate,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNoteCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Note:',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.orange.shade700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'This calculator estimates stroke risk based on the CHA2DS2-VASc score. Make sure to select all options for an accurate result.',
-              style: TextStyle(fontSize: 14),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

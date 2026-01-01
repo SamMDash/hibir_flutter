@@ -14,7 +14,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
   String? _muscleTone;
   String? _reflex;
   String? _skinColor;
-  
+
   int? _totalScore;
 
   final List<CalculatorOption> heartRateOptions = [
@@ -48,19 +48,23 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
   ];
 
   void _calculate() {
-    if (_heartRate == null || _respiratoryEffort == null || 
-        _muscleTone == null || _reflex == null || _skinColor == null) {
+    if (_heartRate == null ||
+        _respiratoryEffort == null ||
+        _muscleTone == null ||
+        _reflex == null ||
+        _skinColor == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please select all parameters')),
       );
       return;
     }
 
-    final score = int.parse(_heartRate!) + 
-                  int.parse(_respiratoryEffort!) + 
-                  int.parse(_muscleTone!) + 
-                  int.parse(_reflex!) + 
-                  int.parse(_skinColor!);
+    final score =
+        int.parse(_heartRate!) +
+        int.parse(_respiratoryEffort!) +
+        int.parse(_muscleTone!) +
+        int.parse(_reflex!) +
+        int.parse(_skinColor!);
 
     setState(() {
       _totalScore = score;
@@ -103,7 +107,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(title: const Text('APGAR Score'), elevation: 0),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -111,7 +115,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             end: Alignment.bottomCenter,
             colors: [
               const Color(0xFF6366F1).withValues(alpha: 0.03),
-              const Color(0xFFF8FAFC),
+              Colors.white,
             ],
           ),
         ),
@@ -129,7 +133,9 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                              color: const Color(
+                                0xFF6366F1,
+                              ).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: const Icon(
@@ -221,10 +227,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.orange.shade50,
-          border: Border.all(
-            color: Colors.orange.shade200,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.orange.shade200, width: 1),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -302,7 +305,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
-          
+
           CalculatorOptionButton(
             selectedValue: _heartRate,
             placeholder: "Select Heart Rate",
@@ -310,7 +313,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             onSelected: (value) => setState(() => _heartRate = value),
           ),
           const SizedBox(height: 16),
-          
+
           CalculatorOptionButton(
             selectedValue: _respiratoryEffort,
             placeholder: "Select Respiratory Effort",
@@ -318,7 +321,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             onSelected: (value) => setState(() => _respiratoryEffort = value),
           ),
           const SizedBox(height: 16),
-          
+
           CalculatorOptionButton(
             selectedValue: _muscleTone,
             placeholder: "Select Muscle Tone",
@@ -326,7 +329,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             onSelected: (value) => setState(() => _muscleTone = value),
           ),
           const SizedBox(height: 16),
-          
+
           CalculatorOptionButton(
             selectedValue: _reflex,
             placeholder: "Select Reflex Response",
@@ -334,7 +337,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             onSelected: (value) => setState(() => _reflex = value),
           ),
           const SizedBox(height: 16),
-          
+
           CalculatorOptionButton(
             selectedValue: _skinColor,
             placeholder: "Select Skin Color",
@@ -384,7 +387,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
     final score = _totalScore!;
     final interpretation = _getApgarInterpretation(score);
     final detailedInterpretation = _getDetailedInterpretation(score);
-    
+
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
@@ -446,9 +449,9 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 28),
-          
+
           // Main Results
           Container(
             padding: const EdgeInsets.all(20),
@@ -462,35 +465,64 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             ),
             child: Column(
               children: [
-                _buildResultRow('Total APGAR Score', '$score / 10', isHighlight: true),
+                _buildResultRow(
+                  'Total APGAR Score',
+                  '$score / 10',
+                  isHighlight: true,
+                ),
                 const Divider(),
-                _buildResultRow('Interpretation', interpretation, isHighlight: true, textColor: _getResultColor(score)),
+                _buildResultRow(
+                  'Interpretation',
+                  interpretation,
+                  isHighlight: true,
+                  textColor: _getResultColor(score),
+                ),
                 const Divider(),
-                _buildResultRow('Heart Rate', _getOptionText(heartRateOptions, _heartRate!)),
-                _buildResultRow('Respiratory Effort', _getOptionText(respiratoryOptions, _respiratoryEffort!)),
-                _buildResultRow('Muscle Tone', _getOptionText(muscleToneOptions, _muscleTone!)),
-                _buildResultRow('Reflex Response', _getOptionText(reflexOptions, _reflex!)),
-                _buildResultRow('Skin Color', _getOptionText(skinColorOptions, _skinColor!)),
+                _buildResultRow(
+                  'Heart Rate',
+                  _getOptionText(heartRateOptions, _heartRate!),
+                ),
+                _buildResultRow(
+                  'Respiratory Effort',
+                  _getOptionText(respiratoryOptions, _respiratoryEffort!),
+                ),
+                _buildResultRow(
+                  'Muscle Tone',
+                  _getOptionText(muscleToneOptions, _muscleTone!),
+                ),
+                _buildResultRow(
+                  'Reflex Response',
+                  _getOptionText(reflexOptions, _reflex!),
+                ),
+                _buildResultRow(
+                  'Skin Color',
+                  _getOptionText(skinColorOptions, _skinColor!),
+                ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Clinical Interpretation
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: _getResultColor(score).withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _getResultColor(score).withValues(alpha: 0.2)),
+              border: Border.all(
+                color: _getResultColor(score).withValues(alpha: 0.2),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.medical_information, color: _getResultColor(score)),
+                    Icon(
+                      Icons.medical_information,
+                      color: _getResultColor(score),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Clinical Assessment',
@@ -519,7 +551,13 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
     return options.firstWhere((option) => option.value == value).label;
   }
 
-  Widget _buildResultRow(String label, String value, {bool isHighlight = false, Color? textColor, String? subtitle}) {
+  Widget _buildResultRow(
+    String label,
+    String value, {
+    bool isHighlight = false,
+    Color? textColor,
+    String? subtitle,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -533,8 +571,12 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                   label,
                   style: TextStyle(
                     fontSize: isHighlight ? 15 : 14,
-                    fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
-                    color: textColor ?? (isHighlight ? Colors.blue.shade700 : null),
+                    fontWeight: isHighlight
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    color:
+                        textColor ??
+                        (isHighlight ? Colors.blue.shade700 : null),
                   ),
                 ),
               ),
@@ -544,7 +586,9 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                   style: TextStyle(
                     fontSize: isHighlight ? 15 : 14,
                     fontWeight: FontWeight.bold,
-                    color: textColor ?? (isHighlight ? Colors.blue.shade700 : null),
+                    color:
+                        textColor ??
+                        (isHighlight ? Colors.blue.shade700 : null),
                   ),
                   textAlign: TextAlign.right,
                 ),
@@ -580,10 +624,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.purple.shade50,
-        border: Border.all(
-          color: Colors.purple.shade200,
-          width: 1,
-        ),
+        border: Border.all(color: Colors.purple.shade200, width: 1),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
