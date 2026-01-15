@@ -56,20 +56,37 @@ flutter pub get             # Get dependencies
 
 ### Common Commands
 ```bash
-flutter run                     # Run app on default device
-flutter clean && flutter pub get # Clean state if issues arise
-flutter test                    # Run unit tests (test/*.dart)
-flutter build apk               # Build Android app
+flutter run                        # Run app on default device
+flutter run -d web                 # Run on web (for testing responsive UI)
+flutter clean && flutter pub get   # Clean state if issues arise
+flutter test                       # Run unit tests (test/*.dart)
+flutter build apk                  # Build Android app
 ```
 
 ### Testing Pattern
 - Tests use `flutter_test` with `testWidgets()` for Flutter widget tests
 - Minimal test coverage currently; add to `test/` directory
 - Example: `neonate_growth_calculator_test.dart` shows basic widget building checks
+- Run tests with: `flutter test` (watches test/ directory)
 
 ---
 
 ## Project-Specific Patterns & Conventions
+
+### Calculator Widget Structure
+**Key Pattern**: Pediatrics calculators use `StatefulWidget` (not Provider):
+```dart
+// Typical pediatrics calculator (e.g., HCFACalculator, ApgarCalculator)
+class HCFACalculator extends StatefulWidget {
+  @override
+  State<HCFACalculator> createState() => _HCFACalculatorState();
+}
+
+class _HCFACalculatorState extends State<HCFACalculator> {
+  // Manages state, calculations, and results display
+}
+```
+**Why**: Pediatrics tools are embedded sub-screens within `PediatricsScreen`, so they manage their own state directly rather than through a Provider. Main screens (ObGyn) use `ChangeNotifierProvider` for complex multi-step calculations.
 
 ### Ethiopian Date Handling
 **Pattern**: Always use `EthiopianDate` for medical dates; convert Gregorian only when needed:
@@ -132,7 +149,9 @@ class ObGynScreen extends StatelessWidget {
 | `lib/services/growth_data_service.dart` | WHO growth data & assessments | `GrowthDataService.assessGrowth()`, `GrowthAssessment` |
 | `lib/constants/theme.dart` | App theming | `AppTheme.lightTheme`, `AppTheme.darkTheme` |
 | `lib/screens/obgyn_screen.dart` | Main OB/GYN calculator | `ObGynProvider`, calculation UI |
+| `lib/screens/calculators/pediatrics/` | Pediatrics tools (GA, growth, APGAR) | StatefulWidget calculators |
 | `lib/widgets/main_navigation.dart` | App routing & navigation | Responsive nav switch at 900px |
+| `lib/widgets/ethiopian_calendar_picker.dart` | Date selection widget | `EthiopianCalendarPicker` |
 | `assets/growth_data/*.json` | WHO anthropometric data | HCFA, WFA, LHFA, WFH by sex |
 | `pubspec.yaml` | Dependencies | `provider` (state), `flutter_lints` (linting) |
 

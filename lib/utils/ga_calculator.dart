@@ -29,7 +29,10 @@ class GACalculationResult {
 }
 
 class GAUtils {
-  static GACalculationResult? calculateGA(EthiopianDate lnmp, EthiopianDate? dod) {
+  static GACalculationResult? calculateGA(
+    EthiopianDate lnmp,
+    EthiopianDate? dod,
+  ) {
     final currentDate = dod ?? EthiopianDate.now();
     final diffInDays = currentDate.fixed - lnmp.fixed;
 
@@ -39,7 +42,7 @@ class GAUtils {
     // Calculate months and days more accurately for Ethiopian calendar
     int totalMonths = 0;
     int remainingDays = diffInDays;
-    
+
     EthiopianDate tempDate = lnmp;
     while (remainingDays >= tempDate.daysInMonth) {
       remainingDays -= tempDate.daysInMonth;
@@ -56,10 +59,10 @@ class GAUtils {
     bool isPostterm = false;
     String detailedClassification = '';
     String classificationDescription = '';
-    
+
     if (dod != null) {
       // Baby was delivered - we can classify the delivery using standard medical classifications
-      
+
       if (weeks < 22) {
         // Extremely early preterm (non-viable)
         isPreterm = true;
@@ -107,7 +110,7 @@ class GAUtils {
         classificationDescription = '42 weeks or more';
       }
     }
-    
+
     String trimester;
     if (weeks < 13) {
       trimester = 'First Trimester';
@@ -137,7 +140,11 @@ class GAUtils {
   // We compute an equivalent LNMP by subtracting the GA (in days) from the ultrasound date,
   // then reuse calculateGA to compute current GA/trimester etc.
   static GACalculationResult? calculateGAFromUltrasound(
-      EthiopianDate usDate, int usWeeks, int usDays, EthiopianDate? dod) {
+    EthiopianDate usDate,
+    int usWeeks,
+    int usDays,
+    EthiopianDate? dod,
+  ) {
     final totalUsDays = (usWeeks * 7) + usDays;
     // Derive LNMP equivalent
     final derivedLnmp = EthiopianDate.fromFixed(usDate.fixed - totalUsDays);
@@ -145,35 +152,41 @@ class GAUtils {
   }
 
   // Compute EDD directly from ultrasound: EDD = usDate + (280 - GA_at_scan)
-  static EthiopianDate calculateEDDFromUltrasound(EthiopianDate usDate, int usWeeks, int usDays) {
+  static EthiopianDate calculateEDDFromUltrasound(
+    EthiopianDate usDate,
+    int usWeeks,
+    int usDays,
+  ) {
     final totalUsDays = (usWeeks * 7) + usDays;
     final remainingDays = 280 - totalUsDays;
     return EthiopianDate.fromFixed(usDate.fixed + remainingDays);
   }
 
   // Return the typical margin of error (in days) for ultrasound dating
-  // based on gestational age at the time of the scan. The thresholds below
-  // follow commonly used clinical guidance: earlier scans (first trimester)
-  // are more accurate (CRL-based), with increasing error later in pregnancy
-  // when measurements such as BPD/HC/AC/FL are used.
-  // Implemented ranges (days):
-  //   <= 8w6d   : 5 days (CRL most accurate)
-  //   9w0d-13w6d: 7 days (CRL)
-  //   14w0d-20w6d: 10 days (BPD/HC/AC/FL composite)
-  //   21w0d-27w6d: 14 days (biometry)
-  //   >=28w     : 21 days (later 2nd/3rd trimester biometry)
-  // These values are conservative, based on standard obstetric practice
-  // (textbooks and practice guidelines). If you have a specific guideline
-  // (Jimma University, MedStar, ACOG) with exact margins, I can update these
-  // numbers to match that source.
-  static int ultrasoundMarginDays(int usWeeks, int usDays) {
-    final totalDays = usWeeks * 7 + usDays;
-    final weeks = (totalDays / 7).floor();
-    if (weeks <= 8) return 5;
-    if (weeks <= 13) return 7;
-    if (weeks <= 20) return 10;
-    if (weeks <= 27) return 14;
+  // based on gestational age (based on LNMP). The thresholds below
+  // follow standard obstetric guidelines for when to redate based on ultrasound:
+  //   <9 wks    : 5 days (CRL measurement)
+  //   9 to <14 wks: 7 days (CRL)
+  //   14 to <16 wks: 7 days (BPD, HC, AC, FL)
+  //   16 to <22 wks: 10 days (BPD, HC, AC, FL)
+  //   22 to <28 wks: 14 days (BPD, HC, AC, FL)
+  //   ≥28 wks   : 21 days (BPD, HC, AC, FL)
+  // These are the clinical thresholds for redating based on LMP-derived GA.
+  // If the difference between US GA and LMP GA exceeds the threshold,
+  // ultrasound dating should be preferred.
+  static int ultrasoundMarginDays(int gaWeeks) {
+    if (gaWeeks < 9) return 5;
+    if (gaWeeks < 14) return 7;
+    if (gaWeeks < 16) return 7;
+    if (gaWeeks < 22) return 10;
+    if (gaWeeks < 28) return 14;
     return 21;
+  }
+
+  // Get the measurement parameter text based on GA range
+  static String getMeasurementParameter(int gaWeeks) {
+    if (gaWeeks < 14) return 'CRL';
+    return 'BPD, HC, AC, FL';
   }
 
   static EthiopianDate calculateEDD(EthiopianDate lnmp) {
@@ -187,11 +200,17 @@ class GAUtils {
   }
 
   // Calculate when each trimester begins
-  static Map<String, EthiopianDate> calculateTrimesterDates(EthiopianDate lnmp) {
+  static Map<String, EthiopianDate> calculateTrimesterDates(
+    EthiopianDate lnmp,
+  ) {
     return {
       'First Trimester': lnmp,
-      'Second Trimester': EthiopianDate.fromFixed(lnmp.fixed + (13 * 7)), // 13 weeks
-      'Third Trimester': EthiopianDate.fromFixed(lnmp.fixed + (28 * 7)), // 28 weeks
+      'Second Trimester': EthiopianDate.fromFixed(
+        lnmp.fixed + (13 * 7),
+      ), // 13 weeks
+      'Third Trimester': EthiopianDate.fromFixed(
+        lnmp.fixed + (28 * 7),
+      ), // 28 weeks
     };
   }
 
@@ -199,7 +218,7 @@ class GAUtils {
   static bool validatePregnancyDates(EthiopianDate lnmp, EthiopianDate? dod) {
     final currentDate = dod ?? EthiopianDate.now();
     final diffInDays = currentDate.fixed - lnmp.fixed;
-    
+
     // Pregnancy can't be negative or unreasonably long
     return diffInDays >= 0 && diffInDays <= 320; // Max ~45 weeks
   }
