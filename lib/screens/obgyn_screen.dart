@@ -591,18 +591,24 @@ class ObGynProvider extends ChangeNotifier {
               if (diff > margin) {
                 out['recommendation'] =
                     'Recommendation: Use Early Ultrasound dating\n\n'
-                    'The difference between LNMP and U/S is $diff days, which is greater than '
-                    'the margin of error of $margin days for $parameter measurements at '
-                    '${gaAtScanFromLnmp.weeks} weeks gestational age.\n\n'
-                    'Therefore, ultrasound dating should be used for establishing gestational age.';
+                    'At early scan date:\n'
+                    '• LNMP-based GA: ${gaAtScanFromLnmp.weeks}w ${gaAtScanFromLnmp.daysInWeek}d\n'
+                    '• U/S-based GA: ${_usWeeks}w ${_usDays}d\n'
+                    '• Difference: $diff days\n'
+                    '• Margin of error: $margin days ($parameter)\n\n'
+                    'Since the difference ($diff days) is GREATER than '
+                    'the margin of error ($margin days), ultrasound dating should be used.';
               } else {
                 out['recommendation'] =
                     'Recommendation: LNMP dating is acceptable\n\n'
-                    'The difference between LNMP and U/S is $diff days, which is less than or equal to '
-                    'the margin of error of $margin days for $parameter measurements at '
-                    '${gaAtScanFromLnmp.weeks} weeks gestational age.\n\n'
-                    'Both methods are concordant. LNMP dating can be used, but if LNMP recall is '
-                    'uncertain, prefer ultrasound dating.';
+                    'At early scan date:\n'
+                    '• LNMP-based GA: ${gaAtScanFromLnmp.weeks}w ${gaAtScanFromLnmp.daysInWeek}d\n'
+                    '• U/S-based GA: ${_usWeeks}w ${_usDays}d\n'
+                    '• Difference: $diff days\n'
+                    '• Margin of error: $margin days ($parameter)\n\n'
+                    'Since the difference ($diff days) is LESS THAN OR EQUAL to '
+                    'the margin of error ($margin days), both methods are concordant. LNMP dating can be used, '
+                    'but if LNMP recall is uncertain, prefer ultrasound dating.';
               }
             }
           }
