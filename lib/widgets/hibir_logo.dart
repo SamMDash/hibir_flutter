@@ -232,9 +232,7 @@ class ProfessionalButton extends StatelessWidget {
         backgroundColor: bgColor,
         foregroundColor: foregroundColor,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
       ),
     );

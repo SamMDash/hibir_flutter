@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 
 /// AppTheme - Modern Material 3 Design System
-/// 
+///
 /// Uses Material 3 ColorScheme for automatic light/dark adaptation.
 /// Widgets should prefer Theme.of(context).colorScheme for adaptive colors.
 class AppTheme {
   // Seed color for Material 3 color generation
   static const Color _seedColor = Color(0xFF1976D2); // Professional Blue
-  
+
   // Specialty indicator colors (consistent across themes)
   static const Color obgynColor = Color(0xFFEC4899); // Pink
-  static const Color medicineColor = Color(0xFF3B82F6); // Blue  
+  static const Color medicineColor = Color(0xFF3B82F6); // Blue
   static const Color surgeryColor = Color(0xFFEF4444); // Red
   static const Color pediatricsColor = Color(0xFFA855F7); // Purple
-  
+
   // Status colors - work in both light and dark modes
   static const Color successColor = Color(0xFF10B981); // Green
   static const Color warningColor = Color(0xFFF59E0B); // Orange
   static const Color errorColor = Color(0xFFEF4444); // Red
-  
+
   // Legacy static colors for backward compatibility
   static const Color textPrimary = Color(0xFF1A1C1E);
   static const Color textSecondary = Color(0xFF6B7280);
@@ -44,13 +44,13 @@ class AppTheme {
       seedColor: _seedColor,
       brightness: Brightness.light,
     );
-    
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       brightness: Brightness.light,
       scaffoldBackgroundColor: const Color(0xFFFAFAFA),
-      
+
       // AppBar
       appBarTheme: AppBarTheme(
         centerTitle: true,
@@ -66,7 +66,7 @@ class AppTheme {
         ),
         iconTheme: const IconThemeData(color: Color(0xFF111827)),
       ),
-      
+
       // Bottom Navigation
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
@@ -89,7 +89,7 @@ class AppTheme {
           );
         }),
       ),
-      
+
       // Navigation Rail (desktop)
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: Colors.white,
@@ -106,7 +106,7 @@ class AppTheme {
           fontSize: 14,
         ),
       ),
-      
+
       // Cards
       cardTheme: CardThemeData(
         color: Colors.white,
@@ -114,14 +114,11 @@ class AppTheme {
         shadowColor: Colors.black.withOpacity(0.05),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(
-            color: const Color(0xFFE5E7EB),
-            width: 1,
-          ),
+          side: BorderSide(color: const Color(0xFFE5E7EB), width: 1),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
-      
+
       // Buttons
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -139,7 +136,7 @@ class AppTheme {
           ),
         ),
       ),
-      
+
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           elevation: 0,
@@ -152,7 +149,7 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         ),
       ),
-      
+
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: scheme.primary,
@@ -163,17 +160,15 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         ),
       ),
-      
+
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         ),
       ),
-      
+
       // Input fields
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -198,19 +193,19 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFEF4444), width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         labelStyle: const TextStyle(
           color: Color(0xFF6B7280),
           fontWeight: FontWeight.w500,
           fontSize: 14,
         ),
-        hintStyle: const TextStyle(
-          color: Color(0xFF9CA3AF),
-          fontSize: 14,
-        ),
+        hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
         errorStyle: const TextStyle(color: Color(0xFFEF4444)),
       ),
-      
+
       // List tiles
       listTileTheme: const ListTileThemeData(
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -218,14 +213,14 @@ class AppTheme {
         textColor: Color(0xFF111827),
         iconColor: Color(0xFF6B7280),
       ),
-      
+
       // Dialogs
       dialogTheme: DialogThemeData(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         elevation: 8,
       ),
-      
+
       // Snackbars
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -234,14 +229,14 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         elevation: 3,
       ),
-      
+
       // Dividers
       dividerTheme: const DividerThemeData(
         color: Color(0xFFE5E7EB),
         thickness: 1,
         space: 1,
       ),
-      
+
       // Segmented buttons
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
@@ -259,7 +254,7 @@ class AppTheme {
           ),
         ),
       ),
-      
+
       // Text theme - Readable colors
       textTheme: const TextTheme(
         displayLarge: TextStyle(
@@ -368,13 +363,13 @@ class AppTheme {
       seedColor: _seedColor,
       brightness: Brightness.dark,
     );
-    
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: const Color(0xFF0F172A),
-      
+
       // AppBar
       appBarTheme: const AppBarTheme(
         centerTitle: true,
@@ -390,7 +385,7 @@ class AppTheme {
         ),
         iconTheme: IconThemeData(color: Color(0xFFF1F5F9)),
       ),
-      
+
       // Bottom Navigation
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
@@ -413,7 +408,7 @@ class AppTheme {
           );
         }),
       ),
-      
+
       // Navigation Rail (desktop)
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: const Color(0xFF1E293B),
@@ -430,7 +425,7 @@ class AppTheme {
           fontSize: 14,
         ),
       ),
-      
+
       // Cards
       cardTheme: const CardThemeData(
         color: Color(0xFF1E293B),
@@ -438,14 +433,11 @@ class AppTheme {
         shadowColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(16)),
-          side: BorderSide(
-            color: Color(0xFF334155),
-            width: 1,
-          ),
+          side: BorderSide(color: Color(0xFF334155), width: 1),
         ),
         margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
-      
+
       // Buttons
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -456,13 +448,10 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
-      
+
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           elevation: 0,
@@ -475,7 +464,7 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         ),
       ),
-      
+
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: scheme.primary,
@@ -486,17 +475,15 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         ),
       ),
-      
+
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         ),
       ),
-      
+
       // Input fields
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -521,19 +508,19 @@ class AppTheme {
           borderRadius: BorderRadius.all(Radius.circular(12)),
           borderSide: BorderSide(color: Color(0xFFEF4444), width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         labelStyle: const TextStyle(
           color: Color(0xFF94A3B8),
           fontWeight: FontWeight.w500,
           fontSize: 14,
         ),
-        hintStyle: const TextStyle(
-          color: Color(0xFF64748B),
-          fontSize: 14,
-        ),
+        hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
         errorStyle: const TextStyle(color: Color(0xFFEF4444)),
       ),
-      
+
       // List tiles
       listTileTheme: const ListTileThemeData(
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -541,7 +528,7 @@ class AppTheme {
         textColor: Color(0xFFF1F5F9),
         iconColor: Color(0xFF94A3B8),
       ),
-      
+
       // Dialogs
       dialogTheme: const DialogThemeData(
         backgroundColor: Color(0xFF1E293B),
@@ -550,7 +537,7 @@ class AppTheme {
         ),
         elevation: 8,
       ),
-      
+
       // Snackbars
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -559,14 +546,14 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         elevation: 3,
       ),
-      
+
       // Dividers
       dividerTheme: const DividerThemeData(
         color: Color(0xFF334155),
         thickness: 1,
         space: 1,
       ),
-      
+
       // Segmented buttons
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
@@ -584,7 +571,7 @@ class AppTheme {
           ),
         ),
       ),
-      
+
       // Text theme - Readable on dark background
       textTheme: const TextTheme(
         displayLarge: TextStyle(
