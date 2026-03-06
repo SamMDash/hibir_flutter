@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
 
@@ -92,9 +93,9 @@ class _ComprehensiveGrowthCalculatorState
   }
 
   Color getResultColor(double percentile) {
-    if (percentile < 2) return Colors.red;
-    if (percentile >= 98) return Colors.orange;
-    return Colors.green;
+    if (percentile < 2) return AppTheme.errorColor;
+    if (percentile >= 98) return AppTheme.warningColor;
+    return AppTheme.successColor;
   }
 
   String getParameterName(String type) {
@@ -345,8 +346,8 @@ class _ComprehensiveGrowthCalculatorState
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFF6366F1).withValues(alpha: 0.03),
-              Colors.white,
+              AppTheme.primaryColor.withValues(alpha: 0.03),
+              AppTheme.cardLight,
             ],
           ),
         ),
@@ -370,8 +371,10 @@ class _ComprehensiveGrowthCalculatorState
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    const Color(0xFF6366F1),
-                                    const Color(0xFF4F46E5),
+                                    AppTheme.primaryColor,
+                                    AppTheme.primaryColor.withValues(
+                                      alpha: 0.8,
+                                    ),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(16),
@@ -388,7 +391,7 @@ class _ComprehensiveGrowthCalculatorState
                               child: const Icon(
                                 Icons.analytics,
                                 size: 32,
-                                color: Colors.white,
+                                color: AppTheme.cardLight,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -397,7 +400,7 @@ class _ComprehensiveGrowthCalculatorState
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1F2937),
+                                color: AppTheme.textPrimary,
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -406,7 +409,7 @@ class _ComprehensiveGrowthCalculatorState
                               'Complete WHO Growth Assessment',
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.grey[600],
+                                color: AppTheme.textSecondary,
                                 fontWeight: FontWeight.w400,
                               ),
                               textAlign: TextAlign.center,
@@ -454,12 +457,12 @@ class _ComprehensiveGrowthCalculatorState
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.child_care,
-                  color: Color(0xFF1E40AF),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   size: 20,
                 ),
               ),
@@ -468,7 +471,7 @@ class _ComprehensiveGrowthCalculatorState
                 'Child Measurements',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: AppTheme.textPrimary,
                   fontSize: 18,
                   fontFamily: 'Nyala',
                 ),
@@ -479,7 +482,7 @@ class _ComprehensiveGrowthCalculatorState
           Text(
             'Enter complete measurements for comprehensive growth assessment',
             style: TextStyle(
-              color: Colors.grey[600],
+              color: AppTheme.textSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w400,
               fontFamily: 'Nyala',
@@ -494,7 +497,7 @@ class _ComprehensiveGrowthCalculatorState
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: AppTheme.textPrimary,
               fontFamily: 'Nyala',
             ),
           ),
@@ -535,7 +538,7 @@ class _ComprehensiveGrowthCalculatorState
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1F2937),
+              color: AppTheme.textPrimary,
               fontFamily: 'Nyala',
             ),
           ),
@@ -585,15 +588,15 @@ class _ComprehensiveGrowthCalculatorState
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                              AppTheme.cardLight,
                             ),
                           ),
                         )
                       : const Icon(Icons.analytics),
                   label: const Text('Calculate All'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade600,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.successColor,
+                    foregroundColor: AppTheme.cardLight,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -606,8 +609,8 @@ class _ComprehensiveGrowthCalculatorState
                 onPressed: _clearAll,
                 icon: const Icon(Icons.refresh),
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.grey.shade200,
-                  foregroundColor: Colors.grey.shade700,
+                  backgroundColor: AppTheme.greyMedium.withValues(alpha: 0.25),
+                  foregroundColor: AppTheme.greyDark,
                   padding: const EdgeInsets.all(16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -627,8 +630,11 @@ class _ComprehensiveGrowthCalculatorState
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.orange.shade50,
-          border: Border.all(color: Colors.orange.shade200, width: 1),
+          color: AppTheme.warningColor.withValues(alpha: 0.1),
+          border: Border.all(
+            color: AppTheme.warningColor.withValues(alpha: 0.25),
+            width: 1,
+          ),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -636,14 +642,17 @@ class _ComprehensiveGrowthCalculatorState
           children: [
             Row(
               children: [
-                Icon(Icons.info_outline, color: Colors.orange.shade700),
+                Icon(
+                  Icons.info_outline,
+                  color: AppTheme.warningColor.withValues(alpha: 0.9),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Comprehensive Assessment',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.orange.shade700,
+                    color: AppTheme.warningColor.withValues(alpha: 0.9),
                     fontFamily: 'Nyala',
                   ),
                 ),
@@ -667,14 +676,14 @@ class _ComprehensiveGrowthCalculatorState
       duration: const Duration(milliseconds: 300),
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardLight,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+            color: AppTheme.primaryColor.withValues(alpha: 0.15),
             offset: const Offset(0, -4),
             blurRadius: 20,
             spreadRadius: 0,
@@ -691,8 +700,8 @@ class _ComprehensiveGrowthCalculatorState
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFF6366F1).withValues(alpha: 0.1),
-                  const Color(0xFF6366F1).withValues(alpha: 0.03),
+                  AppTheme.primaryColor.withValues(alpha: 0.1),
+                  AppTheme.primaryColor.withValues(alpha: 0.03),
                 ],
               ),
               borderRadius: const BorderRadius.only(
@@ -709,12 +718,12 @@ class _ComprehensiveGrowthCalculatorState
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                        color: AppTheme.primaryColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
                         Icons.analytics,
-                        color: Color(0xFF6366F1),
+                        color: AppTheme.primaryColor,
                         size: 20,
                       ),
                     ),
@@ -724,7 +733,7 @@ class _ComprehensiveGrowthCalculatorState
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1F2937),
+                        color: AppTheme.textPrimary,
                         fontFamily: 'Nyala',
                       ),
                     ),
@@ -734,7 +743,7 @@ class _ComprehensiveGrowthCalculatorState
                 Text(
                   'Comprehensive Growth Assessment',
                   style: TextStyle(
-                    color: Colors.grey[600],
+                    color: AppTheme.textSecondary,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                     fontFamily: 'Nyala',
@@ -759,8 +768,11 @@ class _ComprehensiveGrowthCalculatorState
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    border: Border.all(color: Colors.blue.shade200, width: 1),
+                    color: AppTheme.accentBlue.withValues(alpha: 0.1),
+                    border: Border.all(
+                      color: AppTheme.accentBlue.withValues(alpha: 0.25),
+                      width: 1,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -770,7 +782,7 @@ class _ComprehensiveGrowthCalculatorState
                         children: [
                           Icon(
                             Icons.info_outline,
-                            color: Colors.blue.shade700,
+                            color: AppTheme.accentBlue.withValues(alpha: 0.9),
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -778,7 +790,7 @@ class _ComprehensiveGrowthCalculatorState
                             'Clinical Summary',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Colors.blue.shade700,
+                              color: AppTheme.accentBlue.withValues(alpha: 0.9),
                               fontSize: 14,
                               fontFamily: 'Nyala',
                             ),
@@ -791,7 +803,7 @@ class _ComprehensiveGrowthCalculatorState
                         style: const TextStyle(
                           fontSize: 13,
                           height: 1.4,
-                          color: Color(0xFF374151),
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                     ],
@@ -811,8 +823,8 @@ class _ComprehensiveGrowthCalculatorState
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.grey.shade50,
-          border: Border.all(color: Colors.grey.shade300),
+          color: Colors.transparent,
+          border: Border.all(color: AppTheme.borderColorLight.withValues(alpha: 0.8)),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -829,7 +841,10 @@ class _ComprehensiveGrowthCalculatorState
             const SizedBox(height: 8),
             Text(
               data['error'] ?? 'Data not available',
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+              style: TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 14,
+              ),
             ),
           ],
         ),
@@ -885,9 +900,9 @@ class _ComprehensiveGrowthCalculatorState
   }
 
   Color _getParameterColor(double percentile) {
-    if (percentile < 3 || percentile > 97) return Colors.red;
-    if (percentile < 10 || percentile > 90) return Colors.orange;
-    return Colors.green;
+    if (percentile < 3 || percentile > 97) return AppTheme.errorColor;
+    if (percentile < 10 || percentile > 90) return AppTheme.warningColor;
+    return AppTheme.successColor;
   }
 
   Widget _buildResultRow(String label, String value) {
@@ -901,7 +916,7 @@ class _ComprehensiveGrowthCalculatorState
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF6B7280),
+              color: AppTheme.textSecondary,
               fontFamily: 'Nyala',
             ),
           ),
@@ -911,7 +926,7 @@ class _ComprehensiveGrowthCalculatorState
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1F2937),
+                color: AppTheme.textPrimary,
                 fontFamily: 'Nyala',
               ),
               textAlign: TextAlign.end,
@@ -926,8 +941,11 @@ class _ComprehensiveGrowthCalculatorState
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.purple.shade50,
-        border: Border.all(color: Colors.purple.shade200, width: 1),
+        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.primaryColor.withValues(alpha: 0.25),
+          width: 1,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -935,14 +953,17 @@ class _ComprehensiveGrowthCalculatorState
         children: [
           Row(
             children: [
-              Icon(Icons.medical_information, color: Colors.purple.shade700),
+              Icon(
+                Icons.medical_information,
+                color: AppTheme.primaryColor.withValues(alpha: 0.9),
+              ),
               const SizedBox(width: 8),
               Text(
                 'Growth Parameters Information',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.purple.shade700,
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   fontFamily: 'Nyala',
                 ),
               ),
@@ -970,7 +991,7 @@ class _ComprehensiveGrowthCalculatorState
             'Note: Results are based on WHO Child Growth Standards. Values below 2nd percentile or above 98th percentile may require clinical evaluation.',
             style: TextStyle(
               fontSize: 12,
-              color: Colors.grey.shade600,
+              color: AppTheme.textSecondary,
               fontStyle: FontStyle.italic,
             ),
           ),

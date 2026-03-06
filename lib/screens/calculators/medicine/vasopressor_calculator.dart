@@ -30,7 +30,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       'typical_dose_range': '0.01-1.0',
       'concentration_mg': 1.0, // Standard concentration in mg
       'typical_volume_ml': 250, // Typical dilution volume
-      'color': Colors.red,
+      'color': AppTheme.errorColor,
       'description': 'First-line vasopressor for cardiac arrest and severe hypotension',
     },
     'norepinephrine': {
@@ -39,7 +39,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       'typical_dose_range': '0.01-3.0',
       'concentration_mg': 4.0, // Standard concentration in mg
       'typical_volume_ml': 250,
-      'color': Colors.blue,
+      'color': AppTheme.accentBlue,
       'description': 'First-line vasopressor for distributive shock',
     },
     'dopamine': {
@@ -48,7 +48,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       'typical_dose_range': '2-20',
       'concentration_mg': 200.0, // Standard concentration in mg
       'typical_volume_ml': 250,
-      'color': Colors.green,
+      'color': AppTheme.successColor,
       'description': 'Used for hypotension with bradycardia or low cardiac output',
     },
     'dobutamine': {
@@ -57,7 +57,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       'typical_dose_range': '2.5-20',
       'concentration_mg': 250.0, // Standard concentration in mg
       'typical_volume_ml': 250,
-      'color': Colors.orange,
+      'color': AppTheme.warningColor,
       'description': 'Inotrope for heart failure with reduced ejection fraction',
     },
     'vasopressin': {
@@ -66,7 +66,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       'typical_dose_range': '0.01-0.04',
       'concentration_mg': 20.0, // 20 units
       'typical_volume_ml': 250,
-      'color': Colors.purple,
+      'color': AppTheme.pediatricsColor,
       'description': 'Alternative vasopressor for distributive shock',
     },
   };
@@ -284,7 +284,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
           ),
         ),
         backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
+        foregroundColor: AppTheme.cardLight,
         elevation: 0,
         centerTitle: true,
       ),
@@ -341,13 +341,13 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: AppTheme.cardLight.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
                   Icons.water_drop,
                   size: 48,
-                  color: Colors.white,
+                  color: AppTheme.cardLight,
                 ),
               ),
               const SizedBox(height: 16),
@@ -356,7 +356,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppTheme.cardLight,
                   fontFamily: 'Nyala',
                 ),
                 textAlign: TextAlign.center,
@@ -366,7 +366,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 'Calculate drip rates and doses for shock medications',
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.white.withValues(alpha: 0.9),
+                  color: AppTheme.cardLight.withValues(alpha: 0.9),
                   fontFamily: 'Nyala',
                 ),
                 textAlign: TextAlign.center,
@@ -639,7 +639,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       onPressed: _calculate,
       style: ElevatedButton.styleFrom(
         backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
+        foregroundColor: AppTheme.cardLight,
         padding: const EdgeInsets.symmetric(vertical: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -670,8 +670,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
             borderRadius: BorderRadius.circular(12),
             gradient: LinearGradient(
               colors: [
-                Colors.blue.shade50,
-                Colors.blue.shade100,
+                AppTheme.accentBlue.withValues(alpha: 0.1),
+                AppTheme.accentBlue.withValues(alpha: 0.15),
               ],
             ),
           ),
@@ -707,8 +707,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
             borderRadius: BorderRadius.circular(12),
             gradient: LinearGradient(
               colors: [
-                Colors.red.shade50,
-                Colors.red.shade100,
+                AppTheme.errorColor.withValues(alpha: 0.1),
+                AppTheme.errorColor.withValues(alpha: 0.15),
               ],
             ),
           ),
@@ -721,12 +721,12 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.red.shade200,
+                        color: AppTheme.errorColor.withValues(alpha: 0.25),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.error_outline,
-                        color: Colors.red.shade700,
+                        color: AppTheme.errorColor.withValues(alpha: 0.9),
                         size: 20,
                       ),
                     ),
@@ -737,7 +737,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Colors.red.shade700,
+                          color: AppTheme.errorColor.withValues(alpha: 0.9),
                           fontFamily: 'Nyala',
                         ),
                       ),
@@ -749,7 +749,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                   _results!['message'] ?? 'Please check your inputs and try again.',
                   style: TextStyle(
                     fontSize: 16,
-                    color: Colors.red.shade600,
+                    color: AppTheme.errorColor.withValues(alpha: 0.8),
                     height: 1.4,
                   ),
                 ),
@@ -768,8 +768,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
           borderRadius: BorderRadius.circular(12),
           gradient: LinearGradient(
             colors: [
-              Colors.green.shade50,
-              Colors.green.shade100,
+              AppTheme.successColor.withValues(alpha: 0.1),
+              AppTheme.successColor.withValues(alpha: 0.15),
             ],
           ),
         ),
@@ -783,12 +783,12 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.green.shade200,
+                      color: AppTheme.successColor.withValues(alpha: 0.25),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.check_circle,
-                      color: Colors.green.shade700,
+                      color: AppTheme.successColor.withValues(alpha: 0.9),
                       size: 20,
                     ),
                   ),
@@ -799,7 +799,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.green.shade700,
+                        color: AppTheme.successColor.withValues(alpha: 0.9),
                         fontFamily: 'Nyala',
                       ),
                     ),
@@ -834,15 +834,15 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
+                  color: AppTheme.warningColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.orange.shade200),
+                  border: Border.all(color: AppTheme.warningColor.withValues(alpha: 0.25)),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.info_outline,
-                      color: Colors.orange.shade700,
+                      color: AppTheme.warningColor.withValues(alpha: 0.9),
                       size: 16,
                     ),
                     const SizedBox(width: 8),
@@ -852,7 +852,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Colors.orange.shade700,
+                          color: AppTheme.warningColor.withValues(alpha: 0.9),
                         ),
                       ),
                     ),
@@ -902,7 +902,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Colors.orange.shade50,
+          color: AppTheme.warningColor.withValues(alpha: 0.1),
         ),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -914,12 +914,12 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.orange.shade200,
+                      color: AppTheme.warningColor.withValues(alpha: 0.25),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.warning,
-                      color: Colors.orange.shade700,
+                      color: AppTheme.warningColor.withValues(alpha: 0.9),
                       size: 20,
                     ),
                   ),
@@ -929,7 +929,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.orange.shade700,
+                      color: AppTheme.warningColor.withValues(alpha: 0.9),
                       fontFamily: 'Nyala',
                     ),
                   ),
@@ -946,16 +946,18 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
+                  color: AppTheme.errorColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.red.shade200),
+                  border: Border.all(
+                    color: AppTheme.errorColor.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Text(
                   '⚠️ CRITICAL: Always double-check calculations with pharmacy and follow institutional protocols. Vasopressors are high-alert medications.',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.red.shade700,
+                    color: AppTheme.errorColor.withValues(alpha: 0.9),
                   ),
                 ),
               ),

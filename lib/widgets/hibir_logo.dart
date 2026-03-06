@@ -16,7 +16,7 @@ class HibirLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final logoColor = color ?? AppTheme.primaryColor;
-    
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -25,10 +25,7 @@ class HibirLogo extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                logoColor,
-                logoColor.withValues(alpha: 0.8),
-              ],
+              colors: [logoColor, logoColor.withValues(alpha: 0.8)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -48,7 +45,7 @@ class HibirLogo extends StatelessWidget {
               Icon(
                 Icons.medical_information,
                 size: size * 0.4,
-                color: Colors.white,
+                color: AppTheme.cardLight,
               ),
               // Positioned Stethoscope
               Positioned(
@@ -57,7 +54,7 @@ class HibirLogo extends StatelessWidget {
                 child: Icon(
                   Icons.healing,
                   size: size * 0.2,
-                  color: Colors.white.withValues(alpha: 0.8),
+                  color: AppTheme.cardLight.withValues(alpha: 0.8),
                 ),
               ),
             ],
@@ -110,7 +107,7 @@ class SpecialtyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 2, // Reduced elevation
-      shadowColor: Colors.black.withValues(alpha: 0.05), // Very subtle shadow
+      shadowColor: AppTheme.textPrimary.withValues(alpha: 0.05), // Very subtle shadow
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12), // Less rounded
       ),
@@ -121,9 +118,9 @@ class SpecialtyCard extends StatelessWidget {
           padding: const EdgeInsets.all(16), // Reduced padding
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: Colors.white,
+            color: AppTheme.cardLight,
             border: Border.all(
-              color: Colors.grey.shade200, // Light grey border
+              color: AppTheme.borderColorLight, // Light grey border
               width: 1,
             ),
           ),
@@ -135,19 +132,22 @@ class SpecialtyCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10), // Smaller icon container
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.1), // Very subtle background
+                      color: AppTheme.primaryColor.withValues(
+                        alpha: 0.1,
+                      ), // Very subtle background
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
                       icon,
-                      color: AppTheme.primaryColor, // Use primary color for all icons
+                      color: AppTheme
+                          .primaryColor, // Use primary color for all icons
                       size: 20,
                     ),
                   ),
                   const Spacer(),
                   Icon(
                     Icons.arrow_forward_ios,
-                    color: Colors.grey.shade400, // Very subtle arrow
+                    color: AppTheme.greyMedium,
                     size: 14,
                   ),
                 ],
@@ -200,7 +200,7 @@ class ProfessionalButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = backgroundColor ?? AppTheme.primaryColor;
-    
+
     if (isOutlined) {
       return OutlinedButton.icon(
         onPressed: onPressed,

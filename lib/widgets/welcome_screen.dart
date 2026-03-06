@@ -84,7 +84,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   opacity: _fadeAnimation,
                   child: const HibirLogo(
                     size: 120,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                   ),
                 ),
                 const SizedBox(height: 40),
@@ -98,7 +98,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           'Professional Medical Calculator',
                           style: TextStyle(
                             fontSize: 18,
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: AppTheme.cardLight.withValues(alpha: 0.9),
                             fontFamily: 'Nyala',
                             fontWeight: FontWeight.w500,
                           ),
@@ -109,7 +109,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           'Ethiopian Calendar Support',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.white.withValues(alpha: 0.7),
+                            color: AppTheme.cardLight.withValues(alpha: 0.7),
                             fontFamily: 'Nyala',
                           ),
                           textAlign: TextAlign.center,
@@ -129,10 +129,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: AppTheme.cardLight.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(25),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.3),
+                          color: AppTheme.cardLight.withValues(alpha: 0.3),
                           width: 1,
                         ),
                       ),
@@ -142,7 +142,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           Text(
                             'Tap to continue',
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.9),
+                              color: AppTheme.cardLight.withValues(alpha: 0.9),
                               fontSize: 16,
                               fontFamily: 'Nyala',
                             ),
@@ -150,7 +150,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           const SizedBox(width: 8),
                           Icon(
                             Icons.arrow_forward,
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: AppTheme.cardLight.withValues(alpha: 0.9),
                             size: 16,
                           ),
                         ],

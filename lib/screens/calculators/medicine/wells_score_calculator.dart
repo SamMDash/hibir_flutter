@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 
 class WellsScoreCalculator extends StatefulWidget {
   const WellsScoreCalculator({super.key});
@@ -43,9 +44,9 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
   }
 
   Color getRiskColor(int score) {
-    if (score >= 3) return Colors.red;
-    if (score >= 1) return Colors.orange;
-    return Colors.green;
+    if (score >= 3) return AppTheme.errorColor;
+    if (score >= 1) return AppTheme.warningColor;
+    return AppTheme.successColor;
   }
 
   String getCheckboxLabel(String key) {
@@ -84,7 +85,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.blue.shade50, Colors.indigo.shade50],
+                colors: [AppTheme.accentBlue.withValues(alpha: 0.1), AppTheme.secondaryColor.withValues(alpha: 0.1)],
               ),
             ),
             child: Column(
@@ -93,12 +94,12 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Colors.blue.shade400, Colors.indigo.shade600],
+                      colors: [AppTheme.accentBlue, AppTheme.secondaryColor],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.blue.withValues(alpha: 0.3),
+                        color: AppTheme.accentBlue.withValues(alpha: 0.3),
                         blurRadius: 12,
                       ),
                     ],
@@ -106,7 +107,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                   child: const Icon(
                     Icons.assignment,
                     size: 36,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -122,7 +123,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                   'Deep Vein Thrombosis Risk Assessment',
                   style: Theme.of(
                     context,
-                  ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+                  ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -205,7 +206,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                                 : score >= 1
                                 ? Icons.warning
                                 : Icons.check_circle,
-                            color: Colors.white,
+                            color: AppTheme.cardLight,
                             size: 28,
                           ),
                         ),
@@ -231,7 +232,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 fontStyle: FontStyle.italic,
-                                color: Colors.grey[600],
+                                color: AppTheme.textSecondary,
                               ),
                           textAlign: TextAlign.center,
                         ),
@@ -251,7 +252,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppTheme.borderColorLight),
         borderRadius: BorderRadius.circular(8),
       ),
       child: CheckboxListTile(
@@ -272,31 +273,4 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
     );
   }
 
-  Widget _buildNoteCard() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Note:',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: Colors.orange.shade700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'This calculator estimates DVT probability based on clinical findings. Ensure all checkboxes are evaluated for accuracy.',
-              style: TextStyle(fontSize: 12),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

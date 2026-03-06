@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import 'package:provider/provider.dart';
 import '../../../models/ethiopian_date.dart';
 import '../../../utils/ga_calculator.dart';
@@ -47,13 +48,13 @@ class GADeliveryView extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: Colors.purple.withValues(alpha: 0.1),
+                                  color: AppTheme.pediatricsColor.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Icon(
                                   Icons.baby_changing_station,
                                   size: 48,
-                                  color: Colors.purple,
+                                  color: AppTheme.pediatricsColor,
                                 ),
                               ),
                               const SizedBox(height: 16),
@@ -62,7 +63,7 @@ class GADeliveryView extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 28,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.purple,
+                                  color: AppTheme.pediatricsColor,
                                   fontFamily: 'Nyala',
                                 ),
                                 textAlign: TextAlign.center,
@@ -72,7 +73,7 @@ class GADeliveryView extends StatelessWidget {
                                 'Calculate gestational age at time of delivery\nbased on LNMP and delivery date',
                                 style: TextStyle(
                                   fontSize: 16,
-                                  color: Colors.black,
+                                  color: AppTheme.textPrimary,
                                   fontFamily: 'Nyala',
                                   height: 1.4,
                                 ),
@@ -161,14 +162,14 @@ class GADeliveryView extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Colors.white,
-                            const Color(0xFFFAF5FF),
-                            const Color(0xFFF3E8FF),
+                            AppTheme.cardLight,
+                            AppTheme.surfaceLight,
+                            AppTheme.primaryLight,
                           ],
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.purple.withValues(alpha: 0.15),
+                            color: AppTheme.pediatricsColor.withValues(alpha: 0.15),
                             blurRadius: 20,
                             offset: const Offset(0, -5),
                           ),
@@ -186,8 +187,8 @@ class GADeliveryView extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
                                       colors: [
-                                        const Color(0xFF7C3AED),
-                                        const Color(0xFF8B5CF6),
+                                        AppTheme.pediatricsColor,
+                                        AppTheme.pediatricsColor.withValues(alpha: 0.8),
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(16),
@@ -203,7 +204,7 @@ class GADeliveryView extends StatelessWidget {
                                   ),
                                   child: Icon(
                                     Icons.baby_changing_station,
-                                    color: Colors.white,
+                                    color: AppTheme.cardLight,
                                     size: 28,
                                   ),
                                 ),
@@ -218,7 +219,7 @@ class GADeliveryView extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: 22,
                                           fontWeight: FontWeight.bold,
-                                          color: const Color(0xFF7C3AED),
+                                          color: AppTheme.pediatricsColor,
                                           letterSpacing: -0.5,
                                           fontFamily: 'Nyala',
                                         ),
@@ -227,7 +228,7 @@ class GADeliveryView extends StatelessWidget {
                                         'Gestational age at delivery',
                                         style: TextStyle(
                                           fontSize: 14,
-                                          color: Colors.grey[600],
+                                          color: AppTheme.textSecondary,
                                           fontWeight: FontWeight.w500,
                                           fontFamily: 'Nyala',
                                         ),
@@ -247,8 +248,8 @@ class GADeliveryView extends StatelessWidget {
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    const Color(0xFF37474F),
-                                    const Color(0xFF546E7A),
+                                    AppTheme.primaryColor,
+                                    AppTheme.secondaryColor,
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(20),
@@ -267,7 +268,7 @@ class GADeliveryView extends StatelessWidget {
                                   Text(
                                     'Gestational Age at Delivery',
                                     style: TextStyle(
-                                      color: Colors.white.withValues(
+                                      color: AppTheme.cardLight.withValues(
                                         alpha: 0.9,
                                       ),
                                       fontSize: 16,
@@ -279,7 +280,7 @@ class GADeliveryView extends StatelessWidget {
                                   Text(
                                     '${provider.results!.weeks}w ${provider.results!.daysInWeek}d',
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: AppTheme.cardLight,
                                       fontSize: 36,
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: -1,
@@ -326,7 +327,7 @@ class GADeliveryView extends StatelessWidget {
                                     Container(
                                       padding: const EdgeInsets.all(12),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
+                                        color: AppTheme.cardLight.withValues(
                                           alpha: 0.2,
                                         ),
                                         borderRadius: BorderRadius.circular(12),
@@ -335,7 +336,7 @@ class GADeliveryView extends StatelessWidget {
                                         _getClassificationIcon(
                                           provider.results!,
                                         ),
-                                        color: Colors.white,
+                                        color: AppTheme.cardLight,
                                         size: 32,
                                       ),
                                     ),
@@ -348,7 +349,7 @@ class GADeliveryView extends StatelessWidget {
                                           Text(
                                             'Classification',
                                             style: TextStyle(
-                                              color: Colors.white.withValues(
+                                              color: AppTheme.cardLight.withValues(
                                                 alpha: 0.9,
                                               ),
                                               fontSize: 14,
@@ -362,7 +363,7 @@ class GADeliveryView extends StatelessWidget {
                                               provider.results!,
                                             ),
                                             style: const TextStyle(
-                                              color: Colors.white,
+                                              color: AppTheme.cardLight,
                                               fontSize: 28,
                                               fontWeight: FontWeight.bold,
                                               letterSpacing: -0.5,
@@ -375,7 +376,7 @@ class GADeliveryView extends StatelessWidget {
                                               provider.results!,
                                             ),
                                             style: TextStyle(
-                                              color: Colors.white.withValues(
+                                              color: AppTheme.cardLight.withValues(
                                                 alpha: 0.9,
                                               ),
                                               fontSize: 14,
@@ -394,7 +395,7 @@ class GADeliveryView extends StatelessWidget {
                                                     vertical: 6,
                                                   ),
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withValues(
+                                                color: AppTheme.cardLight.withValues(
                                                   alpha: 0.2,
                                                 ),
                                                 borderRadius:
@@ -405,7 +406,7 @@ class GADeliveryView extends StatelessWidget {
                                                   provider.results!,
                                                 ),
                                                 style: TextStyle(
-                                                  color: Colors.white,
+                                                  color: AppTheme.cardLight,
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w500,
                                                   fontFamily: 'Nyala',
@@ -427,7 +428,7 @@ class GADeliveryView extends StatelessWidget {
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(24),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppTheme.cardLight,
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: const Color(
@@ -462,7 +463,7 @@ class GADeliveryView extends StatelessWidget {
                                           ),
                                           child: Icon(
                                             Icons.info_outline,
-                                            color: const Color(0xFF6B7280),
+                                            color: AppTheme.textSecondary,
                                             size: 20,
                                           ),
                                         ),
@@ -472,7 +473,7 @@ class GADeliveryView extends StatelessWidget {
                                           style: TextStyle(
                                             fontSize: 18,
                                             fontWeight: FontWeight.bold,
-                                            color: const Color(0xFF1F2937),
+                                            color: AppTheme.textPrimary,
                                             fontFamily: 'Nyala',
                                           ),
                                         ),
@@ -491,7 +492,7 @@ class GADeliveryView extends StatelessWidget {
                               width: double.infinity,
                               padding: const EdgeInsets.all(20),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF8FAFC),
+                                color: AppTheme.surfaceLight,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: const Color(
@@ -507,7 +508,7 @@ class GADeliveryView extends StatelessWidget {
                                     children: [
                                       Icon(
                                         Icons.library_books,
-                                        color: const Color(0xFF6B7280),
+                                        color: AppTheme.textSecondary,
                                         size: 16,
                                       ),
                                       const SizedBox(width: 8),
@@ -516,7 +517,7 @@ class GADeliveryView extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
-                                          color: const Color(0xFF1F2937),
+                                          color: AppTheme.textPrimary,
                                           fontFamily: 'Nyala',
                                         ),
                                       ),
@@ -530,7 +531,7 @@ class GADeliveryView extends StatelessWidget {
                                     '• Standard obstetric and neonatal care protocols',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: const Color(0xFF6B7280),
+                                      color: AppTheme.textSecondary,
                                       height: 1.5,
                                       fontFamily: 'Nyala',
                                     ),
@@ -555,25 +556,25 @@ class GADeliveryView extends StatelessWidget {
   Color _getClassificationColor(GACalculationResult result) {
     switch (result.detailedClassification) {
       case 'Extremely Early Preterm':
-        return const Color(0xFF8F5A5A); // Muted red from your theme
+        return AppTheme.errorColor; // Muted red from your theme
       case 'Extremely Preterm':
-        return const Color(0xFF8D7A5F); // Muted brown from your theme
+        return AppTheme.warningColor; // Muted brown from your theme
       case 'Very Preterm':
-        return const Color(0xFF8D7A5F); // Muted brown from your theme
+        return AppTheme.warningColor; // Muted brown from your theme
       case 'Moderate Preterm':
-        return const Color(0xFF5D7A9A); // Muted blue from your theme
+        return AppTheme.accentBlue; // Muted blue from your theme
       case 'Late Preterm':
-        return const Color(0xFF546E7A); // Secondary color from your theme
+        return AppTheme.secondaryColor; // Secondary color from your theme
       case 'Early Term':
-        return const Color(0xFF689F7A); // Muted green from your theme
+        return AppTheme.successColor; // Muted green from your theme
       case 'Full Term':
-        return const Color(0xFF689F7A); // Muted green from your theme
+        return AppTheme.successColor; // Muted green from your theme
       case 'Late Term':
-        return const Color(0xFF37474F); // Primary color from your theme
+        return AppTheme.primaryColor; // Primary color from your theme
       case 'Postterm':
-        return const Color(0xFF37474F); // Primary color from your theme
+        return AppTheme.primaryColor; // Primary color from your theme
       default:
-        return const Color(0xFF6B7280); // Grey - pending
+        return AppTheme.textSecondary; // Grey - pending
     }
   }
 
@@ -685,7 +686,7 @@ class GADeliveryView extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF374151),
+            color: AppTheme.textPrimary,
             fontFamily: 'Nyala',
           ),
         ),
@@ -694,7 +695,7 @@ class GADeliveryView extends StatelessWidget {
           clinicalInfo,
           style: TextStyle(
             fontSize: 14,
-            color: const Color(0xFF6B7280),
+            color: AppTheme.textSecondary,
             height: 1.5,
             fontFamily: 'Nyala',
           ),
@@ -705,7 +706,7 @@ class GADeliveryView extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF374151),
+            color: AppTheme.textPrimary,
             fontFamily: 'Nyala',
           ),
         ),
@@ -714,7 +715,7 @@ class GADeliveryView extends StatelessWidget {
           recommendations,
           style: TextStyle(
             fontSize: 14,
-            color: const Color(0xFF6B7280),
+            color: AppTheme.textSecondary,
             height: 1.5,
             fontFamily: 'Nyala',
           ),

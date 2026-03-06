@@ -19,14 +19,15 @@ class CalculatorOptionButton extends StatelessWidget {
     return DropdownButtonFormField<String>(
       initialValue: selectedValue,
       items: options
-          .map((o) => DropdownMenuItem<String>(value: o.value, child: Text(o.label)))
+          .map(
+            (o) =>
+                DropdownMenuItem<String>(value: o.value, child: Text(o.label)),
+          )
           .toList(),
       onChanged: (v) {
         if (v != null) onSelected(v);
       },
-      decoration: InputDecoration(
-        labelText: placeholder,
-      ),
+      decoration: InputDecoration(labelText: placeholder),
     );
   }
 }
@@ -86,10 +87,11 @@ class CalculatorInputField extends StatelessWidget {
         labelText: label,
         hintText: hintText,
         suffixText: suffixText,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
 
@@ -40,9 +41,9 @@ class _WFACalculatorState extends State<WFACalculator> {
   }
 
   Color getResultColor(double percentile) {
-    if (percentile < 2 || percentile >= 97) return Colors.red;
-    if (percentile >= 85) return Colors.orange;
-    return Colors.green;
+    if (percentile < 2 || percentile >= 97) return AppTheme.errorColor;
+    if (percentile >= 85) return AppTheme.warningColor;
+    return AppTheme.successColor;
   }
 
   Future<void> _calculate() async {
@@ -151,7 +152,10 @@ class _WFACalculatorState extends State<WFACalculator> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.green.shade50, Colors.indigo.shade50],
+                colors: [
+                  AppTheme.successColor.withValues(alpha: 0.1),
+                  AppTheme.secondaryColor.withValues(alpha: 0.1),
+                ],
               ),
             ),
             child: Column(
@@ -160,12 +164,12 @@ class _WFACalculatorState extends State<WFACalculator> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Colors.green.shade400, Colors.indigo.shade600],
+                      colors: [AppTheme.successColor, AppTheme.secondaryColor],
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.green.withValues(alpha: 0.3),
+                        color: AppTheme.successColor.withValues(alpha: 0.3),
                         blurRadius: 12,
                       ),
                     ],
@@ -173,7 +177,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                   child: const Icon(
                     Icons.monitor_weight,
                     size: 36,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -189,7 +193,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                   'WHO Growth Standard Assessment',
                   style: Theme.of(
                     context,
-                  ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+                  ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -213,11 +217,14 @@ class _WFACalculatorState extends State<WFACalculator> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Colors.white, Colors.green.shade50],
+                  colors: [
+                    AppTheme.cardLight,
+                    AppTheme.successColor.withValues(alpha: 0.1),
+                  ],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.green.withValues(alpha: 0.15),
+                    color: AppTheme.successColor.withValues(alpha: 0.15),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -239,8 +246,11 @@ class _WFACalculatorState extends State<WFACalculator> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.orange.shade50,
-        border: Border.all(color: Colors.orange.shade200, width: 1),
+        color: AppTheme.warningColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.warningColor.withValues(alpha: 0.25),
+          width: 1,
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -248,14 +258,17 @@ class _WFACalculatorState extends State<WFACalculator> {
         children: [
           Row(
             children: [
-              Icon(Icons.info_outline, color: Colors.orange.shade700),
+              Icon(
+                Icons.info_outline,
+                color: AppTheme.warningColor.withValues(alpha: 0.9),
+              ),
               const SizedBox(width: 8),
               Text(
                 'Important Note',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Colors.orange.shade700,
+                  color: AppTheme.warningColor.withValues(alpha: 0.9),
                 ),
               ),
             ],
@@ -285,12 +298,12 @@ class _WFACalculatorState extends State<WFACalculator> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.green.shade100,
+                    color: AppTheme.successColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     Icons.child_care,
-                    color: Colors.green.shade700,
+                    color: AppTheme.successColor.withValues(alpha: 0.9),
                     size: 20,
                   ),
                 ),
@@ -306,7 +319,7 @@ class _WFACalculatorState extends State<WFACalculator> {
             const SizedBox(height: 8),
             Text(
               'Enter child details to calculate weight percentile',
-              style: TextStyle(color: Colors.grey[600], fontSize: 13),
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -365,7 +378,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                Colors.white,
+                                AppTheme.cardLight,
                               ),
                             ),
                           )
@@ -419,7 +432,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                 ),
                 child: const Icon(
                   Icons.monitor_weight,
-                  color: Colors.white,
+                  color: AppTheme.cardLight,
                   size: 28,
                 ),
               ),
@@ -442,7 +455,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                       'Weight for Age Assessment',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey[600],
+                        color: AppTheme.textSecondary,
                         fontWeight: FontWeight.w500,
                         fontFamily: 'Nyala',
                       ),
@@ -496,7 +509,7 @@ class _WFACalculatorState extends State<WFACalculator> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.grey.shade50,
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -519,22 +532,25 @@ class _WFACalculatorState extends State<WFACalculator> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: AppTheme.accentBlue.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.blue.shade200),
+              border: Border.all(color: AppTheme.accentBlue.withValues(alpha: 0.25)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.info_outline, color: Colors.blue.shade700),
+                    Icon(
+                      Icons.info_outline,
+                      color: AppTheme.accentBlue.withValues(alpha: 0.9),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Head Circumference Categories:',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue.shade700,
+                        color: AppTheme.accentBlue.withValues(alpha: 0.9),
                         fontSize: 14,
                       ),
                     ),
@@ -581,7 +597,9 @@ class _WFACalculatorState extends State<WFACalculator> {
                         : FontWeight.normal,
                     color:
                         textColor ??
-                        (isHighlight ? Colors.blue.shade700 : null),
+                        (isHighlight
+                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
+                            : null),
                   ),
                 ),
               ),
@@ -593,7 +611,9 @@ class _WFACalculatorState extends State<WFACalculator> {
                     fontWeight: FontWeight.bold,
                     color:
                         textColor ??
-                        (isHighlight ? Colors.blue.shade700 : null),
+                        (isHighlight
+                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
+                            : null),
                   ),
                   textAlign: TextAlign.right,
                 ),
@@ -610,7 +630,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey[600],
+                      color: AppTheme.textSecondary,
                       fontStyle: FontStyle.italic,
                     ),
                     textAlign: TextAlign.right,
@@ -628,8 +648,11 @@ class _WFACalculatorState extends State<WFACalculator> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.purple.shade50,
-        border: Border.all(color: Colors.purple.shade200, width: 1),
+        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.primaryColor.withValues(alpha: 0.25),
+          width: 1,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -637,14 +660,17 @@ class _WFACalculatorState extends State<WFACalculator> {
         children: [
           Row(
             children: [
-              Icon(Icons.medical_information, color: Colors.purple.shade700),
+              Icon(
+                Icons.medical_information,
+                color: AppTheme.primaryColor.withValues(alpha: 0.9),
+              ),
               const SizedBox(width: 8),
               Text(
                 'Clinical Significance',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.purple.shade700,
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   fontFamily: 'Nyala',
                 ),
               ),

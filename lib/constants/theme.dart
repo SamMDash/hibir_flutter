@@ -1,45 +1,57 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // Professional Medical App Color Palette - Sophisticated & Uniform
-  // Primary: Deep Medical Blue-Grey - Professional, trustworthy, clinical
-  static const Color primaryColor = Color(0xFF37474F); // Blue Grey 700
-  static const Color primaryLight = Color(0xFF62727B); // Blue Grey 500
-  static const Color primaryDark = Color(0xFF263238); // Blue Grey 800
+  // Material 3 Professional Medical Color Palette
+  // Primary: Professional Medical Blue - Strong, trusting, clinical
+  static const Color primaryColor = Color(0xFF0D47A1); // Deep Medical Blue
+  static const Color primaryLight = Color(0xFF1565C0); // Light Medical Blue
+  static const Color primaryDark = Color(0xFF0A3A82); // Darker Medical Blue
   
-  // Secondary: Muted Medical Blue - Subtle professional accent
-  static const Color secondaryColor = Color(0xFF546E7A); // Blue Grey 600
-  static const Color secondaryLight = Color(0xFF78909C); // Blue Grey 400
-  static const Color secondaryDark = Color(0xFF455A64); // Blue Grey 700
+  // Secondary: Professional Teal - Complementary, calming
+  static const Color secondaryColor = Color(0xFF00796B); // Deep Teal
+  static const Color secondaryLight = Color(0xFF009688); // Light Teal
+  static const Color secondaryDark = Color(0xFF004D4D); // Darker Teal
   
-  // Subtle accent colors - Very muted, professional tones
-  static const Color accentTeal = Color(0xFF607D8B); // Blue Grey 500
-  static const Color accentBlue = Color(0xFF5D7A9A); // Muted blue
-  static const Color accentGreen = Color(0xFF689F7A); // Muted green
-  static const Color accentOrange = Color(0xFF8D7A5F); // Muted brown-orange
+  // Accent colors - Modern, professional
+  static const Color accentBlue = Color(0xFF1976D2); // Bright Medical Blue
+  static const Color accentTeal = Color(0xFF00897B); // Teal
+  static const Color accentGreen = Color(0xFF388E3C); // Medical Green
+  static const Color accentOrange = Color(0xFFF57C00); // Professional Orange
   
-  // Unified specialty colors - All variations of the same professional tone
-  static const Color obgynColor = Color(0xFF546E7A); // Blue Grey 600
-  static const Color medicineColor = Color(0xFF37474F); // Blue Grey 700  
-  static const Color surgeryColor = Color(0xFF455A64); // Blue Grey 700
-  static const Color pediatricsColor = Color(0xFF62727B); // Blue Grey 500
-  static const Color infoColor = Color(0xFF546E7A); // Blue Grey 600
+  // Specialty colors - Modern variations
+  static const Color obgynColor = Color(0xFFD81B60); // Medical Pink
+  static const Color medicineColor = Color(0xFF0D47A1); // Medical Blue
+  static const Color surgeryColor = Color(0xFFC62828); // Medical Red
+  static const Color pediatricsColor = Color(0xFF7B1FA2); // Medical Purple
+  static const Color infoColor = Color(0xFF1976D2); // Info Blue
   
-  // Status colors - Muted professional tones
-  static const Color successColor = Color(0xFF689F7A); // Muted green
-  static const Color warningColor = Color(0xFF8D7A5F); // Muted brown
-  static const Color errorColor = Color(0xFF8F5A5A); // Muted red
-  static const Color infoCardColor = Color(0xFF5D7A9A); // Muted blue
+  // Status colors - Modern, accessible
+  static const Color successColor = Color(0xFF388E3C); // Green
+  static const Color warningColor = Color(0xFFF57C00); // Orange
+  static const Color errorColor = Color(0xFFC62828); // Red
+  static const Color infoCardColor = Color(0xFF1976D2); // Blue
+  
+  // Border and outline colors - Subtle, professional
+  static const Color borderColorLight = Color(0xFFE0E0E0); // Light border (subtle dividers)
+  static const Color borderColorMedium = Color(0xFFBDBDBD); // Medium border
+  static const Color dividerColor = Color(0xFFEEEEEE); // Very light dividers
+  static const Color outlineColor = Color(0xFF999999); // Darker outline for contrast
+  
+  // Neutral greys for secondary text and disabled states
+  static const Color greyLight = Color(0xFFF5F5F5); // Very light background
+  static const Color greyLightMedium = Color(0xFFE8E8E8); // Light medium grey
+  static const Color greyMedium = Color(0xFFBDBDBD); // Medium grey
+  static const Color greyDark = Color(0xFF616161); // Dark grey
   
   // Surface and background colors - Clean, clinical
-  static const Color surfaceLight = Color(0xFFFAFAFA); // Very light grey
-  static const Color backgroundLight = Color(0xFFFFFFFF);
-  static const Color cardLight = Color(0xFFFFFFFF);
+  static const Color surfaceLight = Color(0xFFFAFBFC); // Very light blue-grey
+  static const Color backgroundLight = Color(0xFFFFFFFF); // Pure white
+  static const Color cardLight = Color(0xFFFFFFFF); // Pure white
   
-  // Text colors - Professional hierarchy
-  static const Color textPrimary = Color(0xFF263238); // Dark blue-grey
-  static const Color textSecondary = Color(0xFF37474F); // Medium blue-grey
-  static const Color textTertiary = Color(0xFF546E7A); // Light blue-grey
+  // Text colors - Material 3 compliant, high contrast
+  static const Color textPrimary = Color(0xFF1A1C1E); // Almost black (87% opacity equivalent)
+  static const Color textSecondary = Color(0xFF49454F); // Medium grey (60% opacity)
+  static const Color textTertiary = Color(0xFF79747E); // Light grey (38% opacity)
   
   static ThemeData get lightTheme {
     final scheme = ColorScheme.fromSeed(
@@ -116,20 +128,30 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.grey.shade50,
+        fillColor: Color(0xFFF5F5F5), // Light grey background
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.primary, width: 1.5),
+          borderSide: BorderSide(color: scheme.primary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: scheme.error, width: 1),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: scheme.error, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        labelStyle: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w500),
+        hintStyle: TextStyle(color: Colors.grey.shade500),
       ),
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -146,14 +168,61 @@ class AppTheme {
         contentTextStyle: TextStyle(color: scheme.onInverseSurface),
       ),
       textTheme: const TextTheme(
-        headlineLarge: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: textPrimary, fontFamily: 'Nyala'),
-        headlineMedium: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: textPrimary, fontFamily: 'Nyala'),
-        titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: textPrimary, fontFamily: 'Nyala'),
-        titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: textSecondary, fontFamily: 'Nyala'),
-        bodyLarge: TextStyle(fontSize: 16, color: textSecondary, fontFamily: 'Nyala'),
-        bodyMedium: TextStyle(fontSize: 14, color: textTertiary, fontFamily: 'Nyala'),
+        headlineLarge: TextStyle(
+          fontSize: 28,
+          fontWeight: FontWeight.bold,
+          color: textPrimary,
+          fontFamily: 'Nyala',
+          height: 1.2,
+          letterSpacing: -0.5,
+        ),
+        headlineMedium: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w600,
+          color: textPrimary,
+          fontFamily: 'Nyala',
+          height: 1.3,
+        ),
+        titleLarge: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: textPrimary,
+          fontFamily: 'Nyala',
+        ),
+        titleMedium: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
+          color: textPrimary,
+          fontFamily: 'Nyala',
+        ),
+        titleSmall: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          color: textSecondary,
+          fontFamily: 'Nyala',
+        ),
+        bodyLarge: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
+          color: textSecondary,
+          fontFamily: 'Nyala',
+          height: 1.5,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: textSecondary,
+          fontFamily: 'Nyala',
+          height: 1.4,
+        ),
+        bodySmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          color: textTertiary,
+          fontFamily: 'Nyala',
+        ),
       ),
-      dividerTheme: DividerThemeData(color: Colors.grey.shade200, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(color: Colors.grey.withValues(alpha: 0.25), thickness: 1, space: 1),
     );
   }
 
@@ -326,7 +395,7 @@ class AppTheme {
         ),
       ],
       border: Border.all(
-        color: Colors.grey.shade200, // Light border instead of colored
+        color: Colors.grey.withValues(alpha: 0.25), // Light border instead of colored
         width: 1,
       ),
     );

@@ -53,7 +53,7 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
             backgroundColor: AppTheme.primaryColor,
-            foregroundColor: Colors.white,
+            foregroundColor: AppTheme.cardLight,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -196,7 +196,7 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
   Widget build(BuildContext context) {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      backgroundColor: Colors.black87,
+      backgroundColor: AppTheme.textPrimary.withValues(alpha: 0.87),
       child: Container(
         height: 400,
         width: 280,
@@ -337,7 +337,10 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                   onPressed: () => Navigator.of(context).pop(),
                   child: const Text(
                     'ዝጋ',
-                    style: TextStyle(color: Colors.white70, fontSize: 16),
+                    style: TextStyle(
+                      color: AppTheme.textSecondary,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
                 ElevatedButton(
@@ -359,7 +362,7 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppTheme.cardLight,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -453,7 +456,7 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                         child: AnimatedDefaultTextStyle(
                           duration: const Duration(milliseconds: 200),
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppTheme.cardLight,
                             fontSize: distance == 0
                                 ? 20
                                 : 18, // Larger text for selected item
@@ -476,14 +479,14 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
         Center(
           child: Transform.translate(
             offset: const Offset(0, -25),
-            child: Container(height: 1, color: Colors.grey.shade600),
+            child: Container(height: 1, color: AppTheme.textSecondary),
           ),
         ),
         // Bottom divider (below selected item)
         Center(
           child: Transform.translate(
             offset: const Offset(0, 25),
-            child: Container(height: 1, color: Colors.grey.shade600),
+            child: Container(height: 1, color: AppTheme.textSecondary),
           ),
         ),
       ],

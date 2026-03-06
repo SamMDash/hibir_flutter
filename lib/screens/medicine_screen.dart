@@ -4,6 +4,10 @@ import 'calculators/medicine/curb65_calculator.dart';
 import 'calculators/medicine/wells_score_calculator.dart';
 import 'calculators/medicine/sofa_calculator.dart';
 import 'calculators/medicine/vasopressor_calculator.dart';
+import 'lab_interpretation_screen.dart';
+import 'history_screen.dart';
+import '../services/favorites_service.dart';
+import '../constants/theme.dart';
 
 class MedicineScreen extends StatefulWidget {
   const MedicineScreen({super.key});
@@ -20,44 +24,58 @@ class _MedicineScreenState extends State<MedicineScreen>
 
   final List<Map<String, dynamic>> calculators = [
     {
+      'id': 'medicine_cha2ds2_vasc',
       'name': 'CHA2DS2-VASc Calculator',
       'description': 'Stroke risk assessment in atrial fibrillation patients',
       'route': 'CHA2DS2VASc',
       'widget': const CHA2DS2VAScCalculator(),
       'icon': Icons.favorite,
-      'color': Colors.red,
+      'colorIndex': 0,
     },
     {
+      'id': 'medicine_curb65',
       'name': 'CURB-65 Calculator',
       'description': 'Pneumonia severity assessment and management',
       'route': 'Curb65',
       'widget': const Curb65Calculator(),
       'icon': Icons.air,
-      'color': Colors.blue,
+      'colorIndex': 1,
     },
     {
+      'id': 'medicine_wells',
       'name': 'Wells Score Calculator',
       'description': 'Deep vein thrombosis probability assessment',
       'route': 'DVT',
       'widget': const WellsScoreCalculator(),
       'icon': Icons.bloodtype,
-      'color': Colors.purple,
+      'colorIndex': 2,
     },
     {
+      'id': 'medicine_sofa',
       'name': 'SOFA Score Calculator',
       'description': 'Sequential organ failure assessment in ICU',
       'route': 'Sofa',
       'widget': const SofaScoreCalculator(),
       'icon': Icons.monitor_heart,
-      'color': Colors.orange,
+      'colorIndex': 3,
     },
     {
+      'id': 'medicine_vasopressor',
       'name': 'Vasopressor Calculator',
       'description': 'Critical care vasopressor dosing calculations',
       'route': 'Vasopressor',
       'widget': const VasopressorCalculator(),
       'icon': Icons.medication,
-      'color': Colors.green,
+      'colorIndex': 4,
+    },
+    {
+      'id': 'medicine_labs',
+      'name': 'Lab Interpretation & Calculators',
+      'description': 'Reference ranges and quick lab tools',
+      'route': 'Labs',
+      'widget': const LabInterpretationScreen(),
+      'icon': Icons.science,
+      'colorIndex': 5,
     },
   ];
 
@@ -68,13 +86,9 @@ class _MedicineScreenState extends State<MedicineScreen>
       duration: const Duration(milliseconds: 300),
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeIn,
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
+    );
 
     // Simulate loading
     Future.delayed(const Duration(milliseconds: 500), () {
@@ -114,7 +128,23 @@ class _MedicineScreenState extends State<MedicineScreen>
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Internal Medicine')),
+      appBar: AppBar(
+        title: const Text('Internal Medicine'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const HistoryScreen(
+                  module: 'medicine',
+                  moduleName: 'Medicine',
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: ListView(
@@ -124,10 +154,57 @@ class _MedicineScreenState extends State<MedicineScreen>
               child: ListTile(
                 leading: const Icon(Icons.local_hospital),
                 title: const Text('Evidence-based calculators'),
-                subtitle: const Text('Stroke risk, pneumonia severity, ICU scoring, and more'),
+                subtitle: const Text(
+                  'Stroke risk, pneumonia severity, ICU scoring, and more',
+                ),
               ),
             ),
             const SizedBox(height: 12),
+            ValueListenableBuilder<Set<String>>(
+              valueListenable: FavoritesService.instance.favorites,
+              builder: (context, favorites, _) {
+                final favCalcs = calculators
+                    .where((c) => favorites.contains(c['id']))
+                    .toList();
+
+                if (favCalcs.isNotEmpty) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          'Favorites',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ...favCalcs.map(
+                        (calc) => _buildCalculatorCard(
+                          context,
+                          calc,
+                          _buildCalcsIndex(calc),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          'All Calculators',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
             _buildNoteCard(context),
             const SizedBox(height: 12),
             ...calculators.asMap().entries.map((entry) {
@@ -146,20 +223,18 @@ class _MedicineScreenState extends State<MedicineScreen>
 
   Widget _buildNoteCard(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Card(
-      elevation: 4,
+      elevation: 1,
       shadowColor: theme.colorScheme.primary.withValues(alpha: 0.2),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: LinearGradient(
             colors: [
-              Colors.orange.shade50,
-              Colors.orange.shade100,
+              theme.colorScheme.inversePrimary.withValues(alpha: 0.5),
+              theme.colorScheme.inversePrimary.withValues(alpha: 0.3),
             ],
           ),
         ),
@@ -173,12 +248,12 @@ class _MedicineScreenState extends State<MedicineScreen>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.orange.shade200,
+                      color: theme.colorScheme.primary.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.info_outline,
-                      color: Colors.orange.shade700,
+                      color: theme.colorScheme.primary,
                       size: 20,
                     ),
                   ),
@@ -188,7 +263,7 @@ class _MedicineScreenState extends State<MedicineScreen>
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.orange.shade700,
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                 ],
@@ -199,6 +274,7 @@ class _MedicineScreenState extends State<MedicineScreen>
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontSize: 14,
                   height: 1.4,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
             ],
@@ -208,18 +284,23 @@ class _MedicineScreenState extends State<MedicineScreen>
     );
   }
 
-  Widget _buildCalculatorCard(BuildContext context, Map<String, dynamic> calculator, int index) {
+  Widget _buildCalculatorCard(
+    BuildContext context,
+    Map<String, dynamic> calculator,
+    int index,
+  ) {
     final theme = Theme.of(context);
-    final colors = [
-      [Colors.red.shade400, Colors.red.shade600],
-      [Colors.blue.shade400, Colors.blue.shade600],
-      [Colors.purple.shade400, Colors.purple.shade600],
-      [Colors.orange.shade400, Colors.orange.shade600],
-      [Colors.green.shade400, Colors.green.shade600],
+    final themeColors = [
+      AppTheme.primaryColor,
+      AppTheme.secondaryColor,
+      AppTheme.accentTeal,
+      AppTheme.accentBlue,
+      AppTheme.accentGreen,
+      AppTheme.accentOrange,
     ];
-    
-    final colorPair = colors[index % colors.length];
-    
+
+    final primaryColor = themeColors[index % themeColors.length];
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Card(
@@ -232,38 +313,58 @@ class _MedicineScreenState extends State<MedicineScreen>
                 PageRouteBuilder(
                   pageBuilder: (context, animation, secondaryAnimation) =>
                       calculator['widget'],
-                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                    return SlideTransition(
-                      position: animation.drive(
-                        Tween(begin: const Offset(1.0, 0.0), end: Offset.zero).chain(
-                          CurveTween(curve: Curves.easeOutCubic),
-                        ),
-                      ),
-                      child: child,
-                    );
-                  },
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) {
+                        return SlideTransition(
+                          position: animation.drive(
+                            Tween(
+                              begin: const Offset(1.0, 0.0),
+                              end: Offset.zero,
+                            ).chain(CurveTween(curve: Curves.easeOutCubic)),
+                          ),
+                          child: child,
+                        );
+                      },
                   transitionDuration: const Duration(milliseconds: 300),
                 ),
               );
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('${calculator['name']} - Coming Soon!'),
-                ),
+                SnackBar(content: Text('${calculator['name']} - Coming Soon!')),
               );
             }
           },
           child: ListTile(
             leading: CircleAvatar(
-              backgroundColor: colorPair[0].withValues(alpha: 0.15),
-              child: Icon(calculator['icon'], color: colorPair[1]),
+              backgroundColor: primaryColor.withValues(alpha: 0.15),
+              child: Icon(calculator['icon'], color: primaryColor),
             ),
             title: Text(calculator['name']),
             subtitle: Text(calculator['description']),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: ValueListenableBuilder<Set<String>>(
+              valueListenable: FavoritesService.instance.favorites,
+              builder: (context, favorites, _) {
+                final isFavorite = favorites.contains(calculator['id']);
+                return IconButton(
+                  icon: Icon(
+                    isFavorite ? Icons.star : Icons.star_outline,
+                    color: isFavorite ? theme.colorScheme.primary : null,
+                  ),
+                  onPressed: () async {
+                    await FavoritesService.instance.toggleFavorite(
+                      calculator['id'],
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
       ),
     );
+  }
+
+  int _buildCalcsIndex(Map<String, dynamic> calc) {
+    return calculators.indexWhere((c) => c['id'] == calc['id']);
   }
 }

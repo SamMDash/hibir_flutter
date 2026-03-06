@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
 
@@ -40,9 +41,9 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
   }
 
   Color getResultColor(double percentile) {
-    if (percentile < 2 || percentile >= 97) return Colors.red;
-    if (percentile >= 85) return Colors.orange;
-    return Colors.green;
+    if (percentile < 2 || percentile >= 97) return AppTheme.errorColor;
+    if (percentile >= 85) return AppTheme.warningColor;
+    return AppTheme.successColor;
   }
 
   Future<void> _calculate() async {
@@ -148,8 +149,8 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFF6366F1).withValues(alpha: 0.03),
-              const Color(0xFFF8FAFC),
+              AppTheme.primaryColor.withValues(alpha: 0.03),
+              AppTheme.surfaceLight,
             ],
           ),
         ),
@@ -167,15 +168,13 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: const Color(
-                                0xFF6366F1,
-                              ).withValues(alpha: 0.1),
+                              color: AppTheme.primaryColor.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: const Icon(
                               Icons.monitor_weight,
                               size: 48,
-                              color: Color(0xFF6366F1),
+                              color: AppTheme.primaryColor,
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -184,7 +183,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF6366F1),
+                              color: AppTheme.primaryColor,
                               fontFamily: 'Nyala',
                             ),
                             textAlign: TextAlign.center,
@@ -222,14 +221,14 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Colors.white,
-                          Color(0xFFF0F9FF),
-                          Color(0xFFE0F2FE),
+                          AppTheme.cardLight,
+                          AppTheme.accentBlue,
+                          AppTheme.primaryLight,
                         ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
+                          color: AppTheme.accentBlue.withValues(alpha: 0.1),
                           blurRadius: 8,
                           offset: const Offset(0, -2),
                         ),
@@ -240,7 +239,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                 if (_results != null)
                   Container(
                     width: double.infinity,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: _buildInfoCard(),
@@ -260,8 +259,11 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.orange.shade50,
-          border: Border.all(color: Colors.orange.shade200, width: 1),
+          color: AppTheme.warningColor.withValues(alpha: 0.1),
+          border: Border.all(
+            color: AppTheme.warningColor.withValues(alpha: 0.25),
+            width: 1,
+          ),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -269,14 +271,17 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
           children: [
             Row(
               children: [
-                Icon(Icons.info_outline, color: Colors.orange.shade700),
+                Icon(
+                  Icons.info_outline,
+                  color: AppTheme.warningColor.withValues(alpha: 0.9),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Important Note',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.orange.shade700,
+                    color: AppTheme.warningColor.withValues(alpha: 0.9),
                     fontFamily: 'Nyala',
                   ),
                 ),
@@ -306,12 +311,12 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.child_care,
-                  color: Color(0xFF1E40AF),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   size: 20,
                 ),
               ),
@@ -320,7 +325,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                 'Patient Information',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: AppTheme.textPrimary,
                   fontSize: 18,
                   fontFamily: 'Nyala',
                 ),
@@ -331,7 +336,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
           Text(
             'Enter child details to calculate weight percentile',
             style: TextStyle(
-              color: Colors.grey[600],
+              color: AppTheme.textSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w400,
               fontFamily: 'Nyala',
@@ -398,15 +403,15 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                              AppTheme.cardLight,
                             ),
                           ),
                         )
                       : const Icon(Icons.calculate),
                   label: const Text('Calculate'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade600,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.successColor,
+                    foregroundColor: AppTheme.cardLight,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -419,8 +424,8 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                 onPressed: _clearAll,
                 icon: const Icon(Icons.refresh),
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.grey.shade200,
-                  foregroundColor: Colors.grey.shade700,
+                  backgroundColor: AppTheme.greyMedium.withValues(alpha: 0.25),
+                  foregroundColor: AppTheme.greyDark,
                   padding: const EdgeInsets.all(16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -466,7 +471,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                 ),
                 child: const Icon(
                   Icons.monitor_weight,
-                  color: Colors.white,
+                  color: AppTheme.cardLight,
                   size: 28,
                 ),
               ),
@@ -489,7 +494,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                       'Weight for Age Assessment',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey[600],
+                        color: AppTheme.textSecondary,
                         fontWeight: FontWeight.w500,
                         fontFamily: 'Nyala',
                       ),
@@ -543,7 +548,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.grey.shade50,
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -566,22 +571,27 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: AppTheme.accentBlue.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.blue.shade200),
+              border: Border.all(
+                color: AppTheme.accentBlue.withValues(alpha: 0.25),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.info_outline, color: Colors.blue.shade700),
+                    Icon(
+                      Icons.info_outline,
+                      color: AppTheme.accentBlue.withValues(alpha: 0.9),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Head Circumference Categories:',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue.shade700,
+                        color: AppTheme.accentBlue.withValues(alpha: 0.9),
                         fontSize: 14,
                       ),
                     ),
@@ -628,7 +638,9 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                         : FontWeight.normal,
                     color:
                         textColor ??
-                        (isHighlight ? Colors.blue.shade700 : null),
+                        (isHighlight
+                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
+                            : null),
                   ),
                 ),
               ),
@@ -640,7 +652,9 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                     fontWeight: FontWeight.bold,
                     color:
                         textColor ??
-                        (isHighlight ? Colors.blue.shade700 : null),
+                        (isHighlight
+                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
+                            : null),
                   ),
                   textAlign: TextAlign.right,
                 ),
@@ -657,7 +671,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey[600],
+                      color: AppTheme.textSecondary,
                       fontStyle: FontStyle.italic,
                     ),
                     textAlign: TextAlign.right,
@@ -675,8 +689,11 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.purple.shade50,
-        border: Border.all(color: Colors.purple.shade200, width: 1),
+        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.primaryColor.withValues(alpha: 0.25),
+          width: 1,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -684,14 +701,17 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
         children: [
           Row(
             children: [
-              Icon(Icons.medical_information, color: Colors.purple.shade700),
+              Icon(
+                Icons.medical_information,
+                color: AppTheme.primaryColor.withValues(alpha: 0.9),
+              ),
               const SizedBox(width: 8),
               Text(
                 'Clinical Significance',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.purple.shade700,
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   fontFamily: 'Nyala',
                 ),
               ),

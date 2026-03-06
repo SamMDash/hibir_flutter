@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
 
@@ -40,8 +41,8 @@ class _HCFACalculatorState extends State<HCFACalculator> {
   }
 
   Color getResultColor(double percentile) {
-    if (percentile < 2 || percentile >= 98) return Colors.red;
-    return Colors.green;
+    if (percentile < 2 || percentile >= 98) return AppTheme.errorColor;
+    return AppTheme.successColor;
   }
 
   Future<void> _calculate() async {
@@ -152,8 +153,8 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFF6366F1).withValues(alpha: 0.03),
-              const Color(0xFFF8FAFC),
+              AppTheme.primaryColor.withValues(alpha: 0.03),
+              AppTheme.surfaceLight,
             ],
           ),
         ),
@@ -173,8 +174,8 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  const Color(0xFF6366F1),
-                                  const Color(0xFF4F46E5),
+                                  AppTheme.primaryColor,
+                                  AppTheme.primaryColor.withValues(alpha: 0.8),
                                 ],
                               ),
                               borderRadius: BorderRadius.circular(16),
@@ -191,7 +192,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                             child: const Icon(
                               Icons.psychology,
                               size: 32,
-                              color: Colors.white,
+                              color: AppTheme.cardLight,
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -200,7 +201,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1F2937),
+                              color: AppTheme.textPrimary,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -237,14 +238,14 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Colors.white,
-                          Color(0xFFF0F9FF),
-                          Color(0xFFE0F2FE),
+                          AppTheme.cardLight,
+                          AppTheme.accentBlue,
+                          AppTheme.primaryLight,
                         ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
+                          color: AppTheme.accentBlue.withValues(alpha: 0.1),
                           blurRadius: 8,
                           offset: const Offset(0, -2),
                         ),
@@ -255,7 +256,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                 if (_results != null)
                   Container(
                     width: double.infinity,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: _buildInfoCard(),
@@ -275,8 +276,11 @@ class _HCFACalculatorState extends State<HCFACalculator> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.orange.shade50,
-          border: Border.all(color: Colors.orange.shade200, width: 1),
+          color: AppTheme.warningColor.withValues(alpha: 0.1),
+          border: Border.all(
+            color: AppTheme.warningColor.withValues(alpha: 0.25),
+            width: 1,
+          ),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -284,14 +288,17 @@ class _HCFACalculatorState extends State<HCFACalculator> {
           children: [
             Row(
               children: [
-                Icon(Icons.info_outline, color: Colors.orange.shade700),
+                Icon(
+                  Icons.info_outline,
+                  color: AppTheme.warningColor.withValues(alpha: 0.9),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Important Note',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.orange.shade700,
+                    color: AppTheme.warningColor.withValues(alpha: 0.9),
                     fontFamily: 'Nyala',
                   ),
                 ),
@@ -321,12 +328,12 @@ class _HCFACalculatorState extends State<HCFACalculator> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.child_care,
-                  color: Color(0xFF1E40AF),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   size: 20,
                 ),
               ),
@@ -335,7 +342,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                 'Patient Information',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: AppTheme.textPrimary,
                   fontSize: 18,
                   fontFamily: 'Nyala',
                 ),
@@ -346,7 +353,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
           Text(
             'Enter child details to calculate head circumference percentile',
             style: TextStyle(
-              color: Colors.grey[600],
+              color: AppTheme.textSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w400,
               fontFamily: 'Nyala',
@@ -413,15 +420,15 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                              AppTheme.cardLight,
                             ),
                           ),
                         )
                       : const Icon(Icons.calculate),
                   label: const Text('Calculate'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade600,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.successColor,
+                    foregroundColor: AppTheme.cardLight,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -434,8 +441,8 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                 onPressed: _clearAll,
                 icon: const Icon(Icons.refresh),
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.grey.shade200,
-                  foregroundColor: Colors.grey.shade700,
+                  backgroundColor: AppTheme.greyMedium.withValues(alpha: 0.25),
+                  foregroundColor: AppTheme.greyDark,
                   padding: const EdgeInsets.all(16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -481,7 +488,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                 ),
                 child: const Icon(
                   Icons.psychology,
-                  color: Colors.white,
+                  color: AppTheme.cardLight,
                   size: 28,
                 ),
               ),
@@ -504,7 +511,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                       'Head Circumference for Age Analysis',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey[600],
+                        color: AppTheme.textSecondary,
                         fontWeight: FontWeight.w500,
                         fontFamily: 'Nyala',
                       ),
@@ -558,7 +565,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.grey.shade50,
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -584,22 +591,25 @@ class _HCFACalculatorState extends State<HCFACalculator> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: AppTheme.accentBlue.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.blue.shade200),
+              border: Border.all(color: AppTheme.accentBlue.withValues(alpha: 0.25)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.info_outline, color: Colors.blue.shade700),
+                    Icon(
+                      Icons.info_outline,
+                      color: AppTheme.accentBlue.withValues(alpha: 0.9),
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Head Circumference Categories:',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.blue.shade700,
+                        color: AppTheme.accentBlue.withValues(alpha: 0.9),
                         fontSize: 14,
                       ),
                     ),
@@ -645,7 +655,9 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                         : FontWeight.normal,
                     color:
                         textColor ??
-                        (isHighlight ? Colors.blue.shade700 : null),
+                        (isHighlight
+                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
+                            : null),
                   ),
                 ),
               ),
@@ -657,7 +669,9 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                     fontWeight: FontWeight.bold,
                     color:
                         textColor ??
-                        (isHighlight ? Colors.blue.shade700 : null),
+                        (isHighlight
+                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
+                            : null),
                   ),
                   textAlign: TextAlign.right,
                 ),
@@ -674,7 +688,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey[600],
+                      color: AppTheme.textSecondary,
                       fontStyle: FontStyle.italic,
                     ),
                     textAlign: TextAlign.right,
@@ -692,8 +706,11 @@ class _HCFACalculatorState extends State<HCFACalculator> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.purple.shade50,
-        border: Border.all(color: Colors.purple.shade200, width: 1),
+        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.primaryColor.withValues(alpha: 0.25),
+          width: 1,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -701,14 +718,17 @@ class _HCFACalculatorState extends State<HCFACalculator> {
         children: [
           Row(
             children: [
-              Icon(Icons.medical_information, color: Colors.purple.shade700),
+              Icon(
+                Icons.medical_information,
+                color: AppTheme.primaryColor.withValues(alpha: 0.9),
+              ),
               const SizedBox(width: 8),
               Text(
                 'Clinical Significance',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.purple.shade700,
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   fontFamily: 'Nyala',
                 ),
               ),

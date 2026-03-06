@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
 
@@ -30,9 +31,9 @@ class _WFHCalculatorState extends State<WFHCalculator> {
   }
 
   Color getResultColor(double percentile) {
-    if (percentile < 2) return Colors.red;
-    if (percentile >= 98) return Colors.orange;
-    return Colors.green;
+    if (percentile < 2) return AppTheme.errorColor;
+    if (percentile >= 98) return AppTheme.warningColor;
+    return AppTheme.successColor;
   }
 
   Future<void> _calculate() async {
@@ -139,8 +140,8 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFF6366F1).withValues(alpha: 0.03),
-              const Color(0xFFF8FAFC),
+              AppTheme.primaryColor.withValues(alpha: 0.03),
+              AppTheme.surfaceLight,
             ],
           ),
         ),
@@ -162,8 +163,8 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  const Color(0xFF6366F1),
-                                  const Color(0xFF4F46E5),
+                                  AppTheme.primaryColor,
+                                  AppTheme.primaryColor.withValues(alpha: 0.8),
                                 ],
                               ),
                               borderRadius: BorderRadius.circular(16),
@@ -180,7 +181,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                             child: const Icon(
                               Icons.straighten,
                               size: 32,
-                              color: Colors.white,
+                              color: AppTheme.cardLight,
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -189,7 +190,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1F2937),
+                              color: AppTheme.textPrimary,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -198,7 +199,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                             'WHO Growth Standards Calculator',
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey[600],
+                              color: AppTheme.textSecondary,
                               fontWeight: FontWeight.w400,
                             ),
                             textAlign: TextAlign.center,
@@ -245,12 +246,12 @@ class _WFHCalculatorState extends State<WFHCalculator> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.child_care,
-                  color: Color(0xFF1E40AF),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   size: 20,
                 ),
               ),
@@ -259,7 +260,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                 'Patient Information',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: AppTheme.textPrimary,
                   fontSize: 18,
                   fontFamily: 'Nyala',
                 ),
@@ -270,7 +271,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
           Text(
             'Enter child details to calculate weight for height percentile',
             style: TextStyle(
-              color: Colors.grey[600],
+              color: AppTheme.textSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w400,
               fontFamily: 'Nyala',
@@ -315,15 +316,15 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                              AppTheme.cardLight,
                             ),
                           ),
                         )
                       : const Icon(Icons.calculate),
                   label: const Text('Calculate'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade600,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.successColor,
+                    foregroundColor: AppTheme.cardLight,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -336,8 +337,8 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                 onPressed: _clearAll,
                 icon: const Icon(Icons.refresh),
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.grey.shade200,
-                  foregroundColor: Colors.grey.shade700,
+                  backgroundColor: AppTheme.greyMedium.withValues(alpha: 0.25),
+                  foregroundColor: AppTheme.greyDark,
                   padding: const EdgeInsets.all(16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -357,8 +358,11 @@ class _WFHCalculatorState extends State<WFHCalculator> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.orange.shade50,
-          border: Border.all(color: Colors.orange.shade200, width: 1),
+          color: AppTheme.warningColor.withValues(alpha: 0.1),
+          border: Border.all(
+            color: AppTheme.warningColor.withValues(alpha: 0.25),
+            width: 1,
+          ),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -366,14 +370,17 @@ class _WFHCalculatorState extends State<WFHCalculator> {
           children: [
             Row(
               children: [
-                Icon(Icons.info_outline, color: Colors.orange.shade700),
+                Icon(
+                  Icons.info_outline,
+                  color: AppTheme.warningColor.withValues(alpha: 0.9),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Important Note',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.orange.shade700,
+                    color: AppTheme.warningColor.withValues(alpha: 0.9),
                     fontFamily: 'Nyala',
                   ),
                 ),
@@ -398,14 +405,14 @@ class _WFHCalculatorState extends State<WFHCalculator> {
       duration: const Duration(milliseconds: 300),
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardLight,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+            color: AppTheme.primaryColor.withValues(alpha: 0.15),
             offset: const Offset(0, -4),
             blurRadius: 20,
             spreadRadius: 0,
@@ -422,8 +429,8 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFF6366F1).withValues(alpha: 0.1),
-                  const Color(0xFF6366F1).withValues(alpha: 0.03),
+                  AppTheme.primaryColor.withValues(alpha: 0.1),
+                  AppTheme.primaryColor.withValues(alpha: 0.03),
                 ],
               ),
               borderRadius: const BorderRadius.only(
@@ -440,12 +447,12 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                        color: AppTheme.primaryColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
                         Icons.straighten,
-                        color: Color(0xFF6366F1),
+                        color: AppTheme.primaryColor,
                         size: 20,
                       ),
                     ),
@@ -455,7 +462,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1F2937),
+                        color: AppTheme.textPrimary,
                         fontFamily: 'Nyala',
                       ),
                     ),
@@ -465,7 +472,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                 Text(
                   'Weight for Height Assessment',
                   style: TextStyle(
-                    color: Colors.grey[600],
+                    color: AppTheme.textSecondary,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                     fontFamily: 'Nyala',
@@ -509,8 +516,11 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    border: Border.all(color: Colors.blue.shade200, width: 1),
+                    color: AppTheme.accentBlue.withValues(alpha: 0.1),
+                    border: Border.all(
+                      color: AppTheme.accentBlue.withValues(alpha: 0.25),
+                      width: 1,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -520,7 +530,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                         children: [
                           Icon(
                             Icons.info_outline,
-                            color: Colors.blue.shade700,
+                            color: AppTheme.accentBlue.withValues(alpha: 0.9),
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -528,7 +538,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                             'Clinical Significance',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Colors.blue.shade700,
+                              color: AppTheme.accentBlue.withValues(alpha: 0.9),
                               fontSize: 14,
                               fontFamily: 'Nyala',
                             ),
@@ -541,7 +551,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                         style: const TextStyle(
                           fontSize: 13,
                           height: 1.4,
-                          color: Color(0xFF374151),
+                          color: AppTheme.textPrimary,
                         ),
                       ),
                     ],
@@ -566,7 +576,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF6B7280),
+              color: AppTheme.textSecondary,
               fontFamily: 'Nyala',
             ),
           ),
@@ -575,7 +585,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF1F2937),
+              color: AppTheme.textPrimary,
               fontFamily: 'Nyala',
             ),
           ),
@@ -603,8 +613,11 @@ class _WFHCalculatorState extends State<WFHCalculator> {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.blue.shade50,
-          border: Border.all(color: Colors.blue.shade200, width: 1),
+          color: AppTheme.accentBlue.withValues(alpha: 0.1),
+          border: Border.all(
+            color: AppTheme.accentBlue.withValues(alpha: 0.25),
+            width: 1,
+          ),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -612,14 +625,17 @@ class _WFHCalculatorState extends State<WFHCalculator> {
           children: [
             Row(
               children: [
-                Icon(Icons.info_outline, color: Colors.blue.shade700),
+                Icon(
+                  Icons.info_outline,
+                  color: AppTheme.accentBlue.withValues(alpha: 0.9),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Weight for Height Reference',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue.shade700,
+                    color: AppTheme.accentBlue.withValues(alpha: 0.9),
                     fontFamily: 'Nyala',
                   ),
                 ),
@@ -645,7 +661,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
               children: [
                 Icon(
                   Icons.medical_information,
-                  color: Colors.orange.shade700,
+                  color: AppTheme.warningColor.withValues(alpha: 0.9),
                   size: 16,
                 ),
                 const SizedBox(width: 8),
@@ -654,7 +670,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Colors.orange.shade700,
+                    color: AppTheme.warningColor.withValues(alpha: 0.9),
                     fontFamily: 'Nyala',
                   ),
                 ),

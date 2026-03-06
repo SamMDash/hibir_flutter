@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 
 class ParklandCalculator extends StatefulWidget {
   const ParklandCalculator({super.key});
@@ -70,7 +71,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.red.shade50, Colors.orange.shade50],
+                colors: [AppTheme.errorColor.withValues(alpha: 0.1), AppTheme.warningColor.withValues(alpha: 0.1)],
               ),
             ),
             child: Column(
@@ -79,14 +80,17 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Colors.red.shade400, Colors.orange.shade600],
+                      colors: [
+                        AppTheme.errorColor,
+                        AppTheme.warningColor.withValues(alpha: 0.8),
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.red.withValues(alpha: 0.3),
+                        color: AppTheme.errorColor.withValues(alpha: 0.3),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -95,7 +99,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                   child: const Icon(
                     Icons.local_fire_department,
                     size: 36,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -103,7 +107,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                   'Parkland Crystalloid Formula',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.red.shade700,
+                    color: AppTheme.errorColor.withValues(alpha: 0.9),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -111,7 +115,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                 Text(
                   'Calculate fluid resuscitation for burn injuries',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
+                    color: AppTheme.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -137,10 +141,10 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.red.withValues(alpha: 0.1),
+                                color: AppTheme.errorColor.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.input, color: Colors.red),
+                              child: const Icon(Icons.input, color: AppTheme.errorColor),
                             ),
                             const SizedBox(width: 12),
                             Text(
@@ -225,7 +229,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                         gradient: LinearGradient(
-                          colors: [Colors.blue.shade50, Colors.cyan.shade50],
+                          colors: [AppTheme.accentBlue.withValues(alpha: 0.1), AppTheme.accentTeal.withValues(alpha: 0.1)],
                         ),
                       ),
                       padding: const EdgeInsets.all(20),
@@ -239,15 +243,15 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
-                                      Colors.blue.shade400,
-                                      Colors.cyan.shade600,
+                                      AppTheme.accentBlue,
+                                      AppTheme.accentTeal.withValues(alpha: 0.8),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Icon(
                                   Icons.medical_information,
-                                  color: Colors.white,
+                                  color: AppTheme.cardLight,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -255,7 +259,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                 'Resuscitation Results',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.blue.shade700,
+                                  color: AppTheme.accentBlue.withValues(alpha: 0.9),
                                 ),
                               ),
                             ],
@@ -264,27 +268,27 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                           _buildResultItem(
                             'Total Crystalloid (24 hours)',
                             '${totalCrystalloid!.toStringAsFixed(1)} mL',
-                            Colors.blue.shade700,
+                            AppTheme.accentBlue.withValues(alpha: 0.9),
                           ),
                           const Divider(height: 24),
                           _buildResultItem(
                             'Rate - First 8 Hours',
                             '${rateFirst8Hours!.toStringAsFixed(1)} mL/hr',
-                            Colors.green.shade700,
+                            AppTheme.successColor.withValues(alpha: 0.9),
                           ),
                           const Divider(height: 24),
                           _buildResultItem(
                             'Rate - Next 16 Hours',
                             '${rateNext16Hours!.toStringAsFixed(1)} mL/hr',
-                            Colors.green.shade700,
+                            AppTheme.successColor.withValues(alpha: 0.9),
                           ),
                           const SizedBox(height: 16),
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.amber.shade50,
+                              color: AppTheme.warningColor.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.amber.shade200),
+                              border: Border.all(color: AppTheme.warningColor.withValues(alpha: 0.25)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,7 +297,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                   children: [
                                     Icon(
                                       Icons.warning_amber,
-                                      color: Colors.amber.shade700,
+                                      color: AppTheme.warningColor.withValues(alpha: 0.9),
                                       size: 16,
                                     ),
                                     const SizedBox(width: 8),
@@ -301,7 +305,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                       'Clinical Notes',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.amber.shade700,
+                                        color: AppTheme.warningColor.withValues(alpha: 0.9),
                                         fontSize: 12,
                                       ),
                                     ),
@@ -315,7 +319,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                   '• Consider additional losses and patient factors',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: Colors.amber.shade700,
+                                    color: AppTheme.warningColor.withValues(alpha: 0.9),
                                   ),
                                 ),
                               ],
@@ -354,49 +358,4 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
     );
   }
 
-  Widget _buildNotesCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Important Notes:',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.orange.shade700,
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              '• Fluid needs calculated according to the Parkland formula provide only a guide to baseline fluid requirements in patients with major burns. Superficial burns are not included in the calculation.',
-              style: TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '• Patients with burn shock require immediate, aggressive IV fluid resuscitation, and their fluid needs can exceed those estimated by the Parkland formula.',
-              style: TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '• The fluid needs of burn patients vary widely. Use physiologic parameters (e.g., blood pressure, pulse, urine output) to determine the adequacy of fluid resuscitation.',
-              style: TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '• Children with major burns have additional fluid needs.',
-              style: TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              '• Burns deeper than the epidermis include full-thickness, deep partial-thickness, and superficial partial-thickness burns.',
-              style: TextStyle(fontSize: 14),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

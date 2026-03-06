@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 
 class BradenScoreCalculator extends StatefulWidget {
@@ -79,11 +80,11 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
   }
 
   Color getRiskColor(int score) {
-    if (score <= 9) return Colors.red.shade700;
-    if (score <= 12) return Colors.red.shade400;
-    if (score <= 14) return Colors.orange;
-    if (score <= 18) return Colors.yellow.shade700;
-    return Colors.green;
+    if (score <= 9) return AppTheme.errorColor.withValues(alpha: 0.9);
+    if (score <= 12) return AppTheme.errorColor;
+    if (score <= 14) return AppTheme.warningColor;
+    if (score <= 18) return AppTheme.warningColor.withValues(alpha: 0.9);
+    return AppTheme.successColor;
   }
 
   bool get allFieldsSelected =>
@@ -125,7 +126,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.purple.shade50, Colors.deepPurple.shade50],
+                colors: [AppTheme.primaryColor.withValues(alpha: 0.1), AppTheme.primaryColor.withValues(alpha: 0.1)],
               ),
             ),
             child: Column(
@@ -135,8 +136,8 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.purple.shade400,
-                        Colors.deepPurple.shade600,
+                        AppTheme.primaryColor,
+                        AppTheme.primaryColor.withValues(alpha: 0.8),
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -144,7 +145,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.purple.withValues(alpha: 0.3),
+                            color: AppTheme.primaryColor.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -153,7 +154,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                   child: const Icon(
                     Icons.health_and_safety,
                     size: 36,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -161,7 +162,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                   'Braden Score',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.purple.shade700,
+                    color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -169,7 +170,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                 Text(
                   'Pressure Ulcer Risk Assessment',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
+                    color: AppTheme.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -310,7 +311,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                                   score <= 12
                                       ? Icons.warning
                                       : Icons.check_circle,
-                                  color: Colors.white,
+                                  color: AppTheme.cardLight,
                                   size: 20,
                                 ),
                               ),
@@ -381,31 +382,6 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
     );
   }
 
-  Widget _buildNoteCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Note:',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.orange.shade700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'The Braden Scale assesses risk factors for pressure sore development. Lower scores indicate higher risk.',
-              style: TextStyle(fontSize: 14),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildInterpretationCard() {
     return Card(
@@ -419,7 +395,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Colors.blue.shade700,
+                color: AppTheme.accentBlue.withValues(alpha: 0.9),
               ),
             ),
             const SizedBox(height: 12),

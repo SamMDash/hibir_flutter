@@ -3,7 +3,11 @@ import 'calculators/pediatrics/ga_delivery_calculator.dart';
 import 'calculators/pediatrics/apgar_calculator.dart';
 import 'calculators/pediatrics/maintenance_fluid_calculator.dart';
 import 'calculators/pediatrics/neonate_growth_calculator.dart';
+import 'calculators/pediatrics/pediatric_dosing_calculator.dart';
 import 'growth_assessment_screen.dart';
+import 'history_screen.dart';
+import '../services/favorites_service.dart';
+import '../constants/theme.dart';
 
 class PediatricsScreen extends StatefulWidget {
   const PediatricsScreen({super.key});
@@ -20,46 +24,60 @@ class _PediatricsScreenState extends State<PediatricsScreen>
 
   final List<Map<String, dynamic>> calculators = [
     {
+      'id': 'peds_ga_delivery',
       'name': 'Gestational Age at Delivery',
       'description':
           'Calculate GA at delivery and classify term/preterm status',
       'route': 'ga_delivery',
       'widget': const GADeliveryCalculator(),
       'icon': Icons.schedule,
-      'color': Colors.purple,
+      'colorIndex': 0,
     },
     {
+      'id': 'peds_apgar',
       'name': 'Apgar Score Calculator',
       'description': 'Newborn assessment tool for immediate postnatal care',
       'route': 'Apgar',
       'widget': const ApgarCalculator(),
       'icon': Icons.baby_changing_station,
-      'color': Colors.pink,
+      'colorIndex': 1,
     },
     {
+      'id': 'peds_maintenance_fluid',
       'name': 'Maintenance Fluid Calculator',
       'description': 'Pediatric fluid requirements calculation',
       'route': 'mf',
       'widget': const MaintenanceFluidCalculator(),
       'icon': Icons.water_drop,
-      'color': Colors.cyan,
+      'colorIndex': 2,
     },
     {
+      'id': 'peds_growth',
       'name': 'Pediatric Growth Assessment',
       'description': 'WHO growth standards and anthropometric calculators',
       'route': 'growth',
       'widget': const GrowthAssessmentScreen(),
       'icon': Icons.child_care,
-      'color': Colors.blue,
+      'colorIndex': 3,
     },
     {
+      'id': 'peds_neonate_growth',
       'name': 'Neonate Growth Calculator',
       'description':
           'Corrected-age growth assessment for neonates (WFA, WFH, LHFA, HCFA)',
       'route': 'neonate_growth',
       'widget': const NeonateGrowthCalculator(),
       'icon': Icons.baby_changing_station,
-      'color': Colors.teal,
+      'colorIndex': 4,
+    },
+    {
+      'id': 'peds_dosing',
+      'name': 'Pediatric Drug Dosing',
+      'description': 'Weight-based dosing for common medications',
+      'route': 'dosing',
+      'widget': const PediatricDosingCalculator(),
+      'icon': Icons.medication,
+      'colorIndex': 5,
     },
   ];
 
@@ -112,7 +130,23 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pediatrics')),
+      appBar: AppBar(
+        title: const Text('Pediatrics'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const HistoryScreen(
+                  module: 'pediatrics',
+                  moduleName: 'Pediatrics',
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: ListView(
@@ -124,6 +158,52 @@ class _PediatricsScreenState extends State<PediatricsScreen>
                 title: const Text('Pediatric calculators'),
                 subtitle: const Text('Neonatal, fluids, growth and more'),
               ),
+            ),
+            const SizedBox(height: 12),
+            ValueListenableBuilder<Set<String>>(
+              valueListenable: FavoritesService.instance.favorites,
+              builder: (context, favorites, _) {
+                final favCalcs = calculators
+                    .where((c) => favorites.contains(c['id']))
+                    .toList();
+
+                if (favCalcs.isNotEmpty) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          'Favorites',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ...favCalcs.map(
+                        (calc) => _buildCalculatorCard(
+                          context,
+                          calc,
+                          _buildCalcsIndex(calc),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          'All Calculators',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  );
+                }
+                return const SizedBox.shrink();
+              },
             ),
             const SizedBox(height: 12),
             ...calculators.asMap().entries.map((entry) {
@@ -140,19 +220,26 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     );
   }
 
+  int _buildCalcsIndex(Map<String, dynamic> calc) {
+    return calculators.indexWhere((c) => c['id'] == calc['id']);
+  }
+
   Widget _buildCalculatorCard(
     BuildContext context,
     Map<String, dynamic> calculator,
     int index,
   ) {
     final theme = Theme.of(context);
-    final colors = [
-      [Colors.pink.shade400, Colors.pink.shade600],
-      [Colors.cyan.shade400, Colors.cyan.shade600],
-      [Colors.blue.shade400, Colors.blue.shade600],
+    final themeColors = [
+      AppTheme.primaryColor,
+      AppTheme.pediatricsColor,
+      AppTheme.accentTeal,
+      AppTheme.accentBlue,
+      AppTheme.accentGreen,
+      AppTheme.secondaryColor,
     ];
 
-    final colorPair = colors[index % colors.length];
+    final primaryColor = themeColors[index % themeColors.length];
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
@@ -196,12 +283,28 @@ class _PediatricsScreenState extends State<PediatricsScreen>
           },
           child: ListTile(
             leading: CircleAvatar(
-              backgroundColor: colorPair[0].withValues(alpha: 0.15),
-              child: Icon(calculator['icon'], color: colorPair[1]),
+              backgroundColor: primaryColor.withValues(alpha: 0.15),
+              child: Icon(calculator['icon'], color: primaryColor),
             ),
             title: Text(calculator['name']),
             subtitle: Text(calculator['description']),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: ValueListenableBuilder<Set<String>>(
+              valueListenable: FavoritesService.instance.favorites,
+              builder: (context, favorites, _) {
+                final isFavorite = favorites.contains(calculator['id']);
+                return IconButton(
+                  icon: Icon(
+                    isFavorite ? Icons.star : Icons.star_outline,
+                    color: isFavorite ? theme.colorScheme.primary : null,
+                  ),
+                  onPressed: () async {
+                    await FavoritesService.instance.toggleFavorite(
+                      calculator['id'],
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
       ),

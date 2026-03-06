@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../widgets/calculator_widgets.dart';
+import '../../../constants/theme.dart';
 
 class CHA2DS2VAScCalculator extends StatefulWidget {
   const CHA2DS2VAScCalculator({super.key});
@@ -86,7 +87,10 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.blue.shade50, Colors.indigo.shade50],
+                colors: [
+                  AppTheme.accentBlue.withValues(alpha: 0.1),
+                  AppTheme.secondaryColor.withValues(alpha: 0.1),
+                ],
               ),
             ),
             child: Column(
@@ -95,14 +99,14 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Colors.blue.shade400, Colors.indigo.shade600],
+                      colors: [AppTheme.accentBlue, AppTheme.secondaryColor],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.blue.withValues(alpha: 0.3),
+                        color: AppTheme.accentBlue.withValues(alpha: 0.3),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -111,7 +115,7 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                   child: const Icon(
                     Icons.medical_information,
                     size: 36,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -120,14 +124,17 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F2937),
+                    color: AppTheme.textPrimary,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Stroke risk assessment for atrial fibrillation',
-                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppTheme.textSecondary,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -152,12 +159,12 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.blue.withValues(alpha: 0.1),
+                                color: AppTheme.accentBlue.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Icon(
                                 Icons.info_outline,
-                                color: Colors.blue,
+                                color: AppTheme.accentBlue,
                                 size: 20,
                               ),
                             ),
@@ -167,7 +174,7 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF1F2937),
+                                color: AppTheme.textPrimary,
                               ),
                             ),
                           ],
@@ -194,7 +201,7 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF1F2937),
+                            color: AppTheme.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -246,7 +253,10 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Colors.blue.shade50, Colors.indigo.shade50],
+                          colors: [
+                            AppTheme.accentBlue.withValues(alpha: 0.1),
+                            AppTheme.secondaryColor.withValues(alpha: 0.1),
+                          ],
                         ),
                       ),
                       padding: const EdgeInsets.all(20),
@@ -260,15 +270,15 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
-                                      Colors.blue.shade400,
-                                      Colors.indigo.shade600,
+                                      AppTheme.accentBlue,
+                                      AppTheme.secondaryColor,
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Icon(
                                   Icons.assessment,
-                                  color: Colors.white,
+                                  color: AppTheme.cardLight,
                                   size: 20,
                                 ),
                               ),
@@ -278,7 +288,7 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1F2937),
+                                  color: AppTheme.textPrimary,
                                 ),
                               ),
                             ],
@@ -287,7 +297,7 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.blue.shade600,
+                              color: AppTheme.accentBlue.withValues(alpha: 0.8),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Column(
@@ -297,7 +307,7 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                                   style: const TextStyle(
                                     fontSize: 28,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: AppTheme.cardLight,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -306,7 +316,7 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                                   'Annual Stroke Rate',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: Colors.white.withValues(alpha: 0.9),
+                                    color: AppTheme.cardLight.withValues(alpha: 0.9),
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -316,7 +326,7 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                                   style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.white,
+                                    color: AppTheme.cardLight,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),

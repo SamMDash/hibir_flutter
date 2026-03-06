@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'calculators/surgery/parkland_calculator.dart';
 import 'calculators/surgery/braden_calculator.dart';
+import 'history_screen.dart';
+import '../services/favorites_service.dart';
+import '../constants/theme.dart';
 
 class SurgeryScreen extends StatefulWidget {
   const SurgeryScreen({super.key});
@@ -17,14 +20,18 @@ class _SurgeryScreenState extends State<SurgeryScreen>
 
   final List<Map<String, dynamic>> calculators = [
     {
+      'id': 'surgery_parkland',
       'name': 'Burn Resuscitation Calculator',
       'route': 'Parkland',
       'widget': const ParklandCalculator(),
+      'colorIndex': 0,
     },
     {
+      'id': 'surgery_braden',
       'name': 'Braden Score Calculator',
       'route': 'Braden',
       'widget': const BradenScoreCalculator(),
+      'colorIndex': 1,
     },
   ];
 
@@ -35,13 +42,9 @@ class _SurgeryScreenState extends State<SurgeryScreen>
       duration: const Duration(milliseconds: 300),
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeIn,
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
+    );
 
     // Simulate loading
     Future.delayed(const Duration(milliseconds: 500), () {
@@ -63,7 +66,7 @@ class _SurgeryScreenState extends State<SurgeryScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     if (_isLoading) {
       return Scaffold(
         appBar: AppBar(title: const Text('Surgery')),
@@ -81,7 +84,23 @@ class _SurgeryScreenState extends State<SurgeryScreen>
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Surgery')),
+      appBar: AppBar(
+        title: const Text('Surgery'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const HistoryScreen(
+                  module: 'surgery',
+                  moduleName: 'Surgery',
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: ListView(
@@ -95,6 +114,51 @@ class _SurgeryScreenState extends State<SurgeryScreen>
               ),
             ),
             const SizedBox(height: 12),
+            ValueListenableBuilder<Set<String>>(
+              valueListenable: FavoritesService.instance.favorites,
+              builder: (context, favorites, _) {
+                final favCalcs = calculators
+                    .where((c) => favorites.contains(c['id']))
+                    .toList();
+
+                if (favCalcs.isNotEmpty) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          'Favorites',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ...favCalcs.map(
+                        (calc) => _buildCalculatorCard(
+                          context,
+                          calc,
+                          _buildCalcsIndex(calc),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          'All Calculators',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
             _buildNoteCard(context),
             const SizedBox(height: 12),
             ...calculators.asMap().entries.map((entry) {
@@ -112,31 +176,29 @@ class _SurgeryScreenState extends State<SurgeryScreen>
   }
 
   Widget _buildNoteCard(BuildContext context) {
-    final theme = Theme.of(context);
-    
     return Card(
       child: ListTile(
         leading: const Icon(Icons.info_outline),
         title: const Text('Important Note'),
-        subtitle: const Text('*Educational use; interpret within full clinical context.'),
+        subtitle: const Text(
+          '*Educational use; interpret within full clinical context.',
+        ),
       ),
     );
   }
 
-  Widget _buildCalculatorCard(BuildContext context, Map<String, dynamic> calculator, int index) {
+  Widget _buildCalculatorCard(
+    BuildContext context,
+    Map<String, dynamic> calculator,
+    int index,
+  ) {
     final theme = Theme.of(context);
-    final colors = [
-      [Colors.red.shade400, Colors.red.shade600],
-      [Colors.teal.shade400, Colors.teal.shade600],
-    ];
-    final icons = [
-      Icons.local_fire_department,
-      Icons.health_and_safety,
-    ];
-    
-    final colorPair = colors[index % colors.length];
+    final themeColors = [AppTheme.surgeryColor, AppTheme.accentTeal];
+    final icons = [Icons.local_fire_department, Icons.health_and_safety];
+
+    final primaryColor = themeColors[index % themeColors.length];
     final icon = icons[index % icons.length];
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Card(
@@ -149,16 +211,18 @@ class _SurgeryScreenState extends State<SurgeryScreen>
                 PageRouteBuilder(
                   pageBuilder: (context, animation, secondaryAnimation) =>
                       calculator['widget'],
-                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                    return SlideTransition(
-                      position: animation.drive(
-                        Tween(begin: const Offset(1.0, 0.0), end: Offset.zero).chain(
-                          CurveTween(curve: Curves.easeOutCubic),
-                        ),
-                      ),
-                      child: child,
-                    );
-                  },
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) {
+                        return SlideTransition(
+                          position: animation.drive(
+                            Tween(
+                              begin: const Offset(1.0, 0.0),
+                              end: Offset.zero,
+                            ).chain(CurveTween(curve: Curves.easeOutCubic)),
+                          ),
+                          child: child,
+                        );
+                      },
                   transitionDuration: const Duration(milliseconds: 300),
                 ),
               );
@@ -177,15 +241,35 @@ class _SurgeryScreenState extends State<SurgeryScreen>
           },
           child: ListTile(
             leading: CircleAvatar(
-              backgroundColor: colorPair[0].withValues(alpha: 0.15),
-              child: Icon(icon, color: colorPair[1]),
+              backgroundColor: primaryColor.withValues(alpha: 0.15),
+              child: Icon(icon, color: primaryColor),
             ),
             title: Text(calculator['name']!),
             subtitle: const Text('Tap to calculate'),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: ValueListenableBuilder<Set<String>>(
+              valueListenable: FavoritesService.instance.favorites,
+              builder: (context, favorites, _) {
+                final isFavorite = favorites.contains(calculator['id']);
+                return IconButton(
+                  icon: Icon(
+                    isFavorite ? Icons.star : Icons.star_outline,
+                    color: isFavorite ? AppTheme.warningColor : null,
+                  ),
+                  onPressed: () async {
+                    await FavoritesService.instance.toggleFavorite(
+                      calculator['id'],
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
       ),
     );
+  }
+
+  int _buildCalcsIndex(Map<String, dynamic> calc) {
+    return calculators.indexWhere((c) => c['id'] == calc['id']);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/theme.dart';
 import 'calculators/pediatrics/hcfa_calculator.dart';
 import 'calculators/pediatrics/lhfa_calculator.dart';
 import 'calculators/pediatrics/wfa_calculator.dart';
@@ -25,7 +26,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'comprehensive',
       'widget': const ComprehensiveGrowthCalculator(),
       'icon': Icons.assessment,
-      'color': Colors.teal,
+          'color': AppTheme.accentTeal,
       'featured': true,
     },
     {
@@ -34,7 +35,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'hcfa',
       'widget': const HCFACalculator(),
       'icon': Icons.psychology,
-      'color': Colors.purple,
+          'color': AppTheme.pediatricsColor,
     },
     {
       'name': 'Length/Height for Age (LHFA)',
@@ -42,7 +43,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'lhfa',
       'widget': const LHFACalculator(),
       'icon': Icons.height,
-      'color': Colors.green,
+          'color': AppTheme.successColor,
     },
     {
       'name': 'Weight for Age (WFA)',
@@ -50,7 +51,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'wfa',
       'widget': const WFACalculator(),
       'icon': Icons.monitor_weight,
-      'color': Colors.blue,
+          'color': AppTheme.accentBlue,
     },
     {
       'name': 'Weight for Height (WFH)',
@@ -58,7 +59,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'wfh',
       'widget': const WFHCalculator(),
       'icon': Icons.balance,
-      'color': Colors.orange,
+          'color': AppTheme.warningColor,
     },
   ];
 
@@ -69,13 +70,9 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       duration: const Duration(milliseconds: 300),
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeIn,
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
+    );
 
     // Simulate loading
     Future.delayed(const Duration(milliseconds: 500), () {
@@ -140,8 +137,6 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
   }
 
   Widget _buildHeaderCard(BuildContext context) {
-    final theme = Theme.of(context);
-    
     return Card(
       child: ListTile(
         leading: const Icon(Icons.child_care),
@@ -151,7 +146,10 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
     );
   }
 
-  Widget _buildFeaturedCard(BuildContext context, Map<String, dynamic> calculator) {
+  Widget _buildFeaturedCard(
+    BuildContext context,
+    Map<String, dynamic> calculator,
+  ) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Card(
@@ -163,16 +161,18 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
               PageRouteBuilder(
                 pageBuilder: (context, animation, secondaryAnimation) =>
                     calculator['widget'],
-                transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                  return SlideTransition(
-                    position: animation.drive(
-                      Tween(begin: const Offset(1.0, 0.0), end: Offset.zero).chain(
-                        CurveTween(curve: Curves.easeOutCubic),
-                      ),
-                    ),
-                    child: child,
-                  );
-                },
+                transitionsBuilder:
+                    (context, animation, secondaryAnimation, child) {
+                      return SlideTransition(
+                        position: animation.drive(
+                          Tween(
+                            begin: const Offset(1.0, 0.0),
+                            end: Offset.zero,
+                          ).chain(CurveTween(curve: Curves.easeOutCubic)),
+                        ),
+                        child: child,
+                      );
+                    },
                 transitionDuration: const Duration(milliseconds: 300),
               ),
             );
@@ -188,19 +188,24 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
     );
   }
 
-  Widget _buildCalculatorCard(BuildContext context, Map<String, dynamic> calculator, int index) {
-    final theme = Theme.of(context);
+  Widget _buildCalculatorCard(
+    BuildContext context,
+    Map<String, dynamic> calculator,
+    int index,
+  ) {
     final colors = [
-      [Colors.purple.shade400, Colors.purple.shade600],
-      [Colors.green.shade400, Colors.green.shade600],
-      [Colors.blue.shade400, Colors.blue.shade600],
-      [Colors.orange.shade400, Colors.orange.shade600],
+      [AppTheme.primaryColor, AppTheme.primaryColor.withValues(alpha: 0.8)],
+      [AppTheme.successColor, AppTheme.successColor.withValues(alpha: 0.8)],
+      [AppTheme.accentBlue, AppTheme.accentBlue.withValues(alpha: 0.8)],
+      [AppTheme.warningColor, AppTheme.warningColor.withValues(alpha: 0.8)],
     ];
-    
+
     // Adjust index for color mapping since comprehensive calculator is at index 0
-    final colorIndex = calculator['featured'] == true ? 0 : (index - 1) % colors.length;
+    final colorIndex = calculator['featured'] == true
+        ? 0
+        : (index - 1) % colors.length;
     final colorPair = colors[colorIndex];
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Card(
@@ -212,16 +217,18 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
               PageRouteBuilder(
                 pageBuilder: (context, animation, secondaryAnimation) =>
                     calculator['widget'],
-                transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                  return SlideTransition(
-                    position: animation.drive(
-                      Tween(begin: const Offset(1.0, 0.0), end: Offset.zero).chain(
-                        CurveTween(curve: Curves.easeOutCubic),
-                      ),
-                    ),
-                    child: child,
-                  );
-                },
+                transitionsBuilder:
+                    (context, animation, secondaryAnimation, child) {
+                      return SlideTransition(
+                        position: animation.drive(
+                          Tween(
+                            begin: const Offset(1.0, 0.0),
+                            end: Offset.zero,
+                          ).chain(CurveTween(curve: Curves.easeOutCubic)),
+                        ),
+                        child: child,
+                      );
+                    },
                 transitionDuration: const Duration(milliseconds: 300),
               ),
             );

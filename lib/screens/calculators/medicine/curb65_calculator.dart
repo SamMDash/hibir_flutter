@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 
 class Curb65Calculator extends StatefulWidget {
@@ -72,15 +73,15 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
     switch (score) {
       case 0:
       case 1:
-        return Colors.green;
+        return AppTheme.successColor;
       case 2:
-        return Colors.orange;
+        return AppTheme.warningColor;
       case 3:
       case 4:
       case 5:
-        return Colors.red;
+        return AppTheme.errorColor;
       default:
-        return Colors.grey;
+        return AppTheme.greyMedium;
     }
   }
 
@@ -129,8 +130,8 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.blue.shade50,
-                  Colors.indigo.shade50,
+                  AppTheme.accentBlue.withValues(alpha: 0.1),
+                  AppTheme.secondaryColor.withValues(alpha: 0.1),
                 ],
               ),
             ),
@@ -140,14 +141,14 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Colors.blue.shade400, Colors.indigo.shade600],
+                      colors: [AppTheme.accentBlue, AppTheme.secondaryColor],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.blue.withValues(alpha: 0.3),
+                        color: AppTheme.accentBlue.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -156,7 +157,7 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                   child: const Icon(
                     Icons.medical_services,
                     size: 36,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -164,7 +165,7 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                   'CURB-65 Score',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue.shade700,
+                    color: AppTheme.accentBlue.withValues(alpha: 0.9),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -172,7 +173,7 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                 Text(
                   'Pneumonia Severity Assessment',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
+                    color: AppTheme.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -328,7 +329,7 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                                 ),
                                 child: Icon(
                                   score! <= 1 ? Icons.check_circle : score! == 2 ? Icons.info : Icons.warning,
-                                  color: Colors.white,
+                                  color: AppTheme.cardLight,
                                   size: 20,
                                 ),
                               ),

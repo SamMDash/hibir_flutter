@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 
 class ApgarCalculator extends StatefulWidget {
@@ -88,9 +89,9 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
   }
 
   Color _getResultColor(int score) {
-    if (score >= 7) return Colors.green;
-    if (score >= 4) return Colors.orange;
-    return Colors.red;
+    if (score >= 7) return AppTheme.successColor;
+    if (score >= 4) return AppTheme.warningColor;
+    return AppTheme.errorColor;
   }
 
   void _clearAll() {
@@ -114,8 +115,8 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFF6366F1).withValues(alpha: 0.03),
-              Colors.white,
+              AppTheme.primaryColor.withValues(alpha: 0.03),
+              AppTheme.cardLight,
             ],
           ),
         ),
@@ -141,7 +142,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                             child: const Icon(
                               Icons.baby_changing_station,
                               size: 48,
-                              color: Color(0xFF6366F1),
+                              color: AppTheme.primaryColor,
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -150,7 +151,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF6366F1),
+                              color: AppTheme.primaryColor,
                               fontFamily: 'Nyala',
                             ),
                             textAlign: TextAlign.center,
@@ -188,14 +189,14 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Colors.white,
-                          Color(0xFFF0F9FF),
-                          Color(0xFFE0F2FE),
+                          AppTheme.cardLight,
+                          AppTheme.accentBlue,
+                          AppTheme.primaryLight,
                         ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
+                          color: AppTheme.accentBlue.withValues(alpha: 0.1),
                           blurRadius: 8,
                           offset: const Offset(0, -2),
                         ),
@@ -206,7 +207,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                 if (_totalScore != null)
                   Container(
                     width: double.infinity,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: _buildInfoCard(),
@@ -226,8 +227,11 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.orange.shade50,
-          border: Border.all(color: Colors.orange.shade200, width: 1),
+          color: AppTheme.warningColor.withValues(alpha: 0.1),
+          border: Border.all(
+            color: AppTheme.warningColor.withValues(alpha: 0.25),
+            width: 1,
+          ),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -235,14 +239,17 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
           children: [
             Row(
               children: [
-                Icon(Icons.info_outline, color: Colors.orange.shade700),
+                Icon(
+                  Icons.info_outline,
+                  color: AppTheme.warningColor.withValues(alpha: 0.9),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Important Note',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.orange.shade700,
+                    color: AppTheme.warningColor.withValues(alpha: 0.9),
                     fontFamily: 'Nyala',
                   ),
                 ),
@@ -272,12 +279,12 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E40AF).withValues(alpha: 0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.medical_services,
-                  color: Color(0xFF1E40AF),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   size: 20,
                 ),
               ),
@@ -286,7 +293,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                 'Newborn Assessment',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1F2937),
+                  color: AppTheme.textPrimary,
                   fontSize: 18,
                   fontFamily: 'Nyala',
                 ),
@@ -297,7 +304,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
           Text(
             'Evaluate five key parameters of newborn health',
             style: TextStyle(
-              color: Colors.grey[600],
+              color: AppTheme.textSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w400,
               fontFamily: 'Nyala',
@@ -354,8 +361,8 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                   icon: const Icon(Icons.calculate),
                   label: const Text('Calculate Score'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade600,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.successColor,
+                    foregroundColor: AppTheme.cardLight,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -368,8 +375,8 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                 onPressed: _clearAll,
                 icon: const Icon(Icons.refresh),
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.grey.shade200,
-                  foregroundColor: Colors.grey.shade700,
+                  backgroundColor: AppTheme.greyMedium.withValues(alpha: 0.25),
+                  foregroundColor: AppTheme.greyDark,
                   padding: const EdgeInsets.all(16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -416,7 +423,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                 ),
                 child: const Icon(
                   Icons.baby_changing_station,
-                  color: Colors.white,
+                  color: AppTheme.cardLight,
                   size: 28,
                 ),
               ),
@@ -439,7 +446,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                       'Newborn Evaluation Results',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey[600],
+                        color: AppTheme.textSecondary,
                         fontWeight: FontWeight.w500,
                         fontFamily: 'Nyala',
                       ),
@@ -576,7 +583,9 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                         : FontWeight.normal,
                     color:
                         textColor ??
-                        (isHighlight ? Colors.blue.shade700 : null),
+                        (isHighlight
+                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
+                            : null),
                   ),
                 ),
               ),
@@ -588,7 +597,9 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                     fontWeight: FontWeight.bold,
                     color:
                         textColor ??
-                        (isHighlight ? Colors.blue.shade700 : null),
+                        (isHighlight
+                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
+                            : null),
                   ),
                   textAlign: TextAlign.right,
                 ),
@@ -605,7 +616,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey[600],
+                      color: AppTheme.textSecondary,
                       fontStyle: FontStyle.italic,
                     ),
                     textAlign: TextAlign.right,
@@ -623,8 +634,11 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.purple.shade50,
-        border: Border.all(color: Colors.purple.shade200, width: 1),
+        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.primaryColor.withValues(alpha: 0.25),
+          width: 1,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -632,14 +646,17 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
         children: [
           Row(
             children: [
-              Icon(Icons.medical_information, color: Colors.purple.shade700),
+              Icon(
+                Icons.medical_information,
+                color: AppTheme.primaryColor.withValues(alpha: 0.9),
+              ),
               const SizedBox(width: 8),
               Text(
                 'APGAR Score Reference',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.purple.shade700,
+                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
                   fontFamily: 'Nyala',
                 ),
               ),

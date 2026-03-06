@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
 
@@ -329,8 +330,8 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFF6366F1).withValues(alpha: 0.1),
-                      const Color(0xFF6366F1).withValues(alpha: 0.05),
+                      AppTheme.primaryColor.withValues(alpha: 0.1),
+                      AppTheme.primaryColor.withValues(alpha: 0.05),
                     ],
                   ),
                 ),
@@ -341,8 +342,8 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            const Color(0xFF6366F1),
-                            const Color(0xFF4F46E5),
+                            AppTheme.primaryColor,
+                            AppTheme.primaryColor.withValues(alpha: 0.8),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(16),
@@ -359,7 +360,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                       child: const Icon(
                         Icons.baby_changing_station,
                         size: 32,
-                        color: Colors.white,
+                        color: AppTheme.cardLight,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -368,14 +369,17 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1F2937),
+                        color: AppTheme.textPrimary,
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'WHO-based growth standards with corrected age for preterm infants',
-                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppTheme.textSecondary,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -412,12 +416,12 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.1),
+                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
                     Icons.child_care,
-                    color: Color(0xFF6366F1),
+                    color: AppTheme.primaryColor,
                     size: 20,
                   ),
                 ),
@@ -427,7 +431,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1F2937),
+                    color: AppTheme.textPrimary,
                   ),
                 ),
               ],
@@ -521,7 +525,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                Colors.white,
+                                AppTheme.cardLight,
                               ),
                             ),
                           )
@@ -555,8 +559,8 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              const Color(0xFF6366F1).withValues(alpha: 0.05),
-              Colors.white,
+              AppTheme.primaryColor.withValues(alpha: 0.05),
+              AppTheme.cardLight,
             ],
           ),
         ),
@@ -571,15 +575,15 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFF6366F1),
-                        const Color(0xFF4F46E5),
+                        AppTheme.primaryColor,
+                        AppTheme.primaryColor.withValues(alpha: 0.8),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
                     Icons.analytics,
-                    color: Colors.white,
+                    color: AppTheme.cardLight,
                     size: 20,
                   ),
                 ),
@@ -590,7 +594,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1F2937),
+                      color: AppTheme.textPrimary,
                     ),
                   ),
                 ),
@@ -602,7 +606,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
-                color: Color(0xFF6B7280),
+                color: AppTheme.textSecondary,
               ),
             ),
             const SizedBox(height: 12),
@@ -613,8 +617,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
             ],
             ..._results!.entries
                 .where((e) => e.key != 'BWGA')
-                .map((e) => _parameterCard(e.key, e.value))
-                ,
+                .map((e) => _parameterCard(e.key, e.value)),
           ],
         ),
       ),
@@ -625,8 +628,8 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
     final percentile = (data['percentile'] as double);
     final classification = (data['classification'] as String?) ?? '';
     Color color = percentile < 10 || percentile > 90
-        ? Colors.red
-        : Colors.green;
+        ? AppTheme.errorColor
+        : AppTheme.successColor;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -678,7 +681,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.grey.shade50,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(data['error'] ?? 'Data not available'),
@@ -687,10 +690,10 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
 
     final percentile = (data['percentile'] as double);
     Color color = percentile < 3 || percentile > 97
-        ? Colors.red
+        ? AppTheme.errorColor
         : percentile < 10 || percentile > 90
-        ? Colors.orange
-        : Colors.green;
+      ? AppTheme.warningColor
+        : AppTheme.successColor;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
