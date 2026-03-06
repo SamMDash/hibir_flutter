@@ -228,9 +228,14 @@ class ProfessionalButton extends StatelessWidget {
       onPressed: onPressed,
       icon: icon != null ? Icon(icon) : const SizedBox.shrink(),
       label: Text(text),
-      style: AppTheme.createProfessionalButtonStyle(
+      style: ElevatedButton.styleFrom(
         backgroundColor: bgColor,
         foregroundColor: foregroundColor,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
       ),
     );
   }

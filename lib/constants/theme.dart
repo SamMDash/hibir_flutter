@@ -1,162 +1,190 @@
 import 'package:flutter/material.dart';
 
+/// AppTheme - Modern Material 3 Design System
+/// 
+/// Uses Material 3 ColorScheme for automatic light/dark adaptation.
+/// Widgets should prefer Theme.of(context).colorScheme for adaptive colors.
 class AppTheme {
-  // Material 3 Professional Medical Color Palette
-  // Primary: Professional Medical Blue - Strong, trusting, clinical
-  static const Color primaryColor = Color(0xFF0D47A1); // Deep Medical Blue
-  static const Color primaryLight = Color(0xFF1565C0); // Light Medical Blue
-  static const Color primaryDark = Color(0xFF0A3A82); // Darker Medical Blue
+  // Seed color for Material 3 color generation
+  static const Color _seedColor = Color(0xFF1976D2); // Professional Blue
+  
+  // Specialty indicator colors (consistent across themes)
+  static const Color obgynColor = Color(0xFFEC4899); // Pink
+  static const Color medicineColor = Color(0xFF3B82F6); // Blue  
+  static const Color surgeryColor = Color(0xFFEF4444); // Red
+  static const Color pediatricsColor = Color(0xFFA855F7); // Purple
+  
+  // Status colors - work in both light and dark modes
+  static const Color successColor = Color(0xFF10B981); // Green
+  static const Color warningColor = Color(0xFFF59E0B); // Orange
+  static const Color errorColor = Color(0xFFEF4444); // Red
+  
+  // Legacy static colors for backward compatibility
+  static const Color textPrimary = Color(0xFF1A1C1E);
+  static const Color textSecondary = Color(0xFF6B7280);
+  static const Color textTertiary = Color(0xFF9CA3AF);
+  static const Color cardLight = Colors.white;
+  static const Color surfaceLight = Color(0xFFFAFAFA);
+  static const Color primaryColor = Color(0xFF1976D2);
+  static const Color primaryLight = Color(0xFF42A5F5);
+  static const Color primaryDark = Color(0xFF0D47A1);
+  static const Color accentBlue = Color(0xFF3B82F6);
+  static const Color accentTeal = Color(0xFF14B8A6);
+  static const Color accentGreen = Color(0xFF10B981);
+  static const Color accentOrange = Color(0xFFF59E0B);
+  static const Color secondaryColor = Color(0xFF14B8A6);
+  static const Color borderColorLight = Color(0xFFE5E7EB);
+  static const Color greyMedium = Color(0xFF9CA3AF);
+  static const Color greyLight = Color(0xFFF3F4F6);
+  static const Color greyDark = Color(0xFF4B5563);
 
-  // Secondary: Professional Teal - Complementary, calming
-  static const Color secondaryColor = Color(0xFF00796B); // Deep Teal
-  static const Color secondaryLight = Color(0xFF009688); // Light Teal
-  static const Color secondaryDark = Color(0xFF004D4D); // Darker Teal
-
-  // Accent colors - Modern, professional
-  static const Color accentBlue = Color(0xFF1976D2); // Bright Medical Blue
-  static const Color accentTeal = Color(0xFF00897B); // Teal
-  static const Color accentGreen = Color(0xFF388E3C); // Medical Green
-  static const Color accentOrange = Color(0xFFF57C00); // Professional Orange
-
-  // Specialty colors - Modern variations
-  static const Color obgynColor = Color(0xFFD81B60); // Medical Pink
-  static const Color medicineColor = Color(0xFF0D47A1); // Medical Blue
-  static const Color surgeryColor = Color(0xFFC62828); // Medical Red
-  static const Color pediatricsColor = Color(0xFF7B1FA2); // Medical Purple
-  static const Color infoColor = Color(0xFF1976D2); // Info Blue
-
-  // Status colors - Modern, accessible
-  static const Color successColor = Color(0xFF388E3C); // Green
-  static const Color warningColor = Color(0xFFF57C00); // Orange
-  static const Color errorColor = Color(0xFFC62828); // Red
-  static const Color infoCardColor = Color(0xFF1976D2); // Blue
-
-  // Border and outline colors - Subtle, professional
-  static const Color borderColorLight = Color(
-    0xFFE0E0E0,
-  ); // Light border (subtle dividers)
-  static const Color borderColorMedium = Color(0xFFBDBDBD); // Medium border
-  static const Color dividerColor = Color(0xFFEEEEEE); // Very light dividers
-  static const Color outlineColor = Color(
-    0xFF999999,
-  ); // Darker outline for contrast
-
-  // Neutral greys for secondary text and disabled states
-  static const Color greyLight = Color(0xFFF5F5F5); // Very light background
-  static const Color greyLightMedium = Color(0xFFE8E8E8); // Light medium grey
-  static const Color greyMedium = Color(0xFFBDBDBD); // Medium grey
-  static const Color greyDark = Color(0xFF616161); // Dark grey
-
-  // Surface and background colors - Clean, clinical
-  static const Color surfaceLight = Color(0xFFFAFBFC); // Very light blue-grey
-  static const Color backgroundLight = Color(0xFFFFFFFF); // Pure white
-  static const Color cardLight = Color(0xFFFFFFFF); // Pure white
-
-  // Text colors - Material 3 compliant, high contrast
-  static const Color textPrimary = Color(
-    0xFF1A1C1E,
-  ); // Almost black (87% opacity equivalent)
-  static const Color textSecondary = Color(
-    0xFF49454F,
-  ); // Medium grey (60% opacity)
-  static const Color textTertiary = Color(
-    0xFF79747E,
-  ); // Light grey (38% opacity)
-
+  /// Light Theme - Clean, modern medical interface
   static ThemeData get lightTheme {
     final scheme = ColorScheme.fromSeed(
-      seedColor: primaryColor,
+      seedColor: _seedColor,
       brightness: Brightness.light,
     );
+    
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: surfaceLight,
-      appBarTheme: const AppBarTheme(elevation: 0, centerTitle: true),
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: const Color(0xFFFAFAFA),
+      
+      // AppBar
+      appBarTheme: AppBarTheme(
+        centerTitle: true,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF111827),
+        titleTextStyle: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF111827),
+          fontFamily: 'Nyala',
+        ),
+        iconTheme: const IconThemeData(color: Color(0xFF111827)),
+      ),
+      
+      // Bottom Navigation
       navigationBarTheme: NavigationBarThemeData(
-        elevation: 3,
-        backgroundColor: scheme.surface,
-        surfaceTintColor: scheme.surfaceTint,
-        indicatorColor: scheme.secondaryContainer,
+        elevation: 0,
+        height: 64,
+        backgroundColor: Colors.white,
+        indicatorColor: scheme.primaryContainer,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
+            fontSize: 12,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected ? scheme.primary : const Color(0xFF6B7280),
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected
-                ? scheme.onSecondaryContainer
-                : scheme.onSurfaceVariant,
+            size: 24,
+            color: selected ? scheme.primary : const Color(0xFF6B7280),
           );
         }),
       ),
+      
+      // Navigation Rail (desktop)
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: scheme.surface,
-        indicatorColor: scheme.secondaryContainer,
-        selectedIconTheme: IconThemeData(color: scheme.onSecondaryContainer),
-        selectedLabelTextStyle: TextStyle(color: scheme.onSurface),
-        unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
-        unselectedLabelTextStyle: TextStyle(color: scheme.onSurfaceVariant),
+        backgroundColor: Colors.white,
+        indicatorColor: scheme.primaryContainer,
+        selectedIconTheme: IconThemeData(color: scheme.primary),
+        unselectedIconTheme: const IconThemeData(color: Color(0xFF6B7280)),
+        selectedLabelTextStyle: TextStyle(
+          color: scheme.primary,
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
+        unselectedLabelTextStyle: const TextStyle(
+          color: Color(0xFF6B7280),
+          fontSize: 14,
+        ),
       ),
+      
+      // Cards
       cardTheme: CardThemeData(
-        color: cardLight,
-        elevation: 1,
-        surfaceTintColor: scheme.surfaceTint,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        color: Colors.white,
+        elevation: 0,
+        shadowColor: Colors.black.withOpacity(0.05),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: const Color(0xFFE5E7EB),
+            width: 1,
+          ),
+        ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
+      
+      // Buttons
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          elevation: 1,
+          elevation: 0,
+          backgroundColor: scheme.primary,
+          foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          textStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.1,
+          ),
         ),
       ),
+      
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          elevation: 0,
           backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
-          elevation: 1,
+          foregroundColor: Colors.white,
+          shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         ),
       ),
+      
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.primary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          side: BorderSide(color: scheme.outlineVariant),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          side: BorderSide(color: const Color(0xFFE5E7EB)),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         ),
       ),
-      segmentedButtonTheme: SegmentedButtonThemeData(
-        style: ButtonStyle(
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 8),
+      
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: scheme.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
           ),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         ),
       ),
+      
+      // Input fields
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Color(0xFFF5F5F5), // Light grey background
+        fillColor: const Color(0xFFF9FAFB),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+          borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+          borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -164,333 +192,497 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.error, width: 1),
+          borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.error, width: 2),
+          borderSide: const BorderSide(color: Color(0xFFEF4444), width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-        labelStyle: TextStyle(
-          color: Colors.grey.shade600,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        labelStyle: const TextStyle(
+          color: Color(0xFF6B7280),
           fontWeight: FontWeight.w500,
+          fontSize: 14,
         ),
-        hintStyle: TextStyle(color: Colors.grey.shade500),
+        hintStyle: const TextStyle(
+          color: Color(0xFF9CA3AF),
+          fontSize: 14,
+        ),
+        errorStyle: const TextStyle(color: Color(0xFFEF4444)),
       ),
-      listTileTheme: ListTileThemeData(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        tileColor: scheme.surface,
+      
+      // List tiles
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        tileColor: Colors.white,
+        textColor: Color(0xFF111827),
+        iconColor: Color(0xFF6B7280),
       ),
+      
+      // Dialogs
       dialogTheme: DialogThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        elevation: 8,
       ),
+      
+      // Snackbars
       snackBarTheme: SnackBarThemeData(
-        elevation: 2,
         behavior: SnackBarBehavior.floating,
-        backgroundColor: scheme.inverseSurface,
-        contentTextStyle: TextStyle(color: scheme.onInverseSurface),
+        backgroundColor: const Color(0xFF1F2937),
+        contentTextStyle: const TextStyle(color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 3,
       ),
+      
+      // Dividers
+      dividerTheme: const DividerThemeData(
+        color: Color(0xFFE5E7EB),
+        thickness: 1,
+        space: 1,
+      ),
+      
+      // Segmented buttons
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return scheme.primary;
+            }
+            return const Color(0xFF6B7280);
+          }),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+        ),
+      ),
+      
+      // Text theme - Readable colors
       textTheme: const TextTheme(
+        displayLarge: TextStyle(
+          fontSize: 57,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF111827),
+          fontFamily: 'Nyala',
+        ),
+        displayMedium: TextStyle(
+          fontSize: 45,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF111827),
+          fontFamily: 'Nyala',
+        ),
+        displaySmall: TextStyle(
+          fontSize: 36,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF111827),
+          fontFamily: 'Nyala',
+        ),
         headlineLarge: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.bold,
-          color: textPrimary,
+          fontSize: 32,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF111827),
           fontFamily: 'Nyala',
           height: 1.2,
-          letterSpacing: -0.5,
         ),
         headlineMedium: TextStyle(
-          fontSize: 24,
+          fontSize: 28,
           fontWeight: FontWeight.w600,
-          color: textPrimary,
+          color: Color(0xFF111827),
           fontFamily: 'Nyala',
           height: 1.3,
         ),
-        titleLarge: TextStyle(
-          fontSize: 20,
+        headlineSmall: TextStyle(
+          fontSize: 24,
           fontWeight: FontWeight.w600,
-          color: textPrimary,
+          color: Color(0xFF111827),
+          fontFamily: 'Nyala',
+        ),
+        titleLarge: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF111827),
           fontFamily: 'Nyala',
         ),
         titleMedium: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
-          color: textPrimary,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF111827),
           fontFamily: 'Nyala',
+          letterSpacing: 0.15,
         ),
         titleSmall: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: textSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF374151),
           fontFamily: 'Nyala',
         ),
         bodyLarge: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
-          color: textSecondary,
+          color: Color(0xFF1F2937),
           fontFamily: 'Nyala',
           height: 1.5,
         ),
         bodyMedium: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
-          color: textSecondary,
+          color: Color(0xFF374151),
           fontFamily: 'Nyala',
           height: 1.4,
         ),
         bodySmall: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w400,
-          color: textTertiary,
+          color: Color(0xFF6B7280),
+          fontFamily: 'Nyala',
+          height: 1.3,
+        ),
+        labelLarge: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF111827),
           fontFamily: 'Nyala',
         ),
-      ),
-      dividerTheme: DividerThemeData(
-        color: Colors.grey.withValues(alpha: 0.25),
-        thickness: 1,
-        space: 1,
+        labelMedium: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF374151),
+          fontFamily: 'Nyala',
+        ),
+        labelSmall: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF6B7280),
+          fontFamily: 'Nyala',
+        ),
       ),
     );
   }
 
+  /// Dark Theme - Modern dark medical interface
   static ThemeData get darkTheme {
     final scheme = ColorScheme.fromSeed(
-      seedColor: primaryColor,
+      seedColor: _seedColor,
       brightness: Brightness.dark,
     );
+    
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      brightness: Brightness.dark,
       scaffoldBackgroundColor: const Color(0xFF0F172A),
-      appBarTheme: const AppBarTheme(elevation: 0, centerTitle: true),
-      navigationBarTheme: NavigationBarThemeData(
-        elevation: 1,
-        backgroundColor: scheme.surface,
-        surfaceTintColor: scheme.surfaceTint,
-        indicatorColor: scheme.secondaryContainer,
-      ),
-      navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: scheme.surface,
-        indicatorColor: scheme.secondaryContainer,
-        selectedIconTheme: IconThemeData(color: scheme.onSecondaryContainer),
-        selectedLabelTextStyle: TextStyle(color: scheme.onSurface),
-        unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
-        unselectedLabelTextStyle: TextStyle(color: scheme.onSurfaceVariant),
-      ),
-      cardTheme: CardThemeData(
-        color: const Color(0xFF1E293B),
-        elevation: 1,
-        surfaceTintColor: scheme.surfaceTint,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          side: BorderSide(color: scheme.outlineVariant),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        ),
-      ),
-      segmentedButtonTheme: SegmentedButtonThemeData(
-        style: ButtonStyle(
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 8),
-          ),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xFF334155),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF475569)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF475569)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.primary, width: 1.5),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-      ),
-      listTileTheme: ListTileThemeData(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        tileColor: scheme.surface,
-      ),
-      dialogTheme: DialogThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      snackBarTheme: SnackBarThemeData(
-        elevation: 2,
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: scheme.inverseSurface,
-        contentTextStyle: TextStyle(color: scheme.onInverseSurface),
-      ),
-      textTheme: const TextTheme(
-        headlineLarge: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.bold,
-          color: Color(0xFFF1F5F9),
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-          color: Color(0xFFF1F5F9),
-        ),
-        titleLarge: TextStyle(
+      
+      // AppBar
+      appBarTheme: const AppBarTheme(
+        centerTitle: true,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        backgroundColor: Color(0xFF1E293B),
+        foregroundColor: Color(0xFFF1F5F9),
+        titleTextStyle: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: Color(0xFFF1F5F9),
+          fontFamily: 'Nyala',
         ),
-        titleMedium: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFFE2E8F0),
-        ),
-        bodyLarge: TextStyle(fontSize: 16, color: Color(0xFFCBD5E1)),
-        bodyMedium: TextStyle(fontSize: 14, color: Color(0xFF94A3B8)),
+        iconTheme: IconThemeData(color: Color(0xFFF1F5F9)),
       ),
+      
+      // Bottom Navigation
+      navigationBarTheme: NavigationBarThemeData(
+        elevation: 0,
+        height: 64,
+        backgroundColor: const Color(0xFF1E293B),
+        indicatorColor: scheme.primaryContainer,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected ? scheme.primary : const Color(0xFF94A3B8),
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 24,
+            color: selected ? scheme.primary : const Color(0xFF94A3B8),
+          );
+        }),
+      ),
+      
+      // Navigation Rail (desktop)
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: const Color(0xFF1E293B),
+        indicatorColor: scheme.primaryContainer,
+        selectedIconTheme: IconThemeData(color: scheme.primary),
+        unselectedIconTheme: const IconThemeData(color: Color(0xFF94A3B8)),
+        selectedLabelTextStyle: TextStyle(
+          color: scheme.primary,
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
+        unselectedLabelTextStyle: const TextStyle(
+          color: Color(0xFF94A3B8),
+          fontSize: 14,
+        ),
+      ),
+      
+      // Cards
+      cardTheme: const CardThemeData(
+        color: Color(0xFF1E293B),
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+          side: BorderSide(
+            color: Color(0xFF334155),
+            width: 1,
+          ),
+        ),
+        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      ),
+      
+      // Buttons
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          elevation: 0,
+          backgroundColor: scheme.primary,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          textStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: scheme.primary,
+          foregroundColor: Colors.white,
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        ),
+      ),
+      
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          side: const BorderSide(color: Color(0xFF334155)),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        ),
+      ),
+      
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: scheme.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        ),
+      ),
+      
+      // Input fields
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFF334155),
+        border: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderSide: BorderSide(color: Color(0xFF475569), width: 1),
+        ),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderSide: BorderSide(color: Color(0xFF475569), width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          borderSide: BorderSide(color: scheme.primary, width: 2),
+        ),
+        errorBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderSide: BorderSide(color: Color(0xFFEF4444), width: 1),
+        ),
+        focusedErrorBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderSide: BorderSide(color: Color(0xFFEF4444), width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        labelStyle: const TextStyle(
+          color: Color(0xFF94A3B8),
+          fontWeight: FontWeight.w500,
+          fontSize: 14,
+        ),
+        hintStyle: const TextStyle(
+          color: Color(0xFF64748B),
+          fontSize: 14,
+        ),
+        errorStyle: const TextStyle(color: Color(0xFFEF4444)),
+      ),
+      
+      // List tiles
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        tileColor: Color(0xFF1E293B),
+        textColor: Color(0xFFF1F5F9),
+        iconColor: Color(0xFF94A3B8),
+      ),
+      
+      // Dialogs
+      dialogTheme: const DialogThemeData(
+        backgroundColor: Color(0xFF1E293B),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(28)),
+        ),
+        elevation: 8,
+      ),
+      
+      // Snackbars
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF334155),
+        contentTextStyle: const TextStyle(color: Color(0xFFF1F5F9)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 3,
+      ),
+      
+      // Dividers
       dividerTheme: const DividerThemeData(
         color: Color(0xFF334155),
         thickness: 1,
         space: 1,
       ),
-    );
-  }
-
-  // Helper method to create gradient containers
-  static BoxDecoration createGradientDecoration({
-    required Color startColor,
-    required Color endColor,
-    double borderRadius = 16,
-  }) {
-    return BoxDecoration(
-      borderRadius: BorderRadius.circular(borderRadius),
-      gradient: LinearGradient(
-        colors: [startColor, endColor],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-    );
-  }
-
-  // Animation durations for consistency
-  static const Duration fastAnimation = Duration(milliseconds: 200);
-  static const Duration normalAnimation = Duration(milliseconds: 300);
-  static const Duration slowAnimation = Duration(milliseconds: 500);
-
-  // Specialty Colors Helper - Now returns unified professional tones
-  static Color getSpecialtyColor(String specialty) {
-    switch (specialty.toLowerCase()) {
-      case 'obgyn':
-        return obgynColor;
-      case 'medicine':
-      case 'internal medicine':
-        return medicineColor;
-      case 'surgery':
-        return surgeryColor;
-      case 'pediatrics':
-        return pediatricsColor;
-      case 'about':
-      case 'info':
-        return infoColor;
-      default:
-        return primaryColor;
-    }
-  }
-
-  // Professional Medical Card Decoration - Subtle and clean
-  static BoxDecoration createMedicalCardDecoration({
-    Color? primaryColor,
-    Color? secondaryColor,
-    double borderRadius = 12,
-    bool hasGradient = false,
-  }) {
-    return BoxDecoration(
-      borderRadius: BorderRadius.circular(borderRadius),
-      color: hasGradient ? null : Colors.white,
-      gradient: hasGradient && primaryColor != null && secondaryColor != null
-          ? LinearGradient(
-              colors: [
-                primaryColor.withValues(alpha: 0.95),
-                secondaryColor.withValues(alpha: 0.90),
-              ], // Very subtle gradient
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            )
-          : null,
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.04), // Very subtle shadow
-          blurRadius: 6,
-          offset: const Offset(0, 2),
+      
+      // Segmented buttons
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return scheme.primary;
+            }
+            return const Color(0xFF94A3B8);
+          }),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
         ),
-      ],
-      border: Border.all(
-        color: Colors.grey.withValues(
-          alpha: 0.25,
-        ), // Light border instead of colored
-        width: 1,
       ),
-    );
-  }
-
-  // Professional Button Style - Clean and minimal
-  static ButtonStyle createProfessionalButtonStyle({
-    Color? backgroundColor,
-    Color? foregroundColor,
-    double borderRadius = 8,
-  }) {
-    return ElevatedButton.styleFrom(
-      backgroundColor: backgroundColor ?? primaryColor,
-      foregroundColor: foregroundColor ?? Colors.white,
-      elevation: 1, // Minimal elevation
-      shadowColor: (backgroundColor ?? primaryColor).withValues(alpha: 0.2),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(borderRadius),
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 14,
-      ), // Slightly smaller
-      textStyle: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w500, // Less bold
-        fontFamily: 'Nyala',
+      
+      // Text theme - Readable on dark background
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(
+          fontSize: 57,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFFF1F5F9),
+          fontFamily: 'Nyala',
+        ),
+        displayMedium: TextStyle(
+          fontSize: 45,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFF1F5F9),
+          fontFamily: 'Nyala',
+        ),
+        displaySmall: TextStyle(
+          fontSize: 36,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFF1F5F9),
+          fontFamily: 'Nyala',
+        ),
+        headlineLarge: TextStyle(
+          fontSize: 32,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFFF1F5F9),
+          fontFamily: 'Nyala',
+          height: 1.2,
+        ),
+        headlineMedium: TextStyle(
+          fontSize: 28,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFF1F5F9),
+          fontFamily: 'Nyala',
+          height: 1.3,
+        ),
+        headlineSmall: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFF1F5F9),
+          fontFamily: 'Nyala',
+        ),
+        titleLarge: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFF1F5F9),
+          fontFamily: 'Nyala',
+        ),
+        titleMedium: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFE2E8F0),
+          fontFamily: 'Nyala',
+          letterSpacing: 0.15,
+        ),
+        titleSmall: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFCBD5E1),
+          fontFamily: 'Nyala',
+        ),
+        bodyLarge: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
+          color: Color(0xFFE2E8F0),
+          fontFamily: 'Nyala',
+          height: 1.5,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: Color(0xFFCBD5E1),
+          fontFamily: 'Nyala',
+          height: 1.4,
+        ),
+        bodySmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          color: Color(0xFF94A3B8),
+          fontFamily: 'Nyala',
+          height: 1.3,
+        ),
+        labelLarge: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFF1F5F9),
+          fontFamily: 'Nyala',
+        ),
+        labelMedium: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFE2E8F0),
+          fontFamily: 'Nyala',
+        ),
+        labelSmall: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF94A3B8),
+          fontFamily: 'Nyala',
+        ),
       ),
     );
   }

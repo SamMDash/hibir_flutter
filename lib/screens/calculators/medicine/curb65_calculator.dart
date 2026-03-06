@@ -35,8 +35,9 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
     final respiratoryRateValue = double.tryParse(
       _respiratoryRateController.text,
     );
-    if (respiratoryRateValue != null && respiratoryRateValue >= 30)
+    if (respiratoryRateValue != null && respiratoryRateValue >= 30) {
       totalScore += 1;
+    }
 
     final bloodPressure = _bloodPressureController.text;
     if (bloodPressure.contains('/')) {
