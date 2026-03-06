@@ -159,7 +159,9 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppTheme.accentBlue.withValues(alpha: 0.1),
+                                color: AppTheme.accentBlue.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Icon(
@@ -316,7 +318,9 @@ class _CHA2DS2VAScCalculatorState extends State<CHA2DS2VAScCalculator> {
                                   'Annual Stroke Rate',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: AppTheme.cardLight.withValues(alpha: 0.9),
+                                    color: AppTheme.cardLight.withValues(
+                                      alpha: 0.9,
+                                    ),
                                   ),
                                   textAlign: TextAlign.center,
                                 ),

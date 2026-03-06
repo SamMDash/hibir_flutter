@@ -226,9 +226,7 @@ class _ObGynViewState extends State<ObGynView>
                                     Text(
                                       'Weeks',
                                       style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: AppTheme.greyDark,
-                                          ),
+                                          ?.copyWith(color: AppTheme.greyDark),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
@@ -262,9 +260,7 @@ class _ObGynViewState extends State<ObGynView>
                                     Text(
                                       'Days',
                                       style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: AppTheme.greyDark,
-                                          ),
+                                          ?.copyWith(color: AppTheme.greyDark),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
@@ -287,16 +283,22 @@ class _ObGynViewState extends State<ObGynView>
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8),
-                            color: AppTheme.warningColor.withValues(alpha: 0.08),
+                            color: AppTheme.warningColor.withValues(
+                              alpha: 0.08,
+                            ),
                             border: Border.all(
-                              color: AppTheme.warningColor.withValues(alpha: 0.15),
+                              color: AppTheme.warningColor.withValues(
+                                alpha: 0.15,
+                              ),
                             ),
                           ),
                           child: Row(
                             children: [
                               Icon(
                                 Icons.check_circle,
-                                color: AppTheme.warningColor.withValues(alpha: 0.8),
+                                color: AppTheme.warningColor.withValues(
+                                  alpha: 0.8,
+                                ),
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
@@ -338,7 +340,10 @@ class _ObGynViewState extends State<ObGynView>
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           gradient: LinearGradient(
-            colors: [AppTheme.warningColor.withValues(alpha: 0.1), AppTheme.warningColor.withValues(alpha: 0.15)],
+            colors: [
+              AppTheme.warningColor.withValues(alpha: 0.1),
+              AppTheme.warningColor.withValues(alpha: 0.15),
+            ],
           ),
         ),
         child: Padding(
@@ -434,11 +439,7 @@ class _ObGynViewState extends State<ObGynView>
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Icon(
-                Icons.error_outline,
-                color: AppTheme.errorColor,
-                size: 24,
-              ),
+              Icon(Icons.error_outline, color: AppTheme.errorColor, size: 24),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -537,7 +538,7 @@ class _ObGynViewState extends State<ObGynView>
           child: ElevatedButton.icon(
             onPressed: provider.results == null
                 ? null
-                 : () => provider.saveToHistory(context),
+                : () => provider.saveToHistory(context),
             icon: const Icon(Icons.save_outlined, size: 18),
             label: const Text('Save to history'),
           ),

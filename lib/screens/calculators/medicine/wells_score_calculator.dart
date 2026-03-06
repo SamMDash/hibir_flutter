@@ -85,7 +85,10 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppTheme.accentBlue.withValues(alpha: 0.1), AppTheme.secondaryColor.withValues(alpha: 0.1)],
+                colors: [
+                  AppTheme.accentBlue.withValues(alpha: 0.1),
+                  AppTheme.secondaryColor.withValues(alpha: 0.1),
+                ],
               ),
             ),
             child: Column(
@@ -121,9 +124,9 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                 const SizedBox(height: 8),
                 Text(
                   'Deep Vein Thrombosis Risk Assessment',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppTheme.textSecondary,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -272,5 +275,4 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
       ),
     );
   }
-
 }

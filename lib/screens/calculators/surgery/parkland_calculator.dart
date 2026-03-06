@@ -71,7 +71,10 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppTheme.errorColor.withValues(alpha: 0.1), AppTheme.warningColor.withValues(alpha: 0.1)],
+                colors: [
+                  AppTheme.errorColor.withValues(alpha: 0.1),
+                  AppTheme.warningColor.withValues(alpha: 0.1),
+                ],
               ),
             ),
             child: Column(
@@ -141,10 +144,15 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppTheme.errorColor.withValues(alpha: 0.1),
+                                color: AppTheme.errorColor.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.input, color: AppTheme.errorColor),
+                              child: const Icon(
+                                Icons.input,
+                                color: AppTheme.errorColor,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Text(
@@ -229,7 +237,10 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                         gradient: LinearGradient(
-                          colors: [AppTheme.accentBlue.withValues(alpha: 0.1), AppTheme.accentTeal.withValues(alpha: 0.1)],
+                          colors: [
+                            AppTheme.accentBlue.withValues(alpha: 0.1),
+                            AppTheme.accentTeal.withValues(alpha: 0.1),
+                          ],
                         ),
                       ),
                       padding: const EdgeInsets.all(20),
@@ -244,7 +255,9 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                   gradient: LinearGradient(
                                     colors: [
                                       AppTheme.accentBlue,
-                                      AppTheme.accentTeal.withValues(alpha: 0.8),
+                                      AppTheme.accentTeal.withValues(
+                                        alpha: 0.8,
+                                      ),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(8),
@@ -259,7 +272,9 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                 'Resuscitation Results',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.accentBlue.withValues(alpha: 0.9),
+                                  color: AppTheme.accentBlue.withValues(
+                                    alpha: 0.9,
+                                  ),
                                 ),
                               ),
                             ],
@@ -286,9 +301,15 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppTheme.warningColor.withValues(alpha: 0.1),
+                              color: AppTheme.warningColor.withValues(
+                                alpha: 0.1,
+                              ),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppTheme.warningColor.withValues(alpha: 0.25)),
+                              border: Border.all(
+                                color: AppTheme.warningColor.withValues(
+                                  alpha: 0.25,
+                                ),
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,7 +318,9 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                   children: [
                                     Icon(
                                       Icons.warning_amber,
-                                      color: AppTheme.warningColor.withValues(alpha: 0.9),
+                                      color: AppTheme.warningColor.withValues(
+                                        alpha: 0.9,
+                                      ),
                                       size: 16,
                                     ),
                                     const SizedBox(width: 8),
@@ -305,7 +328,9 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                       'Clinical Notes',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        color: AppTheme.warningColor.withValues(alpha: 0.9),
+                                        color: AppTheme.warningColor.withValues(
+                                          alpha: 0.9,
+                                        ),
                                         fontSize: 12,
                                       ),
                                     ),
@@ -319,7 +344,9 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                   '• Consider additional losses and patient factors',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: AppTheme.warningColor.withValues(alpha: 0.9),
+                                    color: AppTheme.warningColor.withValues(
+                                      alpha: 0.9,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -357,5 +384,4 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
       ],
     );
   }
-
 }

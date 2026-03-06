@@ -126,7 +126,10 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppTheme.primaryColor.withValues(alpha: 0.1), AppTheme.primaryColor.withValues(alpha: 0.1)],
+                colors: [
+                  AppTheme.primaryColor.withValues(alpha: 0.1),
+                  AppTheme.primaryColor.withValues(alpha: 0.1),
+                ],
               ),
             ),
             child: Column(
@@ -145,7 +148,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                            color: AppTheme.primaryColor.withValues(alpha: 0.3),
+                        color: AppTheme.primaryColor.withValues(alpha: 0.3),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -381,7 +384,6 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
       ),
     );
   }
-
 
   Widget _buildInterpretationCard() {
     return Card(

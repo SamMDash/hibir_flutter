@@ -31,7 +31,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       'concentration_mg': 1.0, // Standard concentration in mg
       'typical_volume_ml': 250, // Typical dilution volume
       'color': AppTheme.errorColor,
-      'description': 'First-line vasopressor for cardiac arrest and severe hypotension',
+      'description':
+          'First-line vasopressor for cardiac arrest and severe hypotension',
     },
     'norepinephrine': {
       'name': 'Norepinephrine (Noradrenaline)',
@@ -49,7 +50,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       'concentration_mg': 200.0, // Standard concentration in mg
       'typical_volume_ml': 250,
       'color': AppTheme.successColor,
-      'description': 'Used for hypotension with bradycardia or low cardiac output',
+      'description':
+          'Used for hypotension with bradycardia or low cardiac output',
     },
     'dobutamine': {
       'name': 'Dobutamine',
@@ -58,7 +60,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       'concentration_mg': 250.0, // Standard concentration in mg
       'typical_volume_ml': 250,
       'color': AppTheme.warningColor,
-      'description': 'Inotrope for heart failure with reduced ejection fraction',
+      'description':
+          'Inotrope for heart failure with reduced ejection fraction',
     },
     'vasopressin': {
       'name': 'Vasopressin',
@@ -78,17 +81,15 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       duration: const Duration(milliseconds: 800),
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOut,
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+    );
 
     // Set default values
-    _drugAmountController.text = _drugInfo[_selectedDrug]!['concentration_mg'].toString();
-    _fluidVolumeController.text = _drugInfo[_selectedDrug]!['typical_volume_ml'].toString();
+    _drugAmountController.text = _drugInfo[_selectedDrug]!['concentration_mg']
+        .toString();
+    _fluidVolumeController.text = _drugInfo[_selectedDrug]!['typical_volume_ml']
+        .toString();
 
     _animationController.forward();
   }
@@ -110,14 +111,25 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
     final dose = double.tryParse(_doseController.text);
 
     // Validate inputs - weight not required for vasopressin
-    bool isValidWeight = _selectedDrug == 'vasopressin' || (weight != null && weight > 0);
-    
-    if (!isValidWeight || drugAmount == null || fluidVolume == null || dose == null ||
-        drugAmount <= 0 || fluidVolume <= 0 || dose < 0) {
+    bool isValidWeight =
+        _selectedDrug == 'vasopressin' || (weight != null && weight > 0);
+
+    if (!isValidWeight ||
+        drugAmount == null ||
+        fluidVolume == null ||
+        dose == null ||
+        drugAmount <= 0 ||
+        fluidVolume <= 0 ||
+        dose < 0) {
       setState(() {
         _results = {
           'error': true,
-          'message': _getValidationErrorMessage(weight, drugAmount, fluidVolume, dose),
+          'message': _getValidationErrorMessage(
+            weight,
+            drugAmount,
+            fluidVolume,
+            dose,
+          ),
         };
       });
       return;
@@ -127,7 +139,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       // Calculate concentration in mcg/ml (or units/ml for vasopressin)
       double concentration;
       if (_selectedDrug == 'vasopressin') {
-        concentration = (drugAmount * 1000) / fluidVolume; // units to milliunits/ml
+        concentration =
+            (drugAmount * 1000) / fluidVolume; // units to milliunits/ml
       } else {
         concentration = (drugAmount * 1000) / fluidVolume; // mg to mcg/ml
       }
@@ -137,11 +150,13 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       if (_selectedDrug == 'vasopressin') {
         infusionRate = (dose * 60 * 1000) / concentration; // units/min to ml/hr
       } else {
-        infusionRate = (dose * weight! * 60) / concentration; // mcg/kg/min to ml/hr
+        infusionRate =
+            (dose * weight! * 60) / concentration; // mcg/kg/min to ml/hr
       }
 
       // Calculate daily drug consumption
-      double dailyConsumption = (infusionRate * 24 * concentration) / 1000; // mg per day
+      double dailyConsumption =
+          (infusionRate * 24 * concentration) / 1000; // mg per day
 
       setState(() {
         _results = {
@@ -155,13 +170,19 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       setState(() {
         _results = {
           'error': true,
-          'message': 'Calculation error. Please check your inputs and try again.',
+          'message':
+              'Calculation error. Please check your inputs and try again.',
         };
       });
     }
   }
 
-  String _getValidationErrorMessage(double? weight, double? drugAmount, double? fluidVolume, double? dose) {
+  String _getValidationErrorMessage(
+    double? weight,
+    double? drugAmount,
+    double? fluidVolume,
+    double? dose,
+  ) {
     if (_selectedDrug != 'vasopressin' && (weight == null || weight <= 0)) {
       return 'Please enter a valid patient weight (greater than 0).';
     }
@@ -184,14 +205,25 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
     final rate = double.tryParse(_doseController.text);
 
     // Validate inputs - weight not required for vasopressin
-    bool isValidWeight = _selectedDrug == 'vasopressin' || (weight != null && weight > 0);
+    bool isValidWeight =
+        _selectedDrug == 'vasopressin' || (weight != null && weight > 0);
 
-    if (!isValidWeight || drugAmount == null || fluidVolume == null || rate == null ||
-        drugAmount <= 0 || fluidVolume <= 0 || rate < 0) {
+    if (!isValidWeight ||
+        drugAmount == null ||
+        fluidVolume == null ||
+        rate == null ||
+        drugAmount <= 0 ||
+        fluidVolume <= 0 ||
+        rate < 0) {
       setState(() {
         _results = {
           'error': true,
-          'message': _getValidationErrorMessage(weight, drugAmount, fluidVolume, rate),
+          'message': _getValidationErrorMessage(
+            weight,
+            drugAmount,
+            fluidVolume,
+            rate,
+          ),
         };
       });
       return;
@@ -201,7 +233,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       // Calculate concentration in mcg/ml (or units/ml for vasopressin)
       double concentration;
       if (_selectedDrug == 'vasopressin') {
-        concentration = (drugAmount * 1000) / fluidVolume; // units to milliunits/ml
+        concentration =
+            (drugAmount * 1000) / fluidVolume; // units to milliunits/ml
       } else {
         concentration = (drugAmount * 1000) / fluidVolume; // mg to mcg/ml
       }
@@ -215,7 +248,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       }
 
       // Calculate daily drug consumption
-      double dailyConsumption = (rate * 24 * concentration) / 1000; // mg per day
+      double dailyConsumption =
+          (rate * 24 * concentration) / 1000; // mg per day
 
       setState(() {
         _results = {
@@ -229,7 +263,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       setState(() {
         _results = {
           'error': true,
-          'message': 'Calculation error. Please check your inputs and try again.',
+          'message':
+              'Calculation error. Please check your inputs and try again.',
         };
       });
     }
@@ -260,8 +295,10 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
     if (newDrug != null) {
       setState(() {
         _selectedDrug = newDrug;
-        _drugAmountController.text = _drugInfo[newDrug]!['concentration_mg'].toString();
-        _fluidVolumeController.text = _drugInfo[newDrug]!['typical_volume_ml'].toString();
+        _drugAmountController.text = _drugInfo[newDrug]!['concentration_mg']
+            .toString();
+        _fluidVolumeController.text = _drugInfo[newDrug]!['typical_volume_ml']
+            .toString();
         _results = null;
       });
     }
@@ -278,10 +315,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       appBar: AppBar(
         title: const Text(
           'Vasopressor Calculator',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Nyala',
-          ),
+          style: TextStyle(fontWeight: FontWeight.w600, fontFamily: 'Nyala'),
         ),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: AppTheme.cardLight,
@@ -291,7 +325,9 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(MediaQuery.of(context).size.width < 600 ? 16 : 20),
+          padding: EdgeInsets.all(
+            MediaQuery.of(context).size.width < 600 ? 16 : 20,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -311,7 +347,9 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               const SizedBox(height: 20),
               _buildNotesCard(),
               // Add extra padding at bottom for mobile keyboards
-              SizedBox(height: MediaQuery.of(context).size.width < 600 ? 100 : 20),
+              SizedBox(
+                height: MediaQuery.of(context).size.width < 600 ? 100 : 20,
+              ),
             ],
           ),
         ),
@@ -490,10 +528,14 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: _drugInfo[_selectedDrug]!['color'].withValues(alpha: 0.1),
+                color: _drugInfo[_selectedDrug]!['color'].withValues(
+                  alpha: 0.1,
+                ),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: _drugInfo[_selectedDrug]!['color'].withValues(alpha: 0.3),
+                  color: _drugInfo[_selectedDrug]!['color'].withValues(
+                    alpha: 0.3,
+                  ),
                 ),
               ),
               child: Column(
@@ -560,12 +602,12 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
             ],
             _buildTextField(
               controller: _drugAmountController,
-              label: _selectedDrug == 'vasopressin' 
-                  ? 'Drug Amount (units)' 
+              label: _selectedDrug == 'vasopressin'
+                  ? 'Drug Amount (units)'
                   : 'Drug Amount (mg)',
               icon: Icons.medical_services,
               keyboardType: TextInputType.number,
-              hintText: _selectedDrug == 'vasopressin' 
+              hintText: _selectedDrug == 'vasopressin'
                   ? 'e.g., 20 units'
                   : 'e.g., ${_drugInfo[_selectedDrug]!['concentration_mg']} mg',
               helperText: 'Total amount of drug in the solution',
@@ -585,8 +627,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               label: _calculationType == 'dose_to_rate'
                   ? 'Desired Dose (${_getDoseUnit()})'
                   : 'Infusion Rate (ml/hr)',
-              icon: _calculationType == 'dose_to_rate' 
-                  ? Icons.speed 
+              icon: _calculationType == 'dose_to_rate'
+                  ? Icons.speed
                   : Icons.av_timer,
               keyboardType: TextInputType.number,
               hintText: _calculationType == 'dose_to_rate'
@@ -617,9 +659,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
         hintText: hintText,
         helperText: helperText,
         helperMaxLines: 2,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         prefixIcon: Icon(icon),
       ),
       keyboardType: keyboardType,
@@ -641,9 +681,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: AppTheme.cardLight,
         padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         elevation: 3,
       ),
       child: Text(
@@ -684,10 +722,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                   SizedBox(height: 16),
                   Text(
                     'Calculating...',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -746,7 +781,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  _results!['message'] ?? 'Please check your inputs and try again.',
+                  _results!['message'] ??
+                      'Please check your inputs and try again.',
                   style: TextStyle(
                     fontSize: 16,
                     color: AppTheme.errorColor.withValues(alpha: 0.8),
@@ -836,7 +872,9 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 decoration: BoxDecoration(
                   color: AppTheme.warningColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.warningColor.withValues(alpha: 0.25)),
+                  border: Border.all(
+                    color: AppTheme.warningColor.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -936,11 +974,21 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 ],
               ),
               const SizedBox(height: 16),
-              _buildNote('• Always verify calculations and concentrations before administration'),
-              _buildNote('• Monitor vital signs, ECG, and end-organ perfusion continuously'),
-              _buildNote('• Use central venous access for vasopressors when possible'),
-              _buildNote('• Titrate to clinical response and hemodynamic goals'),
-              _buildNote('• Consider fluid resuscitation before vasopressor initiation'),
+              _buildNote(
+                '• Always verify calculations and concentrations before administration',
+              ),
+              _buildNote(
+                '• Monitor vital signs, ECG, and end-organ perfusion continuously',
+              ),
+              _buildNote(
+                '• Use central venous access for vasopressors when possible',
+              ),
+              _buildNote(
+                '• Titrate to clinical response and hemodynamic goals',
+              ),
+              _buildNote(
+                '• Consider fluid resuscitation before vasopressor initiation',
+              ),
               _buildNote('• This calculator is for educational purposes only'),
               const SizedBox(height: 12),
               Container(

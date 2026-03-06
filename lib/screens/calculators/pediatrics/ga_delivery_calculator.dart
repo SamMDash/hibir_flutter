@@ -48,7 +48,9 @@ class GADeliveryView extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.pediatricsColor.withValues(alpha: 0.1),
+                                  color: AppTheme.pediatricsColor.withValues(
+                                    alpha: 0.1,
+                                  ),
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Icon(
@@ -169,7 +171,9 @@ class GADeliveryView extends StatelessWidget {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppTheme.pediatricsColor.withValues(alpha: 0.15),
+                            color: AppTheme.pediatricsColor.withValues(
+                              alpha: 0.15,
+                            ),
                             blurRadius: 20,
                             offset: const Offset(0, -5),
                           ),
@@ -188,7 +192,9 @@ class GADeliveryView extends StatelessWidget {
                                     gradient: LinearGradient(
                                       colors: [
                                         AppTheme.pediatricsColor,
-                                        AppTheme.pediatricsColor.withValues(alpha: 0.8),
+                                        AppTheme.pediatricsColor.withValues(
+                                          alpha: 0.8,
+                                        ),
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(16),
@@ -349,9 +355,8 @@ class GADeliveryView extends StatelessWidget {
                                           Text(
                                             'Classification',
                                             style: TextStyle(
-                                              color: AppTheme.cardLight.withValues(
-                                                alpha: 0.9,
-                                              ),
+                                              color: AppTheme.cardLight
+                                                  .withValues(alpha: 0.9),
                                               fontSize: 14,
                                               fontWeight: FontWeight.w500,
                                               fontFamily: 'Nyala',
@@ -376,9 +381,8 @@ class GADeliveryView extends StatelessWidget {
                                               provider.results!,
                                             ),
                                             style: TextStyle(
-                                              color: AppTheme.cardLight.withValues(
-                                                alpha: 0.9,
-                                              ),
+                                              color: AppTheme.cardLight
+                                                  .withValues(alpha: 0.9),
                                               fontSize: 14,
                                               fontWeight: FontWeight.w400,
                                               fontFamily: 'Nyala',
@@ -395,9 +399,8 @@ class GADeliveryView extends StatelessWidget {
                                                     vertical: 6,
                                                   ),
                                               decoration: BoxDecoration(
-                                                color: AppTheme.cardLight.withValues(
-                                                  alpha: 0.2,
-                                                ),
+                                                color: AppTheme.cardLight
+                                                    .withValues(alpha: 0.2),
                                                 borderRadius:
                                                     BorderRadius.circular(12),
                                               ),

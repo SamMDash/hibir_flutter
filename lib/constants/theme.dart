@@ -6,53 +6,63 @@ class AppTheme {
   static const Color primaryColor = Color(0xFF0D47A1); // Deep Medical Blue
   static const Color primaryLight = Color(0xFF1565C0); // Light Medical Blue
   static const Color primaryDark = Color(0xFF0A3A82); // Darker Medical Blue
-  
+
   // Secondary: Professional Teal - Complementary, calming
   static const Color secondaryColor = Color(0xFF00796B); // Deep Teal
   static const Color secondaryLight = Color(0xFF009688); // Light Teal
   static const Color secondaryDark = Color(0xFF004D4D); // Darker Teal
-  
+
   // Accent colors - Modern, professional
   static const Color accentBlue = Color(0xFF1976D2); // Bright Medical Blue
   static const Color accentTeal = Color(0xFF00897B); // Teal
   static const Color accentGreen = Color(0xFF388E3C); // Medical Green
   static const Color accentOrange = Color(0xFFF57C00); // Professional Orange
-  
+
   // Specialty colors - Modern variations
   static const Color obgynColor = Color(0xFFD81B60); // Medical Pink
   static const Color medicineColor = Color(0xFF0D47A1); // Medical Blue
   static const Color surgeryColor = Color(0xFFC62828); // Medical Red
   static const Color pediatricsColor = Color(0xFF7B1FA2); // Medical Purple
   static const Color infoColor = Color(0xFF1976D2); // Info Blue
-  
+
   // Status colors - Modern, accessible
   static const Color successColor = Color(0xFF388E3C); // Green
   static const Color warningColor = Color(0xFFF57C00); // Orange
   static const Color errorColor = Color(0xFFC62828); // Red
   static const Color infoCardColor = Color(0xFF1976D2); // Blue
-  
+
   // Border and outline colors - Subtle, professional
-  static const Color borderColorLight = Color(0xFFE0E0E0); // Light border (subtle dividers)
+  static const Color borderColorLight = Color(
+    0xFFE0E0E0,
+  ); // Light border (subtle dividers)
   static const Color borderColorMedium = Color(0xFFBDBDBD); // Medium border
   static const Color dividerColor = Color(0xFFEEEEEE); // Very light dividers
-  static const Color outlineColor = Color(0xFF999999); // Darker outline for contrast
-  
+  static const Color outlineColor = Color(
+    0xFF999999,
+  ); // Darker outline for contrast
+
   // Neutral greys for secondary text and disabled states
   static const Color greyLight = Color(0xFFF5F5F5); // Very light background
   static const Color greyLightMedium = Color(0xFFE8E8E8); // Light medium grey
   static const Color greyMedium = Color(0xFFBDBDBD); // Medium grey
   static const Color greyDark = Color(0xFF616161); // Dark grey
-  
+
   // Surface and background colors - Clean, clinical
   static const Color surfaceLight = Color(0xFFFAFBFC); // Very light blue-grey
   static const Color backgroundLight = Color(0xFFFFFFFF); // Pure white
   static const Color cardLight = Color(0xFFFFFFFF); // Pure white
-  
+
   // Text colors - Material 3 compliant, high contrast
-  static const Color textPrimary = Color(0xFF1A1C1E); // Almost black (87% opacity equivalent)
-  static const Color textSecondary = Color(0xFF49454F); // Medium grey (60% opacity)
-  static const Color textTertiary = Color(0xFF79747E); // Light grey (38% opacity)
-  
+  static const Color textPrimary = Color(
+    0xFF1A1C1E,
+  ); // Almost black (87% opacity equivalent)
+  static const Color textSecondary = Color(
+    0xFF49454F,
+  ); // Medium grey (60% opacity)
+  static const Color textTertiary = Color(
+    0xFF79747E,
+  ); // Light grey (38% opacity)
+
   static ThemeData get lightTheme {
     final scheme = ColorScheme.fromSeed(
       seedColor: primaryColor,
@@ -62,10 +72,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: surfaceLight,
-      appBarTheme: const AppBarTheme(
-        elevation: 0,
-        centerTitle: true,
-      ),
+      appBarTheme: const AppBarTheme(elevation: 0, centerTitle: true),
       navigationBarTheme: NavigationBarThemeData(
         elevation: 3,
         backgroundColor: scheme.surface,
@@ -79,7 +86,11 @@ class AppTheme {
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return IconThemeData(color: selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant);
+          return IconThemeData(
+            color: selected
+                ? scheme.onSecondaryContainer
+                : scheme.onSurfaceVariant,
+          );
         }),
       ),
       navigationRailTheme: NavigationRailThemeData(
@@ -100,7 +111,9 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           elevation: 1,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
@@ -109,21 +122,29 @@ class AppTheme {
           backgroundColor: scheme.primary,
           foregroundColor: scheme.onPrimary,
           elevation: 1,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           side: BorderSide(color: scheme.outlineVariant),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 8),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -149,8 +170,14 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: scheme.error, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        labelStyle: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w500),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        labelStyle: TextStyle(
+          color: Colors.grey.shade600,
+          fontWeight: FontWeight.w500,
+        ),
         hintStyle: TextStyle(color: Colors.grey.shade500),
       ),
       listTileTheme: ListTileThemeData(
@@ -222,7 +249,11 @@ class AppTheme {
           fontFamily: 'Nyala',
         ),
       ),
-      dividerTheme: DividerThemeData(color: Colors.grey.withValues(alpha: 0.25), thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(
+        color: Colors.grey.withValues(alpha: 0.25),
+        thickness: 1,
+        space: 1,
+      ),
     );
   }
 
@@ -260,7 +291,9 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -268,21 +301,29 @@ class AppTheme {
           backgroundColor: scheme.primary,
           foregroundColor: scheme.onPrimary,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           side: BorderSide(color: scheme.outlineVariant),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 8),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -300,14 +341,19 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
       ),
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         tileColor: scheme.surface,
       ),
-      dialogTheme: DialogThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
       snackBarTheme: SnackBarThemeData(
         elevation: 2,
         behavior: SnackBarBehavior.floating,
@@ -315,14 +361,34 @@ class AppTheme {
         contentTextStyle: TextStyle(color: scheme.onInverseSurface),
       ),
       textTheme: const TextTheme(
-        headlineLarge: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFFF1F5F9)),
-        headlineMedium: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Color(0xFFF1F5F9)),
-        titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFFF1F5F9)),
-        titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFFE2E8F0)),
+        headlineLarge: TextStyle(
+          fontSize: 28,
+          fontWeight: FontWeight.bold,
+          color: Color(0xFFF1F5F9),
+        ),
+        headlineMedium: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFF1F5F9),
+        ),
+        titleLarge: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFF1F5F9),
+        ),
+        titleMedium: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFFE2E8F0),
+        ),
         bodyLarge: TextStyle(fontSize: 16, color: Color(0xFFCBD5E1)),
         bodyMedium: TextStyle(fontSize: 14, color: Color(0xFF94A3B8)),
       ),
-      dividerTheme: const DividerThemeData(color: Color(0xFF334155), thickness: 1, space: 1),
+      dividerTheme: const DividerThemeData(
+        color: Color(0xFF334155),
+        thickness: 1,
+        space: 1,
+      ),
     );
   }
 
@@ -380,8 +446,8 @@ class AppTheme {
       gradient: hasGradient && primaryColor != null && secondaryColor != null
           ? LinearGradient(
               colors: [
-                primaryColor.withValues(alpha: 0.95), 
-                secondaryColor.withValues(alpha: 0.90)
+                primaryColor.withValues(alpha: 0.95),
+                secondaryColor.withValues(alpha: 0.90),
               ], // Very subtle gradient
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -395,7 +461,9 @@ class AppTheme {
         ),
       ],
       border: Border.all(
-        color: Colors.grey.withValues(alpha: 0.25), // Light border instead of colored
+        color: Colors.grey.withValues(
+          alpha: 0.25,
+        ), // Light border instead of colored
         width: 1,
       ),
     );
@@ -415,7 +483,10 @@ class AppTheme {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14), // Slightly smaller
+      padding: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 14,
+      ), // Slightly smaller
       textStyle: const TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w500, // Less bold

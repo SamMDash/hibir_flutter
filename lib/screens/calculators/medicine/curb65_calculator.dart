@@ -12,8 +12,10 @@ class Curb65Calculator extends StatefulWidget {
 class _Curb65CalculatorState extends State<Curb65Calculator> {
   String? confusion;
   final TextEditingController _ureaController = TextEditingController();
-  final TextEditingController _respiratoryRateController = TextEditingController();
-  final TextEditingController _bloodPressureController = TextEditingController();
+  final TextEditingController _respiratoryRateController =
+      TextEditingController();
+  final TextEditingController _bloodPressureController =
+      TextEditingController();
   final TextEditingController _ageController = TextEditingController();
   int? score;
 
@@ -30,8 +32,11 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
     final ureaValue = double.tryParse(_ureaController.text);
     if (ureaValue != null && ureaValue > 7) totalScore += 1;
 
-    final respiratoryRateValue = double.tryParse(_respiratoryRateController.text);
-    if (respiratoryRateValue != null && respiratoryRateValue >= 30) totalScore += 1;
+    final respiratoryRateValue = double.tryParse(
+      _respiratoryRateController.text,
+    );
+    if (respiratoryRateValue != null && respiratoryRateValue >= 30)
+      totalScore += 1;
 
     final bloodPressure = _bloodPressureController.text;
     if (bloodPressure.contains('/')) {
@@ -85,7 +90,7 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
     }
   }
 
-  bool get allFieldsFilled => 
+  bool get allFieldsFilled =>
       confusion != null &&
       _ureaController.text.isNotEmpty &&
       _respiratoryRateController.text.isNotEmpty &&
@@ -116,10 +121,7 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('CURB-65 Calculator'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('CURB-65 Calculator'), elevation: 0),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
@@ -186,7 +188,9 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
               children: [
                 Card(
                   elevation: 4,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
@@ -219,7 +223,8 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                           selectedValue: confusion,
                           placeholder: "Select Confusion Status",
                           options: confusionOptions,
-                          onSelected: (value) => setState(() => confusion = value),
+                          onSelected: (value) =>
+                              setState(() => confusion = value),
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -229,7 +234,9 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                             labelText: 'Blood Urea Nitrogen (mmol/L)',
                             hintText: 'Enter BUN value',
                             prefixIcon: const Icon(Icons.bloodtype),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -240,7 +247,9 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                             labelText: 'Respiratory Rate (breaths/min)',
                             hintText: 'Enter respiratory rate',
                             prefixIcon: const Icon(Icons.air),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -250,7 +259,9 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                             labelText: 'Blood Pressure (systolic/diastolic)',
                             hintText: 'e.g., 120/80',
                             prefixIcon: const Icon(Icons.favorite),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -261,7 +272,9 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                             labelText: 'Age (years)',
                             hintText: 'Enter age',
                             prefixIcon: const Icon(Icons.person),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -270,11 +283,15 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                             Expanded(
                               flex: 3,
                               child: FilledButton.icon(
-                                onPressed: allFieldsFilled ? calculateScore : null,
+                                onPressed: allFieldsFilled
+                                    ? calculateScore
+                                    : null,
                                 icon: const Icon(Icons.calculate),
                                 label: const Text('Calculate'),
                                 style: FilledButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
                                 ),
                               ),
                             ),
@@ -285,7 +302,9 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                                 icon: const Icon(Icons.refresh),
                                 label: const Text('Clear'),
                                 style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
                                 ),
                               ),
                             ),
@@ -299,7 +318,9 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                   const SizedBox(height: 16),
                   Card(
                     elevation: 4,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
@@ -322,13 +343,19 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
                                   gradient: LinearGradient(
                                     colors: [
                                       getSeverityColor(score!),
-                                      getSeverityColor(score!).withValues(alpha: 0.8),
+                                      getSeverityColor(
+                                        score!,
+                                      ).withValues(alpha: 0.8),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Icon(
-                                  score! <= 1 ? Icons.check_circle : score! == 2 ? Icons.info : Icons.warning,
+                                  score! <= 1
+                                      ? Icons.check_circle
+                                      : score! == 2
+                                      ? Icons.info
+                                      : Icons.warning,
                                   color: AppTheme.cardLight,
                                   size: 20,
                                 ),
@@ -369,7 +396,12 @@ class _Curb65CalculatorState extends State<Curb65Calculator> {
     );
   }
 
-  Widget _buildResultItem(String label, String value, Color color, {bool isHighlight = false}) {
+  Widget _buildResultItem(
+    String label,
+    String value,
+    Color color, {
+    bool isHighlight = false,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

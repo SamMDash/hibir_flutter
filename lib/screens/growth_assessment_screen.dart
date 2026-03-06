@@ -26,7 +26,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'comprehensive',
       'widget': const ComprehensiveGrowthCalculator(),
       'icon': Icons.assessment,
-          'color': AppTheme.accentTeal,
+      'color': AppTheme.accentTeal,
       'featured': true,
     },
     {
@@ -35,7 +35,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'hcfa',
       'widget': const HCFACalculator(),
       'icon': Icons.psychology,
-          'color': AppTheme.pediatricsColor,
+      'color': AppTheme.pediatricsColor,
     },
     {
       'name': 'Length/Height for Age (LHFA)',
@@ -43,7 +43,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'lhfa',
       'widget': const LHFACalculator(),
       'icon': Icons.height,
-          'color': AppTheme.successColor,
+      'color': AppTheme.successColor,
     },
     {
       'name': 'Weight for Age (WFA)',
@@ -51,7 +51,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'wfa',
       'widget': const WFACalculator(),
       'icon': Icons.monitor_weight,
-          'color': AppTheme.accentBlue,
+      'color': AppTheme.accentBlue,
     },
     {
       'name': 'Weight for Height (WFH)',
@@ -59,7 +59,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
       'route': 'wfh',
       'widget': const WFHCalculator(),
       'icon': Icons.balance,
-          'color': AppTheme.warningColor,
+      'color': AppTheme.warningColor,
     },
   ];
 

@@ -692,7 +692,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
     Color color = percentile < 3 || percentile > 97
         ? AppTheme.errorColor
         : percentile < 10 || percentile > 90
-      ? AppTheme.warningColor
+        ? AppTheme.warningColor
         : AppTheme.successColor;
 
     return Container(

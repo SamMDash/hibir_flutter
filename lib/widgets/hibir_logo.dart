@@ -107,7 +107,9 @@ class SpecialtyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 2, // Reduced elevation
-      shadowColor: AppTheme.textPrimary.withValues(alpha: 0.05), // Very subtle shadow
+      shadowColor: AppTheme.textPrimary.withValues(
+        alpha: 0.05,
+      ), // Very subtle shadow
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12), // Less rounded
       ),
