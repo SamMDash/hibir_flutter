@@ -92,6 +92,49 @@ class _ObGynViewState extends State<ObGynView>
                 const SizedBox(height: 12),
                 _buildNoteCard(context),
                 const SizedBox(height: 12),
+                // ── Additional ObGyn Calculators ──────────────────────────
+                Card(
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.assignment,
+                      color: AppTheme.obgynColor,
+                    ),
+                    title: const Text('Bishop Score'),
+                    subtitle: const Text(
+                      'Cervical ripening & induction readiness',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const BishopScoreCalculator(),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.medical_services,
+                      color: AppTheme.obgynColor,
+                    ),
+                    title: const Text('MgSO₄ Eclampsia Protocol'),
+                    subtitle: const Text(
+                      'Pritchard / Zuspan regimens, toxicity monitoring',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const MgSO4ProtocolCalculator(),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // ── GA / EDD Calculator ────────────────────────────────────
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),

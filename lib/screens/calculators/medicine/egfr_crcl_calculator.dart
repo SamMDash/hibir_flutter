@@ -54,9 +54,11 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
       final minScr = math.min(scrMgDl / kappa, 1.0);
       final maxScr = math.max(scrMgDl / kappa, 1.0);
       calculatedEgfr = 142 *
+      calculatedEgfr = (142 *
           math.pow(minScr, alpha) *
           math.pow(maxScr, -1.200) *
           math.pow(0.9938, age);
+          math.pow(0.9938, age)).toDouble();
     }
 
     // 2. Cockcroft-Gault Creatinine Clearance (mL/min)
@@ -308,7 +310,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                                     const Text('eGFR (CKD-EPI 2021):', style: TextStyle(fontSize: 12)),
                                     const SizedBox(height: 2),
                                     Text(
-                                      '${egfr!.toStringAsFixed(1)}',
+                                      egfr!.toStringAsFixed(1),
                                       style: TextStyle(
                                         fontSize: 26,
                                         fontWeight: FontWeight.bold,
@@ -327,7 +329,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                                       const Text('CrCl (Cockcroft-Gault):', style: TextStyle(fontSize: 12)),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${crcl!.toStringAsFixed(1)}',
+                                        crcl!.toStringAsFixed(1),
                                         style: TextStyle(
                                           fontSize: 26,
                                           fontWeight: FontWeight.bold,

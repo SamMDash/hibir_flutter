@@ -14,6 +14,7 @@ class PediatricDosingCalculator extends StatefulWidget {
 class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
   String? _selectedMedicationId;
   String _weight = '';
+  // ignore: unused_field
   String _ageYears = '';
   String _patientId = '';
   String _searchQuery = '';
@@ -565,7 +566,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                           child: ListView.separated(
                             shrinkWrap: true,
                             itemCount: filteredMedKeys.length,
-                            separatorBuilder: (_, __) => const Divider(height: 1),
+                            separatorBuilder: (_, _) => const Divider(height: 1),
                             itemBuilder: (context, index) {
                               final key = filteredMedKeys[index];
                               final med = medicationsData[key]!;

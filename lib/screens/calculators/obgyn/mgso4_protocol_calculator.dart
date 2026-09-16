@@ -135,7 +135,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                           title: const Text('1. Patellar (Knee-jerk) Reflex Present?'),
                           subtitle: const Text('Absent reflex is the first sign of toxicity'),
                           value: reflexPresent,
-                          activeColor: AppTheme.successColor,
+                          activeThumbColor: AppTheme.successColor,
                           onChanged: (val) => setState(() => reflexPresent = val),
                         ),
                         SwitchListTile(
@@ -143,7 +143,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                           title: const Text('2. Respiratory Rate ≥ 16 breaths/min?'),
                           subtitle: const Text('Rate < 16 indicates respiratory depression'),
                           value: respiratoryRateOk,
-                          activeColor: AppTheme.successColor,
+                          activeThumbColor: AppTheme.successColor,
                           onChanged: (val) => setState(() => respiratoryRateOk = val),
                         ),
                         SwitchListTile(
@@ -151,7 +151,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                           title: const Text('3. Urine Output ≥ 30 mL/hr (or ≥ 100 mL/4hr)?'),
                           subtitle: const Text('MgSO4 is exclusively renally excreted'),
                           value: urineOutputOk,
-                          activeColor: AppTheme.successColor,
+                          activeThumbColor: AppTheme.successColor,
                           onChanged: (val) => setState(() => urineOutputOk = val),
                         ),
                         const SizedBox(height: 10),

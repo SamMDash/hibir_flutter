@@ -157,7 +157,7 @@ class _SAMCalculatorState extends State<SAMCalculator> {
                           title: const Text('Passed Appetite Test (RUTF)?'),
                           subtitle: const Text('Child eats at least 1/3 packet of RUTF calmly'),
                           value: passedAppetiteTest,
-                          activeColor: AppTheme.successColor,
+                          activeThumbColor: AppTheme.successColor,
                           onChanged: (v) => setState(() => passedAppetiteTest = v),
                         ),
                         SwitchListTile(
@@ -165,7 +165,7 @@ class _SAMCalculatorState extends State<SAMCalculator> {
                           title: const Text('Major Medical Complications?'),
                           subtitle: const Text('High fever, hypothermia, severe vomiting, lethargy, pneumonia, hypoglycemia'),
                           value: hasMedicalComplications,
-                          activeColor: AppTheme.errorColor,
+                          activeThumbColor: AppTheme.errorColor,
                           onChanged: (v) => setState(() => hasMedicalComplications = v),
                         ),
                       ],

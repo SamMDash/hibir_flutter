@@ -164,7 +164,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                             style: TextStyle(fontSize: 11.5),
                           ),
                           value: hasRedDiscriminator,
-                          activeColor: const Color(0xFFDC2626),
+                          activeThumbColor: const Color(0xFFDC2626),
                           onChanged: (v) => setState(() => hasRedDiscriminator = v),
                         ),
                         SwitchListTile(
@@ -178,7 +178,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                             style: TextStyle(fontSize: 11.5),
                           ),
                           value: hasOrangeDiscriminator,
-                          activeColor: const Color(0xFFEA580C),
+                          activeThumbColor: const Color(0xFFEA580C),
                           onChanged: (v) => setState(() => hasOrangeDiscriminator = v),
                         ),
                       ],

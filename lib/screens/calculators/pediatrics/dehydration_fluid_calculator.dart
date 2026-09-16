@@ -367,7 +367,7 @@ class _DehydrationFluidCalculatorState extends State<DehydrationFluidCalculator>
             const Text(
               '• If child vomits: Wait 10 minutes, then resume giving ORS more slowly (one teaspoon every 1–2 minutes).\n'
               '• Breastfed infants: Continue breastfeeding whenever the child wants.\n'
-              '• Re-assess after 4 hours: Re-evaluate using Step 2 above. If improved to No Dehydration $\\rightarrow$ switch to Plan A. If still Some Dehydration $\\rightarrow$ repeat Plan B for 4 more hours. If deteriorated to Severe $\\rightarrow$ immediately start Plan C.',
+              '• Re-assess after 4 hours: Re-evaluate using Step 2 above. If improved to No Dehydration  →  switch to Plan A. If still Some Dehydration  →  repeat Plan B for 4 more hours. If deteriorated to Severe  →  immediately start Plan C.',
               style: TextStyle(fontSize: 12.5, height: 1.4),
             ),
           ],
