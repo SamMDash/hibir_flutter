@@ -144,14 +144,15 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
             String classification;
             if (p < 3) {
               classification = 'Severe SGA';
-            } else if (p < 10)
+            } else if (p < 10) {
               classification = 'SGA';
-            else if (p >= 97)
+            } else if (p >= 97) {
               classification = 'Very LGA';
-            else if (p >= 90)
+            } else if (p >= 90) {
               classification = 'LGA';
-            else
+            } else {
               classification = 'AGA (Appropriate for GA)';
+            }
 
             results['BWGA'] = {
               'zScore': bwAssessment.zScore,
@@ -634,7 +635,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color),
       ),
@@ -699,7 +700,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         border: Border.all(color: color),
         borderRadius: BorderRadius.circular(8),
       ),

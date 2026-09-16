@@ -34,7 +34,7 @@ class HistorySaveService {
 
       final id = await HistoryDatabase.instance.insertEntry(entry);
 
-      if (id > 0 && context != null && showSnackBar) {
+      if (id > 0 && context != null && context.mounted && showSnackBar) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Calculation saved to history'),
@@ -47,7 +47,7 @@ class HistorySaveService {
     } catch (e) {
       debugPrint('Error saving history entry: $e');
 
-      if (context != null && showSnackBar) {
+      if (context != null && context.mounted && showSnackBar) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to save history: ${e.toString()}'),
@@ -81,7 +81,7 @@ class HistorySaveService {
       }
     }
 
-    if (context != null && showSnackBar) {
+    if (context != null && context.mounted && showSnackBar) {
       if (successCount == entries.length) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -163,7 +163,7 @@ class HistorySaveService {
     try {
       await HistoryDatabase.instance.clearModule(module);
 
-      if (context != null) {
+      if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('History cleared successfully'),
@@ -176,7 +176,7 @@ class HistorySaveService {
     } catch (e) {
       debugPrint('Error clearing history: $e');
 
-      if (context != null) {
+      if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to clear history: ${e.toString()}'),

@@ -8,6 +8,8 @@ import '../widgets/ethiopian_calendar_picker.dart';
 import '../services/history_save_service.dart';
 import '../data/calculator_registry.dart';
 import 'history_screen.dart';
+import 'calculators/obgyn/bishop_score_calculator.dart';
+import 'calculators/obgyn/mgso4_protocol_calculator.dart';
 
 class ObGynScreen extends StatelessWidget {
   const ObGynScreen({super.key});
@@ -32,28 +34,18 @@ class _ObGynViewState extends State<ObGynView>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
-  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 250),
       vsync: this,
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
-
-    // Simulate loading
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        _animationController.forward();
-      }
-    });
+    _animationController.forward();
   }
 
   @override
@@ -65,23 +57,6 @@ class _ObGynViewState extends State<ObGynView>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    if (_isLoading) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('ObGyn Calculator')),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(color: theme.colorScheme.primary),
-              const SizedBox(height: 16),
-              const Text('Loading ObGyn Calculator...'),
-            ],
-          ),
-        ),
-      );
-    }
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('ObGyn Calculator'),

@@ -434,38 +434,29 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 fontFamily: 'Nyala',
               ),
             ),
-            const SizedBox(height: 16),
-            Column(
-              children: [
-                RadioListTile<String>(
-                  title: const Text('Dose → Rate'),
-                  subtitle: const Text('Calculate infusion rate from dose'),
-                  value: 'dose_to_rate',
-                  groupValue: _calculationType,
-                  onChanged: (value) {
-                    setState(() {
-                      _calculationType = value!;
-                      _results = null;
-                    });
-                  },
-                  activeColor: AppTheme.primaryColor,
-                  contentPadding: EdgeInsets.zero,
-                ),
-                RadioListTile<String>(
-                  title: const Text('Rate → Dose'),
-                  subtitle: const Text('Calculate dose from infusion rate'),
-                  value: 'rate_to_dose',
-                  groupValue: _calculationType,
-                  onChanged: (value) {
-                    setState(() {
-                      _calculationType = value!;
-                      _results = null;
-                    });
-                  },
-                  activeColor: AppTheme.primaryColor,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment<String>(
+                    value: 'dose_to_rate',
+                    label: Text('Dose → Rate'),
+                    icon: Icon(Icons.trending_up, size: 18),
+                  ),
+                  ButtonSegment<String>(
+                    value: 'rate_to_dose',
+                    label: Text('Rate → Dose'),
+                    icon: Icon(Icons.speed, size: 18),
+                  ),
+                ],
+                selected: {_calculationType},
+                onSelectionChanged: (newSelection) {
+                  setState(() {
+                    _calculationType = newSelection.first;
+                    _results = null;
+                  });
+                },
+              ),
             ),
           ],
         ),

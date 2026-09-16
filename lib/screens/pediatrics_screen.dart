@@ -4,6 +4,8 @@ import 'calculators/pediatrics/apgar_calculator.dart';
 import 'calculators/pediatrics/maintenance_fluid_calculator.dart';
 import 'calculators/pediatrics/neonate_growth_calculator.dart';
 import 'calculators/pediatrics/pediatric_dosing_calculator.dart';
+import 'calculators/pediatrics/sam_calculator.dart';
+import 'calculators/pediatrics/dehydration_fluid_calculator.dart';
 import 'growth_assessment_screen.dart';
 import 'history_screen.dart';
 import '../services/favorites_service.dart';
@@ -20,18 +22,34 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
-  bool _isLoading = true;
 
   final List<Map<String, dynamic>> calculators = [
     {
-      'id': 'peds_ga_delivery',
-      'name': 'Gestational Age at Delivery',
-      'description':
-          'Calculate GA at delivery and classify term/preterm status',
-      'route': 'ga_delivery',
-      'widget': const GADeliveryCalculator(),
-      'icon': Icons.schedule,
+      'id': 'peds_dosing',
+      'name': 'Pediatric Drug Dosing',
+      'description': 'Weight-based dosing & liquid mL conversion for 30+ NEML drugs',
+      'route': 'dosing',
+      'widget': const PediatricDosingCalculator(),
+      'icon': Icons.medication_liquid,
       'colorIndex': 0,
+    },
+    {
+      'id': 'peds_sam',
+      'name': 'SAM Protocol & Feeding',
+      'description': 'Inpatient F-75/ReSoMal & OTP RUTF sachets (Ethiopian FMOH)',
+      'route': 'sam',
+      'widget': const SAMCalculator(),
+      'icon': Icons.child_care,
+      'colorIndex': 1,
+    },
+    {
+      'id': 'peds_dehydration',
+      'name': 'Dehydration Fluid Planner',
+      'description': 'WHO/IMNCI diarrhea Plan A, Plan B (ORS) & Plan C (IV fluids)',
+      'route': 'dehydration',
+      'widget': const DehydrationFluidCalculator(),
+      'icon': Icons.water_drop_outlined,
+      'colorIndex': 2,
     },
     {
       'id': 'peds_apgar',
@@ -40,16 +58,16 @@ class _PediatricsScreenState extends State<PediatricsScreen>
       'route': 'Apgar',
       'widget': const ApgarCalculator(),
       'icon': Icons.baby_changing_station,
-      'colorIndex': 1,
+      'colorIndex': 3,
     },
     {
       'id': 'peds_maintenance_fluid',
       'name': 'Maintenance Fluid Calculator',
-      'description': 'Pediatric fluid requirements calculation',
+      'description': 'Holliday-Segar 4-2-1 pediatric daily fluid requirements',
       'route': 'mf',
       'widget': const MaintenanceFluidCalculator(),
       'icon': Icons.water_drop,
-      'colorIndex': 2,
+      'colorIndex': 4,
     },
     {
       'id': 'peds_growth',
@@ -58,7 +76,7 @@ class _PediatricsScreenState extends State<PediatricsScreen>
       'route': 'growth',
       'widget': const GrowthAssessmentScreen(),
       'icon': Icons.child_care,
-      'colorIndex': 3,
+      'colorIndex': 5,
     },
     {
       'id': 'peds_neonate_growth',
@@ -68,16 +86,17 @@ class _PediatricsScreenState extends State<PediatricsScreen>
       'route': 'neonate_growth',
       'widget': const NeonateGrowthCalculator(),
       'icon': Icons.baby_changing_station,
-      'colorIndex': 4,
+      'colorIndex': 6,
     },
     {
-      'id': 'peds_dosing',
-      'name': 'Pediatric Drug Dosing',
-      'description': 'Weight-based dosing for common medications',
-      'route': 'dosing',
-      'widget': const PediatricDosingCalculator(),
-      'icon': Icons.medication,
-      'colorIndex': 5,
+      'id': 'peds_ga_delivery',
+      'name': 'Gestational Age at Delivery',
+      'description':
+          'Calculate GA at delivery and classify term/preterm status',
+      'route': 'ga_delivery',
+      'widget': const GADeliveryCalculator(),
+      'icon': Icons.schedule,
+      'colorIndex': 7,
     },
   ];
 
@@ -85,22 +104,13 @@ class _PediatricsScreenState extends State<PediatricsScreen>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 250),
       vsync: this,
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
-
-    // Simulate loading
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        _animationController.forward();
-      }
-    });
+    _animationController.forward();
   }
 
   @override
@@ -112,23 +122,6 @@ class _PediatricsScreenState extends State<PediatricsScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    if (_isLoading) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Pediatrics')),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(color: theme.colorScheme.primary),
-              const SizedBox(height: 16),
-              const Text('Loading Pediatric Calculators...'),
-            ],
-          ),
-        ),
-      );
-    }
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Pediatrics'),

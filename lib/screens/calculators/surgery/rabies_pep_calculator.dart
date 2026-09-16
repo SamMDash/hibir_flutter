@@ -1,0 +1,388 @@
+import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
+import '../../../models/ethiopian_date.dart';
+
+class RabiesPepCalculator extends StatefulWidget {
+  const RabiesPepCalculator({super.key});
+
+  @override
+  State<RabiesPepCalculator> createState() => _RabiesPepCalculatorState();
+}
+
+class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
+  final TextEditingController _weightController = TextEditingController();
+
+  int exposureCategory = 2; // 0 = Cat I, 1 = Cat II, 2 = Cat III
+  int vaccineRegimen = 0; // 0 = Essen (5 doses), 1 = Zagreb (2-1-1)
+  int rigType = 0; // 0 = Equine (ERIG 40 IU/kg), 1 = Human (HRIG 20 IU/kg)
+
+  DateTime biteDate = DateTime.now();
+
+  double? get weight => double.tryParse(_weightController.text.trim());
+
+  @override
+  void dispose() {
+    _weightController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final w = weight;
+
+    // Vaccine schedule dates
+    final List<Map<String, dynamic>> schedule = [];
+    if (vaccineRegimen == 0) {
+      // Essen: Days 0, 3, 7, 14, 28
+      final daysOffsets = [0, 3, 7, 14, 28];
+      for (int i = 0; i < daysOffsets.length; i++) {
+        final d = biteDate.add(Duration(days: daysOffsets[i]));
+        final eth = EthiopianDate.fromGregorian(d);
+        schedule.add({
+          'dose': 'Dose ${i + 1} (Day ${daysOffsets[i]})',
+          'greg': '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
+          'eth': '${eth.monthAmharic} ${eth.day}, ${eth.year} ዓ.ም',
+          'route': '1.0 mL IM in deltoid (anterolateral thigh in infant)',
+        });
+      }
+    } else {
+      // Zagreb: Day 0 (2 doses), Day 7 (1 dose), Day 21 (1 dose)
+      final d0 = biteDate;
+      final d7 = biteDate.add(const Duration(days: 7));
+      final d21 = biteDate.add(const Duration(days: 21));
+
+      final eth0 = EthiopianDate.fromGregorian(d0);
+      final eth7 = EthiopianDate.fromGregorian(d7);
+      final eth21 = EthiopianDate.fromGregorian(d21);
+
+      schedule.add({
+        'dose': 'Day 0 (2 Injections)',
+        'greg': '${d0.year}-${d0.month.toString().padLeft(2, '0')}-${d0.day.toString().padLeft(2, '0')}',
+        'eth': '${eth0.monthAmharic} ${eth0.day}, ${eth0.year} ዓ.ም',
+        'route': '1 dose in Left deltoid + 1 dose in Right deltoid',
+      });
+      schedule.add({
+        'dose': 'Day 7 (1 Injection)',
+        'greg': '${d7.year}-${d7.month.toString().padLeft(2, '0')}-${d7.day.toString().padLeft(2, '0')}',
+        'eth': '${eth7.monthAmharic} ${eth7.day}, ${eth7.year} ዓ.ም',
+        'route': '1 dose IM in deltoid',
+      });
+      schedule.add({
+        'dose': 'Day 21 (1 Injection)',
+        'greg': '${d21.year}-${d21.month.toString().padLeft(2, '0')}-${d21.day.toString().padLeft(2, '0')}',
+        'eth': '${eth21.monthAmharic} ${eth21.day}, ${eth21.year} ዓ.ም',
+        'route': '1 dose IM in deltoid',
+      });
+    }
+
+    // RIG calculation
+    double? rigUnits;
+    if (exposureCategory == 2 && w != null && w > 0) {
+      final perKg = rigType == 0 ? 40.0 : 20.0;
+      rigUnits = perKg * w;
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Rabies PEP (EPHI Protocol)'),
+        elevation: 0,
+      ),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppTheme.surgeryColor.withValues(alpha: 0.1),
+                  AppTheme.warningColor.withValues(alpha: 0.1),
+                ],
+              ),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFB91C1C), Color(0xFFD97706)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.pets, color: Colors.white, size: 28),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Rabies Post-Exposure Prophylaxis & Ethiopian Calendar Schedule',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Nyala',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Step 1: Exposure Categorization',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SegmentedButton<int>(
+                          segments: const [
+                            ButtonSegment(value: 0, label: Text('Category I')),
+                            ButtonSegment(value: 1, label: Text('Category II')),
+                            ButtonSegment(value: 2, label: Text('Category III')),
+                          ],
+                          selected: {exposureCategory},
+                          onSelectionChanged: (s) => setState(() => exposureCategory = s.first),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          exposureCategory == 0
+                              ? '• Category I: Touching/feeding animals, licks on intact skin. Risk: None.'
+                              : (exposureCategory == 1
+                                  ? '• Category II: Minor scratches/abrasions without bleeding, nibbling of uncovered skin.'
+                                  : '• Category III: Transdermal bite/scratch with blood, licks on broken skin, mucous membrane saliva contact, or any wild animal bite (hyena, bat, fox).'),
+                          style: const TextStyle(fontSize: 12.5, height: 1.35, fontStyle: FontStyle.italic),
+                        ),
+                        const Divider(height: 24),
+                        Text(
+                          'Step 2: Patient Weight & Bite Date',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _weightController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: const InputDecoration(
+                            labelText: 'Patient Weight (kg) - required for RIG',
+                            hintText: 'e.g., 50',
+                            prefixIcon: Icon(Icons.monitor_weight_outlined),
+                          ),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: 14),
+                        const Text('Vaccine Regimen:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        const SizedBox(height: 6),
+                        SegmentedButton<int>(
+                          segments: const [
+                            ButtonSegment(value: 0, label: Text('Essen (5-Dose IM)')),
+                            ButtonSegment(value: 1, label: Text('Zagreb (2-1-1 IM)')),
+                          ],
+                          selected: {vaccineRegimen},
+                          onSelectionChanged: (s) => setState(() => vaccineRegimen = s.first),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Local wound care card
+                Card(
+                  elevation: 2,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.clean_hands, color: AppTheme.accentTeal),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Immediate Local Wound Treatment (MANDATORY)',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.accentTeal,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Divider(height: 16),
+                        const Text(
+                          '1. Wash Immediately: Copious washing with soap and running water for AT LEAST 15 MINUTES! This removes up to 90% of rabies virus.\n'
+                          '2. Apply Antiseptic: Clean with Povidone-Iodine 10% solution or 70% alcohol.\n'
+                          '3. DO NOT SUTURE: Primary wound suturing is strongly contraindicated! Suture inoculation drives virus into nerves. If hemostasis requires suturing, infiltrate RIG first and place loose sutures.\n'
+                          '4. Tetanus & Antibiotics: Give Tetanus Toxoid 0.5 mL IM. Prescribe Amoxicillin-Clavulanate for bacterial bite infection coverage.',
+                          style: TextStyle(fontSize: 12.5, height: 1.4),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // RIG Card (for Category III)
+                if (exposureCategory == 2) ...[
+                  Card(
+                    elevation: 2,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        gradient: LinearGradient(
+                          colors: [
+                            AppTheme.errorColor.withValues(alpha: 0.1),
+                            AppTheme.errorColor.withValues(alpha: 0.02),
+                          ],
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.shield, color: AppTheme.errorColor),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Rabies Immunoglobulin (RIG) Calculation',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.errorColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          SegmentedButton<int>(
+                            segments: const [
+                              ButtonSegment(value: 0, label: Text('Equine RIG (ERIG 40 IU/kg)')),
+                              ButtonSegment(value: 1, label: Text('Human RIG (HRIG 20 IU/kg)')),
+                            ],
+                            selected: {rigType},
+                            onSelectionChanged: (s) => setState(() => rigType = s.first),
+                          ),
+                          const SizedBox(height: 12),
+                          if (rigUnits != null) ...[
+                            Text(
+                              'Calculated RIG Dose: ${rigUnits.toStringAsFixed(0)} IU',
+                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.errorColor),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              '• Infiltration Technique: Infiltrate as much of the dose as anatomically safe directly in and around all wound(s).\n'
+                              '• Any remaining volume should be injected deep IM in the anterolateral thigh (opposite side from the rabies vaccine!).\n'
+                              '• Never give RIG in the same syringe or same anatomical limb as the vaccine.\n'
+                              '• If RIG is unavailable immediately, it may still be administered up to Day 7 of starting vaccine.',
+                              style: TextStyle(fontSize: 12, height: 1.35),
+                            ),
+                          ] else ...[
+                            const Text(
+                              'Enter patient weight above to calculate exact RIG units.',
+                              style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                // Vaccine Schedule Card
+                if (exposureCategory >= 1) ...[
+                  Card(
+                    elevation: 2,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.calendar_month, color: AppTheme.primaryColor),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Vaccination Schedule (Dual Calendar)',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Follow-up appointment dates in Gregorian & Ethiopian calendars:',
+                            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                          ),
+                          const Divider(height: 20),
+                          ...schedule.map((entry) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: theme.dividerColor),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          entry['dose'],
+                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                                        ),
+                                        Text(
+                                          entry['greg'],
+                                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppTheme.accentBlue),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Ethiopian Date: ${entry['eth']}',
+                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.accentTeal, fontFamily: 'Nyala'),
+                                    ),
+                                    Text(
+                                      entry['route'],
+                                      style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

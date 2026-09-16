@@ -4,6 +4,8 @@ import 'calculators/medicine/curb65_calculator.dart';
 import 'calculators/medicine/wells_score_calculator.dart';
 import 'calculators/medicine/sofa_calculator.dart';
 import 'calculators/medicine/vasopressor_calculator.dart';
+import 'calculators/medicine/egfr_crcl_calculator.dart';
+import 'calculators/medicine/dka_protocol_calculator.dart';
 import 'lab_interpretation_screen.dart';
 import 'history_screen.dart';
 import '../services/favorites_service.dart';
@@ -20,9 +22,44 @@ class _MedicineScreenState extends State<MedicineScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
-  bool _isLoading = true;
 
   final List<Map<String, dynamic>> calculators = [
+    {
+      'id': 'medicine_curb65',
+      'name': 'CURB-65 & CRB-65 Calculator',
+      'description': 'Pneumonia severity assessment & Ethiopian STG antibiotics',
+      'route': 'Curb65',
+      'widget': const Curb65Calculator(),
+      'icon': Icons.air,
+      'colorIndex': 0,
+    },
+    {
+      'id': 'medicine_wells',
+      'name': 'Wells DVT Score & Protocol',
+      'description': 'Deep vein thrombosis probability & Ethiopian anticoagulation',
+      'route': 'DVT',
+      'widget': const WellsScoreCalculator(),
+      'icon': Icons.bloodtype,
+      'colorIndex': 1,
+    },
+    {
+      'id': 'medicine_egfr_crcl',
+      'name': 'eGFR & CrCl Calculator',
+      'description': 'CKD-EPI 2021, Cockcroft-Gault & renal drug dose adjustments',
+      'route': 'EgfrCrcl',
+      'widget': const EgfrCrclCalculator(),
+      'icon': Icons.filter_alt_outlined,
+      'colorIndex': 2,
+    },
+    {
+      'id': 'medicine_dka',
+      'name': 'DKA Management Protocol',
+      'description': 'Adult & pediatric fluid resuscitation, insulin & potassium',
+      'route': 'DKA',
+      'widget': const DkaProtocolCalculator(),
+      'icon': Icons.monitor_heart,
+      'colorIndex': 3,
+    },
     {
       'id': 'medicine_cha2ds2_vasc',
       'name': 'CHA2DS2-VASc Calculator',
@@ -30,25 +67,7 @@ class _MedicineScreenState extends State<MedicineScreen>
       'route': 'CHA2DS2VASc',
       'widget': const CHA2DS2VAScCalculator(),
       'icon': Icons.favorite,
-      'colorIndex': 0,
-    },
-    {
-      'id': 'medicine_curb65',
-      'name': 'CURB-65 Calculator',
-      'description': 'Pneumonia severity assessment and management',
-      'route': 'Curb65',
-      'widget': const Curb65Calculator(),
-      'icon': Icons.air,
-      'colorIndex': 1,
-    },
-    {
-      'id': 'medicine_wells',
-      'name': 'Wells Score Calculator',
-      'description': 'Deep vein thrombosis probability assessment',
-      'route': 'DVT',
-      'widget': const WellsScoreCalculator(),
-      'icon': Icons.bloodtype,
-      'colorIndex': 2,
+      'colorIndex': 4,
     },
     {
       'id': 'medicine_sofa',
@@ -57,7 +76,7 @@ class _MedicineScreenState extends State<MedicineScreen>
       'route': 'Sofa',
       'widget': const SofaScoreCalculator(),
       'icon': Icons.monitor_heart,
-      'colorIndex': 3,
+      'colorIndex': 5,
     },
     {
       'id': 'medicine_vasopressor',
@@ -66,16 +85,16 @@ class _MedicineScreenState extends State<MedicineScreen>
       'route': 'Vasopressor',
       'widget': const VasopressorCalculator(),
       'icon': Icons.medication,
-      'colorIndex': 4,
+      'colorIndex': 6,
     },
     {
       'id': 'medicine_labs',
-      'name': 'Lab Interpretation & Calculators',
+      'name': 'Lab Interpretation & Tools',
       'description': 'Reference ranges and quick lab tools',
       'route': 'Labs',
       'widget': const LabInterpretationScreen(),
       'icon': Icons.science,
-      'colorIndex': 5,
+      'colorIndex': 7,
     },
   ];
 
@@ -83,22 +102,13 @@ class _MedicineScreenState extends State<MedicineScreen>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 250),
       vsync: this,
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
-
-    // Simulate loading
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        _animationController.forward();
-      }
-    });
+    _animationController.forward();
   }
 
   @override
@@ -110,23 +120,6 @@ class _MedicineScreenState extends State<MedicineScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    if (_isLoading) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Internal Medicine')),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(color: theme.colorScheme.primary),
-              const SizedBox(height: 16),
-              const Text('Loading Medicine Calculators...'),
-            ],
-          ),
-        ),
-      );
-    }
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Internal Medicine'),

@@ -9,7 +9,7 @@ class WellsScoreCalculator extends StatefulWidget {
 }
 
 class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
-  Map<String, bool> checked = {
+  final Map<String, bool> checked = {
     'paralysis': false,
     'bedridden': false,
     'tenderness': false,
@@ -38,9 +38,17 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
   }
 
   String getRiskLevel(int score) {
-    if (score >= 3) return "High probability of DVT";
-    if (score >= 1) return "Moderate probability";
-    return "Low probability";
+    if (score >= 3) return "High Probability (Three-Tier: ~75% DVT risk)";
+    if (score >= 1) return "Moderate Probability (Three-Tier: ~17% DVT risk)";
+    return "Low Probability (Three-Tier: ~3% DVT risk)";
+  }
+
+  String getTwoTierClassification(int score) {
+    if (score >= 2) {
+      return "DVT LIKELY (Score ≥ 2, ~28% prevalence)";
+    } else {
+      return "DVT UNLIKELY (Score < 2, ~6% prevalence)";
+    }
   }
 
   Color getRiskColor(int score) {
@@ -51,36 +59,49 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
 
   String getCheckboxLabel(String key) {
     const labels = {
-      'paralysis':
-          "Paralysis, paresis, or recent orthopedic casting of lower extremity (1 point)",
-      'bedridden':
-          "Recently bedridden (more than 3 days) or major surgery within past 4 weeks (1 point)",
-      'tenderness': "Localized tenderness in deep vein system (1 point)",
-      'swellingLeg': "Swelling of entire leg (1 point)",
-      'calfSwelling': "Calf swelling 3 cm greater than other leg (1 point)",
-      'pittingEdema': "Pitting edema greater in the symptomatic leg (1 point)",
-      'collateralVeins': "Collateral non-varicose superficial veins (1 point)",
-      'activeCancer':
-          "Active cancer or cancer treated within 6 months (1 point)",
-      'alternativeDiagnosis':
-          "Alternative diagnosis more likely than DVT (-2 points)",
+      'paralysis': "Paralysis, paresis, or recent orthopedic casting of lower extremity (+1)",
+      'bedridden': "Recently bedridden (> 3 days) or major surgery within past 12 weeks (+1)",
+      'tenderness': "Localized tenderness along deep venous system distribution (+1)",
+      'swellingLeg': "Entire leg swollen (+1)",
+      'calfSwelling': "Calf swelling > 3 cm compared to asymptomatic leg (measured 10cm below tibial tuberosity) (+1)",
+      'pittingEdema': "Pitting edema confined to the symptomatic leg (+1)",
+      'collateralVeins': "Collateral superficial non-varicose veins (+1)",
+      'activeCancer': "Active cancer (treatment ongoing, or within past 6 months, or palliative) (+1)",
+      'alternativeDiagnosis': "Alternative diagnosis at least as likely as DVT (e.g. cellulitis, Baker cyst, muscle tear) (-2)",
     };
 
     return labels[key] ?? "";
   }
 
+  void _reset() {
+    setState(() {
+      checked.updateAll((key, value) => false);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final score = calculateScore();
-    final riskLevel = getRiskLevel(score);
+    final riskColor = getRiskColor(score);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Wells Score for DVT'), elevation: 0),
+      appBar: AppBar(
+        title: const Text('Wells Score for DVT'),
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _reset,
+            tooltip: 'Reset form',
+          ),
+        ],
+      ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -96,38 +117,30 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
+                    gradient: const LinearGradient(
                       colors: [AppTheme.accentBlue, AppTheme.secondaryColor],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.accentBlue.withValues(alpha: 0.3),
-                        blurRadius: 12,
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.bloodtype, color: Colors.white, size: 28),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Deep Vein Thrombosis (DVT) Probability & Ethiopian STG Protocol',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'Nyala',
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.assignment,
-                    size: 36,
-                    color: AppTheme.cardLight,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Wells Score for DVT',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Deep Vein Thrombosis Risk Assessment',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.textSecondary,
-                  ),
-                  textAlign: TextAlign.center,
                 ),
               ],
             ),
@@ -137,108 +150,109 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
             child: Column(
               children: [
                 Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Clinical Signs & Symptoms',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
+                          'Clinical Features Checklist',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        const SizedBox(height: 16),
-                        ...checked.keys.map((key) => _buildCheckboxItem(key)),
-                        const SizedBox(height: 16),
-                        FilledButton.icon(
-                          onPressed: null,
-                          icon: const Icon(Icons.calculate),
-                          label: const Text('Auto Calculate'),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Check all criteria that apply to the patient:',
+                          style: theme.textTheme.bodySmall,
                         ),
+                        const Divider(height: 24),
+                        ...checked.keys.map((key) {
+                          final isNegative = key == 'alternativeDiagnosis';
+                          return CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              getCheckboxLabel(key),
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: checked[key]! ? FontWeight.w600 : FontWeight.normal,
+                                color: isNegative && checked[key]!
+                                    ? AppTheme.successColor
+                                    : null,
+                              ),
+                            ),
+                            value: checked[key],
+                            activeColor: isNegative ? AppTheme.successColor : AppTheme.primaryColor,
+                            onChanged: (bool? val) {
+                              setState(() {
+                                checked[key] = val ?? false;
+                              });
+                            },
+                          );
+                        }),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  elevation: 2,
                   child: Container(
-                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
                         colors: [
-                          getRiskColor(score).withValues(alpha: 0.1),
-                          getRiskColor(score).withValues(alpha: 0.05),
+                          riskColor.withValues(alpha: 0.12),
+                          riskColor.withValues(alpha: 0.04),
                         ],
                       ),
                     ),
+                    padding: const EdgeInsets.all(20),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                getRiskColor(score),
-                                getRiskColor(score).withValues(alpha: 0.8),
-                              ],
+                        Row(
+                          children: [
+                            Icon(Icons.assessment, color: riskColor, size: 26),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'Wells DVT Score: $score',
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: riskColor,
+                                ),
+                              ),
                             ),
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: getRiskColor(
-                                  score,
-                                ).withValues(alpha: 0.3),
-                                blurRadius: 8,
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            score >= 3
-                                ? Icons.error
-                                : score >= 1
-                                ? Icons.warning
-                                : Icons.check_circle,
-                            color: AppTheme.cardLight,
-                            size: 28,
-                          ),
+                          ],
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Total Score: $score',
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: getRiskColor(score),
-                              ),
-                          textAlign: TextAlign.center,
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: riskColor.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            getTwoTierClassification(score),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: riskColor,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Risk Level: $riskLevel',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          textAlign: TextAlign.center,
+                          getRiskLevel(score),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: theme.textTheme.bodyMedium?.color,
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'DVT: deep vein thrombosis.',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                fontStyle: FontStyle.italic,
-                                color: AppTheme.textSecondary,
-                              ),
-                          textAlign: TextAlign.center,
-                        ),
+                        const Divider(height: 24),
+                        _buildDVTManagementCard(context, score),
                       ],
                     ),
                   ),
@@ -251,28 +265,100 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
     );
   }
 
-  Widget _buildCheckboxItem(String key) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppTheme.borderColorLight),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: CheckboxListTile(
-        title: Text(
-          getCheckboxLabel(key),
-          style: const TextStyle(fontSize: 13),
+  Widget _buildDVTManagementCard(BuildContext context, int currentScore) {
+    final theme = Theme.of(context);
+    final isLikely = currentScore >= 2;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.local_pharmacy_outlined, size: 20, color: theme.colorScheme.primary),
+            const SizedBox(width: 8),
+            Text(
+              'Ethiopian STG Diagnostic & Treatment Protocol',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ],
         ),
-        value: checked[key],
-        onChanged: (value) {
-          setState(() {
-            checked[key] = value ?? false;
-          });
-        },
-        controlAffinity: ListTileControlAffinity.leading,
-        dense: true,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: theme.dividerColor),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isLikely
+                    ? 'Recommended Diagnostic Step: Immediate Compression Ultrasonography (CUS)'
+                    : 'Recommended Diagnostic Step: High-Sensitivity D-dimer (or Ultrasound if D-dimer unavailable)',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isLikely
+                    ? '• Perform proximal venous compression ultrasound of symptomatic leg.\n• If ultrasound cannot be performed within 4 hours, initiate empiric therapeutic anticoagulation unless major bleeding contraindications exist.'
+                    : '• If D-dimer is negative (< 500 ng/mL): DVT is safely ruled out; anticoagulation is NOT needed.\n• If D-dimer is positive or unavailable (common in Primary Hospitals): Proceed to venous ultrasound.',
+                style: const TextStyle(fontSize: 12.5, height: 1.4),
+              ),
+              const Divider(height: 20),
+              const Text(
+                'Anticoagulation Regimens (Ethiopian STG 4th Ed):',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.accentTeal),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                '1. Low Molecular Weight Heparin (LMWH - 1st Line):',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+              ),
+              const Text(
+                '• Enoxaparin: 1 mg/kg SC q12h OR 1.5 mg/kg SC once daily (preferred in pregnancy and malignancy).',
+                style: TextStyle(fontSize: 12, height: 1.3),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                '2. Direct Oral Anticoagulant (DOAC - 1st Line):',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+              ),
+              const Text(
+                '• Rivaroxaban: 15 mg PO BID with food for 21 days, followed by 20 mg PO once daily.',
+                style: TextStyle(fontSize: 12, height: 1.3),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                '3. Warfarin with Heparin Bridge:',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+              ),
+              const Text(
+                '• Warfarin 5 mg PO daily started day 1, overlap with LMWH or UFH for minimum 5 days AND until INR is 2.0–3.0 for 2 consecutive days.',
+                style: TextStyle(fontSize: 12, height: 1.3),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                '4. Unfractionated Heparin (if CrCl < 30 mL/min):',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+              ),
+              const Text(
+                '• 80 units/kg IV bolus, then 18 units/kg/hr infusion, titrated to aPTT 1.5–2.5x control.',
+                style: TextStyle(fontSize: 12, height: 1.3),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Treatment Duration: Provoked (e.g. trauma, surgery) = 3 months. Unprovoked or recurrent = minimum 6 months to indefinite.',
+                style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: AppTheme.greyDark),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
