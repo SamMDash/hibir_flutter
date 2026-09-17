@@ -71,7 +71,7 @@ jobs:
       - name: Decode keystore
         if: ${{ env.KEYSTORE_BASE64 != '' }}
         working-directory: android
-        run: echo "$KEYSTORE_BASE64" | base64 --decode > hibir_release.keystore
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > app/hibir_release.keystore
 
       - name: Create key.properties
         if: ${{ env.KEYSTORE_BASE64 != '' }}
