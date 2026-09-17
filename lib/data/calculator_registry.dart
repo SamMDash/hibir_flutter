@@ -24,6 +24,7 @@ import '../screens/calculators/pediatrics/dehydration_fluid_calculator.dart';
 import '../screens/growth_assessment_screen.dart';
 import '../screens/lab_interpretation_screen.dart';
 import '../screens/calculators/pediatrics/pediatric_dosing_calculator.dart';
+import '../screens/formulary/drug_formulary_screen.dart';
 
 class CalculatorItem {
   final String id;
@@ -146,6 +147,16 @@ class CalculatorRegistry {
       icon: Icons.science,
       color: AppTheme.accentTeal,
       builder: (context) => const LabInterpretationScreen(),
+    ),
+
+    CalculatorItem(
+      id: 'medicine_drug_formulary',
+      module: CalculatorModules.medicine,
+      name: 'Essential Drug Formulary',
+      description: 'EFDA/NEML 50+ drugs, suspensions, renal adjustments & local brands',
+      icon: Icons.medication_outlined,
+      color: AppTheme.medicineColor,
+      builder: (context) => const DrugFormularyScreen(),
     ),
 
     // === SURGERY & EMERGENCY ===

@@ -6,6 +6,7 @@ import 'calculators/pediatrics/neonate_growth_calculator.dart';
 import 'calculators/pediatrics/pediatric_dosing_calculator.dart';
 import 'calculators/pediatrics/sam_calculator.dart';
 import 'calculators/pediatrics/dehydration_fluid_calculator.dart';
+import 'formulary/drug_formulary_screen.dart';
 import 'growth_assessment_screen.dart';
 import 'history_screen.dart';
 import '../services/favorites_service.dart';
@@ -32,6 +33,15 @@ class _PediatricsScreenState extends State<PediatricsScreen>
       'widget': const PediatricDosingCalculator(),
       'icon': Icons.medication_liquid,
       'colorIndex': 0,
+    },
+    {
+      'id': 'peds_drug_formulary',
+      'name': 'Essential Drug Formulary',
+      'description': 'Full EFDA/NEML formulary with pediatric suspensions & dosing',
+      'route': 'DrugFormulary',
+      'widget': const DrugFormularyScreen(),
+      'icon': Icons.menu_book_outlined,
+      'colorIndex': 5,
     },
     {
       'id': 'peds_sam',

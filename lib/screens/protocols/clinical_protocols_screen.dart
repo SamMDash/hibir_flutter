@@ -3,6 +3,7 @@ import '../../constants/theme.dart';
 import '../../data/protocol_data.dart';
 import '../../models/protocol_model.dart';
 import 'protocol_detail_screen.dart';
+import '../formulary/drug_formulary_screen.dart';
 
 /// Phase 3 — Ethiopian STG Clinical Protocols Screen.
 ///
@@ -109,6 +110,18 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
       appBar: AppBar(
         title: const Text('Clinical Protocols'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.medication_outlined),
+            tooltip: 'Drug Formulary (EFDA/NEML)',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const DrugFormularyScreen(),
+              ),
+            ),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(108),
           child: Column(
