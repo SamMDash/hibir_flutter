@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../constants/theme.dart';
 import '../../models/protocol_model.dart';
+import "../../data/content_catalog.dart";
+import "../../widgets/content_provenance_panel.dart";
 
 /// Detail view for a single clinical protocol.
 /// Renders all 5 sections: Presentation, Investigations, Management,
@@ -110,11 +112,10 @@ class ProtocolDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // STG Reference chip
-                if (protocol.stgReference != null) ...[
-                  _ReferenceChip(label: protocol.stgReference!),
-                  const SizedBox(height: 16),
-                ],
+                ContentProvenancePanel(
+                  metadata: ContentCatalog.forProtocol(protocol),
+                ),
+                const SizedBox(height: 16),
 
                 // 1. Clinical Presentation
                 _SectionCard(
@@ -167,35 +168,6 @@ class ProtocolDetailScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ── Reference Chip ────────────────────────────────────────────────────────────
-
-class _ReferenceChip extends StatelessWidget {
-  final String label;
-  const _ReferenceChip({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Icon(Icons.menu_book_outlined,
-            size: 14, color: cs.onSurfaceVariant),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 11.5,
-              color: cs.onSurfaceVariant,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

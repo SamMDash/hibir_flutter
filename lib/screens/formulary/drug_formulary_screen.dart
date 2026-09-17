@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../constants/theme.dart';
 import '../../data/drug_data.dart';
+import "../content/content_centre_screen.dart";
 import '../../models/drug_model.dart';
 import 'drug_detail_screen.dart';
 
@@ -109,6 +110,16 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen>
       appBar: AppBar(
         title: const Text('Ethiopian Drug Formulary'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.verified_user_outlined),
+            tooltip: "Content Centre",
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ContentCentreScreen()),
+            ),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(108),
           child: Column(

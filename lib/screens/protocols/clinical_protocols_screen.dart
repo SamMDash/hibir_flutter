@@ -6,6 +6,7 @@ import 'protocol_detail_screen.dart';
 import '../formulary/drug_formulary_screen.dart';
 import '../../widgets/universal_search_delegate.dart';
 import '../../widgets/calendar_converter_sheet.dart';
+import "../content/content_centre_screen.dart";
 
 /// Phase 3 — Ethiopian STG Clinical Protocols Screen.
 ///
@@ -114,6 +115,14 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
         centerTitle: true,
         actions: [
           IconButton(
+            icon: const Icon(Icons.verified_user_outlined),
+            tooltip: "Content Centre",
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ContentCentreScreen()),
+            ),
+          ),
+                    IconButton(
             icon: const Icon(Icons.search),
             tooltip: 'Universal Clinical Search',
             onPressed: () => showSearch(

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../constants/theme.dart';
 import '../../models/drug_model.dart';
+import "../../data/content_catalog.dart";
+import "../../widgets/content_provenance_panel.dart";
 
 /// Detailed clinical view for an Ethiopian Essential Medicine.
 /// Includes interactive weight-based pediatric dosing & liquid suspension converter,
@@ -194,6 +196,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          ContentProvenancePanel(
+            metadata: ContentCatalog.forDrug(drug),
           ),
           const SizedBox(height: 12),
 
