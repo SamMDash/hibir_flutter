@@ -1,0 +1,239 @@
+name: Build and Release App
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+      build_android:
+        description: "Build Android APK"
+        type: boolean
+        required: true
+        default: true
+      build_web:
+        description: "Build and Deploy Web Application"
+        type: boolean
+        required: true
+        default: true
+      web_base_href:
+        description: "Base path for the web app (e.g. /hibir_flutter/ or / for custom domain)"
+        type: string
+        required: false
+        default: "/hibir_flutter/"
+
+permissions:
+  contents: read
+
+jobs:
+  # ==========================================================
+  # JOB 1: BUILD ANDROID APKs (Runs on Linux)
+  # ==========================================================
+  build-android:
+    if: ${{ github.event_name == 'push' || inputs.build_android == true }}
+    runs-on: ubuntu-latest
+    outputs:
+      tag_name: ${{ steps.version.outputs.tag }}
+    env:
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Decode keystore
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        working-directory: android
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > hibir_release.keystore
+
+      - name: Create key.properties
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        working-directory: android
+        run: |
+          cat > key.properties << 'EOF'
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          storeFile=hibir_release.keystore
+          EOF
+
+      - name: Build Split-per-ABI APKs
+        env:
+          _JAVA_OPTIONS: -Xmx4g
+          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
+        run: |
+          VERSION="${{ steps.version.outputs.tag }}"
+          BUILD_NAME="${VERSION#v}"
+          flutter build apk --release \
+            --split-per-abi \
+            --build-name="$BUILD_NAME" \
+            --build-number="${{ github.run_number }}"
+
+      - name: Build Universal APK
+        env:
+          _JAVA_OPTIONS: -Xmx4g
+          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
+        run: |
+          VERSION="${{ steps.version.outputs.tag }}"
+          BUILD_NAME="${VERSION#v}"
+          flutter build apk --release \
+            --build-name="$BUILD_NAME" \
+            --build-number="${{ github.run_number }}"
+          # Copy universal APK to target folder with distinct name
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/hibir-${VERSION}-universal.apk
+
+      - name: Rename APKs
+        run: |
+          VERSION="${{ steps.version.outputs.tag }}"
+          cd build/app/outputs/flutter-apk
+          for apk in app-*-release.apk; do
+            if [ -f "$apk" ]; then
+              abi=$(echo "$apk" | sed -e 's/^app-//' -e 's/-release\.apk$//')
+              mv "$apk" "hibir-${VERSION}-${abi}.apk"
+            fi
+          done
+          ls -la hibir-*.apk
+
+      - name: Upload APKs to Workflow Storage
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apks
+          path: build/app/outputs/flutter-apk/hibir-*.apk
+          if-no-files-found: error
+
+  # ==========================================================
+  # JOB 2: BUILD AND DEPLOY WEB (Runs on Linux)
+  # ==========================================================
+  deploy-web:
+    if: ${{ github.event_name == 'push' || inputs.build_web == true }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: "pages"
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      WEB_BASE_HREF: ${{ inputs.web_base_href || format('/{0}/', github.event.repository.name) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build Web Application
+        run: |
+          flutter build web --release \
+            --base-href "$WEB_BASE_HREF"
+
+      - name: Verify web bundle
+        run: |
+          test -s build/web/index.html
+          test -s build/web/flutter_bootstrap.js || test -s build/web/main.dart.js
+          test -d build/web/assets
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  # ==========================================================
+  # JOB 3: PUBLISH GITHUB RELEASE
+  # ==========================================================
+  publish-release:
+    runs-on: ubuntu-latest
+    if: ${{ always() && needs.build-android.result == 'success' }}
+    needs: [build-android]
+    permissions:
+      contents: write
+    steps:
+      - name: Create working directory
+        run: mkdir release-artifacts
+
+      - name: Download Android Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apks
+          path: release-artifacts
+
+      - name: Determine Final Release Tag
+        id: final_version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.final_version.outputs.tag }}
+          name: Hibir Medical ${{ steps.final_version.outputs.tag }}
+          body: |
+            ### 🏥 Hibir Medical App Release ${{ steps.final_version.outputs.tag }}
+
+            Welcome to the official release of **Hibir Medical** — the comprehensive offline clinical assistant for Ethiopian healthcare professionals and students.
+
+            #### 📦 Download Android APKs:
+            - **`hibir-${{ steps.final_version.outputs.tag }}-universal.apk`**: Works on all Android phones and tablets.
+            - **`hibir-${{ steps.final_version.outputs.tag }}-arm64-v8a.apk`**: Optimized for modern 64-bit devices (smaller download size).
+            - **`hibir-${{ steps.final_version.outputs.tag }}-armeabi-v7a.apk`**: Optimized for older 32-bit devices.
+
+            #### ✨ What's Included:
+            - 🧮 **24 Clinical Bedside Calculators:** Bishop Score, MgSO₄ Pritchard Protocol, SAM Inpatient/OTP, WHO Dehydration Fluid Plans A/B/C, eGFR CKD-EPI 2021 & CrCl, DKA Protocol, Alvarado Score, Glasgow Coma Scale (Adult & Pediatric GCS-P), Rabies PEP, EHMI/SATS Triage, Parkland Burn Formula, and more.
+            - 🩺 **26 Ethiopian STG Clinical Treatment Protocols:** Complete offline reference covering Presentation, Investigations by tier (Health Center vs Hospital), Management, Step-by-step Treatment regimens, and Referral Criteria.
+            - 💊 **50 Essential Medicines Formulary (EFDA/NEML):** Full adult and weight-based pediatric dosing, Ethiopian commercial brand names, tier-stratified renal adjustments, pregnancy & lactation ratings, and **interactive pediatric liquid suspension ($mL$) conversion**.
+            - 🔍 **Universal Clinical Search:** Global search across all calculators, protocols, and drugs with one-tap deep-linking.
+            - 🇪🇹 **Dual-Calendar Suite:** Ethiopian (ዓ.ም.) $\longleftrightarrow$ Gregorian bi-directional date converter with clinical follow-up presets (+7d, +14d, +28d ANC, +6w EPI, +6mo TB).
+
+            *Build compiled automatically by GitHub Actions.*
+          files: release-artifacts/*
+          draft: false
+          fail_on_unmatched_files: true
+
