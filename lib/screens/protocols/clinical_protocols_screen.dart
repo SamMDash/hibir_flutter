@@ -1,0 +1,352 @@
+import 'package:flutter/material.dart';
+import '../../constants/theme.dart';
+import '../../data/protocol_data.dart';
+import '../../models/protocol_model.dart';
+import 'protocol_detail_screen.dart';
+
+/// Phase 3 — Ethiopian STG Clinical Protocols Screen.
+///
+/// Searchable, category-filtered list of 25+ offline clinical protocols
+/// covering Infectious Disease, ObGyn, Pediatrics, Internal Medicine,
+/// and Surgery & Trauma.
+class ClinicalProtocolsScreen extends StatefulWidget {
+  const ClinicalProtocolsScreen({super.key});
+
+  @override
+  State<ClinicalProtocolsScreen> createState() =>
+      _ClinicalProtocolsScreenState();
+}
+
+class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animController;
+  late Animation<double> _fadeAnim;
+
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+  ProtocolCategory? _selectedCategory; // null = All
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      duration: const Duration(milliseconds: 250),
+      vsync: this,
+    );
+    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeIn),
+    );
+    _animController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // ── Filtering ─────────────────────────────────────────────────────────────
+
+  List<ClinicalProtocol> get _filteredProtocols {
+    final q = _query.toLowerCase().trim();
+    return ProtocolData.all.where((p) {
+      final matchCat =
+          _selectedCategory == null || p.category == _selectedCategory;
+      if (!matchCat) return false;
+      if (q.isEmpty) return true;
+      if (p.title.toLowerCase().contains(q)) return true;
+      if (p.subtitle.toLowerCase().contains(q)) return true;
+      if (p.category.label.toLowerCase().contains(q)) return true;
+      for (final tag in p.searchTags) {
+        if (tag.toLowerCase().contains(q)) return true;
+      }
+      return false;
+    }).toList();
+  }
+
+  // ── Category colour map ───────────────────────────────────────────────────
+
+  Color _categoryColor(ProtocolCategory cat) {
+    switch (cat) {
+      case ProtocolCategory.infectious:
+        return AppTheme.accentTeal;
+      case ProtocolCategory.obgyn:
+        return AppTheme.obgynColor;
+      case ProtocolCategory.pediatrics:
+        return AppTheme.pediatricsColor;
+      case ProtocolCategory.medicine:
+        return AppTheme.medicineColor;
+      case ProtocolCategory.surgery:
+        return AppTheme.surgeryColor;
+    }
+  }
+
+  IconData _categoryIcon(ProtocolCategory cat) {
+    switch (cat) {
+      case ProtocolCategory.infectious:
+        return Icons.coronavirus_outlined;
+      case ProtocolCategory.obgyn:
+        return Icons.pregnant_woman;
+      case ProtocolCategory.pediatrics:
+        return Icons.child_care;
+      case ProtocolCategory.medicine:
+        return Icons.local_hospital;
+      case ProtocolCategory.surgery:
+        return Icons.cut;
+    }
+  }
+
+  // ── Build ─────────────────────────────────────────────────────────────────
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final protocols = _filteredProtocols;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Clinical Protocols'),
+        centerTitle: true,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(108),
+          child: Column(
+            children: [
+              // ── Search Bar ──────────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: SearchBar(
+                  controller: _searchController,
+                  hintText: 'Search protocols, drugs, conditions…',
+                  leading: const Icon(Icons.search),
+                  trailing: [
+                    if (_query.isNotEmpty)
+                      IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => _query = v),
+                  elevation: const WidgetStatePropertyAll(1),
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                ),
+              ),
+              // ── Category Filter Chips ───────────────────────────────────
+              SizedBox(
+                height: 44,
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _FilterChip(
+                      label: 'All',
+                      selected: _selectedCategory == null,
+                      color: cs.primary,
+                      onTap: () => setState(() => _selectedCategory = null),
+                    ),
+                    ...ProtocolCategory.values.map(
+                      (cat) => _FilterChip(
+                        label: cat.label,
+                        emoji: cat.emoji,
+                        selected: _selectedCategory == cat,
+                        color: _categoryColor(cat),
+                        onTap: () => setState(() => _selectedCategory = cat),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
+          ),
+        ),
+      ),
+      body: FadeTransition(
+        opacity: _fadeAnim,
+        child: protocols.isEmpty
+            ? _buildEmpty(theme)
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                itemCount: protocols.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, i) => _ProtocolCard(
+                  protocol: protocols[i],
+                  categoryColor: _categoryColor(protocols[i].category),
+                  categoryIcon: _categoryIcon(protocols[i].category),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          ProtocolDetailScreen(protocol: protocols[i]),
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildEmpty(ThemeData theme) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off,
+                size: 64, color: theme.colorScheme.outlineVariant),
+            const SizedBox(height: 16),
+            Text(
+              'No protocols found',
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Try a different search term or category',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Category Filter Chip ─────────────────────────────────────────────────────
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final String? emoji;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _FilterChip({
+    required this.label,
+    this.emoji,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: FilterChip(
+        label: Text(emoji != null ? '$emoji $label' : label),
+        selected: selected,
+        onSelected: (_) => onTap(),
+        selectedColor: color.withAlpha(40),
+        checkmarkColor: color,
+        labelStyle: TextStyle(
+          color: selected ? color : null,
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          fontSize: 12.5,
+        ),
+        side: selected
+            ? BorderSide(color: color, width: 1.5)
+            : const BorderSide(color: Colors.transparent),
+        showCheckmark: false,
+        visualDensity: VisualDensity.compact,
+      ),
+    );
+  }
+}
+
+// ── Protocol List Card ───────────────────────────────────────────────────────
+
+class _ProtocolCard extends StatelessWidget {
+  final ClinicalProtocol protocol;
+  final Color categoryColor;
+  final IconData categoryIcon;
+  final VoidCallback onTap;
+
+  const _ProtocolCard({
+    required this.protocol,
+    required this.categoryColor,
+    required this.categoryIcon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              // Category icon badge
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: categoryColor.withAlpha(28),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(categoryIcon, color: categoryColor, size: 22),
+              ),
+              const SizedBox(width: 14),
+              // Title + subtitle + category tag
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      protocol.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      protocol.subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: categoryColor.withAlpha(22),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '${protocol.category.emoji} ${protocol.category.label}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: categoryColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+

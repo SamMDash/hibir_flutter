@@ -53,11 +53,9 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
       final alpha = -0.302;
       final minScr = math.min(scrMgDl / kappa, 1.0);
       final maxScr = math.max(scrMgDl / kappa, 1.0);
-      calculatedEgfr = 142 *
       calculatedEgfr = (142 *
           math.pow(minScr, alpha) *
           math.pow(maxScr, -1.200) *
-          math.pow(0.9938, age);
           math.pow(0.9938, age)).toDouble();
     }
 

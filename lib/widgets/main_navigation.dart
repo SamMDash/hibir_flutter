@@ -4,6 +4,7 @@ import '../screens/obgyn_screen.dart';
 import '../screens/medicine_screen.dart';
 import '../screens/surgery_screen.dart';
 import '../screens/pediatrics_screen.dart';
+import '../screens/protocols/clinical_protocols_screen.dart';
 import '../screens/about_screen.dart';
 import '../screens/favorites_screen.dart';
 
@@ -23,6 +24,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const MedicineScreen(),
     const SurgeryScreen(),
     const PediatricsScreen(),
+    const ClinicalProtocolsScreen(),
     const AboutScreen(),
   ];
 
@@ -32,6 +34,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     NavigationDestination(icon: Icon(Icons.local_hospital), label: 'IM'),
     NavigationDestination(icon: Icon(Icons.healing), label: 'Surgery'),
     NavigationDestination(icon: Icon(Icons.child_care), label: 'Pediatrics'),
+    NavigationDestination(
+      icon: Icon(Icons.menu_book_outlined),
+      selectedIcon: Icon(Icons.menu_book),
+      label: 'Protocols',
+    ),
     NavigationDestination(icon: Icon(Icons.info_outline), label: 'About'),
   ];
 
@@ -66,6 +73,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 NavigationRailDestination(
                   icon: Icon(Icons.child_care),
                   label: Text('Pediatrics'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.menu_book_outlined),
+                  selectedIcon: Icon(Icons.menu_book),
+                  label: Text('Protocols'),
                 ),
                 NavigationRailDestination(
                   icon: Icon(Icons.info_outline),
