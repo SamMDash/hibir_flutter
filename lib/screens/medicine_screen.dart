@@ -11,6 +11,8 @@ import 'lab_interpretation_screen.dart';
 import 'history_screen.dart';
 import '../services/favorites_service.dart';
 import '../constants/theme.dart';
+import '../widgets/universal_search_delegate.dart';
+import '../widgets/calendar_converter_sheet.dart';
 
 class MedicineScreen extends StatefulWidget {
   const MedicineScreen({super.key});
@@ -134,6 +136,19 @@ class _MedicineScreenState extends State<MedicineScreen>
       appBar: AppBar(
         title: const Text('Internal Medicine'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Universal Clinical Search',
+            onPressed: () => showSearch(
+              context: context,
+              delegate: UniversalSearchDelegate(),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.calendar_month_outlined),
+            tooltip: 'Dual Calendar Converter',
+            onPressed: () => CalendarConverterSheet.show(context),
+          ),
           IconButton(
             icon: const Icon(Icons.history),
             onPressed: () => Navigator.push(

@@ -10,6 +10,8 @@ import '../data/calculator_registry.dart';
 import 'history_screen.dart';
 import 'calculators/obgyn/bishop_score_calculator.dart';
 import 'calculators/obgyn/mgso4_protocol_calculator.dart';
+import '../widgets/universal_search_delegate.dart';
+import '../widgets/calendar_converter_sheet.dart';
 
 class ObGynScreen extends StatelessWidget {
   const ObGynScreen({super.key});
@@ -61,6 +63,19 @@ class _ObGynViewState extends State<ObGynView>
       appBar: AppBar(
         title: const Text('ObGyn Calculator'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Universal Clinical Search',
+            onPressed: () => showSearch(
+              context: context,
+              delegate: UniversalSearchDelegate(),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.calendar_month_outlined),
+            tooltip: 'Dual Calendar Converter',
+            onPressed: () => CalendarConverterSheet.show(context),
+          ),
           IconButton(
             icon: const Icon(Icons.history),
             onPressed: () => Navigator.push(

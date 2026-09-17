@@ -4,6 +4,8 @@ import '../../data/protocol_data.dart';
 import '../../models/protocol_model.dart';
 import 'protocol_detail_screen.dart';
 import '../formulary/drug_formulary_screen.dart';
+import '../../widgets/universal_search_delegate.dart';
+import '../../widgets/calendar_converter_sheet.dart';
 
 /// Phase 3 — Ethiopian STG Clinical Protocols Screen.
 ///
@@ -111,6 +113,19 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
         title: const Text('Clinical Protocols'),
         centerTitle: true,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Universal Clinical Search',
+            onPressed: () => showSearch(
+              context: context,
+              delegate: UniversalSearchDelegate(),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.calendar_month_outlined),
+            tooltip: 'Dual Calendar Converter',
+            onPressed: () => CalendarConverterSheet.show(context),
+          ),
           IconButton(
             icon: const Icon(Icons.medication_outlined),
             tooltip: 'Drug Formulary (EFDA/NEML)',
