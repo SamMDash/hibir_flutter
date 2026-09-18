@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'constants/theme.dart';
 import 'widgets/main_navigation.dart';
 import 'services/favorites_service.dart';
+import 'providers/theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await FavoritesService.instance.init();
-  runApp(const HibirApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: const HibirApp(),
+    ),
+  );
 }
 
 class HibirApp extends StatelessWidget {
@@ -15,23 +21,17 @@ class HibirApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Set the status bar style (adapts to theme brightness)
-    final lightOverlay = SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-      systemNavigationBarColor: AppTheme.surfaceLight,
-      systemNavigationBarIconBrightness: Brightness.dark,
-    );
-    // Apply light overlay by default; Flutter will update automatically per Theme
-    SystemChrome.setSystemUIOverlayStyle(lightOverlay);
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
+    // The system UI overlay style is now handled by the MaterialApp theme.
+    // The theme's appBarTheme.systemOverlayStyle will be used, which adapts to brightness.
 
     return MaterialApp(
       title: 'HIBIR Medical',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: themeProvider.themeMode,
       home: const MainNavigationScreen(),
     );
   }

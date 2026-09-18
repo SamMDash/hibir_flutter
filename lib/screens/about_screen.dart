@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../constants/theme.dart';
+import '../providers/theme_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -73,6 +75,8 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 32),
+                _buildThemeSwitcher(context),
+                const SizedBox(height: 16),
                 _buildFeedbackSection(context),
                 const SizedBox(height: 16),
                 _buildActionButtons(context),
@@ -81,6 +85,57 @@ class AboutScreen extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThemeSwitcher(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+    final theme = Theme.of(context);
+
+    return Card(
+      elevation: 4,
+      shadowColor: theme.colorScheme.primary.withValues(alpha: 0.2),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Theme',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 12),
+            SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  icon: Icon(Icons.wb_sunny_outlined),
+                  label: Text('Light'),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  icon: Icon(Icons.nightlight_outlined),
+                  label: Text('Dark'),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  icon: Icon(Icons.settings_system_daydream_outlined),
+                  label: Text('System'),
+                ),
+              ],
+              selected: {themeProvider.themeMode},
+              onSelectionChanged: (Set<ThemeMode> newSelection) {
+                if (newSelection.isNotEmpty) {
+                  themeProvider.setTheme(newSelection.first);
+                }
+              },
+            ),
+          ],
         ),
       ),
     );
