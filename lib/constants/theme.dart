@@ -108,15 +108,14 @@ class AppTheme {
       ),
 
       // Cards
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: Colors.white,
-        elevation: 0,
-        shadowColor: Colors.black.withValues(alpha: 0.05),
+        elevation: 1,
+        shadowColor: scheme.shadow.withOpacity(0.05),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: const Color(0xFFE5E7EB), width: 1),
         ),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
 
       // Buttons
@@ -427,15 +426,14 @@ class AppTheme {
       ),
 
       // Cards
-      cardTheme: const CardThemeData(
-        color: Color(0xFF1E293B),
+      cardTheme: CardTheme(
+        color: const Color(0xFF1E293B), // Slightly lighter than scaffold
         elevation: 0,
-        shadowColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
-          side: BorderSide(color: Color(0xFF334155), width: 1),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: scheme.outline.withOpacity(0.2), width: 1),
         ),
-        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
 
       // Buttons

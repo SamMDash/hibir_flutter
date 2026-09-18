@@ -251,10 +251,9 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
             opacity: _fadeAnim,
             child: filteredProtocols.isEmpty
                 ? _buildEmpty(theme)
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                : ListView.builder(
+                    padding: const EdgeInsets.only(top: 12, bottom: 24),
                     itemCount: filteredProtocols.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (context, i) {
                       final protocol = filteredProtocols[i];
                       return _ProtocolCard(
@@ -370,25 +369,25 @@ class _ProtocolCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.all(16),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Category icon badge
               Container(
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  color: categoryColor.withAlpha(28),
-                  borderRadius: BorderRadius.circular(10),
+                  color: categoryColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(categoryIcon, color: categoryColor, size: 22),
+                child: Icon(categoryIcon, color: categoryColor, size: 24),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               // Title + subtitle + category tag
               Expanded(
                 child: Column(
@@ -396,39 +395,40 @@ class _ProtocolCard extends StatelessWidget {
                   children: [
                     Text(
                       protocol.title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      protocol.subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
                         height: 1.3,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
+                    Text(
+                      protocol.subtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2),
+                          horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: categoryColor.withAlpha(22),
-                        borderRadius: BorderRadius.circular(12),
+                        color: categoryColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        '${protocol.category.emoji} ${protocol.category.label}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                        protocol.category.label.toUpperCase(),
+                        style: theme.textTheme.labelSmall?.copyWith(
                           color: categoryColor,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 20),
+              Icon(Icons.chevron_right, color: theme.colorScheme.outline),
             ],
           ),
         ),
