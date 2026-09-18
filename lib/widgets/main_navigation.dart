@@ -8,6 +8,7 @@ import '../screens/protocols/clinical_protocols_screen.dart';
 import '../screens/about_screen.dart';
 import '../screens/favorites_screen.dart';
 import '../screens/ward_round/patient_list_screen.dart';
+import '../screens/ehr/patient_chart_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -27,6 +28,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const SurgeryScreen(),
     const PediatricsScreen(),
     const ClinicalProtocolsScreen(),
+    const PatientChartScreen(patientId: '123'), // Hardcoded patient ID
     const AboutScreen(),
   ];
 
@@ -43,6 +45,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       selectedIcon: Icon(Icons.menu_book),
       label: 'Protocols',
     ),
+    NavigationDestination(icon: Icon(Icons.monitor_heart_outlined), label: 'EHR'),
     NavigationDestination(icon: Icon(Icons.info_outline), label: 'About'),
   ];
 
@@ -86,6 +89,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   icon: Icon(Icons.menu_book_outlined),
                   selectedIcon: Icon(Icons.menu_book),
                   label: Text('Protocols'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.monitor_heart_outlined),
+                  label: Text('EHR'),
                 ),
                 NavigationRailDestination(
                   icon: Icon(Icons.info_outline),
