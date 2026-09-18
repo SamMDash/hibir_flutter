@@ -1,4 +1,4 @@
-enum ClinicalContentType { protocol, formulary, calculator, checklist, case }
+enum ClinicalContentType { protocol, formulary, calculator, checklist, caseStudy }
 
 enum ContentReviewStatus {
   reviewRequired,

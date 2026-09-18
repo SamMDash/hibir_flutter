@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/content_metadata.dart';
-import 'content_provenance_panel.dart';
+import '../content_provenance_panel.dart';
 
 class ClinicalSafetyShell extends StatelessWidget {
   final ClinicalContentMetadata metadata;

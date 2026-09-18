@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hibir/services/content_repository.dart';
 import '../../constants/theme.dart';
-import '../../data/protocol_data.dart';
 import '../../models/protocol_model.dart';
 import 'protocol_detail_screen.dart';
 import '../formulary/drug_formulary_screen.dart';
@@ -30,9 +30,15 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
   String _query = '';
   ProtocolCategory? _selectedCategory; // null = All
 
+  late final ContentRepository _contentRepository;
+  late Future<List<ClinicalProtocol>> _protocolsFuture;
+
   @override
   void initState() {
     super.initState();
+    _contentRepository = ContentRepository();
+    _protocolsFuture = _contentRepository.getProtocols();
+
     _animController = AnimationController(
       duration: const Duration(milliseconds: 250),
       vsync: this,
@@ -52,9 +58,9 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
 
   // ── Filtering ─────────────────────────────────────────────────────────────
 
-  List<ClinicalProtocol> get _filteredProtocols {
+  List<ClinicalProtocol> _filterProtocols(List<ClinicalProtocol> protocols) {
     final q = _query.toLowerCase().trim();
-    return ProtocolData.all.where((p) {
+    return protocols.where((p) {
       final matchCat =
           _selectedCategory == null || p.category == _selectedCategory;
       if (!matchCat) return false;
@@ -107,7 +113,6 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final protocols = _filteredProtocols;
 
     return Scaffold(
       appBar: AppBar(
@@ -204,49 +209,94 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
           ),
         ),
       ),
-      body: FadeTransition(
-        opacity: _fadeAnim,
-        child: protocols.isEmpty
-            ? _buildEmpty(theme)
-            : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                itemCount: protocols.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, i) => _ProtocolCard(
-                  protocol: protocols[i],
-                  categoryColor: _categoryColor(protocols[i].category),
-                  categoryIcon: _categoryIcon(protocols[i].category),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          ProtocolDetailScreen(protocol: protocols[i]),
+      body: FutureBuilder<List<ClinicalProtocol>>(
+        future: _protocolsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline,
+                        size: 64, color: AppTheme.errorColor),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Error Loading Protocols',
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Could not load clinical content. Please check your connection and try again.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
+            );
+          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return _buildEmpty(theme, isError: true);
+          }
+
+          final filteredProtocols = _filterProtocols(snapshot.data!);
+
+          return FadeTransition(
+            opacity: _fadeAnim,
+            child: filteredProtocols.isEmpty
+                ? _buildEmpty(theme)
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    itemCount: filteredProtocols.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (context, i) {
+                      final protocol = filteredProtocols[i];
+                      return _ProtocolCard(
+                        protocol: protocol,
+                        categoryColor: _categoryColor(protocol.category),
+                        categoryIcon: _categoryIcon(protocol.category),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                ProtocolDetailScreen(protocol: protocol),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildEmpty(ThemeData theme) {
+  Widget _buildEmpty(ThemeData theme, {bool isError = false}) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off,
+            Icon(isError ? Icons.cloud_off_outlined : Icons.search_off,
                 size: 64, color: theme.colorScheme.outlineVariant),
             const SizedBox(height: 16),
             Text(
-              'No protocols found',
+              isError ? 'No Content Available' : 'No protocols found',
               style: theme.textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Try a different search term or category',
+              isError
+                  ? 'Could not load clinical content. Please connect to the internet to download.'
+                  : 'Try a different search term or category',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -386,4 +436,3 @@ class _ProtocolCard extends StatelessWidget {
     );
   }
 }
-

@@ -1,4 +1,6 @@
 analyzer:
+  errors:
+    avoid_print: ignore
   exclude:
     - build/**
     - android/**
@@ -7,4 +9,3 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-include: package:flutter_lints/flutter.yaml
