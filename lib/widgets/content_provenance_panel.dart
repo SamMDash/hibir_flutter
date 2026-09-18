@@ -45,7 +45,10 @@ class ContentProvenancePanel extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text(metadata.sourceTitle, style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              '${metadata.sourceTitle} (${metadata.sourceEdition})',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
             const SizedBox(height: 3),
             Text(
               metadata.sourceReference,
@@ -62,6 +65,8 @@ class ContentProvenancePanel extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 8),
+            _buildReviewerRow(context),
+            const SizedBox(height: 6),
             Row(
               children: [
                 Icon(Icons.account_tree_outlined, size: 15, color: cs.onSurfaceVariant),
@@ -96,6 +101,25 @@ class ContentProvenancePanel extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildReviewerRow(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      children: [
+        Icon(Icons.rate_review_outlined, size: 15, color: cs.onSurfaceVariant),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            'Reviewers: ${metadata.reviewers.join(', ')}',
+            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 
