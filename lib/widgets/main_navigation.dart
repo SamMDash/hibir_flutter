@@ -7,6 +7,7 @@ import '../screens/pediatrics_screen.dart';
 import '../screens/protocols/clinical_protocols_screen.dart';
 import '../screens/about_screen.dart';
 import '../screens/favorites_screen.dart';
+import '../screens/ward_round/patient_list_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -20,6 +21,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   final List<Widget> _screens = [
     const FavoritesScreen(),
+    const PatientListScreen(),
     const ObGynScreen(),
     const MedicineScreen(),
     const SurgeryScreen(),
@@ -30,6 +32,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   final List<NavigationDestination> _destinations = const [
     NavigationDestination(icon: Icon(Icons.star_outline), label: 'Favorites'),
+    NavigationDestination(
+        icon: Icon(Icons.medical_services_outlined), label: 'Ward Round'),
     NavigationDestination(icon: Icon(Icons.pregnant_woman), label: 'ObGyn'),
     NavigationDestination(icon: Icon(Icons.local_hospital), label: 'IM'),
     NavigationDestination(icon: Icon(Icons.healing), label: 'Surgery'),
@@ -57,6 +61,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 NavigationRailDestination(
                   icon: Icon(Icons.star_outline),
                   label: Text('Favorites'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.medical_services_outlined),
+                  label: Text('Ward Round'),
                 ),
                 NavigationRailDestination(
                   icon: Icon(Icons.pregnant_woman),

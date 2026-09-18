@@ -2,8 +2,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../lib/data/protocol_data.dart';
-import '../lib/models/protocol_model.dart';
+import 'package:hibir/data/protocol_data.dart';
+import 'package:hibir/models/protocol_model.dart';
 
 void main() {
   final protocols = ProtocolData.all;
