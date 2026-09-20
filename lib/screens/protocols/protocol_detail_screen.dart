@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import '../../constants/theme.dart';
 import '../../models/protocol_model.dart';
-import "../../data/content_catalog.dart";
-import "../../widgets/content_provenance_panel.dart";
+import '../../data/content_catalog.dart';
+import '../../widgets/content_provenance_panel.dart';
 
 /// Detail view for a single clinical protocol.
 /// Renders all 5 sections: Presentation, Investigations, Management,
@@ -19,7 +20,7 @@ class ProtocolDetailScreen extends StatelessWidget {
       case ProtocolCategory.infectious:
         return AppTheme.accentTeal;
       case ProtocolCategory.obgyn:
-        return AppTheme.obgynColor;
+        return App.obgynColor;
       case ProtocolCategory.pediatrics:
         return AppTheme.pediatricsColor;
       case ProtocolCategory.medicine:
@@ -29,6 +30,38 @@ class ProtocolDetailScreen extends StatelessWidget {
     }
   }
 
+  // ── Markdown Style ────────────────────────────────────────────────────────
+
+  MarkdownStyleSheet _createMarkdownStyleSheet(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
+
+    return MarkdownStyleSheet(
+      p: textTheme.bodyLarge?.copyWith(height: 1.5),
+      h1: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+      h2: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+      h3: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+      h4: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+      listBullet: textTheme.bodyLarge,
+      blockquoteDecoration: BoxDecoration(
+        color: colorScheme.primaryContainer.withOpacity(0.1),
+        border: Border(
+          left: BorderSide(color: colorScheme.primary, width: 4),
+        ),
+      ),
+      blockquotePadding: const EdgeInsets.all(16),
+      code: textTheme.bodyMedium?.copyWith(
+        fontFamily: 'SpaceMono',
+        backgroundColor: theme.colorScheme.surfaceVariant,
+      ),
+      codeblockDecoration: BoxDecoration(
+        color: theme.colorScheme.surfaceVariant,
+        borderRadius: BorderRadius.circular(8),
+      ),
+    );
+  }
+
   // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
@@ -36,6 +69,7 @@ class ProtocolDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final color = _categoryColor();
+    final markdownStyle = _createMarkdownStyleSheet(context);
 
     return Scaffold(
       body: CustomScrollView(
@@ -50,9 +84,9 @@ class ProtocolDetailScreen extends StatelessWidget {
               titlePadding: const EdgeInsets.fromLTRB(56, 0, 16, 14),
               title: Text(
                 protocol.title,
-                style: const TextStyle(
-                  fontSize: 17,
+                style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
+                  fontSize: 17,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -122,7 +156,10 @@ class ProtocolDetailScreen extends StatelessWidget {
                   title: 'Clinical Presentation',
                   emoji: '🩺',
                   color: color,
-                  child: _BulletList(bullets: protocol.presentation),
+                  child: MarkdownBody(
+                    data: protocol.presentation,
+                    styleSheet: markdownStyle,
+                  ),
                 ),
                 const SizedBox(height: 12),
 
@@ -131,7 +168,10 @@ class ProtocolDetailScreen extends StatelessWidget {
                   title: 'Investigations (Ix)',
                   emoji: '🔬',
                   color: color,
-                  child: _InvestigationsWidget(inv: protocol.investigations),
+                  child: MarkdownBody(
+                    data: protocol.investigations,
+                    styleSheet: markdownStyle,
+                  ),
                 ),
                 const SizedBox(height: 12),
 
@@ -140,7 +180,10 @@ class ProtocolDetailScreen extends StatelessWidget {
                   title: 'Management (Mx)',
                   emoji: '📋',
                   color: color,
-                  child: _BulletList(bullets: protocol.management.bullets),
+                  child: MarkdownBody(
+                    data: protocol.management,
+                    styleSheet: markdownStyle,
+                  ),
                 ),
                 const SizedBox(height: 12),
 
@@ -149,9 +192,9 @@ class ProtocolDetailScreen extends StatelessWidget {
                   title: 'Treatment (Tx)',
                   emoji: '💊',
                   color: color,
-                  child: _TreatmentWidget(
-                    treatment: protocol.treatment,
-                    color: color,
+                  child: MarkdownBody(
+                    data: protocol.treatment,
+                    styleSheet: markdownStyle,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -161,7 +204,10 @@ class ProtocolDetailScreen extends StatelessWidget {
                   title: 'Referral Criteria',
                   emoji: '🚨',
                   color: AppTheme.errorColor,
-                  child: _BulletList(bullets: protocol.referralCriteria),
+                  child: MarkdownBody(
+                    data: protocol.referralCriteria,
+                    styleSheet: markdownStyle,
+                  ),
                 ),
               ]),
             ),
@@ -216,7 +262,7 @@ class _SectionCardState extends State<_SectionCard> {
                   Expanded(
                     child: Text(
                       widget.title,
-                      style: theme.textTheme.titleSmall?.copyWith(
+                      style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: widget.color,
                       ),
@@ -238,7 +284,7 @@ class _SectionCardState extends State<_SectionCard> {
             duration: const Duration(milliseconds: 200),
             child: _expanded
                 ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                     child: widget.child,
                   )
                 : const SizedBox.shrink(),
@@ -248,301 +294,3 @@ class _SectionCardState extends State<_SectionCard> {
     );
   }
 }
-
-// ── Bullet List ───────────────────────────────────────────────────────────────
-
-class _BulletList extends StatelessWidget {
-  final List<ProtocolBullet> bullets;
-  const _BulletList({required this.bullets});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: bullets.map((b) => _BulletItem(bullet: b)).toList(),
-    );
-  }
-}
-
-class _BulletItem extends StatelessWidget {
-  final ProtocolBullet bullet;
-  const _BulletItem({required this.bullet});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
-    Widget content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '•  ',
-              style: TextStyle(
-                color: bullet.isWarning
-                    ? AppTheme.errorColor
-                    : bullet.isHighlight
-                        ? cs.primary
-                        : cs.onSurfaceVariant,
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Expanded(
-              child: Text(
-                bullet.text,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  height: 1.45,
-                  color: bullet.isWarning
-                      ? AppTheme.errorColor
-                      : bullet.isHighlight
-                          ? cs.primary
-                          : null,
-                  fontWeight: bullet.isWarning || bullet.isHighlight
-                      ? FontWeight.w600
-                      : null,
-                ),
-              ),
-            ),
-          ],
-        ),
-        if (bullet.subBullets.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(left: 18, top: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: bullet.subBullets
-                  .map(
-                    (s) => Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '◦  ',
-                            style: TextStyle(
-                              color: cs.onSurfaceVariant,
-                              fontSize: 13,
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              s,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                height: 1.4,
-                                color: cs.onSurface,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ),
-      ],
-    );
-
-    if (bullet.isHighlight) {
-      content = Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer.withAlpha(80),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color:
-                Theme.of(context).colorScheme.primaryContainer.withAlpha(160),
-          ),
-        ),
-        child: content,
-      );
-    } else if (bullet.isWarning) {
-      content = Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: AppTheme.errorColor.withAlpha(16),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppTheme.errorColor.withAlpha(80)),
-        ),
-        child: content,
-      );
-    } else {
-      content = Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: content,
-      );
-    }
-
-    return content;
-  }
-}
-
-// ── Investigations Widget ─────────────────────────────────────────────────────
-
-class _InvestigationsWidget extends StatelessWidget {
-  final InvestigationsSection inv;
-  const _InvestigationsWidget({required this.inv});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Primary level
-        _TierHeader(
-            label: '🏥 Health Centre / Primary Hospital', color: AppTheme.accentTeal),
-        const SizedBox(height: 6),
-        ...inv.primaryLevel.map((t) => _SimpleListItem(text: t)),
-        if (inv.secondaryLevel.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          _TierHeader(
-              label: '🏛 General / Specialised Hospital',
-              color: cs.primary),
-          const SizedBox(height: 6),
-          ...inv.secondaryLevel.map((t) => _SimpleListItem(text: t)),
-        ],
-      ],
-    );
-  }
-}
-
-class _TierHeader extends StatelessWidget {
-  final String label;
-  final Color color;
-  const _TierHeader({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withAlpha(22),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
-
-class _SimpleListItem extends StatelessWidget {
-  final String text;
-  const _SimpleListItem({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 5),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('•  ',
-              style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
-          Expanded(
-            child: Text(
-              text,
-              style:
-                  Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.4),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Treatment Widget ──────────────────────────────────────────────────────────
-
-class _TreatmentWidget extends StatelessWidget {
-  final TreatmentSection treatment;
-  final Color color;
-  const _TreatmentWidget({required this.treatment, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ...treatment.regimens.map(
-          (r) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Regimen label
-              Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: color.withAlpha(20),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  r.label,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                  ),
-                ),
-              ),
-              _BulletList(bullets: r.bullets),
-              const SizedBox(height: 10),
-            ],
-          ),
-        ),
-        // Notes
-        if (treatment.notes.isNotEmpty) ...[
-          Divider(color: color.withAlpha(40)),
-          const SizedBox(height: 4),
-          Text(
-            '📝 Notes',
-            style: theme.textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 6),
-          ...treatment.notes.map(
-            (n) => Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('ℹ️  ',
-                      style: theme.textTheme.bodySmall),
-                  Expanded(
-                    child: Text(
-                      n,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        height: 1.4,
-                        fontStyle: FontStyle.italic,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-

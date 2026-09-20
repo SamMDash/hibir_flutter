@@ -48,6 +48,7 @@ flutter:
   assets:
     - assets/images/
     - assets/growth_data/
+    - assets/data/protocols/
 
 # App Icon Configuration
 flutter_launcher_icons:

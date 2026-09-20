@@ -1,9 +1,9 @@
 /// Strongly-typed models for Ethiopian STG Clinical Protocols (Phase 3).
 /// Each [ClinicalProtocol] encodes a disease condition with all five
 /// STG sections: Presentation, Investigations, Management, Treatment, Referral.
-library;
-
 import 'package:flutter/foundation.dart';
+
+import 'content_metadata.dart';
 
 // ── Enums ────────────────────────────────────────────────────────────────────
 
@@ -192,33 +192,48 @@ class ClinicalProtocol {
   final String title;
   final String subtitle; // e.g. 'P. falciparum — Uncomplicated'
   final ProtocolCategory category;
+  final ContentMetadata metadata;
 
   /// Free-text tags for search matching (abbreviations, synonyms).
   final List<String> searchTags;
 
   // Sections
-  final List<ProtocolBullet> presentation; // clinical features & red flags
-  final InvestigationsSection investigations;
-  final ManagementSection management;
-  final TreatmentSection treatment;
-  final List<ProtocolBullet> referralCriteria;
-
-  /// Ethiopian STG reference (4th Ed 2021) page / chapter.
-  final String? stgReference;
+  final String presentation; // clinical features & red flags
+  final String investigations;
+  final String management;
+  final String treatment;
+  final String referralCriteria;
 
   const ClinicalProtocol({
     required this.id,
     required this.title,
     required this.subtitle,
     required this.category,
+    required this.metadata,
     this.searchTags = const [],
     required this.presentation,
     required this.investigations,
     required this.management,
     required this.treatment,
     required this.referralCriteria,
-    this.stgReference,
   });
+
+  factory ClinicalProtocol.fromJson(Map<String, dynamic> json) {
+    return ClinicalProtocol(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      subtitle: json['subtitle'] as String,
+      category: ProtocolCategory.values.byName(json['category'] as String),
+      metadata: ContentMetadata.fromJson(json['metadata'] as Map<String, dynamic>),
+      searchTags: (json['searchTags'] as List<dynamic>?)?.cast<String>() ?? [],
+      presentation: json['presentation'] as String,
+      investigations: json['investigations'] as String,
+      management: json['management'] as String,
+      treatment: json['treatment'] as String,
+      referralCriteria: json['referralCriteria'] as String,
+    );
+  }
+}
 
   factory ClinicalProtocol.fromJson(Map<String, dynamic> json) {
     return ClinicalProtocol(

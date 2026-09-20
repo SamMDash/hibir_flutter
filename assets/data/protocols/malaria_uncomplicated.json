@@ -1,0 +1,22 @@
+{
+  "id": "malaria_uncomplicated",
+  "title": "Malaria",
+  "subtitle": "Uncomplicated — P. falciparum & P. vivax",
+  "category": "infectious",
+  "searchTags": ["coartem", "artemether", "lumefantrine", "chloroquine", "falciparum", "vivax", "fever", "rdt"],
+  "metadata": {
+    "source": "Ethiopian Standard Treatment Guidelines for Hospitals",
+    "edition": "4th Edition",
+    "sectionAndPage": "Chapter 3",
+    "effectiveDate": "2021-01-01T00:00:00Z",
+    "reviewDate": "2023-08-15T00:00:00Z",
+    "reviewers": ["National Clinical Guideline Committee"],
+    "facilityLevels": ["Health Centre", "Primary Hospital", "General Hospital"],
+    "contentVersion": "1.0"
+  },
+  "presentation": "- Fever (may be periodic — every 48 h for P. vivax, 72 h for P. falciparum), chills, rigors\n- Headache, myalgia, arthralgia, malaise, nausea/vomiting\n- Pallor, mild splenomegaly in endemic areas\n- **Red Flags — suspect Severe Malaria if any:**\n  - Altered consciousness / seizure / coma\n  - Severe anaemia (Hgb < 7 g/dL)\n  - Respiratory distress (acidotic breathing)\n  - Haemoglobinuria (\"black water fever\")\n  - Hypoglycaemia (RBS < 2.5 mmol/L)\n  - Jaundice + other organ dysfunction\n  - Prostration (unable to sit/stand)",
+  "investigations": "### Primary Level (Health Centre / Primary Hospital)\n- Malaria RDT (HRP-2 for P. falciparum; pLDH or Combo for P. vivax)\n- Thick & thin blood film (species identification, parasite density)\n- RBS (random blood sugar) — exclude hypoglycaemia\n- Haemoglobin / haematocrit\n- Urine dipstick (haematuria in haemoglobinuria)\n\n### Secondary Level (General / Specialised Hospital)\n- FBC with differential (anaemia, thrombocytopaenia)\n- Serum electrolytes, BUN, creatinine (renal function in severe disease)\n- LFTs (bilirubin elevation, transaminases)\n- Blood glucose (serial monitoring every 2–4 h in IV therapy)\n- Chest X-ray (if respiratory distress — exclude pulmonary oedema)\n- Blood culture (exclude concurrent bacteraemia in children)",
+  "management": "- Rest, ensure oral hydration; avoid fasting (risk of hypoglycaemia)\n- Paracetamol 1 g PO q6h (or 15 mg/kg in children) for fever & pain control\n- Monitor temperature, urine output, and RBS 4–6 hourly during acute illness\n- **Pregnancy:** avoid Artemether-Lumefantrine in 1st trimester if possible — use Quinine + Clindamycin instead\n- Counsel on mosquito net use and indoor residual spraying (IRS) for prevention",
+  "treatment": "### P. falciparum — 1st-line\n- **Artemether-Lumefantrine (Coartem®) — 6-dose over 3 days:**\n  - 5–14 kg: 1 tablet per dose\n  - 15–24 kg: 2 tablets per dose\n  - 25–34 kg: 3 tablets per dose\n  - ≥35 kg: 4 tablets per dose\n  - Give at 0 h, 8 h, then 12-hourly for 2 more days (Days 1 & 2)\n  - Take with food or fat-containing drink to improve absorption\n- + Single low-dose Primaquine 0.25 mg/kg PO on Day 1 (gametocytocidal — reduce transmission; NOT in G6PD deficiency or pregnancy)\n\n### P. vivax — 1st-line\n- Artemether-Lumefantrine as above (same dose/duration) OR Chloroquine 25 mg base/kg over 3 days (10 mg/kg Day 1, 10 mg/kg Day 2, 5 mg/kg Day 3)\n- **Primaquine 0.25–0.5 mg/kg/day PO for 14 days — radical cure to prevent relapse**\n  - Test for G6PD deficiency before giving 14-day course where available\n  - Contraindicated in pregnancy; give until delivery then treat postpartum\n\n---\n\n**Notes:**\n- Ensure patient/caregiver understands the full 3-day course must be completed even after fever resolves.\n- Re-assess at 48–72 hours if no improvement — consider treatment failure or mixed infection.",
+  "referralCriteria": "- Any feature of Severe Malaria (see red flags above) → refer IMMEDIATELY\n- Inability to tolerate oral treatment (vomiting all doses)\n- Parasitaemia not clearing after 48–72 h of correct treatment\n- Pregnant woman with P. falciparum — refer to CEmONC/general hospital\n- Children < 5 kg body weight"
+}
