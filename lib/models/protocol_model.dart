@@ -435,7 +435,7 @@ class ClinicalProtocol {
       'title': title,
       'subtitle': subtitle,
       'category': category.name,
-      'metadata': metadata.toJson(),
+      'metadata': effectiveMetadata.toJson(),
       'searchTags': searchTags,
       'presentation': presentation is List
           ? (presentation as List)
