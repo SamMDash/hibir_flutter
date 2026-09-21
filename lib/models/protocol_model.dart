@@ -249,7 +249,7 @@ class ClinicalProtocol {
   final String title;
   final String subtitle; // e.g. 'P. falciparum — Uncomplicated'
   final ProtocolCategory category;
-  final ContentMetadata metadata;
+  final ContentMetadata? metadata;
 
   /// Free-text tags for search matching (abbreviations, synonyms).
   final List<String> searchTags;
@@ -269,15 +269,7 @@ class ClinicalProtocol {
     required this.title,
     required this.subtitle,
     required this.category,
-    this.metadata = const ContentMetadata(
-      source: 'Ethiopian Standard Treatment Guidelines for Hospitals',
-      edition: '4th Edition',
-      effectiveDate: DateTime(2021, 1, 1),
-      reviewDate: DateTime(2023, 8, 15),
-      reviewers: ['National Clinical Guideline Committee'],
-      facilityLevels: ['Health Centre', 'Primary Hospital', 'General Hospital'],
-      contentVersion: '1.0',
-    ),
+    this.metadata,
     this.searchTags = const [],
     this.stgReference,
     required this.presentation,
@@ -286,6 +278,23 @@ class ClinicalProtocol {
     required this.treatment,
     required this.referralCriteria,
   });
+
+  /// Returns the metadata for this protocol, or a default Ethiopian STG metadata.
+  ContentMetadata get effectiveMetadata =>
+      metadata ??
+      ContentMetadata(
+        source: 'Ethiopian Standard Treatment Guidelines for Hospitals',
+        edition: '4th Edition',
+        effectiveDate: DateTime(2021, 1, 1),
+        reviewDate: DateTime(2023, 8, 15),
+        reviewers: const ['National Clinical Guideline Committee'],
+        facilityLevels: const [
+          'Health Centre',
+          'Primary Hospital',
+          'General Hospital'
+        ],
+        contentVersion: '1.0',
+      );
 
   String get presentationMarkdown {
     if (presentation is String) return presentation as String;

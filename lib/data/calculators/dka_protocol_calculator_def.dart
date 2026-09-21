@@ -9,7 +9,7 @@ final dkaProtocolCalculatorDef = ClinicalCalculator(
       'Fluid resuscitation, insulin dosing, and potassium replacement protocol.',
   icon: Icons.water_drop,
   module: 'medicine',
-  metadata: const ContentMetadata(
+  metadata: ContentMetadata(
     source: 'American Diabetes Association (ADA) Guidelines',
     edition: '2023',
     sectionAndPage: 'Diabetes Care 2023;46(Suppl. 1):S244–S255',

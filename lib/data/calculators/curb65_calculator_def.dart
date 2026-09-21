@@ -8,7 +8,7 @@ final curb65CalculatorDef = ClinicalCalculator(
   description: 'Pneumonia severity assessment & Ethiopian STG antibiotics',
   icon: Icons.air,
   module: 'medicine',
-  metadata: const ContentMetadata(
+  metadata: ContentMetadata(
     source: 'Ethiopian Standard Treatment Guidelines for Hospitals',
     edition: '4th Edition',
     sectionAndPage: 'Chapter 10',

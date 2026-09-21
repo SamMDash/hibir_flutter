@@ -44,7 +44,7 @@ void main() {
                   onPressed: () {
                     showSearch(
                       context: context,
-                      delegate: UniversalSearchDelegate(),
+                      delegate: UniversalSearchDelegate(context),
                     );
                   },
                 ),
@@ -76,7 +76,7 @@ void main() {
                   onPressed: () {
                     showSearch(
                       context: context,
-                      delegate: UniversalSearchDelegate(),
+                      delegate: UniversalSearchDelegate(context),
                     );
                   },
                 ),

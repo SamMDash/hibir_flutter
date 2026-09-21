@@ -8,7 +8,7 @@ final cha2ds2vascCalculatorDef = ClinicalCalculator(
   description: 'Stroke risk assessment for atrial fibrillation.',
   icon: Icons.favorite,
   module: 'medicine',
-  metadata: const ContentMetadata(
+  metadata: ContentMetadata(
     source: '2014 AHA/ACC/HRS Guideline for the Management of Patients With Atrial Fibrillation',
     edition: '1.0',
     sectionAndPage: 'J Am Coll Cardiol. 2014;64(22):e1-76. doi:10.1016/j.jacc.2014.03.022',

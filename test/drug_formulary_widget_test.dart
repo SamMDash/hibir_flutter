@@ -1,17 +1,30 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hibir/models/drug_model.dart';
+import 'package:hibir/models/protocol_model.dart';
 import 'package:hibir/screens/formulary/drug_detail_screen.dart';
 import 'package:hibir/screens/formulary/drug_formulary_screen.dart';
 import 'package:hibir/services/content_repository.dart';
-import 'package:mockito/mockito.dart';
 
-class MockContentRepository extends Mock implements ContentRepository {}
+/// A simple fake implementation of [ContentRepository] for testing.
+class FakeContentRepository implements ContentRepository {
+  final List<Drug> _drugs;
+
+  FakeContentRepository(this._drugs);
+
+  @override
+  Future<List<Drug>> loadAllDrugs() async => _drugs;
+
+  @override
+  Future<List<ClinicalProtocol>> getProtocols() async => [];
+
+  @override
+  Future<void> syncContent() async {}
+}
 
 void main() {
   group('Drug Formulary Screen UI Tests', () {
-    late MockContentRepository mockContentRepository;
+    late FakeContentRepository fakeContentRepository;
     final drugJson = {
       "id": "amoxicillin",
       "name": "Amoxicillin",
@@ -49,16 +62,30 @@ void main() {
       "dosageForms": [
         {
           "form": "Tablet",
-          "strengths": ["200 mg", "400 mg", "600 mg", "800 mg"]
+          "strengths": ["200 mg", "400 mg", "600 mg", "800 mg"],
+          "indications": [],
+          "adultDosing": {"dose": "200-400 mg PO TID"},
+          "pediatricDosing": {"dose": "5-10 mg/kg PO TID"},
+          "renalDosing": {
+            "crclOver50": "No adjustment",
+            "crcl10to50": "Use with caution",
+            "crclUnder10": "Avoid"
+          },
+          "pregnancyInfo": {
+            "category": "C",
+            "summary": "Avoid in third trimester.",
+            "lactation": "Use with caution."
+          },
+          "contraindications": [],
+          "adverseEffects": ["GI upset"],
+          "clinicalPearls": []
         }
       ]
     };
     final drug2 = Drug.fromJson(drug2Json);
 
     setUp(() {
-      mockContentRepository = MockContentRepository();
-      when(mockContentRepository.loadAllDrugs())
-          .thenAnswer((_) async => [drug, drug2]);
+      fakeContentRepository = FakeContentRepository([drug, drug2]);
     });
 
     testWidgets('Renders DrugFormularyScreen with search and drugs',
@@ -66,7 +93,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: DrugFormularyScreen(
-            contentRepository: mockContentRepository,
+            contentRepository: fakeContentRepository,
           ),
         ),
       );
@@ -83,7 +110,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: DrugFormularyScreen(
-            contentRepository: mockContentRepository,
+            contentRepository: fakeContentRepository,
           ),
         ),
       );
@@ -101,7 +128,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: DrugFormularyScreen(
-            contentRepository: mockContentRepository,
+            contentRepository: fakeContentRepository,
           ),
         ),
       );

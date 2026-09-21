@@ -4,7 +4,7 @@ part 'drug_model.g.dart';
 part 'drug_model.freezed.dart';
 
 @freezed
-class Drug with _$Drug {
+abstract class Drug with _$Drug {
   const factory Drug({
     required String id,
     required String name,
@@ -17,7 +17,7 @@ class Drug with _$Drug {
 }
 
 @freezed
-class DosageForm with _$DosageForm {
+abstract class DosageForm with _$DosageForm {
   const factory DosageForm({
     required String form,
     required List<String> strengths,
@@ -36,7 +36,7 @@ class DosageForm with _$DosageForm {
 }
 
 @freezed
-class DosingInfo with _$DosingInfo {
+abstract class DosingInfo with _$DosingInfo {
   const factory DosingInfo({
     required String dose,
     String? dosePerKg,
@@ -48,7 +48,7 @@ class DosingInfo with _$DosingInfo {
 }
 
 @freezed
-class RenalDosing with _$RenalDosing {
+abstract class RenalDosing with _$RenalDosing {
   const factory RenalDosing({
     required String crclOver50,
     required String crcl10to50,
@@ -61,7 +61,7 @@ class RenalDosing with _$RenalDosing {
 }
 
 @freezed
-class PregnancyInfo with _$PregnancyInfo {
+abstract class PregnancyInfo with _$PregnancyInfo {
   const factory PregnancyInfo({
     required String category,
     required String summary,

@@ -4,6 +4,7 @@ import '../../providers/content_provider.dart';
 import '../../models/drug_model.dart';
 import '../../data/content_catalog.dart';
 import '../../models/protocol_model.dart';
+import '../../services/content_repository.dart';
 import '../../widgets/content_provenance_panel.dart';
 
 class ContentCentreScreen extends StatefulWidget {
