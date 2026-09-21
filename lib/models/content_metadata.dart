@@ -53,6 +53,15 @@ class ClinicalContentMetadata {
   final List<String> facilityScope;
   final String useNotice;
 
+  /// Human-readable summary of what changed in this version of the content.
+  /// Null means no recorded changes since initial release.
+  final String? changeSummary;
+
+  /// Whether this content has been superseded and should not appear as
+  /// current guidance. Deprecated items are still viewable for historical
+  /// reference but are clearly marked.
+  final bool deprecated;
+
   const ClinicalContentMetadata({
     required this.itemId,
     required this.type,
@@ -68,6 +77,8 @@ class ClinicalContentMetadata {
     required this.evidenceStatus,
     required this.facilityScope,
     required this.useNotice,
+    this.changeSummary,
+    this.deprecated = false,
   });
 }
 
@@ -106,6 +117,15 @@ class ContentMetadata {
   /// The internal version number of this specific content item.
   final String contentVersion;
 
+  /// Human-readable summary of what changed in this version of the content.
+  /// Null means no recorded changes since initial release.
+  final String? changeSummary;
+
+  /// Whether this content has been superseded and should not appear as
+  /// current guidance. Deprecated items are still viewable for historical
+  /// reference but are clearly marked.
+  final bool deprecated;
+
   const ContentMetadata({
     required this.source,
     required this.edition,
@@ -116,6 +136,8 @@ class ContentMetadata {
     required this.facilityLevels,
     this.evidenceStatus,
     required this.contentVersion,
+    this.changeSummary,
+    this.deprecated = false,
   });
 
   factory ContentMetadata.fromJson(Map<String, dynamic> json) {
@@ -129,6 +151,8 @@ class ContentMetadata {
       facilityLevels: (json['facilityLevels'] as List<dynamic>).cast<String>(),
       evidenceStatus: json['evidenceStatus'] as String?,
       contentVersion: json['contentVersion'] as String,
+      changeSummary: json['changeSummary'] as String?,
+      deprecated: (json['deprecated'] as bool?) ?? false,
     );
   }
 
@@ -143,6 +167,8 @@ class ContentMetadata {
       'facilityLevels': facilityLevels,
       if (evidenceStatus != null) 'evidenceStatus': evidenceStatus,
       'contentVersion': contentVersion,
+      if (changeSummary != null) 'changeSummary': changeSummary,
+      'deprecated': deprecated,
     };
   }
 }

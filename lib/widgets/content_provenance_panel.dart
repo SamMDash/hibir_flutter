@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/content_metadata.dart';
+import '../services/content_sync_service.dart';
 
 class ContentProvenancePanel extends StatelessWidget {
   final ClinicalContentMetadata metadata;
@@ -11,8 +13,10 @@ class ContentProvenancePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final warning = metadata.reviewStatus == ContentReviewStatus.reviewRequired;
-    final statusColor = warning ? Colors.orange.shade800 : Colors.green.shade700;
+    final warning =
+        metadata.reviewStatus == ContentReviewStatus.reviewRequired;
+    final statusColor =
+        warning ? Colors.orange.shade800 : Colors.green.shade700;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -22,6 +26,7 @@ class ContentProvenancePanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header row
             Row(
               children: [
                 Icon(Icons.verified_user_outlined, color: cs.primary, size: 20),
@@ -45,6 +50,8 @@ class ContentProvenancePanel extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
+
+            // Source title + edition
             Text(
               '${metadata.sourceTitle} (${metadata.sourceEdition})',
               style: Theme.of(context).textTheme.bodyMedium,
@@ -57,6 +64,8 @@ class ContentProvenancePanel extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 8),
+
+            // Use notice
             Text(
               metadata.useNotice,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -65,11 +74,37 @@ class ContentProvenancePanel extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 8),
+
+            // Change summary (shown only when present)
+            if (metadata.changeSummary != null) ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.history, size: 15, color: cs.onSurfaceVariant),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      metadata.changeSummary!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            fontStyle: FontStyle.italic,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+            ],
+
+            // Reviewer row
             _buildReviewerRow(context),
             const SizedBox(height: 6),
+
+            // Facility scope row
             Row(
               children: [
-                Icon(Icons.account_tree_outlined, size: 15, color: cs.onSurfaceVariant),
+                Icon(Icons.account_tree_outlined,
+                    size: 15, color: cs.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -82,6 +117,8 @@ class ContentProvenancePanel extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
+
+            // Version + action buttons
             Row(
               children: [
                 Text(
@@ -95,6 +132,11 @@ class ContentProvenancePanel extends StatelessWidget {
                   onPressed: () => _openSource(context),
                   icon: const Icon(Icons.open_in_new, size: 16),
                   label: const Text('Open source'),
+                ),
+                TextButton.icon(
+                  onPressed: () => _showDiscrepancyDialog(context),
+                  icon: const Icon(Icons.flag_outlined, size: 16),
+                  label: const Text('Report'),
                 ),
               ],
             ),
@@ -110,12 +152,14 @@ class ContentProvenancePanel extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(Icons.rate_review_outlined, size: 15, color: cs.onSurfaceVariant),
+        Icon(Icons.rate_review_outlined,
+            size: 15, color: cs.onSurfaceVariant),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             'Reviewers: ${metadata.reviewers.join(', ')}',
-            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            style: textTheme.bodySmall
+                ?.copyWith(color: cs.onSurfaceVariant),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -133,5 +177,86 @@ class ContentProvenancePanel extends StatelessWidget {
         const SnackBar(content: Text('Unable to open the source link.')),
       );
     }
+  }
+
+  /// Opens the discrepancy report dialog. Stores the report locally and
+  /// copies a formatted version to clipboard for easy sharing via email/chat.
+  void _showDiscrepancyDialog(BuildContext context) {
+    final concernController = TextEditingController();
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Report a content discrepancy'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Item: ${metadata.itemId}  •  v${metadata.contentVersion}',
+              style: Theme.of(ctx).textTheme.labelSmall,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: concernController,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'Describe the concern',
+                hintText:
+                    'e.g. "Dose on p.3 differs from current STG — please verify."',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Your report is stored locally and is not sent automatically. '
+              'Copy and share it with your content team.',
+              style: Theme.of(ctx).textTheme.bodySmall,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final concern = concernController.text.trim();
+              if (concern.isEmpty) return;
+
+              await ContentSyncService().saveDiscrepancyReport(
+                itemId: metadata.itemId,
+                concern: concern,
+                contentVersion: metadata.contentVersion,
+              );
+
+              // Build a clipboard-friendly plain-text report.
+              final report = [
+                'HIBIR CONTENT DISCREPANCY REPORT',
+                'Item ID: ${metadata.itemId}',
+                'Content version: ${metadata.contentVersion}',
+                'Source: ${metadata.sourceTitle} (${metadata.sourceEdition})',
+                'Concern: $concern',
+                'Reported at: ${DateTime.now().toIso8601String()}',
+              ].join('\n');
+
+              await Clipboard.setData(ClipboardData(text: report));
+
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                        'Report saved. A plain-text copy was placed on your clipboard.'),
+                    duration: Duration(seconds: 4),
+                  ),
+                );
+              }
+            },
+            child: const Text('Save & copy'),
+          ),
+        ],
+      ),
+    );
   }
 }

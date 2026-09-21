@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hibir/models/calculator_model.dart';
+import 'package:hibir/data/content_catalog.dart';
+import 'package:hibir/widgets/content_provenance_panel.dart';
 
 class CalculatorScreen extends StatefulWidget {
   final ClinicalCalculator calculator;
@@ -85,6 +87,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 const SizedBox(height: 24),
                 _buildOutputWidget(_output!),
               ],
+              const SizedBox(height: 32),
+              ContentProvenancePanel(
+                metadata: ContentCatalog.forCalculator(widget.calculator),
+              ),
+              const SizedBox(height: 16),
             ],
           ),
         ),
