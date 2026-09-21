@@ -14,13 +14,18 @@ class ContentRepository {
     await _syncService.syncContent();
   }
 
-  Future<String> get _localPath async {
-    final directory = await getApplicationDocumentsDirectory();
-    return directory.path;
+  Future<String?> get _localPath async {
+    try {
+      final directory = await getApplicationDocumentsDirectory();
+      return directory.path;
+    } catch (_) {
+      return null;
+    }
   }
 
-  Future<File> _getLocalFile(String fileName) async {
+  Future<File?> _getLocalFile(String fileName) async {
     final path = await _localPath;
+    if (path == null) return null;
     return File('$path/content/$fileName');
   }
 
@@ -39,7 +44,7 @@ class ContentRepository {
         try {
           final localFile = await _getLocalFile(fileName);
           String jsonString;
-          if (await localFile.exists()) {
+          if (localFile != null && await localFile.exists()) {
             jsonString = await localFile.readAsString();
           } else {
             jsonString = await rootBundle.loadString(assetPath);
@@ -83,7 +88,7 @@ class ContentRepository {
         try {
           final localFile = await _getLocalFile(fileName);
           String jsonString;
-          if (await localFile.exists()) {
+          if (localFile != null && await localFile.exists()) {
             jsonString = await localFile.readAsString();
           } else {
             jsonString = await rootBundle.loadString(assetPath);

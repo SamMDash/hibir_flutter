@@ -81,11 +81,13 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(home: ClinicalProtocolsScreen()),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       final searchBar = find.byType(SearchBar);
       await tester.enterText(searchBar, 'Appendicitis');
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.text('Acute Appendicitis'), findsOneWidget);
       expect(find.text('Malaria'), findsNothing);

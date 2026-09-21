@@ -3,7 +3,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import '../../constants/theme.dart';
 import '../../models/protocol_model.dart';
 import '../../data/content_catalog.dart';
-import '../../widgets/content_provenance_panel.dart';
+import '../../widgets/safety/clinical_safety_shell.dart';
 
 /// Detail view for a single clinical protocol.
 /// Renders all 5 sections: Presentation, Investigations, Management,
@@ -146,67 +146,75 @@ class ProtocolDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                ContentProvenancePanel(
+                ClinicalSafetyShell(
                   metadata: ContentCatalog.forProtocol(protocol),
-                ),
-                const SizedBox(height: 16),
+                  warnings: const [
+                    'Verify current local hospital guidelines, medication stock, and senior clinician review before starting therapy.',
+                    'Emergency Escalation: If danger signs (severe dehydration, altered mentation, respiratory distress, shock) are present, stabilize ABCs and prepare immediate referral.',
+                  ],
+                  showProvenance: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // 1. Clinical Presentation
+                      _SectionCard(
+                        title: 'Clinical Presentation',
+                        emoji: '🩺',
+                        color: color,
+                        child: MarkdownBody(
+                          data: protocol.presentationMarkdown,
+                          styleSheet: markdownStyle,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
 
-                // 1. Clinical Presentation
-                _SectionCard(
-                  title: 'Clinical Presentation',
-                  emoji: '🩺',
-                  color: color,
-                  child: MarkdownBody(
-                    data: protocol.presentationMarkdown,
-                    styleSheet: markdownStyle,
-                  ),
-                ),
-                const SizedBox(height: 12),
+                      // 2. Investigations
+                      _SectionCard(
+                        title: 'Investigations (Ix)',
+                        emoji: '🔬',
+                        color: color,
+                        child: MarkdownBody(
+                          data: protocol.investigationsMarkdown,
+                          styleSheet: markdownStyle,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
 
-                // 2. Investigations
-                _SectionCard(
-                  title: 'Investigations (Ix)',
-                  emoji: '🔬',
-                  color: color,
-                  child: MarkdownBody(
-                    data: protocol.investigationsMarkdown,
-                    styleSheet: markdownStyle,
-                  ),
-                ),
-                const SizedBox(height: 12),
+                      // 3. Management
+                      _SectionCard(
+                        title: 'Management (Mx)',
+                        emoji: '📋',
+                        color: color,
+                        child: MarkdownBody(
+                          data: protocol.managementMarkdown,
+                          styleSheet: markdownStyle,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
 
-                // 3. Management
-                _SectionCard(
-                  title: 'Management (Mx)',
-                  emoji: '📋',
-                  color: color,
-                  child: MarkdownBody(
-                    data: protocol.managementMarkdown,
-                    styleSheet: markdownStyle,
-                  ),
-                ),
-                const SizedBox(height: 12),
+                      // 4. Treatment
+                      _SectionCard(
+                        title: 'Treatment (Tx)',
+                        emoji: '💊',
+                        color: color,
+                        child: MarkdownBody(
+                          data: protocol.treatmentMarkdown,
+                          styleSheet: markdownStyle,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
 
-                // 4. Treatment
-                _SectionCard(
-                  title: 'Treatment (Tx)',
-                  emoji: '💊',
-                  color: color,
-                  child: MarkdownBody(
-                    data: protocol.treatmentMarkdown,
-                    styleSheet: markdownStyle,
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // 5. Referral Criteria
-                _SectionCard(
-                  title: 'Referral Criteria',
-                  emoji: '🚨',
-                  color: AppTheme.errorColor,
-                  child: MarkdownBody(
-                    data: protocol.referralCriteriaMarkdown,
-                    styleSheet: markdownStyle,
+                      // 5. Referral Criteria
+                      _SectionCard(
+                        title: 'Referral Criteria',
+                        emoji: '🚨',
+                        color: AppTheme.errorColor,
+                        child: MarkdownBody(
+                          data: protocol.referralCriteriaMarkdown,
+                          styleSheet: markdownStyle,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ]),

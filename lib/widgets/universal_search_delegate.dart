@@ -13,15 +13,21 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
   late final ContentRepository _contentRepository;
   late final Future<List<ClinicalProtocol>> _protocolsFuture;
   late final Future<List<Drug>> _drugsFuture;
+  late final Future<List<dynamic>> _combinedFuture;
 
   UniversalSearchDelegate(BuildContext context)
       : super(
           searchFieldLabel: 'Search calculators, STG protocols, drugs…',
           searchFieldStyle: const TextStyle(fontSize: 15),
         ) {
-    _contentRepository = Provider.of<ContentProvider>(context, listen: false).contentRepository;
+    try {
+      _contentRepository = Provider.of<ContentProvider>(context, listen: false).contentRepository;
+    } catch (_) {
+      _contentRepository = ContentRepository();
+    }
     _protocolsFuture = _contentRepository.getProtocols();
     _drugsFuture = _contentRepository.loadAllDrugs();
+    _combinedFuture = Future.wait([_protocolsFuture, _drugsFuture]);
   }
 
   @override
@@ -64,7 +70,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
     final cs = theme.colorScheme;
 
     return FutureBuilder<List<dynamic>>(
-      future: Future.wait([_protocolsFuture, _drugsFuture]),
+      future: _combinedFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());

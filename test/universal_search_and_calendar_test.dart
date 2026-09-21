@@ -94,7 +94,8 @@ void main() {
       // Search for "Malaria"
       final searchField = find.byType(TextField);
       await tester.enterText(searchField, 'Malaria');
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       // Should find STG protocols and antimalarial drugs
       expect(find.text('Ethiopian STG Clinical Protocols'), findsOneWidget);
