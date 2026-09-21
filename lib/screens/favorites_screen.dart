@@ -30,7 +30,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             onPressed: () {
               showSearch(
                 context: context,
-                delegate: UniversalSearchDelegate(),
+                delegate: UniversalSearchDelegate(context),
               );
             },
           ),
@@ -50,7 +50,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             onTap: () {
               showSearch(
                 context: context,
-                delegate: UniversalSearchDelegate(),
+                delegate: UniversalSearchDelegate(context),
               );
             },
             child: Container(

@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/content_provider.dart';
 import '../constants/theme.dart';
 import '../data/calculator_registry.dart';
-import '../data/protocol_data.dart';
-import '../data/drug_data.dart';
 import '../models/protocol_model.dart';
 import '../models/drug_model.dart';
 import '../screens/protocols/protocol_detail_screen.dart';
 import '../screens/formulary/drug_detail_screen.dart';
 
-/// Universal Clinical Search across Calculators, Ethiopian STG Protocols,
-/// and the Essential Medicines Formulary (EFDA/NEML).
 class UniversalSearchDelegate extends SearchDelegate<void> {
-  UniversalSearchDelegate()
+  late final ContentRepository _contentRepository;
+  late final Future<List<ClinicalProtocol>> _protocolsFuture;
+  late final Future<List<Drug>> _drugsFuture;
+
+  UniversalSearchDelegate(BuildContext context)
       : super(
           searchFieldLabel: 'Search calculators, STG protocols, drugs…',
           searchFieldStyle: const TextStyle(fontSize: 15),
-        );
+        ) {
+    _contentRepository = Provider.of<ContentProvider>(context, listen: false).contentRepository;
+    _protocolsFuture = _contentRepository.getProtocols();
+    _drugsFuture = _contentRepository.loadAllDrugs();
+  }
 
   @override
   List<Widget>? buildActions(BuildContext context) {
@@ -56,150 +62,171 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    // 1. Calculators
-    final matchingCalcs = CalculatorRegistry.all.where((c) {
-      return c.name.toLowerCase().contains(q) ||
-          c.description.toLowerCase().contains(q) ||
-          c.module.toLowerCase().contains(q);
-    }).toList();
+    return FutureBuilder<List<dynamic>>(
+      future: Future.wait([_protocolsFuture, _drugsFuture]),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(child: Text('Error: ${snapshot.error}'));
+        }
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const Center(child: Text('No content found.'));
+        }
 
-    // 2. Protocols
-    final matchingProtocols = ProtocolData.all.where((p) {
-      if (p.title.toLowerCase().contains(q) ||
-          p.subtitle.toLowerCase().contains(q) ||
-          p.category.label.toLowerCase().contains(q)) {
-        return true;
-      }
-      return p.searchTags.any((t) => t.toLowerCase().contains(q));
-    }).toList();
+        final protocols = snapshot.data![0] as List<ClinicalProtocol>;
+        final drugs = snapshot.data![1] as List<Drug>;
 
-    // 3. Drugs
-    final matchingDrugs = DrugData.all.where((d) {
-      if (d.genericName.toLowerCase().contains(q) ||
-          d.indications.toLowerCase().contains(q) ||
-          d.category.label.toLowerCase().contains(q)) {
-        return true;
-      }
-      return d.ethiopianBrandNames.any((b) => b.toLowerCase().contains(q));
-    }).toList();
+        // 1. Calculators
+        final matchingCalcs = CalculatorRegistry.all.where((c) {
+          return c.name.toLowerCase().contains(q) ||
+              c.description.toLowerCase().contains(q) ||
+              c.module.toLowerCase().contains(q);
+        }).toList();
 
-    final totalCount =
-        matchingCalcs.length + matchingProtocols.length + matchingDrugs.length;
+        // 2. Protocols
+        final matchingProtocols = protocols.where((p) {
+          if (p.title.toLowerCase().contains(q) ||
+              p.subtitle.toLowerCase().contains(q) ||
+              p.category.label.toLowerCase().contains(q)) {
+            return true;
+          }
+          return p.searchTags.any((t) => t.toLowerCase().contains(q));
+        }).toList();
 
-    if (totalCount == 0) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.search_off,
-                  size: 64, color: cs.outlineVariant),
+        // 3. Drugs
+        final matchingDrugs = drugs.where((d) {
+          if (d.name.toLowerCase().contains(q)) {
+            return true;
+          }
+          if (d.brandNames.any((b) => b.toLowerCase().contains(q))) {
+            return true;
+          }
+          return d.dosageForms.any((df) =>
+              df.indications.any((i) => i.toLowerCase().contains(q)));
+        }).toList();
+
+        final totalCount = matchingCalcs.length +
+            matchingProtocols.length +
+            matchingDrugs.length;
+
+        if (totalCount == 0) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.search_off,
+                      size: 64, color: cs.outlineVariant),
+                  const SizedBox(height: 16),
+                  Text(
+                    'No clinical results for "$query"',
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Try searching for an Ethiopian condition (e.g., Malaria, Pre-eclampsia, SAM), a drug (e.g., Coartem, Ceftriaxone), or score (e.g., Bishop, GCS, Alvarado).',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          children: [
+            // ── Calculators Group ──────────────────────────────────────────────
+            if (matchingCalcs.isNotEmpty) ...[
+              _SectionHeader(
+                title: 'Clinical Calculators & Scores',
+                count: matchingCalcs.length,
+                icon: Icons.calculate_outlined,
+                color: cs.primary,
+              ),
+              const SizedBox(height: 6),
+              ...matchingCalcs.map(
+                (c) => _SearchResultCard(
+                  title: c.name,
+                  subtitle: c.description,
+                  badge: c.module.toUpperCase(),
+                  icon: c.icon,
+                  color: c.color,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (ctx) => c.builder(ctx)),
+                  ),
+                ),
+              ),
               const SizedBox(height: 16),
-              Text(
-                'No clinical results for "$query"',
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Try searching for an Ethiopian condition (e.g., Malaria, Pre-eclampsia, SAM), a drug (e.g., Coartem, Ceftriaxone), or score (e.g., Bishop, GCS, Alvarado).',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
             ],
-          ),
-        ),
-      );
-    }
 
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      children: [
-        // ── Calculators Group ──────────────────────────────────────────────
-        if (matchingCalcs.isNotEmpty) ...[
-          _SectionHeader(
-            title: 'Clinical Calculators & Scores',
-            count: matchingCalcs.length,
-            icon: Icons.calculate_outlined,
-            color: cs.primary,
-          ),
-          const SizedBox(height: 6),
-          ...matchingCalcs.map(
-            (c) => _SearchResultCard(
-              title: c.name,
-              subtitle: c.description,
-              badge: c.module.toUpperCase(),
-              icon: c.icon,
-              color: c.color,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (ctx) => c.builder(ctx)),
+            // ── Protocols Group ────────────────────────────────────────────────
+            if (matchingProtocols.isNotEmpty) ...[
+              _SectionHeader(
+                title: 'Ethiopian STG Clinical Protocols',
+                count: matchingProtocols.length,
+                icon: Icons.assignment_outlined,
+                color: AppTheme.accentTeal,
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-
-        // ── Protocols Group ────────────────────────────────────────────────
-        if (matchingProtocols.isNotEmpty) ...[
-          _SectionHeader(
-            title: 'Ethiopian STG Clinical Protocols',
-            count: matchingProtocols.length,
-            icon: Icons.assignment_outlined,
-            color: AppTheme.accentTeal,
-          ),
-          const SizedBox(height: 6),
-          ...matchingProtocols.map(
-            (p) => _SearchResultCard(
-              title: p.title,
-              subtitle: p.subtitle,
-              badge: '${p.category.emoji} ${p.category.label}',
-              icon: Icons.local_hospital,
-              color: AppTheme.accentTeal,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ProtocolDetailScreen(protocol: p),
+              const SizedBox(height: 6),
+              ...matchingProtocols.map(
+                (p) => _SearchResultCard(
+                  title: p.title,
+                  subtitle: p.subtitle,
+                  badge: '${p.category.emoji} ${p.category.label}',
+                  icon: Icons.local_hospital,
+                  color: AppTheme.accentTeal,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ProtocolDetailScreen(protocol: p),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
+              const SizedBox(height: 16),
+            ],
 
-        // ── Drugs Group ────────────────────────────────────────────────────
-        if (matchingDrugs.isNotEmpty) ...[
-          _SectionHeader(
-            title: 'Essential Medicines Formulary (EFDA/NEML)',
-            count: matchingDrugs.length,
-            icon: Icons.medication_outlined,
-            color: AppTheme.pediatricsColor,
-          ),
-          const SizedBox(height: 6),
-          ...matchingDrugs.map(
-            (d) => _SearchResultCard(
-              title: d.genericName,
-              subtitle: d.ethiopianBrandNames.isNotEmpty
-                  ? 'Brands: ${d.ethiopianBrandNames.take(3).join(', ')} • ${d.indications}'
-                  : d.indications,
-              badge: d.category.label,
-              icon: Icons.medication,
-              color: AppTheme.pediatricsColor,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DrugDetailScreen(drug: d),
+            // ── Drugs Group ────────────────────────────────────────────────────
+            if (matchingDrugs.isNotEmpty) ...[
+              _SectionHeader(
+                title: 'Essential Medicines Formulary (EFDA/NEML)',
+                count: matchingDrugs.length,
+                icon: Icons.medication_outlined,
+                color: AppTheme.pediatricsColor,
+              ),
+              const SizedBox(height: 6),
+              ...matchingDrugs.map(
+                (d) => _SearchResultCard(
+                  title: d.name,
+                  subtitle: d.brandNames.isNotEmpty
+                      ? 'Brands: ${d.brandNames.take(3).join(', ')}'
+                      : '',
+                  badge: d.category,
+                  icon: Icons.medication,
+                  color: AppTheme.pediatricsColor,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DrugDetailScreen(drug: d),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-      ],
+              const SizedBox(height: 16),
+            ],
+          ],
+        );
+      },
     );
   }
 
@@ -440,4 +467,3 @@ class _SearchResultCard extends StatelessWidget {
     );
   }
 }
-

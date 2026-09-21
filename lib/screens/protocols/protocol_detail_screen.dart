@@ -20,7 +20,7 @@ class ProtocolDetailScreen extends StatelessWidget {
       case ProtocolCategory.infectious:
         return AppTheme.accentTeal;
       case ProtocolCategory.obgyn:
-        return App.obgynColor;
+        return AppTheme.obgynColor;
       case ProtocolCategory.pediatrics:
         return AppTheme.pediatricsColor;
       case ProtocolCategory.medicine:
@@ -45,7 +45,7 @@ class ProtocolDetailScreen extends StatelessWidget {
       h4: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
       listBullet: textTheme.bodyLarge,
       blockquoteDecoration: BoxDecoration(
-        color: colorScheme.primaryContainer.withOpacity(0.1),
+        color: colorScheme.primaryContainer.withValues(alpha: 0.1),
         border: Border(
           left: BorderSide(color: colorScheme.primary, width: 4),
         ),
@@ -53,10 +53,10 @@ class ProtocolDetailScreen extends StatelessWidget {
       blockquotePadding: const EdgeInsets.all(16),
       code: textTheme.bodyMedium?.copyWith(
         fontFamily: 'SpaceMono',
-        backgroundColor: theme.colorScheme.surfaceVariant,
+        backgroundColor: theme.colorScheme.surfaceContainerHighest,
       ),
       codeblockDecoration: BoxDecoration(
-        color: theme.colorScheme.surfaceVariant,
+        color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
       ),
     );
@@ -157,7 +157,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                   emoji: '🩺',
                   color: color,
                   child: MarkdownBody(
-                    data: protocol.presentation,
+                    data: protocol.presentationMarkdown,
                     styleSheet: markdownStyle,
                   ),
                 ),
@@ -169,7 +169,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                   emoji: '🔬',
                   color: color,
                   child: MarkdownBody(
-                    data: protocol.investigations,
+                    data: protocol.investigationsMarkdown,
                     styleSheet: markdownStyle,
                   ),
                 ),
@@ -181,7 +181,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                   emoji: '📋',
                   color: color,
                   child: MarkdownBody(
-                    data: protocol.management,
+                    data: protocol.managementMarkdown,
                     styleSheet: markdownStyle,
                   ),
                 ),
@@ -193,7 +193,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                   emoji: '💊',
                   color: color,
                   child: MarkdownBody(
-                    data: protocol.treatment,
+                    data: protocol.treatmentMarkdown,
                     styleSheet: markdownStyle,
                   ),
                 ),
@@ -205,7 +205,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                   emoji: '🚨',
                   color: AppTheme.errorColor,
                   child: MarkdownBody(
-                    data: protocol.referralCriteria,
+                    data: protocol.referralCriteriaMarkdown,
                     styleSheet: markdownStyle,
                   ),
                 ),

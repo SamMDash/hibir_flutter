@@ -1,154 +1,73 @@
-// Strongly-typed models for the Ethiopian Essential Medicines Formulary (EFDA/NEML).
-// Supports generic names, Ethiopian commercial brand names, adult & pediatric dosing,
-// renal adjustments, pregnancy & lactation ratings, and liquid suspension conversion.
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-enum DrugCategory {
-  antimicrobial,
-  antimalarial,
-  cardiovascular,
-  emergencyNeuro,
-  endocrine,
-  gastrointestinal,
-  respiratory,
-  obgyn,
-  analgesic,
+part 'drug_model.g.dart';
+part 'drug_model.freezed.dart';
+
+@freezed
+class Drug with _$Drug {
+  const factory Drug({
+    required String id,
+    required String name,
+    required String category,
+    required List<String> brandNames,
+    required List<DosageForm> dosageForms,
+  }) = _Drug;
+
+  factory Drug.fromJson(Map<String, dynamic> json) => _$DrugFromJson(json);
 }
 
-extension DrugCategoryX on DrugCategory {
-  String get label {
-    switch (this) {
-      case DrugCategory.antimicrobial:
-        return 'Antimicrobial';
-      case DrugCategory.antimalarial:
-        return 'Antimalarial';
-      case DrugCategory.cardiovascular:
-        return 'Cardiovascular';
-      case DrugCategory.emergencyNeuro:
-        return 'Emergency & Neuro';
-      case DrugCategory.endocrine:
-        return 'Endocrine & Metabolic';
-      case DrugCategory.gastrointestinal:
-        return 'Gastrointestinal';
-      case DrugCategory.respiratory:
-        return 'Respiratory';
-      case DrugCategory.obgyn:
-        return 'ObGyn & Reproductive';
-      case DrugCategory.analgesic:
-        return 'Analgesic & NSAID';
-    }
-  }
+@freezed
+class DosageForm with _$DosageForm {
+  const factory DosageForm({
+    required String form,
+    required List<String> strengths,
+    required List<String> indications,
+    required DosingInfo adultDosing,
+    required DosingInfo pediatricDosing,
+    required RenalDosing renalDosing,
+    required PregnancyInfo pregnancyInfo,
+    required List<String> contraindications,
+    required List<String> adverseEffects,
+    required List<String> clinicalPearls,
+  }) = _DosageForm;
 
-  String get emoji {
-    switch (this) {
-      case DrugCategory.antimicrobial:
-        return '💊';
-      case DrugCategory.antimalarial:
-        return '🦟';
-      case DrugCategory.cardiovascular:
-        return '❤️';
-      case DrugCategory.emergencyNeuro:
-        return '⚡';
-      case DrugCategory.endocrine:
-        return '🩸';
-      case DrugCategory.gastrointestinal:
-        return '🍽️';
-      case DrugCategory.respiratory:
-        return '🫁';
-      case DrugCategory.obgyn:
-        return '🤱';
-      case DrugCategory.analgesic:
-        return '🩹';
-    }
-  }
+  factory DosageForm.fromJson(Map<String, dynamic> json) =>
+      _$DosageFormFromJson(json);
 }
 
-/// Liquid suspension concentration available in Ethiopia.
-class LiquidSuspension {
-  final double strengthMg;
-  final double volumeMl;
-  final String label;
+@freezed
+class DosingInfo with _$DosingInfo {
+  const factory DosingInfo({
+    required String dose,
+    String? dosePerKg,
+    String? maxDose,
+  }) = _DosingInfo;
 
-  const LiquidSuspension({
-    required this.strengthMg,
-    required this.volumeMl,
-    required this.label,
-  });
-
-  /// Calculate volume in mL for a target dose in mg.
-  double calculateMl(double doseMg) {
-    if (strengthMg <= 0) return 0;
-    return (doseMg * volumeMl) / strengthMg;
-  }
+  factory DosingInfo.fromJson(Map<String, dynamic> json) =>
+      _$DosingInfoFromJson(json);
 }
 
-/// Renal dose adjustment cutoffs based on CrCl (mL/min).
-class RenalDosing {
-  final String crclOver50;
-  final String crcl10to50;
-  final String crclUnder10;
-  final String? dialysisNotes;
+@freezed
+class RenalDosing with _$RenalDosing {
+  const factory RenalDosing({
+    required String crclOver50,
+    required String crcl10to50,
+    required String crclUnder10,
+    String? dialysisNotes,
+  }) = _RenalDosing;
 
-  const RenalDosing({
-    required this.crclOver50,
-    required this.crcl10to50,
-    required this.crclUnder10,
-    this.dialysisNotes,
-  });
+  factory RenalDosing.fromJson(Map<String, dynamic> json) =>
+      _$RenalDosingFromJson(json);
 }
 
-/// Drug item model.
-class DrugItem {
-  final String id;
-  final String genericName;
-  final List<String> ethiopianBrandNames;
-  final DrugCategory category;
-  final List<String> dosageForms;
-  final String indications;
+@freezed
+class PregnancyInfo with _$PregnancyInfo {
+  const factory PregnancyInfo({
+    required String category,
+    required String summary,
+    required String lactation,
+  }) = _PregnancyInfo;
 
-  // Dosing
-  final String adultDose;
-  final String pediatricDose;
-  final double? pediatricDosePerKg; // Standard mg/kg/dose or mg/kg/day
-  final double? pediatricMaxDailyMg;
-  final int? dividedDoses; // e.g., 2 = BID, 3 = TID, 4 = QID
-  final bool isDosePerKgPerDay; // true if dose is mg/kg/day, false if per dose
-
-  // Liquid Formulations in Ethiopia
-  final List<LiquidSuspension> availableSuspensions;
-
-  // Renal
-  final RenalDosing renalDosing;
-
-  // Safety
-  final String pregnancyCategory; // A, B, C, D, X
-  final String pregnancySummary;
-  final String lactationSummary;
-
-  // Warnings
-  final List<String> contraindications;
-  final List<String> adverseEffects;
-  final List<String> clinicalPearls;
-
-  const DrugItem({
-    required this.id,
-    required this.genericName,
-    this.ethiopianBrandNames = const [],
-    required this.category,
-    required this.dosageForms,
-    required this.indications,
-    required this.adultDose,
-    required this.pediatricDose,
-    this.pediatricDosePerKg,
-    this.pediatricMaxDailyMg,
-    this.dividedDoses,
-    this.isDosePerKgPerDay = true,
-    this.availableSuspensions = const [],
-    required this.renalDosing,
-    required this.pregnancyCategory,
-    required this.pregnancySummary,
-    required this.lactationSummary,
-    required this.contraindications,
-    required this.adverseEffects,
-    this.clinicalPearls = const [],
-  });
+  factory PregnancyInfo.fromJson(Map<String, dynamic> json) =>
+      _$PregnancyInfoFromJson(json);
 }

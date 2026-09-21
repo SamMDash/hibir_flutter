@@ -4,13 +4,18 @@ import 'constants/theme.dart';
 import 'widgets/main_navigation.dart';
 import 'services/favorites_service.dart';
 import 'providers/theme_provider.dart';
+import 'providers/content_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await FavoritesService.instance.init();
+
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => ContentProvider()),
+      ],
       child: const HibirApp(),
     ),
   );

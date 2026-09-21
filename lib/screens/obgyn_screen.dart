@@ -68,7 +68,7 @@ class _ObGynViewState extends State<ObGynView>
             tooltip: 'Universal Clinical Search',
             onPressed: () => showSearch(
               context: context,
-              delegate: UniversalSearchDelegate(),
+              delegate: UniversalSearchDelegate(context),
             ),
           ),
           IconButton(

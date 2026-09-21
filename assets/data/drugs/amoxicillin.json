@@ -1,0 +1,32 @@
+{
+  "id": "amoxicillin",
+  "name": "Amoxicillin",
+  "category": "Antimicrobial",
+  "brandNames": ["Amoxil", "Novamox", "Hiconcil", "Moxacin", "E-Mox"],
+  "dosageForms": [
+    {
+      "form": "Capsule",
+      "strengths": ["250 mg", "500 mg"],
+      "indications": ["Otitis Media", "Sinusitis", "Pneumonia", "UTI"],
+      "adultDosing": {
+        "dose": "500 mg to 1 g PO TID (q8h) or 875 mg PO BD for 5–7 days"
+      },
+      "pediatricDosing": {
+        "dose": "40-90 mg/kg/day in 2-3 divided doses"
+      },
+      "renalDosing": {
+        "crclOver50": "No adjustment needed",
+        "crcl10to50": "q8-12h",
+        "crclUnder10": "q24h"
+      },
+      "pregnancyInfo": {
+        "category": "B",
+        "summary": "Considered safe in pregnancy.",
+        "lactation": "Excreted in breast milk in small amounts; compatible with breastfeeding."
+      },
+      "contraindications": ["Hypersensitivity to penicillins"],
+      "adverseEffects": ["Rash", "Diarrhea", "Nausea"],
+      "clinicalPearls": ["Take with or without food.", "Complete the full course of therapy."]
+    }
+  ]
+}

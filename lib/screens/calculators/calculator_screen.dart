@@ -145,7 +145,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         );
       case InputType.dropdown:
         return DropdownButtonFormField<String>(
-          value: _inputValues[input.id],
+          initialValue: _inputValues[input.id],
           decoration: InputDecoration(
             labelText: input.label,
           ),

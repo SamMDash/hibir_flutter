@@ -8,7 +8,7 @@ import "../../widgets/content_provenance_panel.dart";
 /// Includes interactive weight-based pediatric dosing & liquid suspension converter,
 /// adult dosing, renal adjustments, pregnancy & lactation ratings, and clinical pearls.
 class DrugDetailScreen extends StatefulWidget {
-  final DrugItem drug;
+  final Drug drug;
 
   const DrugDetailScreen({super.key, required this.drug});
 
@@ -18,7 +18,6 @@ class DrugDetailScreen extends StatefulWidget {
 
 class _DrugDetailScreenState extends State<DrugDetailScreen> {
   final TextEditingController _weightController = TextEditingController();
-  double? _patientWeight;
 
   @override
   void dispose() {
@@ -26,28 +25,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
     super.dispose();
   }
 
-  Color _categoryColor() {
-    switch (widget.drug.category) {
-      case DrugCategory.antimicrobial:
-        return AppTheme.accentTeal;
-      case DrugCategory.antimalarial:
-        return AppTheme.warningColor;
-      case DrugCategory.cardiovascular:
-        return AppTheme.errorColor;
-      case DrugCategory.emergencyNeuro:
-        return AppTheme.accentOrange;
-      case DrugCategory.endocrine:
-        return AppTheme.medicineColor;
-      case DrugCategory.gastrointestinal:
-        return Colors.brown;
-      case DrugCategory.respiratory:
-        return Colors.indigo;
-      case DrugCategory.obgyn:
-        return AppTheme.obgynColor;
-      case DrugCategory.analgesic:
-        return AppTheme.pediatricsColor;
-    }
-  }
+
 
   Color _pregnancyColor(String category) {
     switch (category.toUpperCase()) {
@@ -68,12 +46,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final color = _categoryColor();
     final drug = widget.drug;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(drug.genericName),
+        title: Text(drug.name),
         centerTitle: true,
       ),
       body: ListView(
@@ -88,7 +65,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [color.withAlpha(25), cs.surface],
+                  colors: [cs.primary.withAlpha(25), cs.surface],
                 ),
               ),
               child: Column(
@@ -102,7 +79,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              drug.genericName,
+                              drug.name,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 20,
@@ -110,7 +87,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              drug.indications,
+                              drug.dosageForms.first.indications.join(', '),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                                 height: 1.3,
@@ -125,11 +102,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: _pregnancyColor(drug.pregnancyCategory)
+                          color: _pregnancyColor(drug.dosageForms.first.pregnancyInfo.category)
                               .withAlpha(25),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: _pregnancyColor(drug.pregnancyCategory)
+                            color: _pregnancyColor(drug.dosageForms.first.pregnancyInfo.category)
                                 .withAlpha(120),
                           ),
                         ),
@@ -139,16 +116,16 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                               'FDA',
                               style: TextStyle(
                                 fontSize: 9,
-                                color: _pregnancyColor(drug.pregnancyCategory),
+                                color: _pregnancyColor(drug.dosageForms.first.pregnancyInfo.category),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             Text(
-                              drug.pregnancyCategory,
+                              drug.dosageForms.first.pregnancyInfo.category,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
-                                color: _pregnancyColor(drug.pregnancyCategory),
+                                color: _pregnancyColor(drug.dosageForms.first.pregnancyInfo.category),
                               ),
                             ),
                           ],
@@ -158,7 +135,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   ),
                   const SizedBox(height: 12),
                   // Ethiopian commercial brand tags
-                  if (drug.ethiopianBrandNames.isNotEmpty) ...[
+                  if (drug.brandNames.isNotEmpty) ...[
                     Text(
                       'Common Brands in Ethiopia:',
                       style: TextStyle(
@@ -171,7 +148,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                     Wrap(
                       spacing: 6,
                       runSpacing: 4,
-                      children: drug.ethiopianBrandNames
+                      children: drug.brandNames
                           .map(
                             (brand) => Container(
                               padding: const EdgeInsets.symmetric(
@@ -207,7 +184,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
           _CollapsibleCard(
             title: 'Formulations Available in Ethiopia',
             icon: Icons.inventory_2_outlined,
-            color: color,
+            color: cs.primary,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: drug.dosageForms
@@ -218,10 +195,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('• ',
-                              style: TextStyle(color: color, fontSize: 14)),
+                              style: TextStyle(color: cs.primary, fontSize: 14)),
                           Expanded(
                             child: Text(
-                              form,
+                              '${form.form} (${form.strengths.join(", ")})',
                               style: theme.textTheme.bodySmall
                                   ?.copyWith(height: 1.4),
                             ),
@@ -239,19 +216,19 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
           _CollapsibleCard(
             title: 'Dosing & Administration',
             icon: Icons.medication_outlined,
-            color: color,
+            color: cs.primary,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _DoseRow(
                   label: 'Adult Dose',
-                  doseText: drug.adultDose,
-                  color: color,
+                  doseText: drug.dosageForms.first.adultDosing.dose,
+                  color: cs.primary,
                 ),
                 const Divider(height: 20),
                 _DoseRow(
                   label: 'Pediatric Dose',
-                  doseText: drug.pediatricDose,
+                  doseText: drug.dosageForms.first.pediatricDosing.dose,
                   color: AppTheme.pediatricsColor,
                 ),
               ],
@@ -260,11 +237,13 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
           const SizedBox(height: 12),
 
           // ── Interactive Pediatric Suspension Converter ───────────────────
+          /*
           if (drug.pediatricDosePerKg != null &&
               drug.availableSuspensions.isNotEmpty) ...[
             _buildInteractiveSuspensionCalculator(theme, color),
             const SizedBox(height: 12),
           ],
+          */
 
           // ── Renal Dose Adjustments ───────────────────────────────────────
           _CollapsibleCard(
@@ -276,26 +255,26 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               children: [
                 _RenalRow(
                   title: 'CrCl > 50 mL/min (Normal / Mild)',
-                  detail: drug.renalDosing.crclOver50,
+                  detail: drug.dosageForms.first.renalDosing.crclOver50,
                   badgeColor: AppTheme.successColor,
                 ),
                 const SizedBox(height: 8),
                 _RenalRow(
                   title: 'CrCl 10–50 mL/min (Moderate Impairment)',
-                  detail: drug.renalDosing.crcl10to50,
+                  detail: drug.dosageForms.first.renalDosing.crcl10to50,
                   badgeColor: AppTheme.warningColor,
                 ),
                 const SizedBox(height: 8),
                 _RenalRow(
                   title: 'CrCl < 10 mL/min (Severe / ESRD)',
-                  detail: drug.renalDosing.crclUnder10,
+                  detail: drug.dosageForms.first.renalDosing.crclUnder10,
                   badgeColor: AppTheme.errorColor,
                 ),
-                if (drug.renalDosing.dialysisNotes != null) ...[
+                if (drug.dosageForms.first.renalDosing.dialysisNotes != null) ...[
                   const SizedBox(height: 8),
                   _RenalRow(
                     title: 'Hemodialysis Notes',
-                    detail: drug.renalDosing.dialysisNotes!,
+                    detail: drug.dosageForms.first.renalDosing.dialysisNotes!,
                     badgeColor: Colors.blueGrey,
                   ),
                 ],
@@ -318,16 +297,16 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: _pregnancyColor(drug.pregnancyCategory)
+                        color: _pregnancyColor(drug.dosageForms.first.pregnancyInfo.category)
                             .withAlpha(30),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        'Category ${drug.pregnancyCategory}',
+                        'Category ${drug.dosageForms.first.pregnancyInfo.category}',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: _pregnancyColor(drug.pregnancyCategory),
+                          color: _pregnancyColor(drug.dosageForms.first.pregnancyInfo.category),
                         ),
                       ),
                     ),
@@ -344,7 +323,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  drug.pregnancySummary,
+                  drug.dosageForms.first.pregnancyInfo.summary,
                   style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
                 ),
                 const Divider(height: 20),
@@ -363,7 +342,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  drug.lactationSummary,
+                  drug.dosageForms.first.pregnancyInfo.lactation,
                   style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
                 ),
               ],
@@ -388,7 +367,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                ...drug.contraindications.map(
+                ...drug.dosageForms.first.contraindications.map(
                   (c) => Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Row(
@@ -416,7 +395,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                ...drug.adverseEffects.map(
+                ...drug.dosageForms.first.adverseEffects.map(
                   (ae) => Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Row(
@@ -440,14 +419,14 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
           const SizedBox(height: 12),
 
           // ── Clinical Pearls ──────────────────────────────────────────────
-          if (drug.clinicalPearls.isNotEmpty) ...[
+          if (drug.dosageForms.first.clinicalPearls.isNotEmpty) ...[
             _CollapsibleCard(
               title: 'Clinical Pearls & Administration Tips',
               icon: Icons.lightbulb_outline,
               color: AppTheme.accentTeal,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: drug.clinicalPearls
+                children: drug.dosageForms.first.clinicalPearls
                     .map(
                       (pearl) => Padding(
                         padding: const EdgeInsets.only(bottom: 6),
@@ -478,7 +457,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
   }
 
   // ── Interactive Suspension Calculator Widget ─────────────────────────────
-
+/*
   Widget _buildInteractiveSuspensionCalculator(
       ThemeData theme, Color categoryColor) {
     final drug = widget.drug;
@@ -660,6 +639,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
       ),
     );
   }
+*/
 }
 
 // ── Supporting Widget Helpers ────────────────────────────────────────────────

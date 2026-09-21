@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hibir/services/content_repository.dart';
+import 'package:provider/provider.dart';
+import '../../providers/content_provider.dart';
 import '../../constants/theme.dart';
 import '../../models/protocol_model.dart';
+import '../../services/content_repository.dart';
 import 'protocol_detail_screen.dart';
 import '../formulary/drug_formulary_screen.dart';
 import '../../widgets/universal_search_delegate.dart';
@@ -14,7 +16,8 @@ import "../content/content_centre_screen.dart";
 /// covering Infectious Disease, ObGyn, Pediatrics, Internal Medicine,
 /// and Surgery & Trauma.
 class ClinicalProtocolsScreen extends StatefulWidget {
-  const ClinicalProtocolsScreen({super.key});
+  final ContentRepository? contentRepository;
+  const ClinicalProtocolsScreen({super.key, this.contentRepository});
 
   @override
   State<ClinicalProtocolsScreen> createState() =>
@@ -36,7 +39,12 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
   @override
   void initState() {
     super.initState();
-    _contentRepository = ContentRepository();
+    try {
+      _contentRepository = widget.contentRepository ??
+          Provider.of<ContentProvider>(context, listen: false).contentRepository;
+    } catch (_) {
+      _contentRepository = widget.contentRepository ?? ContentRepository();
+    }
     _protocolsFuture = _contentRepository.getProtocols();
 
     _animController = AnimationController(
@@ -132,7 +140,7 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
             tooltip: 'Universal Clinical Search',
             onPressed: () => showSearch(
               context: context,
-              delegate: UniversalSearchDelegate(),
+              delegate: UniversalSearchDelegate(context),
             ),
           ),
           IconButton(
@@ -382,7 +390,7 @@ class _ProtocolCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: categoryColor.withOpacity(0.1),
+                  color: categoryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(categoryIcon, color: categoryColor, size: 24),
@@ -413,7 +421,7 @@ class _ProtocolCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: categoryColor.withOpacity(0.1),
+                        color: categoryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(

@@ -10,27 +10,3 @@ class Curb65Calculator extends StatelessWidget {
     return CalculatorScreen(calculator: curb65CalculatorDef);
   }
 }
-
-              const SizedBox(height: 2),
-              Text(firstLineRx, style: const TextStyle(fontSize: 13, height: 1.4)),
-              const SizedBox(height: 8),
-              const Text(
-                'Alternative / Penicillin-Allergic Regimen:',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppTheme.accentOrange),
-              ),
-              const SizedBox(height: 2),
-              Text(alternativeRx, style: const TextStyle(fontSize: 13, height: 1.4)),
-              const SizedBox(height: 8),
-              const Text(
-                'Supportive Care & Monitoring:',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-              ),
-              const SizedBox(height: 2),
-              Text(monitoring, style: const TextStyle(fontSize: 12, height: 1.4)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}

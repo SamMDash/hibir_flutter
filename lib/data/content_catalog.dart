@@ -26,13 +26,13 @@ class ContentCatalog {
     );
   }
 
-  static ClinicalContentMetadata forDrug(DrugItem drug) {
+  static ClinicalContentMetadata forDrug(Drug drug) {
     return ClinicalContentMetadata(
       itemId: drug.id,
       type: ClinicalContentType.formulary,
       sourceTitle: 'EFDA essential medicines and Ethiopian STG references',
       sourceEdition: '2024 EML',
-      sourceReference: 'Bundled formulary entry for ${drug.genericName}',
+      sourceReference: 'Bundled formulary entry for ${drug.name}',
       sourceUrl: _formularyUrl,
       contentVersion: bundleVersion,
       reviewStatus: ContentReviewStatus.reviewRequired,

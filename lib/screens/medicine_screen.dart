@@ -141,7 +141,7 @@ class _MedicineScreenState extends State<MedicineScreen>
             tooltip: 'Universal Clinical Search',
             onPressed: () => showSearch(
               context: context,
-              delegate: UniversalSearchDelegate(),
+              delegate: UniversalSearchDelegate(context),
             ),
           ),
           IconButton(

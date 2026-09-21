@@ -81,6 +81,17 @@ class ProtocolBullet {
       'isHighlight': isHighlight,
     };
   }
+
+  String toMarkdown({int indentLevel = 0}) {
+    final indent = '  ' * indentLevel;
+    final prefix = isWarning ? '**' : '';
+    final suffix = isWarning ? '**' : '';
+    final buf = StringBuffer('$indent- $prefix$text$suffix');
+    for (final sub in subBullets) {
+      buf.write('\n$indent  - $sub');
+    }
+    return buf.toString();
+  }
 }
 
 /// Tier-stratified investigations section.
@@ -111,6 +122,24 @@ class InvestigationsSection {
       'secondaryLevel': secondaryLevel,
     };
   }
+
+  String toMarkdown() {
+    final buf = StringBuffer();
+    if (primaryLevel.isNotEmpty) {
+      buf.writeln('### Primary Level (Health Centre / Primary Hospital)');
+      for (final item in primaryLevel) {
+        buf.writeln('- $item');
+      }
+    }
+    if (secondaryLevel.isNotEmpty) {
+      if (buf.isNotEmpty) buf.writeln();
+      buf.writeln('### Secondary Level (General / Specialised Hospital)');
+      for (final item in secondaryLevel) {
+        buf.writeln('- $item');
+      }
+    }
+    return buf.toString().trim();
+  }
 }
 
 /// Non-pharmacological management bullets.
@@ -131,6 +160,10 @@ class ManagementSection {
     return {
       'bullets': bullets.map((e) => e.toJson()).toList(),
     };
+  }
+
+  String toMarkdown() {
+    return bullets.map((b) => b.toMarkdown()).join('\n');
   }
 }
 
@@ -157,6 +190,14 @@ class TreatmentRegimen {
       'bullets': bullets.map((e) => e.toJson()).toList(),
     };
   }
+
+  String toMarkdown() {
+    final buf = StringBuffer('### $label\n');
+    for (final b in bullets) {
+      buf.writeln(b.toMarkdown());
+    }
+    return buf.toString().trim();
+  }
 }
 
 /// Full treatment section with one or more regimens.
@@ -182,6 +223,22 @@ class TreatmentSection {
       'notes': notes,
     };
   }
+
+  String toMarkdown() {
+    final buf = StringBuffer();
+    for (final r in regimens) {
+      if (buf.isNotEmpty) buf.writeln('\n');
+      buf.write(r.toMarkdown());
+    }
+    if (notes.isNotEmpty) {
+      if (buf.isNotEmpty) buf.writeln('\n\n---\n');
+      buf.writeln('**Notes:**');
+      for (final note in notes) {
+        buf.writeln('- $note');
+      }
+    }
+    return buf.toString().trim();
+  }
 }
 
 // ── Top-level Protocol Model ──────────────────────────────────────────────────
@@ -197,20 +254,32 @@ class ClinicalProtocol {
   /// Free-text tags for search matching (abbreviations, synonyms).
   final List<String> searchTags;
 
-  // Sections
-  final String presentation; // clinical features & red flags
-  final String investigations;
-  final String management;
-  final String treatment;
-  final String referralCriteria;
+  /// Ethiopian STG reference (4th Ed 2021) page / chapter.
+  final String? stgReference;
+
+  // Sections (supports String markdown or structured objects)
+  final dynamic presentation;
+  final dynamic investigations;
+  final dynamic management;
+  final dynamic treatment;
+  final dynamic referralCriteria;
 
   const ClinicalProtocol({
     required this.id,
     required this.title,
     required this.subtitle,
     required this.category,
-    required this.metadata,
+    this.metadata = const ContentMetadata(
+      source: 'Ethiopian Standard Treatment Guidelines for Hospitals',
+      edition: '4th Edition',
+      effectiveDate: DateTime(2021, 1, 1),
+      reviewDate: DateTime(2023, 8, 15),
+      reviewers: ['National Clinical Guideline Committee'],
+      facilityLevels: ['Health Centre', 'Primary Hospital', 'General Hospital'],
+      contentVersion: '1.0',
+    ),
     this.searchTags = const [],
+    this.stgReference,
     required this.presentation,
     required this.investigations,
     required this.management,
@@ -218,43 +287,136 @@ class ClinicalProtocol {
     required this.referralCriteria,
   });
 
-  factory ClinicalProtocol.fromJson(Map<String, dynamic> json) {
-    return ClinicalProtocol(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      subtitle: json['subtitle'] as String,
-      category: ProtocolCategory.values.byName(json['category'] as String),
-      metadata: ContentMetadata.fromJson(json['metadata'] as Map<String, dynamic>),
-      searchTags: (json['searchTags'] as List<dynamic>?)?.cast<String>() ?? [],
-      presentation: json['presentation'] as String,
-      investigations: json['investigations'] as String,
-      management: json['management'] as String,
-      treatment: json['treatment'] as String,
-      referralCriteria: json['referralCriteria'] as String,
-    );
+  String get presentationMarkdown {
+    if (presentation is String) return presentation as String;
+    if (presentation is List<ProtocolBullet>) {
+      return (presentation as List<ProtocolBullet>)
+          .map((b) => b.toMarkdown())
+          .join('\n');
+    }
+    if (presentation is List) {
+      return (presentation as List)
+          .map((e) => e is ProtocolBullet ? e.toMarkdown() : '- $e')
+          .join('\n');
+    }
+    return presentation?.toString() ?? '';
   }
-}
+
+  String get investigationsMarkdown {
+    if (investigations is String) return investigations as String;
+    if (investigations is InvestigationsSection) {
+      return (investigations as InvestigationsSection).toMarkdown();
+    }
+    return investigations?.toString() ?? '';
+  }
+
+  String get managementMarkdown {
+    if (management is String) return management as String;
+    if (management is ManagementSection) {
+      return (management as ManagementSection).toMarkdown();
+    }
+    return management?.toString() ?? '';
+  }
+
+  String get treatmentMarkdown {
+    if (treatment is String) return treatment as String;
+    if (treatment is TreatmentSection) {
+      return (treatment as TreatmentSection).toMarkdown();
+    }
+    return treatment?.toString() ?? '';
+  }
+
+  String get referralCriteriaMarkdown {
+    if (referralCriteria is String) return referralCriteria as String;
+    if (referralCriteria is List<ProtocolBullet>) {
+      return (referralCriteria as List<ProtocolBullet>)
+          .map((b) => b.toMarkdown())
+          .join('\n');
+    }
+    if (referralCriteria is List) {
+      return (referralCriteria as List)
+          .map((e) => e is ProtocolBullet ? e.toMarkdown() : '- $e')
+          .join('\n');
+    }
+    return referralCriteria?.toString() ?? '';
+  }
 
   factory ClinicalProtocol.fromJson(Map<String, dynamic> json) {
+    final rawPresentation = json['presentation'];
+    final dynamic presentation;
+    if (rawPresentation is List) {
+      presentation = rawPresentation
+          .map((e) => ProtocolBullet.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } else {
+      presentation = rawPresentation as String? ?? '';
+    }
+
+    final rawInvestigations = json['investigations'];
+    final dynamic investigations;
+    if (rawInvestigations is Map<String, dynamic>) {
+      investigations = InvestigationsSection.fromJson(rawInvestigations);
+    } else {
+      investigations = rawInvestigations as String? ?? '';
+    }
+
+    final rawManagement = json['management'];
+    final dynamic management;
+    if (rawManagement is Map<String, dynamic>) {
+      management = ManagementSection.fromJson(rawManagement);
+    } else {
+      management = rawManagement as String? ?? '';
+    }
+
+    final rawTreatment = json['treatment'];
+    final dynamic treatment;
+    if (rawTreatment is Map<String, dynamic>) {
+      treatment = TreatmentSection.fromJson(rawTreatment);
+    } else {
+      treatment = rawTreatment as String? ?? '';
+    }
+
+    final rawReferral = json['referralCriteria'];
+    final dynamic referralCriteria;
+    if (rawReferral is List) {
+      referralCriteria = rawReferral
+          .map((e) => ProtocolBullet.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } else {
+      referralCriteria = rawReferral as String? ?? '';
+    }
+
+    final metadataJson = json['metadata'] as Map<String, dynamic>?;
+    final metadata = metadataJson != null
+        ? ContentMetadata.fromJson(metadataJson)
+        : ContentMetadata(
+            source: 'Ethiopian Standard Treatment Guidelines for Hospitals',
+            edition: '4th Edition',
+            sectionAndPage: json['stgReference'] as String?,
+            effectiveDate: DateTime(2021, 1, 1),
+            reviewDate: DateTime(2023, 8, 15),
+            reviewers: const ['National Clinical Guideline Committee'],
+            facilityLevels: const [
+              'Health Centre',
+              'Primary Hospital',
+              'General Hospital'
+            ],
+            contentVersion: '1.0',
+          );
+
     return ClinicalProtocol(
       id: json['id'] as String,
       title: json['title'] as String,
       subtitle: json['subtitle'] as String,
       category: ProtocolCategory.values.byName(json['category'] as String),
+      metadata: metadata,
       searchTags: (json['searchTags'] as List<dynamic>?)?.cast<String>() ?? [],
-      presentation: (json['presentation'] as List<dynamic>)
-          .map((e) => ProtocolBullet.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      investigations: InvestigationsSection.fromJson(
-          json['investigations'] as Map<String, dynamic>),
-      management:
-          ManagementSection.fromJson(json['management'] as Map<String, dynamic>),
-      treatment:
-          TreatmentSection.fromJson(json['treatment'] as Map<String, dynamic>),
-      referralCriteria: (json['referralCriteria'] as List<dynamic>)
-          .map((e) => ProtocolBullet.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      stgReference: json['stgReference'] as String?,
+      presentation: presentation,
+      investigations: investigations,
+      management: management,
+      treatment: treatment,
+      referralCriteria: referralCriteria,
+      stgReference: json['stgReference'] as String? ?? metadata.sectionAndPage,
     );
   }
 
@@ -264,13 +426,28 @@ class ClinicalProtocol {
       'title': title,
       'subtitle': subtitle,
       'category': category.name,
+      'metadata': metadata.toJson(),
       'searchTags': searchTags,
-      'presentation': presentation.map((e) => e.toJson()).toList(),
-      'investigations': investigations.toJson(),
-      'management': management.toJson(),
-      'treatment': treatment.toJson(),
-      'referralCriteria': referralCriteria.map((e) => e.toJson()).toList(),
-      'stgReference': stgReference,
+      'presentation': presentation is List
+          ? (presentation as List)
+              .map((e) => e is ProtocolBullet ? e.toJson() : e)
+              .toList()
+          : presentation,
+      'investigations': investigations is InvestigationsSection
+          ? (investigations as InvestigationsSection).toJson()
+          : investigations,
+      'management': management is ManagementSection
+          ? (management as ManagementSection).toJson()
+          : management,
+      'treatment': treatment is TreatmentSection
+          ? (treatment as TreatmentSection).toJson()
+          : treatment,
+      'referralCriteria': referralCriteria is List
+          ? (referralCriteria as List)
+              .map((e) => e is ProtocolBullet ? e.toJson() : e)
+              .toList()
+          : referralCriteria,
+      if (stgReference != null) 'stgReference': stgReference,
     };
   }
 }
