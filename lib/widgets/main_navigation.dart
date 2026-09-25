@@ -7,8 +7,11 @@ import '../screens/pediatrics_screen.dart';
 import '../screens/protocols/clinical_protocols_screen.dart';
 import '../screens/about_screen.dart';
 import '../screens/favorites_screen.dart';
-import '../screens/ward_round/patient_list_screen.dart';
 import '../screens/ehr/patient_chart_screen.dart';
+import '../screens/formulary/drug_formulary_screen.dart';
+import '../screens/growth_assessment_screen.dart';
+import '../screens/lab_interpretation_screen.dart';
+import '../screens/history_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -19,118 +22,724 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
+  OverlayEntry? _overlayEntry;
 
-  final List<Widget> _screens = [
-    const FavoritesScreen(),
-    const PatientListScreen(),
-    const ObGynScreen(),
-    const MedicineScreen(),
-    const SurgeryScreen(),
-    const PediatricsScreen(),
-    const ClinicalProtocolsScreen(),
-    const PatientChartScreen(patientId: '123'), // Hardcoded patient ID
-    const AboutScreen(),
+  final List<Widget> _screens = const [
+    FavoritesScreen(),
+    ObGynScreen(),
+    PediatricsScreen(),
+    ClinicalProtocolsScreen(),
   ];
 
   final List<NavigationDestination> _destinations = const [
-    NavigationDestination(icon: Icon(Icons.star_outline), label: 'Favorites'),
     NavigationDestination(
-        icon: Icon(Icons.medical_services_outlined), label: 'Ward Round'),
-    NavigationDestination(icon: Icon(Icons.pregnant_woman), label: 'ObGyn'),
-    NavigationDestination(icon: Icon(Icons.local_hospital), label: 'IM'),
-    NavigationDestination(icon: Icon(Icons.healing), label: 'Surgery'),
-    NavigationDestination(icon: Icon(Icons.child_care), label: 'Pediatrics'),
+      icon: Icon(Icons.star_outline),
+      selectedIcon: Icon(Icons.star),
+      label: 'Favorites',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.pregnant_woman_outlined),
+      selectedIcon: Icon(Icons.pregnant_woman),
+      label: 'ObGyn',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.child_care_outlined),
+      selectedIcon: Icon(Icons.child_care),
+      label: 'Pediatrics',
+    ),
     NavigationDestination(
       icon: Icon(Icons.menu_book_outlined),
       selectedIcon: Icon(Icons.menu_book),
       label: 'Protocols',
     ),
-    NavigationDestination(icon: Icon(Icons.monitor_heart_outlined), label: 'EHR'),
-    NavigationDestination(icon: Icon(Icons.info_outline), label: 'About'),
   ];
+
+  @override
+  void dispose() {
+    _overlayEntry?.remove();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.of(context).size.width >= 900;
     if (isWide) {
-      return Scaffold(
-        body: Row(
-          children: [
-            NavigationRail(
-              selectedIndex: _currentIndex,
-              onDestinationSelected: (i) => _onTabTapped(i),
-              labelType: NavigationRailLabelType.selected,
-              destinations: const [
-                NavigationRailDestination(
-                  icon: Icon(Icons.star_outline),
-                  label: Text('Favorites'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.medical_services_outlined),
-                  label: Text('Ward Round'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.pregnant_woman),
-                  label: Text('ObGyn'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.local_hospital),
-                  label: Text('IM'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.healing),
-                  label: Text('Surgery'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.child_care),
-                  label: Text('Pediatrics'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book),
-                  label: Text('Protocols'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.monitor_heart_outlined),
-                  label: Text('EHR'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.info_outline),
-                  label: Text('About'),
-                ),
-              ],
-            ),
-            const VerticalDivider(width: 1),
-            Expanded(
-              child: IndexedStack(index: _currentIndex, children: _screens),
-            ),
-          ],
-        ),
-      );
+      return _buildWideLayout(context);
     }
+
+    return _buildMobileLayout(context);
+  }
+
+  Widget _buildMobileLayout(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final bottom = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: _screens),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        destinations: _destinations,
-        onDestinationSelected: (i) => _onTabTapped(i),
+      extendBody: true,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: EdgeInsets.only(bottom: bottom == 0 ? 12 : 0),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: cs.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(32),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.12),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                  spreadRadius: -6,
+                ),
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(32),
+              child: Material(
+                color: Colors.transparent,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    for (int i = 0; i < _destinations.length; i++)
+                      _buildPillNavItem(context, i),
+                    _buildMorePillItem(context),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  void _onTabTapped(int index) async {
-    // Haptic feedback (skip on web; guard exceptions)
+  Widget _buildPillNavItem(BuildContext context, int index) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final dest = _destinations[index];
+    final selected = _currentIndex == index;
+
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(32),
+        onTap: () => _onPrimaryTabTapped(index),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconTheme(
+                data: IconThemeData(
+                  color: selected ? cs.primary : cs.onSurfaceVariant,
+                  size: selected ? 26 : 24,
+                ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOut,
+                  child: KeyedSubtree(
+                    key: ValueKey('$index-$selected'),
+                    child: selected
+                        ? (dest.selectedIcon ?? dest.icon)
+                        : dest.icon,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOut,
+                style: TextStyle(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 11.5,
+                  color: selected ? cs.primary : cs.onSurfaceVariant,
+                  letterSpacing: 0.1,
+                ),
+                child: Text(dest.label ?? ''),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMorePillItem(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(32),
+        onTap: () => _openMoreSheet(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.grid_view_rounded,
+                  color: cs.onSurfaceVariant, size: 24),
+              const SizedBox(height: 2),
+              Text(
+                'More',
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 11.5,
+                  color: cs.onSurfaceVariant,
+                  letterSpacing: 0.1,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWideLayout(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Scaffold(
+      body: Row(
+        children: [
+          Container(
+            width: 232,
+            decoration: BoxDecoration(
+              color: isDark ? cs.surfaceContainer : Colors.white,
+              border: Border(
+                right: BorderSide(color: cs.outlineVariant.withOpacity(0.4)),
+              ),
+            ),
+            child: SafeArea(
+              right: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding:
+                        const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                    child: Text(
+                      'Hibir',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+                    child: Text(
+                      'Clinical Companion',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
+                    child: Text(
+                      'Primary',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
+                  for (int i = 0; i < _destinations.length; i++)
+                    _buildRailItem(context, i),
+                  const SizedBox(height: 8),
+                  const Divider(indent: 20, endIndent: 20, height: 24),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+                    child: Text(
+                      'Discover',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
+                  _buildRailAction(
+                    context,
+                    icon: Icons.grid_view_outlined,
+                    label: 'All Modules',
+                    onTap: () => _openMoreSheet(context),
+                  ),
+                  const Spacer(),
+                  const Divider(indent: 20, endIndent: 20, height: 24),
+                  _buildRailAction(
+                    context,
+                    icon: Icons.info_outline,
+                    label: 'About Hibir',
+                    onTap: () => _pushSecondary(context,
+                        screen: const AboutScreen(), title: 'About'),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ),
+            ),
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: IndexedStack(index: _currentIndex, children: _screens),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRailItem(BuildContext context, int index) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final dest = _destinations[index];
+    final selected = _currentIndex == index;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _onPrimaryTabTapped(index),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              color: selected
+                  ? cs.primaryContainer.withOpacity(0.75)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                IconTheme(
+                  data: IconThemeData(
+                    color: selected
+                        ? cs.onPrimaryContainer
+                        : cs.onSurfaceVariant,
+                    size: 22,
+                  ),
+                  child:
+                      selected ? (dest.selectedIcon ?? dest.icon) : dest.icon,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    dest.label ?? '',
+                    style: TextStyle(
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
+                      fontSize: 14,
+                      color: selected
+                          ? cs.onPrimaryContainer
+                          : cs.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRailAction(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    VoidCallback? onTap,
+  }) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Row(
+              children: [
+                Icon(icon, color: cs.onSurfaceVariant, size: 22),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _onPrimaryTabTapped(int index) {
     if (!kIsWeb) {
       try {
-        // Using services haptic provides basic feedback if available
-        // (keep light touch; avoid plugin on web)
-        // HapticFeedback.lightImpact(); // optional
+        // HapticFeedback.lightImpact();
       } catch (_) {}
     }
+    setState(() => _currentIndex = index);
+  }
 
-    setState(() {
-      _currentIndex = index;
-    });
+  Future<void> _openMoreSheet(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.76,
+      ),
+      builder: (sheetCtx) => const _MoreFeaturesSheet(),
+    );
+  }
+
+  void _pushSecondary(
+    BuildContext context, {
+    required Widget screen,
+    required String title,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: screen,
+        ),
+      ),
+    );
+  }
+}
+
+class _MoreFeaturesSheet extends StatelessWidget {
+  const _MoreFeaturesSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final sheetBg = isDark ? cs.surfaceContainerHigh : Colors.white;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 36),
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.92,
+        minChildSize: 0.55,
+        maxChildSize: 1,
+        builder: (ctx, scrollController) {
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: sheetBg,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 30,
+                  spreadRadius: -6,
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(28)),
+              child: CustomScrollView(
+                controller: scrollController,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: 10),
+                        Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: cs.outlineVariant,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'All Modules',
+                                  style: theme.textTheme.titleLarge
+                                      ?.copyWith(
+                                          fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                icon: Icon(Icons.close_rounded,
+                                    color: cs.onSurfaceVariant),
+                                tooltip: 'Close',
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                      ],
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate(
+                        [
+                          _SectionHeading(label: 'Clinical Specialties'),
+                          const SizedBox(height: 8),
+                          _FeatureCard(
+                            icon: Icons.local_hospital_outlined,
+                            title: 'Internal Medicine',
+                            subtitle:
+                                'Formulary, eGFR/CrCl, CURB-65, DKA, Wells DVT, CHA₂DS₂-VASc, SOFA, vasopressors',
+                            color: const Color(0xFF3B82F6),
+                            onTap: () => _go(context,
+                                screen: const MedicineScreen(),
+                                title: 'Internal Medicine'),
+                          ),
+                          const SizedBox(height: 10),
+                          _FeatureCard(
+                            icon: Icons.healing_outlined,
+                            title: 'Surgery',
+                            subtitle:
+                                'Triage, Alvarado, Parkland, GCS, Braden, Rabies PEP',
+                            color: const Color(0xFFEF4444),
+                            onTap: () => _go(context,
+                                screen: const SurgeryScreen(),
+                                title: 'Surgery'),
+                          ),
+                          const SizedBox(height: 10),
+                          _FeatureCard(
+                            icon: Icons.medication_outlined,
+                            title: 'Essential Drug Formulary',
+                            subtitle:
+                                'EFDA/NEML formulary with dose, safety, stewardship & interactions',
+                            color: const Color(0xFF10B981),
+                            onTap: () => _go(context,
+                                screen: const DrugFormularyScreen(),
+                                title: 'Drug Formulary'),
+                          ),
+                          const SizedBox(height: 26),
+                          _SectionHeading(label: 'Children & Growth'),
+                          const SizedBox(height: 8),
+                          _FeatureCard(
+                            icon: Icons.monitor_weight_outlined,
+                            title: 'Growth Assessment',
+                            subtitle:
+                                'WHO/CDC growth charts, BMI, Z-scores & MUAC',
+                            color: const Color(0xFFF59E0B),
+                            onTap: () => _go(context,
+                                screen: const GrowthAssessmentScreen(),
+                                title: 'Growth Assessment'),
+                          ),
+                          const SizedBox(height: 26),
+                          _SectionHeading(label: 'Investigations'),
+                          const SizedBox(height: 8),
+                          _FeatureCard(
+                            icon: Icons.science_outlined,
+                            title: 'Lab Interpretation',
+                            subtitle: 'CBC, RFT, LFT, coagulation & more',
+                            color: const Color(0xFF8B5CF6),
+                            onTap: () => _go(context,
+                                screen: const LabInterpretationScreen(),
+                                title: 'Lab Interpretation'),
+                          ),
+                          const SizedBox(height: 26),
+                          _SectionHeading(label: 'Records & Activity'),
+                          const SizedBox(height: 8),
+                          _FeatureCard(
+                            icon: Icons.monitor_heart_outlined,
+                            title: 'Patient Chart (EHR)',
+                            subtitle: 'Patient overview, notes & visits',
+                            color: const Color(0xFF06B6D4),
+                            onTap: () => _go(context,
+                                screen: const PatientChartScreen(
+                                    patientId: '123'),
+                                title: 'Patient Chart'),
+                          ),
+                          const SizedBox(height: 10),
+                          _FeatureCard(
+                            icon: Icons.history_rounded,
+                            title: 'History & Calculations Log',
+                            subtitle:
+                                'Saved calculator runs, protocol reviews & drug lookups',
+                            color: const Color(0xFF64748B),
+                            onTap: () => _go(context,
+                                screen: const HistoryScreen(),
+                                title: 'History'),
+                          ),
+                          const SizedBox(height: 26),
+                          _SectionHeading(label: 'App'),
+                          const SizedBox(height: 8),
+                          _FeatureCard(
+                            icon: Icons.info_outline,
+                            title: 'About Hibir',
+                            subtitle:
+                                'Version, licenses, sources & the team behind Hibir',
+                            color: const Color(0xFF0EA5E9),
+                            onTap: () => _go(context,
+                                screen: const AboutScreen(),
+                                title: 'About Hibir'),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _go(
+    BuildContext context, {
+    required Widget screen,
+    required String title,
+  }) {
+    Navigator.of(context).pop();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: screen,
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeading extends StatelessWidget {
+  final String label;
+  const _SectionHeading({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Text(
+        label,
+        style: theme.textTheme.labelLarge?.copyWith(
+          fontWeight: FontWeight.w800,
+          color: cs.primary,
+          letterSpacing: 0.2,
+        ),
+      ),
+    );
+  }
+}
+
+class _FeatureCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const _FeatureCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Material(
+      color: isDark
+          ? cs.surfaceContainerHighest.withOpacity(0.75)
+          : cs.surfaceContainerHighest.withOpacity(0.45),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: color.withOpacity(isDark ? 0.22 : 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icon, color: color, size: 26),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right_rounded,
+                  color: cs.onSurfaceVariant.withOpacity(0.6)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
