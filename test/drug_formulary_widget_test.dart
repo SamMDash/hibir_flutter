@@ -6,7 +6,6 @@ import 'package:hibir/screens/formulary/drug_detail_screen.dart';
 import 'package:hibir/screens/formulary/drug_formulary_screen.dart';
 import 'package:hibir/services/content_repository.dart';
 
-/// A simple fake implementation of [ContentRepository] for testing.
 class FakeContentRepository implements ContentRepository {
   final List<Drug> _drugs;
 
@@ -22,70 +21,163 @@ class FakeContentRepository implements ContentRepository {
   Future<void> syncContent() async {}
 }
 
+Map<String, dynamic> _baseDrug({
+  required String id,
+  required String name,
+  required String category,
+  required List<String> brands,
+  required String form,
+  required List<String> strengths,
+  required List<String> indications,
+  String adultDose = '10 mg PO daily',
+  String pedDose = '1 mg/kg PO daily',
+  bool? isHighAlert,
+  bool? isAntibiotic,
+  Map<String, dynamic>? antibioticInfo,
+  List<String>? facilityLevels,
+  String? lasaNote,
+  List<String>? lookAlike,
+  List<Map<String, dynamic>>? interactions,
+}) {
+  return {
+    'id': id,
+    'name': name,
+    'category': category,
+    'brandNames': brands,
+    if (isHighAlert != null) 'isHighAlert': isHighAlert,
+    if (isAntibiotic != null) 'isAntibiotic': isAntibiotic,
+    if (facilityLevels != null) 'facilityLevels': facilityLevels,
+    if (antibioticInfo != null) 'antibioticInfo': antibioticInfo,
+    if (lasaNote != null) 'lasaNote': lasaNote,
+    if (lookAlike != null) 'lookAlikeSoundAlike': lookAlike,
+    if (interactions != null) 'interactions': interactions,
+    'dosageForms': [
+      {
+        'form': form,
+        'strengths': strengths,
+        'indications': indications,
+        'adultDosing': {'dose': adultDose},
+        'pediatricDosing': {'dose': pedDose},
+        'renalDosing': {
+          'crclOver50': 'No change',
+          'crcl10to50': 'Use caution',
+          'crclUnder10': 'Avoid'
+        },
+        'pregnancyInfo': {
+          'category': 'C',
+          'summary': 'Use if benefit > risk',
+          'lactation': 'Caution'
+        },
+        'contraindications': ['Hypersensitivity'],
+        'adverseEffects': ['GI upset'],
+        'clinicalPearls': ['Take with food']
+      }
+    ]
+  };
+}
+
 void main() {
   group('Drug Formulary Screen UI Tests', () {
     late FakeContentRepository fakeContentRepository;
-    final drugJson = {
-      "id": "amoxicillin",
-      "name": "Amoxicillin",
-      "category": "Antimicrobial",
-      "brandNames": ["Amoxil", "Novamox"],
-      "dosageForms": [
+
+    final amoxicillin = Drug.fromJson(_baseDrug(
+      id: 'amoxicillin',
+      name: 'Amoxicillin',
+      category: 'Antimicrobial',
+      brands: ['Amoxil', 'Novamox'],
+      form: 'Capsule',
+      strengths: ['250 mg', '500 mg'],
+      indications: ['Otitis Media', 'Sinusitis', 'CAP'],
+      adultDose: '500 mg to 1 g PO TID',
+      pedDose: '40-90 mg/kg/day in 2-3 divided doses',
+      isAntibiotic: true,
+      facilityLevels: [
+        'healthPost',
+        'healthCentre',
+        'primaryHospital',
+        'generalHospital',
+        'specializedHospital'
+      ],
+      antibioticInfo: {
+        'awareCategory': 'access',
+        'culturesToCollect': ['Blood culture before first dose if sepsis'],
+        'defaultReviewStopDays': '48–72 hours review, step-down',
+        'spectrumOfActivity': ['Gram-positive: S. pneumoniae'],
+        'stewardshipNotes':
+            'Prefer narrow-spectrum amoxicillin over co-amoxiclav when indicated.'
+      },
+      lasaNote: null,
+      lookAlike: ['Amoxicillin vs Ampicillin'],
+    ));
+
+    final gentamicin = Drug.fromJson(_baseDrug(
+      id: 'gentamicin',
+      name: 'Gentamicin',
+      category: 'Antimicrobial',
+      brands: ['Garamycin'],
+      form: 'IV Injection',
+      strengths: ['80 mg/2 mL'],
+      indications: ['Sepsis', 'Pyelonephritis'],
+      adultDose: '5 mg/kg IV ONCE daily',
+      pedDose: '6–7.5 mg/kg/day q8h',
+      isHighAlert: true,
+      isAntibiotic: true,
+      facilityLevels: [
+        'healthCentre',
+        'primaryHospital',
+        'generalHospital',
+        'specializedHospital'
+      ],
+      antibioticInfo: {
+        'awareCategory': 'access',
+        'restrictedIndications': [
+          'Not for routine use at Health Post level'
+        ]
+      },
+      lasaNote: 'LASA: Gentamicin vs Amikacin vs Tobramycin',
+      lookAlike: ['Gentamicin ↔ Amikacin'],
+      interactions: [
         {
-          "form": "Capsule",
-          "strengths": ["250 mg", "500 mg"],
-          "indications": ["Otitis Media", "Sinusitis"],
-          "adultDosing": {"dose": "500 mg to 1 g PO TID"},
-          "pediatricDosing": {"dose": "40-90 mg/kg/day in 2-3 divided doses"},
-          "renalDosing": {
-            "crclOver50": "No adjustment needed",
-            "crcl10to50": "q8-12h",
-            "crclUnder10": "q24h"
-          },
-          "pregnancyInfo": {
-            "category": "B",
-            "summary": "Considered safe in pregnancy.",
-            "lactation": "Compatible with breastfeeding."
-          },
-          "contraindications": ["Hypersensitivity to penicillins"],
-          "adverseEffects": ["Rash", "Diarrhea"],
-          "clinicalPearls": ["Take with or without food."]
+          'agent': 'Loop diuretics (furosemide)',
+          'effect': 'Increased ototoxicity',
+          'severity': 'High',
+          'management': 'Avoid combination'
         }
-      ]
-    };
-    final drug = Drug.fromJson(drugJson);
-    final drug2Json = {
-      "id": "ibuprofen",
-      "name": "Ibuprofen",
-      "category": "NSAID",
-      "brandNames": ["Advil", "Motrin"],
-      "dosageForms": [
+      ],
+    ));
+
+    final ibuprofen = Drug.fromJson(_baseDrug(
+      id: 'ibuprofen',
+      name: 'Ibuprofen',
+      category: 'Analgesic / NSAID',
+      brands: ['Brufen', 'Advil'],
+      form: 'Tablet',
+      strengths: ['200 mg', '400 mg'],
+      indications: ['Pain', 'Fever', 'Arthritis'],
+      adultDose: '200-400 mg PO q6-8h',
+      pedDose: '5–10 mg/kg q6-8h',
+      isHighAlert: false,
+      isAntibiotic: false,
+      facilityLevels: [
+        'healthPost',
+        'healthCentre',
+        'primaryHospital',
+        'generalHospital',
+        'specializedHospital'
+      ],
+      interactions: [
         {
-          "form": "Tablet",
-          "strengths": ["200 mg", "400 mg", "600 mg", "800 mg"],
-          "indications": [],
-          "adultDosing": {"dose": "200-400 mg PO TID"},
-          "pediatricDosing": {"dose": "5-10 mg/kg PO TID"},
-          "renalDosing": {
-            "crclOver50": "No adjustment",
-            "crcl10to50": "Use with caution",
-            "crclUnder10": "Avoid"
-          },
-          "pregnancyInfo": {
-            "category": "C",
-            "summary": "Avoid in third trimester.",
-            "lactation": "Use with caution."
-          },
-          "contraindications": [],
-          "adverseEffects": ["GI upset"],
-          "clinicalPearls": []
+          'agent': 'ACE inhibitors',
+          'effect': 'Reduced BP response + AKI risk',
+          'severity': 'Moderate',
+          'management': 'Monitor BP and Cr'
         }
-      ]
-    };
-    final drug2 = Drug.fromJson(drug2Json);
+      ],
+    ));
 
     setUp(() {
-      fakeContentRepository = FakeContentRepository([drug, drug2]);
+      fakeContentRepository =
+          FakeContentRepository([amoxicillin, gentamicin, ibuprofen]);
     });
 
     testWidgets('Renders DrugFormularyScreen with search and drugs',
@@ -97,12 +189,13 @@ void main() {
           ),
         ),
       );
-
       await tester.pumpAndSettle();
 
       expect(find.text('Essential Drug Formulary'), findsOneWidget);
       expect(find.byType(SearchBar), findsOneWidget);
       expect(find.text('Amoxicillin'), findsOneWidget);
+      expect(find.text('Gentamicin'), findsOneWidget);
+      expect(find.text('Ibuprofen'), findsOneWidget);
     });
 
     testWidgets('Tapping a drug navigates to the detail screen',
@@ -114,17 +207,14 @@ void main() {
           ),
         ),
       );
-
       await tester.pumpAndSettle();
-
       await tester.tap(find.text('Amoxicillin'));
       await tester.pumpAndSettle();
-
       expect(find.byType(DrugDetailScreen), findsOneWidget);
       expect(find.text('Amoxicillin'), findsOneWidget);
     });
 
-    testWidgets('Searching for a drug filters the list', (tester) async {
+    testWidgets('Search filters by name and class name', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: DrugFormularyScreen(
@@ -132,17 +222,177 @@ void main() {
           ),
         ),
       );
-
       await tester.pumpAndSettle();
-
       expect(find.text('Amoxicillin'), findsOneWidget);
       expect(find.text('Ibuprofen'), findsOneWidget);
 
       await tester.enterText(find.byType(SearchBar), 'Amox');
       await tester.pumpAndSettle();
-
       expect(find.text('Amoxicillin'), findsOneWidget);
       expect(find.text('Ibuprofen'), findsNothing);
+      expect(find.text('Gentamicin'), findsNothing);
+    });
+
+    testWidgets('High-alert filter shows only Gentamicin', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugFormularyScreen(
+            contentRepository: fakeContentRepository,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('High-Alert only'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Gentamicin'), findsOneWidget);
+      expect(find.text('Amoxicillin'), findsNothing);
+      expect(find.text('Ibuprofen'), findsNothing);
+    });
+
+    testWidgets('Antibiotics-only filter shows Amoxicillin + Gentamicin',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugFormularyScreen(
+            contentRepository: fakeContentRepository,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Antibiotics only'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Amoxicillin'), findsOneWidget);
+      expect(find.text('Gentamicin'), findsOneWidget);
+      expect(find.text('Ibuprofen'), findsNothing);
+    });
+
+    testWidgets('Health Post facility excludes Gentamicin (higher-level)',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugFormularyScreen(
+            contentRepository: fakeContentRepository,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Health Post'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Amoxicillin'), findsOneWidget);
+      expect(find.text('Ibuprofen'), findsOneWidget);
+      expect(find.text('Gentamicin'), findsNothing);
+    });
+
+    testWidgets('Drug card shows HIGH-ALERT badge for Gentamicin',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugFormularyScreen(
+            contentRepository: fakeContentRepository,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('HIGH-ALERT'), findsOneWidget);
+    });
+
+    testWidgets('DrugDetail shows stewardship card for antibiotics',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugDetailScreen(drug: amoxicillin),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Antibiotic Stewardship (AWaRe)'), findsOneWidget);
+      expect(find.text('AWaRe: Access'), findsOneWidget);
+      expect(
+          find.byWidgetPredicate((w) =>
+              w is Text &&
+              (w.data ?? '').contains('Blood culture before first dose')),
+          findsOneWidget);
+    });
+
+    testWidgets('DrugDetail shows high-alert banner for Gentamicin',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugDetailScreen(drug: gentamicin),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('HIGH-ALERT MEDICATION'), findsOneWidget);
+      expect(
+          find.byWidgetPredicate((w) =>
+              w is Text &&
+              (w.data ?? '').contains('Independent double-check')),
+          findsOneWidget);
+    });
+
+    testWidgets('DrugDetail shows LASA card when LASA info present',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugDetailScreen(drug: gentamicin),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Look-Alike / Sound-Alike (LASA) Caution'),
+          findsOneWidget);
+      expect(find.text('Gentamicin vs Amikacin vs Tobramycin'), findsOneWidget);
+    });
+
+    testWidgets('DrugDetail shows interactions with severity', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugDetailScreen(drug: ibuprofen),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Clinically Significant Interactions'), findsOneWidget);
+      expect(find.text('ACE inhibitors'), findsOneWidget);
+      expect(find.text('MODERATE'), findsOneWidget);
+    });
+
+    testWidgets('DrugDetail facility coverage: 5 levels for amoxicillin',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugDetailScreen(drug: amoxicillin),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Facility Formulary Coverage'), findsOneWidget);
+      for (final l in const [
+        'Health Post',
+        'Health Centre',
+        'Primary Hospital',
+        'General Hospital',
+        'Specialized Hospital'
+      ]) {
+        expect(find.text(l), findsOneWidget);
+      }
+    });
+
+    testWidgets('DrugDetail shows prescription checklist learning card',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DrugDetailScreen(drug: ibuprofen),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Prescription Writing Checklist'));
+      await tester.tap(find.text('Prescription Writing Checklist'));
+      await tester.pumpAndSettle();
+      expect(find.text('1.  Right Patient'), findsOneWidget);
+      expect(find.text('10.  Counselling & Consent'), findsOneWidget);
     });
   });
 }

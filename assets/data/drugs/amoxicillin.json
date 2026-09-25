@@ -1,32 +1,140 @@
 {
   "id": "amoxicillin",
   "name": "Amoxicillin",
+  "genericName": "Amoxicillin trihydrate",
   "category": "Antimicrobial",
   "brandNames": ["Amoxil", "Novamox", "Hiconcil", "Moxacin", "E-Mox"],
+  "facilityLevels": ["healthPost", "healthCentre", "primaryHospital", "generalHospital", "specializedHospital"],
+  "therapeuticClasses": ["Penicillins", "Beta-lactam antibiotics", "Aminopenicillins"],
+  "allergyClasses": ["Penicillins", "Beta-lactams"],
+  "isHighAlert": false,
+  "isAntibiotic": true,
+  "lasaNote": null,
+  "lookAlikeSoundAlike": ["Amoxicillin vs Ampicillin (confirm indication & spectrum)"],
+  "interactions": [
+    {
+      "agent": "Allopurinol",
+      "effect": "Increased risk of cutaneous rash (non-allergic).",
+      "severity": "Moderate",
+      "management": "Monitor closely; discontinue if rash appears."
+    },
+    {
+      "agent": "Oral contraceptives",
+      "effect": "Possible reduced contraceptive efficacy due to gut flora disruption.",
+      "severity": "Low",
+      "management": "Advise additional barrier contraception during and 7 days after course."
+    },
+    {
+      "agent": "Methotrexate",
+      "effect": "Reduced methotrexate clearance — risk of toxicity.",
+      "severity": "High",
+      "management": "Avoid combination; if essential, monitor methotrexate levels closely."
+    },
+    {
+      "agent": "Aminoglycosides",
+      "effect": "In vitro synergistic bactericidal effect against some Gram-positives.",
+      "severity": "Beneficial",
+      "management": "Used in combination for enterococcal endocarditis prophylaxis/treatment."
+    }
+  ],
+  "antibioticInfo": {
+    "awareCategory": "access",
+    "culturesToCollect": [
+      "Blood culture — before first dose if sepsis suspected",
+      "Urine MC&S — if UTI suspected",
+      "Sputum Gram stain & C&S — if pneumonia suspected",
+      "Throat swab — if GAS pharyngitis suspected"
+    ],
+    "defaultReviewStopDays": "48–72 hours clinical review; reassess need, de-escalate per cultures",
+    "spectrumOfActivity": [
+      "Gram-positive: S. pneumoniae, S. pyogenes, Enterococcus faecalis",
+      "Gram-negative: H. influenzae, E. coli, P. mirabilis, Salmonella/Shigella spp.",
+      "Anaerobes: Some oral anaerobes; NOT B. fragilis",
+      "NOT active against beta-lactamase producing organisms (use clavulanate combination)"
+    ],
+    "restrictedIndications": null,
+    "stewardshipNotes": "Prefer narrow-spectrum amoxicillin over co-amoxiclav where beta-lactamase producer not suspected. Document indication and planned review date. Ensure full course adherence but avoid unnecessary prolonged use."
+  },
+  "monitoring": [
+    "Signs of allergic reaction (first dose especially)",
+    "Diarrhoea — consider C. difficile if persistent/watery",
+    "Renal function if prolonged course or at-risk patients",
+    "Clinical response at 48–72 hours; reassess and step-down if improving"
+  ],
+  "localStockNote": "Confirm local stock of preferred oral strength. Co-amoxiclav reserve is separate and restricted.",
   "dosageForms": [
     {
       "form": "Capsule",
       "strengths": ["250 mg", "500 mg"],
-      "indications": ["Otitis Media", "Sinusitis", "Pneumonia", "UTI"],
+      "routes": ["oral"],
+      "indications": ["Otitis Media", "Sinusitis", "Community-acquired Pneumonia (mild)", "Uncomplicated UTI", "Pharyngitis (GAS)", "H. pylori eradication (part of combination)", "Prophylaxis: endocarditis / sickle-cell / asplenia"],
       "adultDosing": {
-        "dose": "500 mg to 1 g PO TID (q8h) or 875 mg PO BD for 5–7 days"
+        "dose": "500 mg PO q8h or 875 mg PO q12h",
+        "dosePerKg": null,
+        "maxDose": "3 g/day (usual); up to 6 g/day in severe infection (e.g., endocarditis)",
+        "frequency": "Every 8 hours or every 12 hours",
+        "duration": "5–10 days depending on indication; 10 days for GAS pharyngitis to prevent ARF",
+        "useWeightBased": false,
+        "monitoring": "Clinical response, renal function if prolonged"
       },
       "pediatricDosing": {
-        "dose": "40-90 mg/kg/day in 2-3 divided doses"
+        "dose": "40–90 mg/kg/day PO divided q8–12h",
+        "dosePerKg": "40–90 mg/kg/day",
+        "maxDose": "3 g/day (usual); up to 4 g/day in severe pneumonia/otitis",
+        "frequency": "Divided every 8 or 12 hours",
+        "duration": "5–10 days; 10 days for GAS pharyngitis <25 kg",
+        "useWeightBased": true,
+        "monitoring": "Clinical response; oral intake; diarrhoea"
       },
       "renalDosing": {
-        "crclOver50": "No adjustment needed",
-        "crcl10to50": "q8-12h",
-        "crclUnder10": "q24h"
+        "crclOver50": "No adjustment needed. Standard dosing interval.",
+        "crcl10to50": "Extend interval to q8–12h; consider dose reduction at lower end of CrCl.",
+        "crclUnder10": "250–500 mg q24h (dose reduction + interval extension).",
+        "dialysisNotes": "Administer dose after haemodialysis session; supplemental dose may be needed depending on session duration."
+      },
+      "hepaticDosing": {
+        "mildImpairment": "No adjustment usually required.",
+        "moderateImpairment": "Use with caution; monitor LFTs if prolonged course.",
+        "severeImpairment": "Avoid or reduce dose; monitor LFTs and INR closely.",
+        "notes": "Rare idiosyncratic cholestatic hepatitis reported — discontinue if jaundice or transaminitis."
       },
       "pregnancyInfo": {
         "category": "B",
-        "summary": "Considered safe in pregnancy.",
-        "lactation": "Excreted in breast milk in small amounts; compatible with breastfeeding."
+        "summary": "Considered safe in pregnancy. Preferred beta-lactam for susceptible infections in pregnancy. No established teratogenic risk.",
+        "lactation": "Excreted in breast milk in small amounts; generally compatible with breastfeeding. Observe infant for loose stools, candidiasis, or rare sensitisation.",
+        "source": "EFDA EML 2024; Ethiopian STG 4th Ed. 2021"
       },
-      "contraindications": ["Hypersensitivity to penicillins"],
-      "adverseEffects": ["Rash", "Diarrhea", "Nausea"],
-      "clinicalPearls": ["Take with or without food.", "Complete the full course of therapy."]
+      "contraindications": [
+        "Hypersensitivity to penicillins (anaphylaxis, urticaria, serious rash)",
+        "History of amoxicillin-associated cholestatic jaundice/hepatic dysfunction",
+        "Infectious mononucleosis — risk of maculopapular rash (not allergy)"
+      ],
+      "adverseEffects": [
+        "Gastrointestinal: diarrhoea, nausea, vomiting (take with food to reduce)",
+        "Hypersensitivity: urticaria, pruritus, rare anaphylaxis",
+        "Rash: maculopapular (non-allergic) — common in EBV/CMV, leukaemia, or concurrent allopurinol",
+        "Hepatic: mild transient transaminitis; rare cholestatic hepatitis",
+        "Haematologic: rare eosinophilia, thrombocytopaenia, neutropaenia",
+        "C. difficile-associated diarrhoea (pseudomembranous colitis) — rare but serious"
+      ],
+      "clinicalPearls": [
+        "Take with or without food; food improves GI tolerance.",
+        "Complete the full prescribed course — do not stop early even if improved.",
+        "Space doses evenly round the clock for consistent therapeutic levels.",
+        "If a dose is missed, take as soon as remembered unless near next dose (do not double up).",
+        "Shake oral suspension well before measuring each dose.",
+        "Do NOT use for undifferentiated upper respiratory symptoms where viral aetiology is likely."
+      ],
+      "frequency": "Every 8 hours (q8h) or every 12 hours (q12h) depending on formulation",
+      "duration": "5–10 days typically; varies by indication",
+      "dilutionReconstitution": "Oral powder: reconstitute with purified water to the marked volume on the bottle; shake vigorously. Discard any unused portion after 7 days at room temperature or 14 days refrigerated.",
+      "infusionRate": null,
+      "monitoringRequirements": [
+        "Clinical response (fever, symptoms) at 48–72 h",
+        "Signs of allergy with first dose",
+        "Stool pattern (C. difficile risk if persistent diarrhoea)"
+      ],
+      "isHighAlert": false
     }
   ]
 }

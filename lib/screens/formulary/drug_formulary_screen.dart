@@ -21,6 +21,11 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String? _selectedCategory;
+  FacilityLevel? _selectedFacility;
+  AWaReCategory? _selectedAWaRe;
+  bool _onlyHighAlert = false;
+  bool _onlyAntibiotics = false;
+  bool _showFilters = true;
 
   @override
   void initState() {
@@ -48,29 +53,63 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
     super.dispose();
   }
 
+  Set<String> get _allCategories {
+    final cats = <String>{};
+    for (final d in _allDrugs) cats.add(d.category);
+    return cats;
+  }
+
   List<Drug> get _filteredDrugs {
     final q = _query.toLowerCase().trim();
     return _allDrugs.where((drug) {
-      final matchCat =
-          _selectedCategory == null || drug.category == _selectedCategory;
-      if (!matchCat) return false;
+      if (_selectedCategory != null && drug.category != _selectedCategory) {
+        return false;
+      }
+      if (_selectedFacility != null &&
+          !drug.facilityLevels.contains(_selectedFacility)) {
+        return false;
+      }
+      if (_selectedAWaRe != null) {
+        if (!drug.isAntibiotic ||
+            drug.antibioticInfo?.awareCategory != _selectedAWaRe) {
+          return false;
+        }
+      }
+      if (_onlyHighAlert && !drug.isHighAlert) return false;
+      if (_onlyAntibiotics && !drug.isAntibiotic) return false;
       if (q.isEmpty) return true;
       if (drug.name.toLowerCase().contains(q)) return true;
-      
-      // Search indications within each dosage form
-      if (drug.dosageForms.any((df) => df.indications.any((i) => i.toLowerCase().contains(q)))) {
+      if (drug.genericName != null &&
+          drug.genericName!.toLowerCase().contains(q)) {
         return true;
       }
-
       if (drug.category.toLowerCase().contains(q)) return true;
+      if (drug.therapeuticClasses != null &&
+          drug.therapeuticClasses!
+              .any((c) => c.toLowerCase().contains(q))) {
+        return true;
+      }
       for (final brand in drug.brandNames) {
         if (brand.toLowerCase().contains(q)) return true;
+      }
+      if (drug.dosageForms.any((df) =>
+          df.indications.any((i) => i.toLowerCase().contains(q)))) {
+        return true;
+      }
+      if (drug.lasaNote != null && drug.lasaNote!.toLowerCase().contains(q)) {
+        return true;
+      }
+      if (drug.localStockNote != null &&
+          drug.localStockNote!.toLowerCase().contains(q)) {
+        return true;
+      }
+      if (drug.antibioticInfo?.stewardshipNotes != null &&
+          drug.antibioticInfo!.stewardshipNotes!.toLowerCase().contains(q)) {
+        return true;
       }
       return false;
     }).toList();
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -83,8 +122,13 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
         centerTitle: true,
         actions: [
           IconButton(
+            icon: Icon(_showFilters ? Icons.filter_list_off : Icons.filter_list),
+            tooltip: _showFilters ? 'Hide Filters' : 'Show Filters',
+            onPressed: () => setState(() => _showFilters = !_showFilters),
+          ),
+          IconButton(
             icon: const Icon(Icons.sync),
-            tooltip: "Sync Content",
+            tooltip: 'Sync Content',
             onPressed: () async {
               await _contentRepository.syncContent();
               setState(() {
@@ -94,14 +138,16 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(108),
+          preferredSize:
+              Size.fromHeight(_showFilters ? 320 : 108),
           child: Column(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: SearchBar(
                   controller: _searchController,
-                  hintText: 'Search by name, brand, or indication...',
+                  hintText:
+                      'Search by name, generic, brand, indication, class, or stewardship...',
                   leading: const Icon(Icons.search),
                   trailing: [
                     if (_query.isNotEmpty)
@@ -116,7 +162,15 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                   onChanged: (v) => setState(() => _query = v),
                 ),
               ),
-              // Category filters can be dynamically generated from _allDrugs
+              if (_showFilters) ...[
+                const SizedBox(height: 4),
+                _buildFacilityChips(theme),
+                const SizedBox(height: 6),
+                _buildSafetyCategoryChips(theme),
+                const SizedBox(height: 6),
+                _buildCategoryChips(theme),
+              ] else
+                const SizedBox(height: 8),
             ],
           ),
         ),
@@ -136,56 +190,419 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
           final drugs = _filteredDrugs;
 
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            itemCount: drugs.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, i) {
-              final drug = drugs[i];
-              return Card(
-                margin: EdgeInsets.zero,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => DrugDetailScreen(drug: drug),
-                      ),
-                    );
+          if (drugs.isEmpty) {
+            return _buildEmptyFiltered(theme);
+          }
+
+          return Column(
+            children: [
+              _buildResultsBanner(theme, drugs.length),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  itemCount: drugs.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, i) {
+                    final drug = drugs[i];
+                    return _buildDrugCard(drug, theme, cs);
                   },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          drug.name,
-                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          drug.brandNames.join(', '),
-                          style: TextStyle(fontSize: 12, color: cs.primary),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          // Show indications from the first dosage form as a preview
-                          drug.dosageForms.first.indications.join(', '),
-                          style: theme.textTheme.bodySmall,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
-              );
-            },
+              ),
+            ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildResultsBanner(ThemeData theme, int count) {
+    final cs = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      color: cs.surfaceContainerHighest.withOpacity(0.4),
+      child: Row(
+        children: [
+          Icon(Icons.medication_liquid_outlined,
+              size: 16, color: cs.onSurfaceVariant),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '$count medication${count == 1 ? '' : 's'} match${count == 1 ? '' : 'es'} your filters.',
+              style: theme.textTheme.labelMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFacilityChips(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: SizedBox(
+        height: 36,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          children: [
+            _chip(
+              label: 'All facilities',
+              selected: _selectedFacility == null,
+              theme: theme,
+              onTap: () => setState(() => _selectedFacility = null),
+            ),
+            const SizedBox(width: 6),
+            for (final f in FacilityLevel.values) ...[
+              _chip(
+                label: f.label,
+                icon: Icons.place_outlined,
+                selected: _selectedFacility == f,
+                theme: theme,
+                onTap: () => setState(
+                  () => _selectedFacility = _selectedFacility == f ? null : f,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSafetyCategoryChips(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        alignment: WrapAlignment.start,
+        children: [
+          _chip(
+            label: 'Antibiotics only',
+            icon: Icons.science_outlined,
+            selected: _onlyAntibiotics,
+            theme: theme,
+            onTap: () => setState(() => _onlyAntibiotics = !_onlyAntibiotics),
+          ),
+          _chip(
+            label: 'High-Alert only',
+            icon: Icons.warning_amber_outlined,
+            selected: _onlyHighAlert,
+            theme: theme,
+            onTap: () => setState(() => _onlyHighAlert = !_onlyHighAlert),
+          ),
+          for (final a in AWaReCategory.values)
+            _chip(
+              label: 'AWaRe ${a.label}',
+              icon: _awareIcon(a),
+              selected: _selectedAWaRe == a,
+              theme: theme,
+              onTap: () => setState(
+                () => _selectedAWaRe = _selectedAWaRe == a ? null : a,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryChips(ThemeData theme) {
+    final cats = _allCategories.toList()..sort();
+    if (cats.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: SizedBox(
+        height: 36,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          children: [
+            _chip(
+              label: 'All categories',
+              selected: _selectedCategory == null,
+              theme: theme,
+              onTap: () => setState(() => _selectedCategory = null),
+            ),
+            const SizedBox(width: 6),
+            for (final c in cats) ...[
+              _chip(
+                label: c,
+                selected: _selectedCategory == c,
+                theme: theme,
+                onTap: () => setState(
+                  () => _selectedCategory = _selectedCategory == c ? null : c,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _chip({
+    required String label,
+    IconData? icon,
+    required bool selected,
+    required ThemeData theme,
+    required VoidCallback onTap,
+  }) {
+    final cs = theme.colorScheme;
+    final fg = selected ? cs.onPrimary : cs.onSurfaceVariant;
+    final bg = selected ? cs.primary : cs.surfaceContainerHighest.withOpacity(0.6);
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 14, color: fg),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: fg,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDrugCard(Drug drug, ThemeData theme, ColorScheme cs) {
+    final abInfo = drug.antibioticInfo;
+    final lasa = drug.lasaNote != null ||
+        (drug.lookAlikeSoundAlike != null &&
+            drug.lookAlikeSoundAlike!.isNotEmpty);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      elevation: drug.isHighAlert ? 2 : 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: drug.isHighAlert
+              ? Colors.redAccent.withOpacity(0.8)
+              : (abInfo != null
+                  ? cs.tertiary.withOpacity(0.5)
+                  : Colors.transparent),
+          width: drug.isHighAlert || abInfo != null ? 1.2 : 0,
+        ),
+      ),
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => DrugDetailScreen(drug: drug),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      drug.name,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (drug.isHighAlert)
+                    _smallBadge(
+                      'HIGH-ALERT',
+                      Colors.red.shade900,
+                      Colors.red.shade50,
+                      Icons.warning_amber,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  if (abInfo != null) ...[
+                    _awareBadge(abInfo.awareCategory, cs),
+                    const SizedBox(width: 6),
+                  ],
+                  if (lasa)
+                    _smallBadge(
+                      'LASA Caution',
+                      Colors.deepOrange.shade900,
+                      Colors.orange.shade50,
+                      Icons.compare_outlined,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              if (drug.genericName != null &&
+                  drug.genericName!.toLowerCase() !=
+                      drug.name.toLowerCase())
+                Text(
+                  'Generic: ${drug.genericName}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    fontStyle: FontStyle.italic,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              if (drug.brandNames.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  'Brands: ${drug.brandNames.join(', ')}',
+                  style: TextStyle(fontSize: 12, color: cs.primary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: 6),
+              Text(
+                drug.dosageForms.first.indications.join(' · '),
+                style: theme.textTheme.bodySmall,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  _tinyBadge(drug.category, cs.primary.withOpacity(0.08),
+                      cs.primary),
+                  for (final f in drug.facilityLevels)
+                    _tinyBadge(f.shortLabel,
+                        cs.secondary.withOpacity(0.08), cs.secondary),
+                  if (drug.therapeuticClasses != null)
+                    for (final tc in drug.therapeuticClasses!.take(2))
+                      _tinyBadge(tc, cs.tertiary.withOpacity(0.08),
+                          cs.tertiary),
+                ],
+              ),
+              if (drug.localStockNote != null) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.inventory_2_outlined,
+                        size: 14, color: cs.onSurfaceVariant),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        drug.localStockNote!,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _awareBadge(AWaReCategory a, ColorScheme cs) {
+    final (col, fg) = switch (a) {
+      AWaReCategory.access => (Colors.green.shade50, Colors.green.shade800),
+      AWaReCategory.watch => (Colors.amber.shade50, Colors.amber.shade800),
+      AWaReCategory.reserve => (Colors.red.shade50, Colors.red.shade800),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: col,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: fg.withOpacity(0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(_awareIcon(a), size: 12, color: fg),
+          const SizedBox(width: 3),
+          Text(
+            'AWaRe ${a.label}',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _awareIcon(AWaReCategory a) {
+    switch (a) {
+      case AWaReCategory.access:
+        return Icons.verified_user_outlined;
+      case AWaReCategory.watch:
+        return Icons.visibility_outlined;
+      case AWaReCategory.reserve:
+        return Icons.lock_outline;
+    }
+  }
+
+  Widget _smallBadge(
+      String label, Color fg, Color bg, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: fg.withOpacity(0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: fg),
+          const SizedBox(width: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tinyBadge(String label, Color bg, Color fg) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: fg,
+        ),
       ),
     );
   }
@@ -197,17 +614,62 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.medication_outlined, size: 64, color: theme.colorScheme.outlineVariant),
+            Icon(Icons.medication_outlined,
+                size: 64, color: theme.colorScheme.outlineVariant),
             const SizedBox(height: 16),
             Text(
               'No Medications Found',
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
               'Try syncing the content or adjusting your search.',
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyFiltered(ThemeData theme) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.filter_alt_off_outlined,
+                size: 56, color: theme.colorScheme.outlineVariant),
+            const SizedBox(height: 16),
+            Text(
+              'No medications match your filters',
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Try clearing the category, facility, or safety filters to broaden your results.',
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                setState(() {
+                  _selectedCategory = null;
+                  _selectedFacility = null;
+                  _selectedAWaRe = null;
+                  _onlyHighAlert = false;
+                  _onlyAntibiotics = false;
+                  _searchController.clear();
+                  _query = '';
+                });
+              },
+              icon: const Icon(Icons.clear_all),
+              label: const Text('Clear all filters'),
             ),
           ],
         ),

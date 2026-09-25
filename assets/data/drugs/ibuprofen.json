@@ -1,0 +1,161 @@
+{
+  "id": "ibuprofen",
+  "name": "Ibuprofen",
+  "genericName": "Ibuprofen",
+  "category": "Analgesic / NSAID",
+  "brandNames": ["Brufen", "Advil", "Motrin", "Nurofen", "Fenbid"],
+  "facilityLevels": ["healthPost", "healthCentre", "primaryHospital", "generalHospital", "specializedHospital"],
+  "therapeuticClasses": ["NSAIDs", "Non-selective COX inhibitors", "Analgesics", "Antipyretics"],
+  "allergyClasses": ["NSAIDs", "Salicylates (cross-hypersensitivity possible)"],
+  "isHighAlert": false,
+  "isAntibiotic": false,
+  "lasaNote": null,
+  "lookAlikeSoundAlike": [
+    "Ibuprofen ↔ Indomethacin — similar name, different potency and adverse effect profile",
+    "Ibuprofen ↔ Naproxen — confirm correct agent and dose interval"
+  ],
+  "interactions": [
+    {
+      "agent": "Other NSAIDs, Aspirin (high dose)",
+      "effect": "Increased GI ulceration, bleeding, perforation risk; increased renal impairment risk.",
+      "severity": "High",
+      "management": "DO NOT combine with another NSAID including non-prescription products. Low-dose aspirin + ibuprofen may be used with GI protection if needed, but separate doses if possible."
+    },
+    {
+      "agent": "Anticoagulants (warfarin, heparin, DOACs)",
+      "effect": "Increased bleeding risk (antiplatelet effect + GI mucosal damage). Potentiates warfarin effect via CYP2C9 displacement and reduced synthesis of clotting factors.",
+      "severity": "High",
+      "management": "Avoid combination. If essential, use GI PPI prophylaxis and closely monitor INR/bleeding signs. Consider alternative analgesic (paracetamol)."
+    },
+    {
+      "agent": "ACE inhibitors / ARBs / Direct renin inhibitors",
+      "effect": "Reduced antihypertensive effect; increased risk of acute kidney injury and hyperkalaemia (especially in elderly, dehydrated, or pre-existing renal impairment).",
+      "severity": "High",
+      "management": "Avoid in CKD 3b–5 and elderly. Use lowest effective NSAID dose; ensure euvolemia; monitor creatinine, eGFR, K+ within 3–7 days of initiation."
+    },
+    {
+      "agent": "Lithium",
+      "effect": "Reduced renal lithium clearance — risk of lithium toxicity (tremor, confusion, seizures, arrhythmias, nephrogenic DI).",
+      "severity": "High",
+      "management": "Avoid combination. If essential, reduce lithium dose and monitor lithium levels closely; monitor renal function."
+    },
+    {
+      "agent": "Methotrexate",
+      "effect": "Reduced renal clearance of methotrexate — severe myelosuppression, mucositis, hepatotoxicity, renal failure risk.",
+      "severity": "High",
+      "management": "AVOID concurrent use, especially with high-dose methotrexate. Low-dose MTX for rheumatology: use with caution and close monitoring of FBC, LFTs, Cr."
+    },
+    {
+      "agent": "Corticosteroids",
+      "effect": "Additive GI ulceration and bleeding risk.",
+      "severity": "Moderate",
+      "management": "Co-prescribe PPI (omeprazole) or misoprostol prophylaxis. Limit duration of combined use."
+    },
+    {
+      "agent": "Diuretics (furosemide, thiazides, spironolactone)",
+      "effect": "Reduced diuretic and antihypertensive efficacy; increased AKI and hyperkalaemia (with K+-sparing diuretics).",
+      "severity": "Moderate",
+      "management": "Ensure euvolemia before starting NSAID; monitor BP, renal function, K+ and weight/output."
+    }
+  ],
+  "antibioticInfo": null,
+  "monitoring": [
+    "Gastrointestinal: signs/symptoms of ulcer/bleeding (melena, hematemesis, anaemia, abdominal pain)",
+    "Renal function: serum creatinine/eGFR — baseline, then 3–7 days after starting if risk factors, then periodically with chronic use",
+    "Blood pressure: may worsen hypertension or reduce efficacy of antihypertensives",
+    "Cardiovascular: oedema, weight gain, dyspnoea — increased risk of MI/stroke with long-term/high-dose use",
+    "FBC and LFTs — with chronic high-dose use (>3 months)"
+  ],
+  "localStockNote": "Widely available as 200 mg, 400 mg tablets; paediatric oral suspension 100 mg/5 mL common. Confirm local supply of preferred strength.",
+  "dosageForms": [
+    {
+      "form": "Tablet / Oral Suspension",
+      "strengths": ["200 mg tablet", "400 mg tablet", "600 mg tablet", "100 mg/5 mL suspension"],
+      "routes": ["oral"],
+      "indications": [
+        "Mild-to-moderate pain: musculoskeletal, dental, headache, dysmenorrhoea, post-operative",
+        "Fever (antipyretic)",
+        "Inflammatory conditions: rheumatoid arthritis, osteoarthritis, juvenile idiopathic arthritis, gout flare, soft tissue injuries",
+        "Acute migraine (mild-to-moderate attacks)",
+        "Post-vaccination pain/fever in infants and children (short course, low dose)"
+      ],
+      "adultDosing": {
+        "dose": "Analgesia/Fever: 200–400 mg PO every 4–6 hours when needed. Inflammatory conditions: 1200–2400 mg/day PO divided 2–3 times daily (e.g., 400 mg–800 mg TID).",
+        "dosePerKg": null,
+        "maxDose": "1200 mg/day OTC maximum (short course, self-limiting). Prescription maximum: 2400 mg/day (3200 mg/day absolute licensed upper limit — but use only with GI protection and monitoring).",
+        "frequency": "Every 4–6 hours (prn) for acute pain/fever; 2–3 times daily for chronic inflammatory conditions",
+        "duration": "Shortest effective duration; avoid chronic uninterrupted use >3 months without review and GI/renal monitoring.",
+        "useWeightBased": false,
+        "monitoring": "GI symptoms, renal function, BP, weight/fluid status"
+      },
+      "pediatricDosing": {
+        "dose": "Analgesia/Fever: 5–10 mg/kg PO every 6–8 hours when needed. Juvenile arthritis: up to 30–40 mg/kg/day divided 3–4 times daily.",
+        "dosePerKg": "5–10 mg/kg per dose (max 40 mg/kg/day for JIA; 30 mg/kg/day general max)",
+        "maxDose": "General: max 40 mg/kg/day or 1200 mg/day (whichever lower) for children <30 kg; higher for JIA with specialist supervision.",
+        "frequency": "Every 6–8 hours prn for acute use; TDS–QID for inflammatory conditions",
+        "duration": "Shortest course. Fever/pain: usually 1–3 days. JIA: ongoing with specialist monitoring.",
+        "useWeightBased": true,
+        "monitoring": "Hydration status, GI symptoms, renal function (especially if dehydrated/intercurrent illness), growth with chronic use."
+      },
+      "renalDosing": {
+        "crclOver50": "No dose adjustment usually required. Use lowest effective dose.",
+        "crcl10to50": "AVOID or use lowest possible dose SHORT TERM only. Avoid in volume-depleted patients. Monitor Cr and urine output closely.",
+        "crclUnder10": "CONTRAINDICATED — significant risk of further deterioration, hyperkalaemia, sodium/water retention, nephrotic syndrome, papillary necrosis. Use alternative (e.g., paracetamol, opioid if needed).",
+        "dialysisNotes": "Haemodialysis: generally considered contraindicated due to CKD 5 risk profile. If single unavoidable analgesic dose: no supplemental dose required (poorly dialysed). Peritoneal dialysis: same caveat — avoid."
+      },
+      "hepaticDosing": {
+        "mildImpairment": "Use with caution; lowest effective short-term dose. Monitor LFTs.",
+        "moderateImpairment": "Avoid or reduce dose significantly. Monitor LFTs and INR (if on warfarin).",
+        "severeImpairment": "CONTRAINDICATED — risk of hepatic decompensation, coagulopathy, and hepatorenal syndrome.",
+        "notes": "Ibuprofen is predominantly metabolised via hepatic CYP2C9 to inactive metabolites. Severe liver disease reduces clearance and increases bleeding risk from impaired coagulation factor synthesis."
+      },
+      "pregnancyInfo": {
+        "category": "C (1st & 2nd tri); D (3rd tri) / CONTRAINDICATED after 30 weeks gestation",
+        "summary": "1st–2nd trimesters (before 30 weeks): Use only if clearly needed, at lowest effective dose, shortest duration — risk of miscarriage and cardiac septal defects reported with first-trimester NSAID exposure. 3rd trimester (AFTER 30 WEEKS): CONTRAINDICATED — premature closure of the ductus arteriosus, oligohydramnios, fetal renal impairment/dysplasia, increased maternal and fetal bleeding risk, prolonged gestation/labour.",
+        "lactation": "Small amounts excreted in breast milk — considered compatible with breastfeeding (WHO, AAP). Use lowest effective short-term dose. Avoid chronic high-dose use in lactation without paediatric advice.",
+        "source": "EFDA EML 2024; Ethiopian STG 4th Ed. 2021; MHRA/WHO pregnancy & lactation safety summaries 2024"
+      },
+      "contraindications": [
+        "Hypersensitivity to ibuprofen, any NSAID, or aspirin (NSAID-exacerbated respiratory disease — NERD: asthma, urticaria, angioedema after NSAIDs/aspirin)",
+        "Active or history of recurrent peptic ulcer / GI haemorrhage (≥2 episodes)",
+        "Severe heart failure (NYHA III–IV), recent MI, CABG surgery setting — increased cardiovascular thrombotic risk",
+        "Severe renal impairment (eGFR <30 mL/min/1.73m² / CrCl <10)",
+        "Severe hepatic impairment (Child-Pugh C) / active liver disease",
+        "Pregnancy ≥30 weeks gestation — ductal closure risk",
+        "Coagulation disorders / active bleeding",
+        "Concomitant use with other NSAIDs (including non-prescription)"
+      ],
+      "adverseEffects": [
+        "Gastrointestinal: nausea, dyspepsia, abdominal pain, diarrhoea, constipation, flatulence. More serious: gastric/duodenal ulceration, perforation, acute GI bleeding (risk greatest in elderly, >12 weeks use, history of PUD, concurrent steroids/anticoagulants, H. pylori positive)",
+        "Renal: AKI (especially with volume depletion, CKD, heart failure, elderly, ACEi/ARB/diuretic co-treatment), sodium and water retention/oedema, hyperkalaemia, interstitial nephritis, nephrotic syndrome, papillary necrosis",
+        "Cardiovascular: fluid retention/worsening heart failure, elevated BP, increased risk of serious thrombotic events (MI, stroke) with long-term high-dose COIBX/Vioxx warning — applies to all NSAIDs to varying degree",
+        "Hypersensitivity: bronchospasm, rhinitis, angioedema, urticaria, anaphylaxis (NSAID-exacerbated respiratory disease NERD)",
+        "Haematologic: rare — agranulocytosis, thrombocytopaenia, aplastic anaemia",
+        "Hepatic: mild transient transaminitis common; rare idiosyncratic severe hepatotoxicity",
+        "CNS: headache, dizziness, drowsiness, confusion (especially elderly), aseptic meningitis (rare — more common in SLE/CTD)",
+        "Skin: rash, pruritus; rare severe SJS/TEN, DRESS"
+      ],
+      "clinicalPearls": [
+        "Take WITH food or milk to reduce gastric irritation and dyspepsia.",
+        "Use the LOWEST effective dose for the SHORTEST possible duration to minimise harm.",
+        "Do NOT take with other NSAIDs including aspirin (except low-dose 75–100 mg aspirin with cardiologist approval — take ibuprofen 2+ h after or 8+ h before to avoid antiplatelet interference).",
+        "Elderly (>65 y): Start at half adult dose; much higher GI bleeding and AKI risk — strongly consider PPI gastroprotection (omeprazole) if NSAID essential.",
+        "Dehydrated child/adult: AVOID ibuprofen until adequately rehydrated — risk of pre-renal AKI (especially in gastroenteritis, malaria, post-surgery).",
+        "Asthmatic patients: Use cautiously — up to 20% of asthmatics have NSAID-induced bronchospasm (Samter's triad: asthma + nasal polyps + aspirin/NSAID sensitivity).",
+        "Surgery: Discontinue 24–48 h pre-operatively where possible due to bleeding risk and renal interaction with anaesthetics/contrast.",
+        "Dysmenorrhoea: Start at first sign of pain — 400 mg loading then 200–400 mg q4–6h prn; more effective than paracetamol for primary dysmenorrhoea in many women."
+      ],
+      "frequency": "Every 4–6 hours (prn, acute); 2–3 daily (chronic inflammation)",
+      "duration": "Shortest effective course — generally 1–3 days for acute pain/fever; specialist-monitored only for chronic inflammatory use",
+      "dilutionReconstitution": "Oral suspension: shake vigorously before measuring each dose. Use calibrated dosing syringe/cup provided — NOT a household spoon. Tablet: swallow whole with water; do not crush/chew unless scored breakable tablet.",
+      "infusionRate": null,
+      "monitoringRequirements": [
+        "Signs of GI bleeding (melena, unexplained anaemia, abdominal pain) — counsel patient",
+        "Creatinine/eGFR at baseline + 3–7 d if risk factors (CKD, diabetes, hypertension, elderly, diuretics/ACEi/ARB)",
+        "Blood pressure and weight/fluid balance — baseline and periodic",
+        "LFTs and FBC with chronic use >3 months"
+      ],
+      "isHighAlert": false
+    }
+  ]
+}

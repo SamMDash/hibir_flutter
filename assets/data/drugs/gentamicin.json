@@ -1,0 +1,168 @@
+{
+  "id": "gentamicin",
+  "name": "Gentamicin",
+  "genericName": "Gentamicin sulfate",
+  "category": "Antimicrobial",
+  "brandNames": ["Garamycin", "Genticyn", "Cidomycin"],
+  "facilityLevels": ["healthCentre", "primaryHospital", "generalHospital", "specializedHospital"],
+  "therapeuticClasses": ["Aminoglycosides", "Antibiotics"],
+  "allergyClasses": ["Aminoglycosides"],
+  "isHighAlert": true,
+  "isAntibiotic": true,
+  "lasaNote": "LASA: Gentamicin vs Amikacin vs Tobramycin — confirm correct aminoglycoside, dose, and interval. Avoid abbreviation 'GM' which may be misread.",
+  "lookAlikeSoundAlike": [
+    "Gentamicin ↔ Amikacin — different dose ranges and spectra",
+    "Gentamicin ↔ Tobramycin — different dosing nomograms",
+    "Gentamicin ↔ Vancomycin — confirm which agent is prescribed"
+  ],
+  "interactions": [
+    {
+      "agent": "Loop diuretics (furosemide, ethacrynic acid)",
+      "effect": "Increased risk of ototoxicity (additive vestibular/cochlear damage).",
+      "severity": "High",
+      "management": "Avoid concurrent use where possible. If essential, monitor hearing and renal function closely; stay hydrated."
+    },
+    {
+      "agent": "Nephrotoxic agents (NSAIDs, amphotericin B, vancomycin, cisplatin, contrast)",
+      "effect": "Additive/synergistic nephrotoxicity — acute tubular necrosis risk.",
+      "severity": "High",
+      "management": "Avoid combination. If unavoidable, aggressive hydration, avoid volume depletion, monitor serial CrCl and drug levels."
+    },
+    {
+      "agent": "Neuromuscular blocking agents (rocuronium, vecuronium, succinylcholine)",
+      "effect": "Enhanced and prolonged neuromuscular blockade — respiratory depression/apnea risk.",
+      "severity": "High",
+      "management": "Reduce NMBA dose; use peripheral nerve stimulator. Calcium gluconate and neostigmine may be needed for reversal."
+    },
+    {
+      "agent": "Penicillins (e.g., piperacillin, ampicillin)",
+      "effect": "Synergistic bactericidal activity against Gram-positives (e.g., Enterococcus).",
+      "severity": "Beneficial",
+      "management": "Do not mix in same IV bag (inactivation). Administer separately; levels unaffected when separated by interval."
+    }
+  ],
+  "antibioticInfo": {
+    "awareCategory": "access",
+    "culturesToCollect": [
+      "Blood cultures x2 sets — before first dose (sepsis workup)",
+      "Urine MC&S — if UTI suspected",
+      "Wound/abscess swab or aspirate C&S — if soft tissue focus",
+      "Sputum C&S — if pneumonia",
+      "CSF analysis + C&S — if meningitis suspected (lumbar puncture site dependent)"
+    ],
+    "defaultReviewStopDays": "48–72 hours clinical & microbiology review; step-down or narrow spectrum per sensitivity. Typical total course: 5–14 days depending on focus.",
+    "spectrumOfActivity": [
+      "Aerobic Gram-negative bacilli: E. coli, Klebsiella, Proteus, P. aeruginosa, Enterobacter, Serratia",
+      "Aerobic Gram-positive: some staphylococci (MSSA); streptococci generally not reliable alone",
+      "Synergy with beta-lactams for Enterococcus spp. and staphylococcal endocarditis",
+      "NOT active against anaerobes, atypical bacteria, or fungi"
+    ],
+    "restrictedIndications": [
+      "Therapeutic drug monitoring (trough and/or peak) is recommended in all facilities except short single-dose prophylaxis.",
+      "Not for routine use at Health Post level — requires IV/IM access and monitoring capability."
+    ],
+    "stewardshipNotes": "Use shortest effective course. Avoid in pregnancy unless life-threatening infection. Dose strictly by actual body weight (or adjusted if obese) and renal function. Once-daily extended-interval dosing is preferred over multiple daily dosing when appropriate — less nephrotoxicity, equivalent efficacy for most indications. Review culture results at 48–72 h and step-down to oral/narrow-spectrum agent when possible."
+  },
+  "monitoring": [
+    "Serum gentamicin levels: trough (pre-dose) <1 mg/L (conventional); extended-interval: per Hartford nomogram random level at 6–14 h",
+    "Renal function: baseline serum creatinine/CrCl, then every 2–3 days or more frequently if unstable",
+    "Audiometry/vestibular function: baseline and serial if course >10 days or high cumulative dose",
+    "Urine output, fluid balance, hydration status",
+    "Clinical response (temperature, WCC, inflammatory markers) at 48–72 h",
+    "Signs of neuromuscular weakness — especially in myasthenia gravis or post-op NMB patients"
+  ],
+  "localStockNote": "Usually stocked as 80 mg/2 mL and 40 mg/mL vials. Confirm local policy on once-daily vs divided dosing. Refrigerate injection? — check product insert.",
+  "dosageForms": [
+    {
+      "form": "IV Injection / Infusion",
+      "strengths": ["40 mg/mL (20 mL vial)", "80 mg/2 mL ampoule"],
+      "routes": ["intravenous", "intramuscular"],
+      "indications": [
+        "Severe Gram-negative sepsis / bacteraemia",
+        "Complicated UTI (pyelonephritis, urosepsis)",
+        "Pneumonia (hospital-acquired or severe community-acquired with Gram-negative risk)",
+        "Intra-abdominal infection (in combination with anaerobic coverage)",
+        "Osteomyelitis / septic arthritis (Gram-negative)",
+        "Pelvic inflammatory disease (combination)",
+        "Endocarditis (synergy with penicillin for Enterococcus / viridans strep)",
+        "Surgical prophylaxis (selected procedures, single dose)"
+      ],
+      "adultDosing": {
+        "dose": "EXTENDED-INTERVAL (preferred for most): 5–7 mg/kg IV/IM ONCE daily (adjusted by CrCl & nomogram). CONVENTIONAL: 1–1.7 mg/kg IV/IM q8h.",
+        "dosePerKg": "5–7 mg/kg/day (once daily) OR 3–5 mg/kg/day divided q8h",
+        "maxDose": "560 mg/day (7 mg/kg in 80 kg adult once-daily); adjust for renal function — do NOT exceed nomogram/levels",
+        "frequency": "Once daily (extended interval) or every 8 hours (conventional dosing)",
+        "duration": "Typically 5–10 days for most infections; 10–14 days for serious deep-seated; endocarditis synergy per protocol 2–6 weeks.",
+        "useWeightBased": true,
+        "dilution": "IV infusion: dilute dose in 50–250 mL NS or D5W (per volume). For IV push: administer slowly over 3–5 minutes (NOT rapid bolus).",
+        "infusionRate": "IV infusion: over 30–60 minutes (avoid rapid infusion to reduce neuromuscular blockade risk).",
+        "monitoring": "Drug levels, renal function, hearing, urine output, fluid balance, clinical response."
+      },
+      "pediatricDosing": {
+        "dose": "Neonates (<7 d): 2.5 mg/kg q12–24h (gestational & postnatal age dependent). Infants/Children: 6–7.5 mg/kg/day divided q8h, OR once-daily extended interval 7.5–10 mg/kg/day (with TDM).",
+        "dosePerKg": "6–10 mg/kg/day (depending on age and regimen)",
+        "maxDose": "Per TDM nomogram; adjust for renal function and corrected GA in neonates.",
+        "frequency": "Every 8 hours (conventional); once daily (extended-interval in >1 month infants)",
+        "duration": "As per indication — review at 48–72 h.",
+        "useWeightBased": true,
+        "dilution": "Dilute in appropriate volume for age (typically 1–2 mL/kg NS or D5W for infusion).",
+        "infusionRate": "Over 20–60 minutes depending on volume; avoid rapid IV push in neonates.",
+        "monitoring": "Serum levels (peak/trough or random per nomogram), CrCl, weight, urine output."
+      },
+      "renalDosing": {
+        "crclOver50": "Extended interval: 5–7 mg/kg q24h (monitor levels). Conventional: full dose q8h.",
+        "crcl10to50": "Extended interval: 5–7 mg/kg q36–48h OR reduce dose and use TDM. Conventional: reduce dose or extend interval to q12–24h — guided by trough levels.",
+        "crclUnder10": "AVOID unless life-threatening infection and no alternative. If used: reduced dose (e.g., 1–1.5 mg/kg) q48–72h with mandatory trough/peak levels before each subsequent dose.",
+        "dialysisNotes": "Haemodialysis removes ~50% of gentamicin per session. Administer supplemental post-dialysis dose (typically 1–1.7 mg/kg or per level). Peritoneal dialysis: lower dose per dialysis clearance; use TDM. CRRT: per modality and effluent rate — guided by levels."
+      },
+      "hepaticDosing": {
+        "mildImpairment": "No dose adjustment usually required.",
+        "moderateImpairment": "Use with caution; TDM recommended if biliary obstruction or cirrhosis with renal hypoperfusion.",
+        "severeImpairment": "TDM mandatory; dose reduction may be needed if hepato-renal syndrome develops.",
+        "notes": "Gentamicin is not significantly metabolised by the liver — eliminated renally. However, severe liver disease may impair renal perfusion (HRS) and indirectly reduce clearance."
+      },
+      "pregnancyInfo": {
+        "category": "D",
+        "summary": "CONTRAINDICATED in pregnancy unless severe life-threatening infection with no safer alternative. Risk of fetal ototoxicity (8th cranial nerve damage — permanent deafness) and nephrotoxicity. If used, TDM and obstetric/neonatal follow-up essential.",
+        "lactation": "Excreted in breast milk in low concentrations; poor oral absorption means limited infant exposure. Generally considered compatible by many authorities, but some advise withholding breastfeeding or using alternatives. Check local policy.",
+        "source": "EFDA EML 2024; Ethiopian STG 4th Ed. 2021; WHO Model Formulary 2023"
+      },
+      "contraindications": [
+        "Hypersensitivity (anaphylaxis) to gentamicin or any aminoglycoside",
+        "History of aminoglycoside-induced ototoxicity or serious nephrotoxicity",
+        "Pregnancy (relative — only if life-threatening with no alternative)",
+        "Myasthenia gravis (caution/avoid — neuromuscular blockade exacerbation)",
+        "Do NOT mix with beta-lactams in the same infusion line/syringe (chemical inactivation)"
+      ],
+      "adverseEffects": [
+        "Nephrotoxicity: acute tubular necrosis — usually non-oliguric, reversible if caught early. Higher risk with: prolonged course (>10 d), high trough levels, pre-existing renal disease, volume depletion, concurrent nephrotoxins, elderly.",
+        "Ototoxicity: cochlear (hearing loss, often permanent, bilateral, high-frequency first) AND vestibular (vertigo, ataxia, nystagmus, oscillopsia). Higher risk with prolonged course, high levels, concurrent loop diuretics, pre-existing hearing impairment.",
+        "Neuromuscular blockade: respiratory muscle weakness, apnea — risk after rapid IV push, in myasthenia, or with concurrent NMB use.",
+        "Hypersensitivity: rash, fever; rare anaphylaxis.",
+        "Local: pain at IM injection site; phlebitis with peripheral IV infusion.",
+        "Neurotoxicity: rare peripheral neuropathy, encephalopathy at very high levels."
+      ],
+      "clinicalPearls": [
+        "HIGH-ALERT MEDICATION: independent double-check of dose, interval, patient weight, and infusion rate before administration.",
+        "Always CALCULATE dose using ACTUAL BODY WEIGHT (or adjusted body weight in obese: IBW + 0.4*(ABW-IBW)).",
+        "Hydrate patient before and during therapy to maintain euvolemia — reduces nephrotoxicity risk.",
+        "EXTENDED-INTERVAL (once-daily) dosing is PREFERRED for most indications over q8h divided dosing: less nephrotoxicity, equal efficacy, fewer levels needed, easier nursing.",
+        "Use Hartford nomogram for once-daily dosing: draw RANDOM level 6–14 h after end of first infusion; plot on nomogram to determine next dose interval.",
+        "DO NOT give as rapid IV push/bolus — risk of neuromuscular blockade and hypotension. Infuse over 30–60 min.",
+        "Do NOT mix with ampicillin/piperacillin in same bag/line — chemical inactivation of both agents."
+      ],
+      "frequency": "Once daily (preferred extended-interval) OR every 8 hours (conventional)",
+      "duration": "5–14 days depending on infection type and response; review at 48–72 hours",
+      "dilutionReconstitution": "IV infusion: Add required volume from ampoule/vial to 50–250 mL NS or D5W (adult). For neonates/children smaller volume (1–2 mL/kg). Use 0.9% NaCl or 5% dextrose. Do NOT use bacteriostatic water for injection in neonates (benzyl alcohol toxicity). IM injection: use undiluted or as supplied; deep into large muscle (vastus lateralis or gluteus maximus).",
+      "infusionRate": "IV infusion: over 30–60 minutes. IV push (if used): over 3–5 minutes SLOWLY.",
+      "monitoringRequirements": [
+        "Drug levels: trough <1 mg/L (conventional); random 6–14 h level (extended-interval Hartford nomogram)",
+        "Serum creatinine/CrCl: baseline, q2–3 days",
+        "Urine output, daily weights, fluid balance",
+        "Audiogram/vestibular exam if course >10 days or cumulative dose >10 g",
+        "WCC, temperature, inflammatory markers (CRP/ESR) for clinical response"
+      ],
+      "isHighAlert": true
+    }
+  ]
+}
