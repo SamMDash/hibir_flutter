@@ -168,16 +168,8 @@ class _PediatricsScreenState extends State<PediatricsScreen>
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           children: [
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.child_care),
-                title: const Text('Pediatric calculators'),
-                subtitle: const Text('Neonatal, fluids, growth and more'),
-              ),
-            ),
-            const SizedBox(height: 12),
             ValueListenableBuilder<Set<String>>(
               valueListenable: FavoritesService.instance.favorites,
               builder: (context, favorites, _) {
@@ -223,7 +215,6 @@ class _PediatricsScreenState extends State<PediatricsScreen>
                 return const SizedBox.shrink();
               },
             ),
-            const SizedBox(height: 12),
             ...calculators.asMap().entries.map((entry) {
               final index = entry.key;
               final calc = entry.value;
@@ -249,80 +240,130 @@ class _PediatricsScreenState extends State<PediatricsScreen>
   ) {
     final theme = Theme.of(context);
     final themeColors = [
-      AppTheme.primaryColor,
       AppTheme.pediatricsColor,
       AppTheme.accentTeal,
       AppTheme.accentBlue,
       AppTheme.accentGreen,
+      const Color(0xFFF59E0B),
+      const Color(0xFF8B5CF6),
       AppTheme.secondaryColor,
     ];
 
     final primaryColor = themeColors[index % themeColors.length];
+    final icon = calculator['icon'] as IconData? ?? Icons.child_care;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      child: Card(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            if (calculator['widget'] != null) {
-              Navigator.push(
-                context,
-                PageRouteBuilder(
-                  pageBuilder: (context, animation, secondaryAnimation) =>
-                      calculator['widget'],
-                  transitionsBuilder:
-                      (context, animation, secondaryAnimation, child) {
-                        return SlideTransition(
-                          position: animation.drive(
-                            Tween(
-                              begin: const Offset(1.0, 0.0),
-                              end: Offset.zero,
-                            ).chain(CurveTween(curve: Curves.easeOutCubic)),
-                          ),
-                          child: child,
-                        );
-                      },
-                  transitionDuration: const Duration(milliseconds: 300),
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      child: InkWell(
+        onTap: () {
+          if (calculator['widget'] != null) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => calculator['widget'],
+              ),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('${calculator['name']} - Coming Soon!'),
+                backgroundColor: theme.colorScheme.primary,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              );
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('${calculator['name']} - Coming Soon!'),
-                  backgroundColor: theme.colorScheme.primary,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+              ),
+            );
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Category icon badge
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: primaryColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              );
-            }
-          },
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: primaryColor.withValues(alpha: 0.15),
-              child: Icon(calculator['icon'], color: primaryColor),
-            ),
-            title: Text(calculator['name']),
-            subtitle: Text(calculator['description']),
-            trailing: ValueListenableBuilder<Set<String>>(
-              valueListenable: FavoritesService.instance.favorites,
-              builder: (context, favorites, _) {
-                final isFavorite = favorites.contains(calculator['id']);
-                return IconButton(
-                  icon: Icon(
-                    isFavorite ? Icons.star : Icons.star_outline,
-                    color: isFavorite ? theme.colorScheme.primary : null,
+                child: Icon(icon, color: primaryColor, size: 24),
+              ),
+              const SizedBox(width: 16),
+              // Title + subtitle + category tag
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      calculator['name'],
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      calculator['description'] ?? 'Tap to calculate',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: primaryColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'PEDIATRICS & CHILD HEALTH',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: primaryColor,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ValueListenableBuilder<Set<String>>(
+                    valueListenable: FavoritesService.instance.favorites,
+                    builder: (context, favorites, _) {
+                      final isFavorite = favorites.contains(calculator['id']);
+                      return IconButton(
+                        icon: Icon(
+                          isFavorite ? Icons.star : Icons.star_outline,
+                          color: isFavorite
+                              ? AppTheme.warningColor
+                              : theme.colorScheme.outlineVariant,
+                          size: 22,
+                        ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        onPressed: () async {
+                          await FavoritesService.instance.toggleFavorite(
+                            calculator['id'],
+                          );
+                        },
+                      );
+                    },
                   ),
-                  onPressed: () async {
-                    await FavoritesService.instance.toggleFavorite(
-                      calculator['id'],
-                    );
-                  },
-                );
-              },
-            ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right, color: theme.colorScheme.outline),
+                ],
+              ),
+            ],
           ),
         ),
       ),
