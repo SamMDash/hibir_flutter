@@ -1112,7 +1112,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest.withOpacity(0.6),
+              color: cs.surfaceContainerHighest.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -1539,7 +1539,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       decoration: BoxDecoration(
                         color: done
                             ? AppTheme.successColor.withAlpha(14)
-                            : cs.surfaceContainerHighest.withOpacity(0.5),
+                            : cs.surfaceContainerHighest.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: done

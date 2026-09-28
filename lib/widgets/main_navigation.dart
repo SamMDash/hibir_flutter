@@ -162,7 +162,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   color: selected ? cs.primary : cs.onSurfaceVariant,
                   letterSpacing: 0.1,
                 ),
-                child: Text(dest.label ?? ''),
+                child: Text(dest.label),
               ),
             ],
           ),
@@ -339,7 +339,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    dest.label ?? '',
+                    dest.label,
                     style: TextStyle(
                       fontWeight:
                           selected ? FontWeight.w700 : FontWeight.w500,
