@@ -23,6 +23,22 @@ class ClinicalTask {
     required this.dueDate,
   });
 
+  ClinicalTask copyWith({
+    int? id,
+    int? patientId,
+    String? description,
+    TaskStatus? status,
+    DateTime? dueDate,
+  }) {
+    return ClinicalTask(
+      id: id ?? this.id,
+      patientId: patientId ?? this.patientId,
+      description: description ?? this.description,
+      status: status ?? this.status,
+      dueDate: dueDate ?? this.dueDate,
+    );
+  }
+
   // fromJson and toJson methods for database serialization
   factory ClinicalTask.fromJson(Map<String, dynamic> json) {
     return ClinicalTask(

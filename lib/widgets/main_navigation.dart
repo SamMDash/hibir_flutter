@@ -12,6 +12,8 @@ import '../screens/formulary/drug_formulary_screen.dart';
 import '../screens/growth_assessment_screen.dart';
 import '../screens/lab_interpretation_screen.dart';
 import '../screens/history_screen.dart';
+import '../screens/ward_round/patient_list_screen.dart';
+import 'emergency_hotlines_sheet.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -29,6 +31,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ObGynScreen(),
     PediatricsScreen(),
     ClinicalProtocolsScreen(),
+    PatientListScreen(),
   ];
 
   final List<NavigationDestination> _destinations = const [
@@ -51,6 +54,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       icon: Icon(Icons.menu_book_outlined),
       selectedIcon: Icon(Icons.menu_book),
       label: 'Protocols',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.people_outline_rounded),
+      selectedIcon: Icon(Icons.people_rounded),
+      label: 'Ward Round',
     ),
   ];
 
@@ -275,6 +283,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     icon: Icons.grid_view_outlined,
                     label: 'All Modules',
                     onTap: () => _openMoreSheet(context),
+                  ),
+                  _buildRailAction(
+                    context,
+                    icon: Icons.emergency_rounded,
+                    label: 'Emergency Hotlines',
+                    onTap: () => EmergencyHotlinesSheet.show(context),
                   ),
                   const Spacer(),
                   const Divider(indent: 20, endIndent: 20, height: 24),
@@ -581,6 +595,16 @@ class _MoreFeaturesSheet extends StatelessWidget {
                           _SectionHeading(label: 'Records & Activity'),
                           const SizedBox(height: 8),
                           _FeatureCard(
+                            icon: Icons.people_rounded,
+                            title: 'Ward Round',
+                            subtitle: 'Manage patients, tasks & clinical notes',
+                            color: const Color(0xFF0D9488),
+                            onTap: () => _go(context,
+                                screen: const PatientListScreen(),
+                                title: 'Ward Round'),
+                          ),
+                          const SizedBox(height: 10),
+                          _FeatureCard(
                             icon: Icons.monitor_heart_outlined,
                             title: 'Patient Chart (EHR)',
                             subtitle: 'Patient overview, notes & visits',
@@ -600,6 +624,20 @@ class _MoreFeaturesSheet extends StatelessWidget {
                             onTap: () => _go(context,
                                 screen: const HistoryScreen(),
                                 title: 'History'),
+                          ),
+                          const SizedBox(height: 26),
+                          _SectionHeading(label: 'Emergency'),
+                          const SizedBox(height: 8),
+                          _FeatureCard(
+                            icon: Icons.emergency_rounded,
+                            title: 'Ethiopian Emergency Hotlines',
+                            subtitle:
+                                'Police (991), Ambulance (907), Red Cross (8335), Poison Center & more',
+                            color: const Color(0xFFDC2626),
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              EmergencyHotlinesSheet.show(context);
+                            },
                           ),
                           const SizedBox(height: 26),
                           _SectionHeading(label: 'App'),

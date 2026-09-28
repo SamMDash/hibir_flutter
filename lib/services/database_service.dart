@@ -69,8 +69,34 @@ class DatabaseService {
 
   Future<List<Patient>> getAllPatients() async {
     final db = await instance.database;
-    final maps = await db.query(tablePatients);
+    final maps = await db.query(tablePatients, orderBy: 'id DESC');
     return maps.map((json) => Patient.fromJson(json)).toList();
+  }
+
+  Future<Patient?> getPatientById(int id) async {
+    final db = await instance.database;
+    final maps = await db.query(
+      tablePatients,
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (maps.isEmpty) return null;
+    return Patient.fromJson(maps.first);
+  }
+
+  Future<int> deletePatient(int patientId) async {
+    final db = await instance.database;
+    await db.delete(
+      tableClinicalTasks,
+      where: 'patientId = ?',
+      whereArgs: [patientId],
+    );
+    return await db.delete(
+      tablePatients,
+      where: 'id = ?',
+      whereArgs: [patientId],
+    );
   }
 
   // ClinicalTask methods
@@ -85,7 +111,27 @@ class DatabaseService {
       tableClinicalTasks,
       where: 'patientId = ?',
       whereArgs: [patientId],
+      orderBy: 'dueDate ASC',
     );
     return maps.map((json) => ClinicalTask.fromJson(json)).toList();
+  }
+
+  Future<int> updateTaskStatus(int taskId, TaskStatus status) async {
+    final db = await instance.database;
+    return await db.update(
+      tableClinicalTasks,
+      {'status': status.name},
+      where: 'id = ?',
+      whereArgs: [taskId],
+    );
+  }
+
+  Future<int> deleteTask(int taskId) async {
+    final db = await instance.database;
+    return await db.delete(
+      tableClinicalTasks,
+      where: 'id = ?',
+      whereArgs: [taskId],
+    );
   }
 }
