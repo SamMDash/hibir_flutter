@@ -1,0 +1,1199 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import '../../../constants/theme.dart';
+import '../../../models/ethiopian_date.dart';
+import '../../../utils/ga_calculator.dart';
+import '../../../widgets/ethiopian_calendar_picker.dart';
+import '../../../services/history_save_service.dart';
+import '../../../data/calculator_registry.dart';
+
+class GestationalAgeCalculator extends StatefulWidget {
+  const GestationalAgeCalculator({super.key});
+
+  @override
+  State<GestationalAgeCalculator> createState() =>
+      _GestationalAgeCalculatorState();
+}
+
+class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
+  String _patientName = '';
+  EthiopianDate? _lnmp;
+  EthiopianDate? _usDate;
+  int _usWeeks = 12;
+  int _usDays = 0;
+  bool _hasCalculated = false;
+  Map<String, String>? _results;
+
+  final TextEditingController _nameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  void _reset() {
+    setState(() {
+      _patientName = '';
+      _nameController.clear();
+      _lnmp = null;
+      _usDate = null;
+      _usWeeks = 12;
+      _usDays = 0;
+      _hasCalculated = false;
+      _results = null;
+    });
+  }
+
+  void _calculate() {
+    if (_lnmp == null && _usDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select an LNMP date or Ultrasound scan date.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final Map<String, String> out = {};
+
+    // 1. LNMP-based
+    if (_lnmp != null) {
+      final gaLnmp = GAUtils.calculateGA(_lnmp!, null);
+      if (gaLnmp != null) {
+        out['lnmp_currentGA'] = '${gaLnmp.weeks}w ${gaLnmp.daysInWeek}d';
+        out['lnmp_weeks'] = '${gaLnmp.weeks}';
+        out['lnmp_days'] = '${gaLnmp.daysInWeek}';
+        out['lnmp_edd'] = _lnmp!.addDays(280).toString();
+        out['lnmp_conceptionDate'] = _lnmp!.addDays(14).toString();
+        out['lnmp_currentStage'] = gaLnmp.trimester;
+      } else {
+        out['lnmp_error'] = 'Invalid LNMP date (cannot be in the future)';
+      }
+    }
+
+    // 2. U/S-based
+    if (_usDate != null) {
+      final gaUs = GAUtils.calculateGAFromUltrasound(
+        _usDate!,
+        _usWeeks,
+        _usDays,
+        null,
+      );
+      if (gaUs != null) {
+        final eddUs = GAUtils.calculateEDDFromUltrasound(
+          _usDate!,
+          _usWeeks,
+          _usDays,
+        );
+        final derivedLnmp = EthiopianDate.fromFixed(
+          _usDate!.fixed - (_usWeeks * 7 + _usDays),
+        );
+        out['us_currentGA'] = '${gaUs.weeks}w ${gaUs.daysInWeek}d';
+        out['us_weeks'] = '${gaUs.weeks}';
+        out['us_days'] = '${gaUs.daysInWeek}';
+        out['us_edd'] = eddUs.toString();
+        out['us_conceptionDate'] = derivedLnmp.addDays(14).toString();
+        out['us_currentStage'] = gaUs.trimester;
+      } else {
+        out['us_error'] = 'Invalid ultrasound scan date';
+      }
+    }
+
+    // 3. Concordance & Clinical Recommendation
+    if (_lnmp != null &&
+        _usDate != null &&
+        !out.containsKey('lnmp_error') &&
+        !out.containsKey('us_error')) {
+      try {
+        final gaAtScanFromLnmp = GAUtils.calculateGA(_lnmp!, _usDate);
+        if (gaAtScanFromLnmp != null) {
+          final lnmpGAAtScan =
+              gaAtScanFromLnmp.weeks * 7 + gaAtScanFromLnmp.daysInWeek;
+          final usGAAtScan = _usWeeks * 7 + _usDays;
+          final diff = (lnmpGAAtScan - usGAAtScan).abs();
+          final margin = GAUtils.ultrasoundMarginDays(gaAtScanFromLnmp.weeks);
+          final parameter =
+              GAUtils.getMeasurementParameter(gaAtScanFromLnmp.weeks);
+
+          out['diff_days'] = '$diff';
+          out['margin_days'] = '$margin';
+          out['parameter'] = parameter;
+          out['lnmp_ga_at_scan'] =
+              '${gaAtScanFromLnmp.weeks}w ${gaAtScanFromLnmp.daysInWeek}d';
+          out['us_ga_at_scan'] = '${_usWeeks}w ${_usDays}d';
+
+          if (diff > margin) {
+            out['decision'] = 'ultrasound';
+            out['recommendation'] =
+                'The difference between LNMP and ultrasound dating is $diff days, which exceeds the clinical margin of error ($margin days for $parameter). By Ethiopian STG and ACOG guidelines, REDATE pregnancy using the early ultrasound scan.';
+          } else {
+            out['decision'] = 'lnmp';
+            out['recommendation'] =
+                'The difference between LNMP and ultrasound dating is $diff days, within the acceptable margin of error ($margin days for $parameter). Both methods are concordant. Maintain LNMP dating unless LNMP recall was uncertain.';
+          }
+        }
+      } catch (_) {}
+    }
+
+    setState(() {
+      _results = out;
+      _hasCalculated = true;
+    });
+  }
+
+  Future<void> _saveHistory() async {
+    if (_results == null) return;
+
+    String summary;
+    if (_lnmp != null && _usDate != null) {
+      summary =
+          'LNMP GA: ${_results!['lnmp_currentGA'] ?? 'N/A'}; U/S GA: ${_results!['us_currentGA'] ?? 'N/A'}';
+    } else if (_usDate != null) {
+      summary =
+          'U/S GA: ${_results!['us_currentGA'] ?? 'N/A'}, EDD: ${_results!['us_edd'] ?? 'N/A'}';
+    } else {
+      summary =
+          'LNMP GA: ${_results!['lnmp_currentGA'] ?? 'N/A'}, EDD: ${_results!['lnmp_edd'] ?? 'N/A'}';
+    }
+
+    await HistorySaveService.saveHistoryEntry(
+      module: CalculatorModules.obgyn,
+      calculatorId: 'obgyn_ga_edd',
+      title: 'Gestational Age & EDD',
+      summary: summary,
+      patientName: _patientName.isEmpty ? null : _patientName,
+      detailsJson: jsonEncode(_results),
+      context: context,
+      showSnackBar: true,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('GA & EDD Calculator'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Reset',
+            onPressed: _reset,
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        children: [
+          // ── Hero Banner ──────────────────────────────────────────
+          _buildHeroHeader(context),
+          const SizedBox(height: 16),
+
+          // ── Patient Info (Optional) ──────────────────────────────
+          _buildPatientInput(context),
+          const SizedBox(height: 16),
+
+          // ── Method 1: LNMP Dating ────────────────────────────────
+          _buildLnmpSection(context),
+          const SizedBox(height: 16),
+
+          // ── Method 2: Early Ultrasound Dating ───────────────────
+          _buildUltrasoundSection(context),
+          const SizedBox(height: 20),
+
+          // ── Calculate Button ─────────────────────────────────────
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton.icon(
+              onPressed: _calculate,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.obgynColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                elevation: 3,
+              ),
+              icon: const Icon(Icons.calculate_rounded, size: 22),
+              label: const Text(
+                'Calculate Gestational Age',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+
+          // ── Results Display ──────────────────────────────────────
+          if (_hasCalculated && _results != null) ...[
+            const SizedBox(height: 24),
+            _buildResultsSection(context),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeroHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [
+                  AppTheme.obgynColor.withValues(alpha: 0.35),
+                  const Color(0xFF831843).withValues(alpha: 0.25),
+                ]
+              : [
+                  const Color(0xFFFDF2F8),
+                  const Color(0xFFFCE7F3),
+                ],
+        ),
+        border: Border.all(
+          color: AppTheme.obgynColor.withValues(alpha: isDark ? 0.35 : 0.25),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppTheme.obgynColor,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.obgynColor.withValues(alpha: 0.35),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: const Icon(Icons.pregnant_woman_rounded,
+                color: Colors.white, size: 28),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Gestational Age & EDD',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: isDark ? Colors.white : const Color(0xFF831843),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Ethiopian Calendar (ዓ.ም.) & early scan correlation',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.75)
+                        : const Color(0xFF9D174D),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPatientInput(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? cs.surfaceContainerHigh : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.5),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Icon(Icons.person_outline_rounded,
+              color: cs.onSurfaceVariant, size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+            child: TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                hintText: 'Patient Name / Card No. (optional)',
+                isDense: true,
+                border: InputBorder.none,
+              ),
+              onChanged: (val) => _patientName = val.trim(),
+            ),
+          ),
+          if (_patientName.isNotEmpty)
+            GestureDetector(
+              onTap: () {
+                _nameController.clear();
+                setState(() => _patientName = '');
+              },
+              child: Icon(Icons.cancel_rounded,
+                  color: cs.onSurfaceVariant, size: 18),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLnmpSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? cs.surfaceContainerHigh : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: _lnmp != null
+              ? AppTheme.obgynColor.withValues(alpha: 0.45)
+              : cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.5),
+          width: _lnmp != null ? 1.5 : 1.0,
+        ),
+      ),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppTheme.obgynColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.calendar_month_rounded,
+                    color: AppTheme.obgynColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Last Normal Menstrual Period (LNMP)',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '1st day of last cycle in Ethiopian date (ዓ.ም.)',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_lnmp != null)
+                IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  color: cs.onSurfaceVariant,
+                  tooltip: 'Clear LNMP',
+                  onPressed: () {
+                    setState(() {
+                      _lnmp = null;
+                      _hasCalculated = false;
+                    });
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (_lnmp == null) ...[
+            Center(
+              child: EthiopianCalendarPicker(
+                buttonText: 'Select LNMP (Ethiopian Date)',
+                showSelectedDate: false,
+                onDateSelected: (date) {
+                  setState(() {
+                    _lnmp = date;
+                  });
+                },
+              ),
+            ),
+          ] else ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppTheme.obgynColor.withValues(alpha: isDark ? 0.15 : 0.08),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: AppTheme.obgynColor.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle_rounded,
+                      color: AppTheme.obgynColor, size: 22),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Selected LNMP:',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.obgynColor,
+                          ),
+                        ),
+                        Text(
+                          '${_lnmp!.day} ${_lnmp!.monthName} ${_lnmp!.year} ዓ.ም.',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: const Text('Change LNMP Date'),
+                          content: EthiopianCalendarPicker(
+                            buttonText: 'Pick New Date',
+                            showSelectedDate: false,
+                            initialDate: _lnmp,
+                            onDateSelected: (newDate) {
+                              Navigator.pop(ctx);
+                              setState(() => _lnmp = newDate);
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.edit_calendar_rounded, size: 16),
+                    label: const Text('Change'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUltrasoundSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? cs.surfaceContainerHigh : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: _usDate != null
+              ? const Color(0xFF0284C7).withValues(alpha: 0.45)
+              : cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.5),
+          width: _usDate != null ? 1.5 : 1.0,
+        ),
+      ),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0284C7).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.settings_input_antenna_rounded,
+                    color: Color(0xFF0284C7), size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Early Ultrasound Dating (Scan)',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Scan date and biometric age at time of ultrasound',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_usDate != null)
+                IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  color: cs.onSurfaceVariant,
+                  tooltip: 'Clear Ultrasound',
+                  onPressed: () {
+                    setState(() {
+                      _usDate = null;
+                      _hasCalculated = false;
+                    });
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Scan Date Picker
+          if (_usDate == null) ...[
+            Center(
+              child: EthiopianCalendarPicker(
+                buttonText: 'Select Scan Date (Ethiopian Date)',
+                showSelectedDate: false,
+                onDateSelected: (date) {
+                  setState(() => _usDate = date);
+                },
+              ),
+            ),
+          ] else ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0284C7)
+                    .withValues(alpha: isDark ? 0.15 : 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFF0284C7).withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.event_available_rounded,
+                      color: Color(0xFF0284C7), size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Scan: ${_usDate!.day} ${_usDate!.monthName} ${_usDate!.year} ዓ.ም.',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: const Text('Change Scan Date'),
+                          content: EthiopianCalendarPicker(
+                            buttonText: 'Pick New Date',
+                            showSelectedDate: false,
+                            initialDate: _usDate,
+                            onDateSelected: (newDate) {
+                              Navigator.pop(ctx);
+                              setState(() => _usDate = newDate);
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('Change'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Gestational Age at Scan Steppers
+            Text(
+              'Biometric Age at Scan Date:',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                // Weeks selector
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => _pickWeeksDialog(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? cs.surfaceContainerHighest
+                            : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: cs.outlineVariant
+                              .withValues(alpha: isDark ? 0.3 : 0.6),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Weeks',
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: cs.onSurfaceVariant)),
+                              Text('$_usWeeks w',
+                                  style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                          Icon(Icons.arrow_drop_down_circle_outlined,
+                              color: cs.primary, size: 22),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+
+                // Days selector
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => _pickDaysDialog(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? cs.surfaceContainerHighest
+                            : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: cs.outlineVariant
+                              .withValues(alpha: isDark ? 0.3 : 0.6),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Days',
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: cs.onSurfaceVariant)),
+                              Text('$_usDays d',
+                                  style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                          Icon(Icons.arrow_drop_down_circle_outlined,
+                              color: cs.primary, size: 22),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Biometric Measurement: ${GAUtils.getMeasurementParameter(_usWeeks)} (Margin: ±${GAUtils.ultrasoundMarginDays(_usWeeks)} days)',
+              style: TextStyle(
+                fontSize: 12,
+                color: cs.onSurfaceVariant,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  void _pickWeeksDialog(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 16),
+            const Text(
+              'Select Biometric Weeks at Scan',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const Divider(),
+            Expanded(
+              child: ListView.builder(
+                itemCount: 42,
+                itemBuilder: (ctx, i) {
+                  final w = i + 1;
+                  final isSel = w == _usWeeks;
+                  return ListTile(
+                    title: Text('$w weeks'),
+                    trailing: isSel
+                        ? const Icon(Icons.check, color: AppTheme.obgynColor)
+                        : null,
+                    selected: isSel,
+                    onTap: () {
+                      setState(() => _usWeeks = w);
+                      Navigator.pop(ctx);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _pickDaysDialog(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 16),
+              const Text(
+                'Select Additional Days (0 - 6)',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const Divider(),
+              for (int d = 0; d < 7; d++)
+                ListTile(
+                  title: Text('$d days'),
+                  trailing: d == _usDays
+                      ? const Icon(Icons.check, color: AppTheme.obgynColor)
+                      : null,
+                  selected: d == _usDays,
+                  onTap: () {
+                    setState(() => _usDays = d);
+                    Navigator.pop(ctx);
+                  },
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildResultsSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final res = _results!;
+
+    final primaryGA = res['us_currentGA'] ?? res['lnmp_currentGA'] ?? 'N/A';
+    final primaryEDD = res['us_edd'] ?? res['lnmp_edd'] ?? 'N/A';
+    final stage = res['us_currentStage'] ?? res['lnmp_currentStage'] ?? 'Active';
+
+    // Parse weeks for progress bar
+    int weeksNum = 0;
+    final wStr = res['us_weeks'] ?? res['lnmp_weeks'];
+    if (wStr != null) {
+      weeksNum = int.tryParse(wStr) ?? 0;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // ── Primary Hero Stat Card ─────────────────────────────────
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppTheme.obgynColor,
+                const Color(0xFFBE185D),
+              ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.obgynColor.withValues(alpha: 0.35),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      res['decision'] == 'ultrasound'
+                          ? 'Dating: Early Ultrasound'
+                          : 'Dating: LNMP',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      stage,
+                      style: const TextStyle(
+                        color: AppTheme.obgynColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Current Gestational Age',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                primaryGA,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 34,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Divider(color: Colors.white24, height: 1),
+              const SizedBox(height: 14),
+
+              // EDD Row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Expected Delivery (EDD)',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        primaryEDD,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (res['lnmp_conceptionDate'] != null)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const Text(
+                          'Estimated Conception',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          res['lnmp_conceptionDate']!,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Visual Progress Bar (40 weeks)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Pregnancy Timeline',
+                        style: TextStyle(color: Colors.white70, fontSize: 11),
+                      ),
+                      Text(
+                        '${weeksNum.clamp(0, 42)} / 40 Weeks',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: (weeksNum / 40.0).clamp(0.0, 1.0),
+                      backgroundColor: Colors.white24,
+                      valueColor:
+                          const AlwaysStoppedAnimation<Color>(Colors.white),
+                      minHeight: 8,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // ── Discordance & Recommendation (if both available) ───────
+        if (res.containsKey('recommendation')) ...[
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: res['decision'] == 'ultrasound'
+                  ? const Color(0xFFFEF3C7)
+                  : const Color(0xFFECFDF5),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: res['decision'] == 'ultrasound'
+                    ? const Color(0xFFF59E0B)
+                    : const Color(0xFF10B981),
+                width: 1.2,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  res['decision'] == 'ultrasound'
+                      ? Icons.warning_amber_rounded
+                      : Icons.verified_rounded,
+                  color: res['decision'] == 'ultrasound'
+                      ? const Color(0xFFD97706)
+                      : const Color(0xFF059669),
+                  size: 24,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        res['decision'] == 'ultrasound'
+                            ? 'Clinical Notice: Redate by Ultrasound'
+                            : 'LNMP & Ultrasound Concordant',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          color: res['decision'] == 'ultrasound'
+                              ? const Color(0xFF92400E)
+                              : const Color(0xFF065F46),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        res['recommendation']!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.35,
+                          color: res['decision'] == 'ultrasound'
+                              ? const Color(0xFF78350F)
+                              : const Color(0xFF047857),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+
+        // ── Detailed Side-by-side Table ───────────────────────────
+        Container(
+          decoration: BoxDecoration(
+            color: isDark ? cs.surfaceContainerHigh : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.5),
+            ),
+          ),
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Dating Method Comparison',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (_lnmp != null) ...[
+                _buildComparisonRow(
+                  context,
+                  title: 'LNMP Method',
+                  ga: res['lnmp_currentGA'] ?? 'N/A',
+                  edd: res['lnmp_edd'] ?? 'N/A',
+                  color: AppTheme.obgynColor,
+                ),
+                if (_usDate != null) const Divider(height: 20),
+              ],
+              if (_usDate != null)
+                _buildComparisonRow(
+                  context,
+                  title: 'Ultrasound Method',
+                  ga: res['us_currentGA'] ?? 'N/A',
+                  edd: res['us_edd'] ?? 'N/A',
+                  color: const Color(0xFF0284C7),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // ── Save History Button ────────────────────────────────────
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: OutlinedButton.icon(
+            onPressed: _saveHistory,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.obgynColor,
+              side: const BorderSide(color: AppTheme.obgynColor, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            icon: const Icon(Icons.bookmark_add_outlined, size: 20),
+            label: const Text(
+              'Save to Patient History',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildComparisonRow(
+    BuildContext context, {
+    required String title,
+    required String ga,
+    required String edd,
+    required Color color,
+  }) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 38,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+              Text(
+                'GA: $ga',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text('EDD',
+                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+            Text(
+              edd,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
