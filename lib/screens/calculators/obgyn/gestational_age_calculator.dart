@@ -172,10 +172,6 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('GA & EDD Calculator'),
@@ -460,7 +456,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                           ),
                         ),
                         Text(
-                          '${_lnmp!.day} ${_lnmp!.monthName} ${_lnmp!.year} ዓ.ም.',
+                          '${_lnmp!.day} ${_lnmp!.monthAmharic} ${_lnmp!.year} ዓ.ም.',
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
@@ -595,7 +591,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Scan: ${_usDate!.day} ${_usDate!.monthName} ${_usDate!.year} ዓ.ም.',
+                      'Scan: ${_usDate!.day} ${_usDate!.monthAmharic} ${_usDate!.year} ዓ.ም.',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),

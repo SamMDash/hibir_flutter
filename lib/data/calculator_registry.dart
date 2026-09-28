@@ -13,6 +13,7 @@ import '../screens/calculators/surgery/alvarado_score_calculator.dart';
 import '../screens/calculators/surgery/gcs_calculator.dart';
 import '../screens/calculators/surgery/rabies_pep_calculator.dart';
 import '../screens/calculators/surgery/triage_calculator.dart';
+import '../screens/calculators/obgyn/gestational_age_calculator.dart';
 import '../screens/calculators/obgyn/bishop_score_calculator.dart';
 import '../screens/calculators/obgyn/mgso4_protocol_calculator.dart';
 import '../screens/calculators/pediatrics/ga_delivery_calculator.dart';
@@ -56,6 +57,16 @@ class CalculatorModules {
 class CalculatorRegistry {
   static final List<CalculatorItem> all = [
     // === OBGYN ===
+    CalculatorItem(
+      id: 'obgyn_ga_edd',
+      module: CalculatorModules.obgyn,
+      name: 'Gestational Age & EDD Calculator',
+      description:
+          'Ethiopian calendar (ዓ.ም.) & early ultrasound dating correlation',
+      icon: Icons.calendar_month_rounded,
+      color: AppTheme.obgynColor,
+      builder: (context) => const GestationalAgeCalculator(),
+    ),
     CalculatorItem(
       id: 'obgyn_bishop',
       module: CalculatorModules.obgyn,
