@@ -114,6 +114,9 @@ class HistorySaveService {
   /// Gets all entries for a specific module with error handling
   static Future<List<HistoryEntry>> getModuleHistory(String module) async {
     try {
+      if (module.isEmpty || module == 'all') {
+        return await HistoryDatabase.instance.getAllEntries();
+      }
       return await HistoryDatabase.instance.getEntriesByModule(module);
     } catch (e) {
       debugPrint('Error retrieving module history: $e');
@@ -161,7 +164,12 @@ class HistorySaveService {
     BuildContext? context,
   }) async {
     try {
-      await HistoryDatabase.instance.clearModule(module);
+      if (module.isEmpty || module == 'all') {
+        final db = await HistoryDatabase.instance.database;
+        await db.delete('history_entries');
+      } else {
+        await HistoryDatabase.instance.clearModule(module);
+      }
 
       if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

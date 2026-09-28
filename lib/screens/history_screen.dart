@@ -11,8 +11,8 @@ class HistoryScreen extends StatefulWidget {
 
   const HistoryScreen({
     super.key,
-    required this.module,
-    required this.moduleName,
+    this.module = 'all',
+    this.moduleName = 'All',
   });
 
   @override

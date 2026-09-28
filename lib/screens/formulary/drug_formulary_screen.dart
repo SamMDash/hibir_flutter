@@ -219,7 +219,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
     final cs = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      color: cs.surfaceContainerHighest.withOpacity(0.4),
+      color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
       child: Row(
         children: [
           Icon(Icons.medication_liquid_outlined,
@@ -349,7 +349,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
   }) {
     final cs = theme.colorScheme;
     final fg = selected ? cs.onPrimary : cs.onSurfaceVariant;
-    final bg = selected ? cs.primary : cs.surfaceContainerHighest.withOpacity(0.6);
+    final bg = selected ? cs.primary : cs.surfaceContainerHighest.withValues(alpha: 0.6);
     return Material(
       color: bg,
       borderRadius: BorderRadius.circular(18),
@@ -392,9 +392,9 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: drug.isHighAlert
-              ? Colors.redAccent.withOpacity(0.8)
+              ? Colors.redAccent.withValues(alpha: 0.8)
               : (abInfo != null
-                  ? cs.tertiary.withOpacity(0.5)
+                  ? cs.tertiary.withValues(alpha: 0.5)
                   : Colors.transparent),
           width: drug.isHighAlert || abInfo != null ? 1.2 : 0,
         ),
@@ -482,14 +482,14 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  _tinyBadge(drug.category, cs.primary.withOpacity(0.08),
+                  _tinyBadge(drug.category, cs.primary.withValues(alpha: 0.08),
                       cs.primary),
                   for (final f in drug.facilityLevels)
                     _tinyBadge(f.shortLabel,
-                        cs.secondary.withOpacity(0.08), cs.secondary),
+                        cs.secondary.withValues(alpha: 0.08), cs.secondary),
                   if (drug.therapeuticClasses != null)
                     for (final tc in drug.therapeuticClasses!.take(2))
-                      _tinyBadge(tc, cs.tertiary.withOpacity(0.08),
+                      _tinyBadge(tc, cs.tertiary.withValues(alpha: 0.08),
                           cs.tertiary),
                 ],
               ),
@@ -531,7 +531,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
       decoration: BoxDecoration(
         color: col,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: fg.withOpacity(0.3)),
+        border: Border.all(color: fg.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -569,7 +569,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: fg.withOpacity(0.35)),
+        border: Border.all(color: fg.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

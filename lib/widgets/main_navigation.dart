@@ -89,13 +89,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               borderRadius: BorderRadius.circular(32),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.12),
+                  color: Colors.black.withValues(alpha: 0.12),
                   blurRadius: 24,
                   offset: const Offset(0, 10),
                   spreadRadius: -6,
                 ),
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -162,7 +162,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   color: selected ? cs.primary : cs.onSurfaceVariant,
                   letterSpacing: 0.1,
                 ),
-                child: Text(dest.label ?? ''),
+                child: Text(dest.label),
               ),
             ],
           ),
@@ -214,7 +214,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             decoration: BoxDecoration(
               color: isDark ? cs.surfaceContainer : Colors.white,
               border: Border(
-                right: BorderSide(color: cs.outlineVariant.withOpacity(0.4)),
+                right: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.4)),
               ),
             ),
             child: SafeArea(
@@ -320,7 +320,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
               color: selected
-                  ? cs.primaryContainer.withOpacity(0.75)
+                  ? cs.primaryContainer.withValues(alpha: 0.75)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(16),
             ),
@@ -339,7 +339,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    dest.label ?? '',
+                    dest.label,
                     style: TextStyle(
                       fontWeight:
                           selected ? FontWeight.w700 : FontWeight.w500,
@@ -462,7 +462,7 @@ class _MoreFeaturesSheet extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha: 0.2),
                   blurRadius: 30,
                   spreadRadius: -6,
                 ),
@@ -690,8 +690,8 @@ class _FeatureCard extends StatelessWidget {
 
     return Material(
       color: isDark
-          ? cs.surfaceContainerHighest.withOpacity(0.75)
-          : cs.surfaceContainerHighest.withOpacity(0.45),
+          ? cs.surfaceContainerHighest.withValues(alpha: 0.75)
+          : cs.surfaceContainerHighest.withValues(alpha: 0.45),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -704,7 +704,7 @@ class _FeatureCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: color.withOpacity(isDark ? 0.22 : 0.12),
+                  color: color.withValues(alpha: isDark ? 0.22 : 0.12),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(icon, color: color, size: 26),
@@ -735,7 +735,7 @@ class _FeatureCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Icon(Icons.chevron_right_rounded,
-                  color: cs.onSurfaceVariant.withOpacity(0.6)),
+                  color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
             ],
           ),
         ),

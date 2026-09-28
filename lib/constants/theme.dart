@@ -18,6 +18,7 @@ class AppTheme {
   static const Color successColor = Color(0xFF10B981); // Green
   static const Color warningColor = Color(0xFFF59E0B); // Orange
   static const Color errorColor = Color(0xFFEF4444); // Red
+  static const Color infoColor = Color(0xFF1976D2); // Blue
 
   // Legacy static colors for backward compatibility
   static const Color textPrimary = Color(0xFF1A1C1E);
