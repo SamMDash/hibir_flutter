@@ -36,6 +36,8 @@ jobs:
   build-android:
     if: ${{ github.event_name == 'push' || inputs.build_android == true }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
       tag_name: ${{ steps.version.outputs.tag }}
     env:
@@ -121,12 +123,32 @@ jobs:
           done
           ls -la hibir-*.apk
 
-      - name: Upload APKs to Workflow Storage
-        uses: actions/upload-artifact@v4
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: android-apks
-          path: build/app/outputs/flutter-apk/hibir-*.apk
-          if-no-files-found: error
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Hibir Medical ${{ steps.version.outputs.tag }}
+          body: |
+            ### 🏥 Hibir Medical App Release ${{ steps.version.outputs.tag }}
+
+            Welcome to the official release of **Hibir Medical** — the comprehensive offline clinical assistant for Ethiopian healthcare professionals and students.
+
+            #### 📦 Download Android APKs:
+            - **`hibir-${{ steps.version.outputs.tag }}-universal.apk`**: Works on all Android phones and tablets.
+            - **`hibir-${{ steps.version.outputs.tag }}-arm64-v8a.apk`**: Optimized for modern 64-bit devices (smaller download size).
+            - **`hibir-${{ steps.version.outputs.tag }}-armeabi-v7a.apk`**: Optimized for older 32-bit devices.
+
+            #### ✨ What's Included:
+            - 🧮 **24 Clinical Bedside Calculators:** Bishop Score, MgSO₄ Pritchard Protocol, SAM Inpatient/OTP, WHO Dehydration Fluid Plans A/B/C, eGFR CKD-EPI 2021 & CrCl, DKA Protocol, Alvarado Score, Glasgow Coma Scale (Adult & Pediatric GCS-P), Rabies PEP, EHMI/SATS Triage, Parkland Burn Formula, and more.
+            - 🩺 **26 Ethiopian STG Clinical Treatment Protocols:** Complete offline reference covering Presentation, Investigations by tier (Health Center vs Hospital), Management, Step-by-step Treatment regimens, and Referral Criteria.
+            - 💊 **50 Essential Medicines Formulary (EFDA/NEML):** Full adult and weight-based pediatric dosing, Ethiopian commercial brand names, tier-stratified renal adjustments, pregnancy & lactation ratings, and **interactive pediatric liquid suspension ($mL$) conversion**.
+            - 🔍 **Universal Clinical Search:** Global search across all calculators, protocols, and drugs with one-tap deep-linking.
+            - 🇪🇹 **Dual-Calendar Suite:** Ethiopian (ዓ.ም.) $\longleftrightarrow$ Gregorian bi-directional date converter with clinical follow-up presets (+7d, +14d, +28d ANC, +6w EPI, +6mo TB).
+
+            *Build compiled automatically by GitHub Actions.*
+          files: build/app/outputs/flutter-apk/hibir-*.apk
+          draft: false
+          fail_on_unmatched_files: true
 
   # ==========================================================
   # JOB 2: BUILD AND DEPLOY WEB (Runs on Linux)
@@ -182,58 +204,4 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-  # ==========================================================
-  # JOB 3: PUBLISH GITHUB RELEASE
-  # ==========================================================
-  publish-release:
-    runs-on: ubuntu-latest
-    if: ${{ always() && needs.build-android.result == 'success' }}
-    needs: [build-android]
-    permissions:
-      contents: write
-    steps:
-      - name: Create working directory
-        run: mkdir release-artifacts
-
-      - name: Download Android Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: android-apks
-          path: release-artifacts
-
-      - name: Determine Final Release Tag
-        id: final_version
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Create or Update GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.final_version.outputs.tag }}
-          name: Hibir Medical ${{ steps.final_version.outputs.tag }}
-          body: |
-            ### 🏥 Hibir Medical App Release ${{ steps.final_version.outputs.tag }}
-
-            Welcome to the official release of **Hibir Medical** — the comprehensive offline clinical assistant for Ethiopian healthcare professionals and students.
-
-            #### 📦 Download Android APKs:
-            - **`hibir-${{ steps.final_version.outputs.tag }}-universal.apk`**: Works on all Android phones and tablets.
-            - **`hibir-${{ steps.final_version.outputs.tag }}-arm64-v8a.apk`**: Optimized for modern 64-bit devices (smaller download size).
-            - **`hibir-${{ steps.final_version.outputs.tag }}-armeabi-v7a.apk`**: Optimized for older 32-bit devices.
-
-            #### ✨ What's Included:
-            - 🧮 **24 Clinical Bedside Calculators:** Bishop Score, MgSO₄ Pritchard Protocol, SAM Inpatient/OTP, WHO Dehydration Fluid Plans A/B/C, eGFR CKD-EPI 2021 & CrCl, DKA Protocol, Alvarado Score, Glasgow Coma Scale (Adult & Pediatric GCS-P), Rabies PEP, EHMI/SATS Triage, Parkland Burn Formula, and more.
-            - 🩺 **26 Ethiopian STG Clinical Treatment Protocols:** Complete offline reference covering Presentation, Investigations by tier (Health Center vs Hospital), Management, Step-by-step Treatment regimens, and Referral Criteria.
-            - 💊 **50 Essential Medicines Formulary (EFDA/NEML):** Full adult and weight-based pediatric dosing, Ethiopian commercial brand names, tier-stratified renal adjustments, pregnancy & lactation ratings, and **interactive pediatric liquid suspension ($mL$) conversion**.
-            - 🔍 **Universal Clinical Search:** Global search across all calculators, protocols, and drugs with one-tap deep-linking.
-            - 🇪🇹 **Dual-Calendar Suite:** Ethiopian (ዓ.ም.) $\longleftrightarrow$ Gregorian bi-directional date converter with clinical follow-up presets (+7d, +14d, +28d ANC, +6w EPI, +6mo TB).
-
-            *Build compiled automatically by GitHub Actions.*
-          files: release-artifacts/*
-          draft: false
-          fail_on_unmatched_files: true
 
