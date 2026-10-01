@@ -78,59 +78,136 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final bottom = MediaQuery.of(context).padding.bottom;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _screens),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          IndexedStack(index: _currentIndex, children: _screens),
+          IgnorePointer(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                height: 170,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      cs.primary.withValues(alpha: isDark ? 0.10 : 0.06),
+                      cs.tertiary.withValues(alpha: isDark ? 0.12 : 0.08),
+                    ],
+                    stops: const [0.0, 0.58, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       extendBody: true,
       bottomNavigationBar: SafeArea(
         top: false,
-        minimum: EdgeInsets.only(bottom: bottom == 0 ? 12 : 0),
+        minimum: EdgeInsets.only(bottom: bottom == 0 ? 14 : 2),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: isDark
-                  ? cs.surfaceContainerHigh.withValues(alpha: 0.85)
-                  : Colors.white.withValues(alpha: 0.88),
-              borderRadius: BorderRadius.circular(32),
+                  ? cs.surface.withValues(alpha: 0.68)
+                  : Colors.white.withValues(alpha: 0.60),
+              borderRadius: BorderRadius.circular(30),
               border: Border.all(
                 color: isDark
-                    ? Colors.white.withValues(alpha: 0.12)
-                    : Colors.white.withValues(alpha: 0.70),
-                width: 1.2,
+                    ? Colors.white.withValues(alpha: 0.18)
+                    : Colors.white.withValues(alpha: 0.82),
+                width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-                  blurRadius: 28,
-                  offset: const Offset(0, 10),
-                  spreadRadius: -4,
+                  color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.10),
+                  blurRadius: 30,
+                  offset: const Offset(0, 12),
+                  spreadRadius: -6,
                 ),
                 BoxShadow(
-                  color: cs.primary.withValues(alpha: isDark ? 0.15 : 0.05),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
+                  color: cs.primary.withValues(alpha: isDark ? 0.18 : 0.09),
+                  blurRadius: 22,
+                  offset: const Offset(0, 5),
                 ),
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(32),
+              borderRadius: BorderRadius.circular(30),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                child: Material(
-                  color: Colors.transparent,
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        for (int i = 0; i < _destinations.length; i++)
-                          _buildPillNavItem(context, i),
-                        _buildMorePillItem(context),
-                      ],
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: isDark
+                                ? [
+                                    Colors.white.withValues(alpha: 0.10),
+                                    Colors.white.withValues(alpha: 0.025),
+                                  ]
+                                : [
+                                    Colors.white.withValues(alpha: 0.34),
+                                    cs.primary.withValues(alpha: 0.05),
+                                  ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    Positioned(
+                      left: 20,
+                      right: 20,
+                      top: 0,
+                      child: Container(
+                        height: 1,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.transparent,
+                              Colors.white.withValues(
+                                alpha: isDark ? 0.34 : 0.90,
+                              ),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Material(
+                      color: Colors.transparent,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            for (int i = 0; i < _destinations.length; i++)
+                              _buildPillNavItem(
+                                context,
+                                i,
+                                reduceMotion: reduceMotion,
+                              ),
+                            _buildMorePillItem(
+                              context,
+                              reduceMotion: reduceMotion,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -140,7 +217,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  Widget _buildPillNavItem(BuildContext context, int index) {
+  Widget _buildPillNavItem(
+    BuildContext context,
+    int index, {
+    required bool reduceMotion,
+  }) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
@@ -157,7 +238,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 260),
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 260),
                 curve: Curves.easeOutCubic,
                 width: 60,
                 height: 34,
@@ -184,23 +267,25 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   border: Border.all(
                     color: selected
                         ? (isDark
-                            ? Colors.white.withValues(alpha: 0.32)
-                            : Colors.white.withValues(alpha: 0.90))
+                              ? Colors.white.withValues(alpha: 0.32)
+                              : Colors.white.withValues(alpha: 0.90))
                         : Colors.transparent,
                     width: 1.4,
                   ),
                   boxShadow: selected
                       ? [
                           BoxShadow(
-                            color: cs.primary
-                                .withValues(alpha: isDark ? 0.40 : 0.22),
+                            color: cs.primary.withValues(
+                              alpha: isDark ? 0.40 : 0.22,
+                            ),
                             blurRadius: 14,
                             offset: const Offset(0, 4),
                             spreadRadius: -1,
                           ),
                           BoxShadow(
-                            color: Colors.white
-                                .withValues(alpha: isDark ? 0.12 : 0.60),
+                            color: Colors.white.withValues(
+                              alpha: isDark ? 0.12 : 0.60,
+                            ),
                             blurRadius: 4,
                             offset: const Offset(0, -1),
                           ),
@@ -228,7 +313,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               ),
               const SizedBox(height: 3),
               AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 200),
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
                 curve: Curves.easeOut,
                 style: TextStyle(
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -245,7 +332,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  Widget _buildMorePillItem(BuildContext context) {
+  Widget _buildMorePillItem(
+    BuildContext context, {
+    required bool reduceMotion,
+  }) {
     final cs = Theme.of(context).colorScheme;
     return Expanded(
       child: InkWell(
@@ -301,7 +391,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             decoration: BoxDecoration(
               color: isDark ? cs.surfaceContainer : Colors.white,
               border: Border(
-                right: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.4)),
+                right: BorderSide(
+                  color: cs.outlineVariant.withValues(alpha: 0.4),
+                ),
               ),
             ),
             child: SafeArea(
@@ -310,8 +402,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding:
-                        const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
                     child: Text(
                       'Hibir',
                       style: theme.textTheme.titleLarge?.copyWith(
@@ -375,8 +466,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     context,
                     icon: Icons.info_outline,
                     label: 'About Hibir',
-                    onTap: () => _pushSecondary(context,
-                        screen: const AboutScreen(), title: 'About'),
+                    onTap: () => _pushSecondary(
+                      context,
+                      screen: const AboutScreen(),
+                      title: 'About',
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -409,8 +503,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
-            padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
               color: selected
                   ? cs.primaryContainer.withValues(alpha: 0.75)
@@ -426,20 +519,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                         : cs.onSurfaceVariant,
                     size: 22,
                   ),
-                  child:
-                      selected ? (dest.selectedIcon ?? dest.icon) : dest.icon,
+                  child: selected
+                      ? (dest.selectedIcon ?? dest.icon)
+                      : dest.icon,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     dest.label,
                     style: TextStyle(
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 14,
-                      color: selected
-                          ? cs.onPrimaryContainer
-                          : cs.onSurface,
+                      color: selected ? cs.onPrimaryContainer : cs.onSurface,
                     ),
                   ),
                 ),
@@ -468,8 +559,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             child: Row(
               children: [
                 Icon(icon, color: cs.onSurfaceVariant, size: 22),
@@ -562,8 +652,9 @@ class _MoreFeaturesSheet extends StatelessWidget {
               ],
             ),
             child: ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
               child: CustomScrollView(
                 controller: scrollController,
                 slivers: [
@@ -588,15 +679,17 @@ class _MoreFeaturesSheet extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   'All Modules',
-                                  style: theme.textTheme.titleLarge
-                                      ?.copyWith(
-                                          fontWeight: FontWeight.w800),
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
                               IconButton(
                                 onPressed: () => Navigator.pop(ctx),
-                                icon: Icon(Icons.close_rounded,
-                                    color: cs.onSurfaceVariant),
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  color: cs.onSurfaceVariant,
+                                ),
                                 tooltip: 'Close',
                               ),
                             ],
@@ -609,131 +702,146 @@ class _MoreFeaturesSheet extends StatelessWidget {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 36),
                     sliver: SliverList(
-                      delegate: SliverChildListDelegate(
-                        [
-                          _SectionHeading(label: 'Clinical Specialties'),
-                          const SizedBox(height: 8),
-                          _FeatureCard(
-                            icon: Icons.local_hospital_outlined,
+                      delegate: SliverChildListDelegate([
+                        _SectionHeading(label: 'Clinical Specialties'),
+                        const SizedBox(height: 8),
+                        _FeatureCard(
+                          icon: Icons.local_hospital_outlined,
+                          title: 'Internal Medicine',
+                          subtitle:
+                              'Formulary, eGFR/CrCl, CURB-65, DKA, Wells DVT, CHA₂DS₂-VASc, SOFA, vasopressors',
+                          color: const Color(0xFF3B82F6),
+                          onTap: () => _go(
+                            context,
+                            screen: const MedicineScreen(),
                             title: 'Internal Medicine',
-                            subtitle:
-                                'Formulary, eGFR/CrCl, CURB-65, DKA, Wells DVT, CHA₂DS₂-VASc, SOFA, vasopressors',
-                            color: const Color(0xFF3B82F6),
-                            onTap: () => _go(context,
-                                screen: const MedicineScreen(),
-                                title: 'Internal Medicine'),
                           ),
-                          const SizedBox(height: 10),
-                          _FeatureCard(
-                            icon: Icons.healing_outlined,
+                        ),
+                        const SizedBox(height: 10),
+                        _FeatureCard(
+                          icon: Icons.healing_outlined,
+                          title: 'Surgery',
+                          subtitle:
+                              'Triage, Alvarado, Parkland, GCS, Braden, Rabies PEP',
+                          color: const Color(0xFFEF4444),
+                          onTap: () => _go(
+                            context,
+                            screen: const SurgeryScreen(),
                             title: 'Surgery',
-                            subtitle:
-                                'Triage, Alvarado, Parkland, GCS, Braden, Rabies PEP',
-                            color: const Color(0xFFEF4444),
-                            onTap: () => _go(context,
-                                screen: const SurgeryScreen(),
-                                title: 'Surgery'),
                           ),
-                          const SizedBox(height: 10),
-                          _FeatureCard(
-                            icon: Icons.medication_outlined,
-                            title: 'Essential Drug Formulary',
-                            subtitle:
-                                'EFDA/NEML formulary with dose, safety, stewardship & interactions',
-                            color: const Color(0xFF10B981),
-                            onTap: () => _go(context,
-                                screen: const DrugFormularyScreen(),
-                                title: 'Drug Formulary'),
+                        ),
+                        const SizedBox(height: 10),
+                        _FeatureCard(
+                          icon: Icons.medication_outlined,
+                          title: 'Essential Drug Formulary',
+                          subtitle:
+                              'EFDA/NEML formulary with dose, safety, stewardship & interactions',
+                          color: const Color(0xFF10B981),
+                          onTap: () => _go(
+                            context,
+                            screen: const DrugFormularyScreen(),
+                            title: 'Drug Formulary',
                           ),
-                          const SizedBox(height: 26),
-                          _SectionHeading(label: 'Children & Growth'),
-                          const SizedBox(height: 8),
-                          _FeatureCard(
-                            icon: Icons.monitor_weight_outlined,
+                        ),
+                        const SizedBox(height: 26),
+                        _SectionHeading(label: 'Children & Growth'),
+                        const SizedBox(height: 8),
+                        _FeatureCard(
+                          icon: Icons.monitor_weight_outlined,
+                          title: 'Growth Assessment',
+                          subtitle:
+                              'WHO/CDC growth charts, BMI, Z-scores & MUAC',
+                          color: const Color(0xFFF59E0B),
+                          onTap: () => _go(
+                            context,
+                            screen: const GrowthAssessmentScreen(),
                             title: 'Growth Assessment',
-                            subtitle:
-                                'WHO/CDC growth charts, BMI, Z-scores & MUAC',
-                            color: const Color(0xFFF59E0B),
-                            onTap: () => _go(context,
-                                screen: const GrowthAssessmentScreen(),
-                                title: 'Growth Assessment'),
                           ),
-                          const SizedBox(height: 26),
-                          _SectionHeading(label: 'Investigations'),
-                          const SizedBox(height: 8),
-                          _FeatureCard(
-                            icon: Icons.science_outlined,
+                        ),
+                        const SizedBox(height: 26),
+                        _SectionHeading(label: 'Investigations'),
+                        const SizedBox(height: 8),
+                        _FeatureCard(
+                          icon: Icons.science_outlined,
+                          title: 'Lab Interpretation',
+                          subtitle: 'CBC, RFT, LFT, coagulation & more',
+                          color: const Color(0xFF8B5CF6),
+                          onTap: () => _go(
+                            context,
+                            screen: const LabInterpretationScreen(),
                             title: 'Lab Interpretation',
-                            subtitle: 'CBC, RFT, LFT, coagulation & more',
-                            color: const Color(0xFF8B5CF6),
-                            onTap: () => _go(context,
-                                screen: const LabInterpretationScreen(),
-                                title: 'Lab Interpretation'),
                           ),
-                          const SizedBox(height: 26),
-                          _SectionHeading(label: 'Records & Activity'),
-                          const SizedBox(height: 8),
-                          _FeatureCard(
-                            icon: Icons.people_rounded,
+                        ),
+                        const SizedBox(height: 26),
+                        _SectionHeading(label: 'Records & Activity'),
+                        const SizedBox(height: 8),
+                        _FeatureCard(
+                          icon: Icons.people_rounded,
+                          title: 'Ward Round',
+                          subtitle: 'Manage patients, tasks & clinical notes',
+                          color: const Color(0xFF0D9488),
+                          onTap: () => _go(
+                            context,
+                            screen: const PatientListScreen(),
                             title: 'Ward Round',
-                            subtitle: 'Manage patients, tasks & clinical notes',
-                            color: const Color(0xFF0D9488),
-                            onTap: () => _go(context,
-                                screen: const PatientListScreen(),
-                                title: 'Ward Round'),
                           ),
-                          const SizedBox(height: 10),
-                          _FeatureCard(
-                            icon: Icons.monitor_heart_outlined,
-                            title: 'Patient Chart (EHR)',
-                            subtitle: 'Patient overview, notes & visits',
-                            color: const Color(0xFF06B6D4),
-                            onTap: () => _go(context,
-                                screen: const PatientChartScreen(
-                                    patientId: '123'),
-                                title: 'Patient Chart'),
+                        ),
+                        const SizedBox(height: 10),
+                        _FeatureCard(
+                          icon: Icons.monitor_heart_outlined,
+                          title: 'Patient Chart (EHR)',
+                          subtitle: 'Patient overview, notes & visits',
+                          color: const Color(0xFF06B6D4),
+                          onTap: () => _go(
+                            context,
+                            screen: const PatientChartScreen(patientId: '123'),
+                            title: 'Patient Chart',
                           ),
-                          const SizedBox(height: 10),
-                          _FeatureCard(
-                            icon: Icons.history_rounded,
-                            title: 'History & Calculations Log',
-                            subtitle:
-                                'Saved calculator runs, protocol reviews & drug lookups',
-                            color: const Color(0xFF64748B),
-                            onTap: () => _go(context,
-                                screen: const HistoryScreen(),
-                                title: 'History'),
+                        ),
+                        const SizedBox(height: 10),
+                        _FeatureCard(
+                          icon: Icons.history_rounded,
+                          title: 'History & Calculations Log',
+                          subtitle:
+                              'Saved calculator runs, protocol reviews & drug lookups',
+                          color: const Color(0xFF64748B),
+                          onTap: () => _go(
+                            context,
+                            screen: const HistoryScreen(),
+                            title: 'History',
                           ),
-                          const SizedBox(height: 26),
-                          _SectionHeading(label: 'Emergency'),
-                          const SizedBox(height: 8),
-                          _FeatureCard(
-                            icon: Icons.emergency_rounded,
-                            title: 'Ethiopian Emergency Hotlines',
-                            subtitle:
-                                'Police (991), Ambulance (907), Red Cross (8335), Poison Center & more',
-                            color: const Color(0xFFDC2626),
-                            onTap: () {
-                              Navigator.of(context).pop();
-                              EmergencyHotlinesSheet.show(context);
-                            },
-                          ),
-                          const SizedBox(height: 26),
-                          _SectionHeading(label: 'App'),
-                          const SizedBox(height: 8),
-                          _FeatureCard(
-                            icon: Icons.info_outline,
+                        ),
+                        const SizedBox(height: 26),
+                        _SectionHeading(label: 'Emergency'),
+                        const SizedBox(height: 8),
+                        _FeatureCard(
+                          icon: Icons.emergency_rounded,
+                          title: 'Ethiopian Emergency Hotlines',
+                          subtitle:
+                              'Police (991), Ambulance (907), Red Cross (8335), Poison Center & more',
+                          color: const Color(0xFFDC2626),
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            EmergencyHotlinesSheet.show(context);
+                          },
+                        ),
+                        const SizedBox(height: 26),
+                        _SectionHeading(label: 'App'),
+                        const SizedBox(height: 8),
+                        _FeatureCard(
+                          icon: Icons.info_outline,
+                          title: 'About Hibir',
+                          subtitle:
+                              'Version, licenses, sources & the team behind Hibir',
+                          color: const Color(0xFF0EA5E9),
+                          onTap: () => _go(
+                            context,
+                            screen: const AboutScreen(),
                             title: 'About Hibir',
-                            subtitle:
-                                'Version, licenses, sources & the team behind Hibir',
-                            color: const Color(0xFF0EA5E9),
-                            onTap: () => _go(context,
-                                screen: const AboutScreen(),
-                                title: 'About Hibir'),
                           ),
-                          const SizedBox(height: 20),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 20),
+                      ]),
                     ),
                   ),
                 ],
@@ -851,8 +959,10 @@ class _FeatureCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.chevron_right_rounded,
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.6)),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+              ),
             ],
           ),
         ),
