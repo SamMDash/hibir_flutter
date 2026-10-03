@@ -5,6 +5,21 @@ import 'package:flutter/material.dart';
 /// Uses Material 3 ColorScheme for automatic light/dark adaptation.
 /// Widgets should prefer Theme.of(context).colorScheme for adaptive colors.
 class AppTheme {
+  // Shared layout tokens keep screen-level components visually consistent.
+  static const double spaceXs = 4;
+  static const double spaceSm = 8;
+  static const double spaceMd = 12;
+  static const double spaceLg = 16;
+  static const double spaceXl = 24;
+  static const double spaceXxl = 32;
+
+  static const double radiusSm = 8;
+  static const double radiusMd = 12;
+  static const double radiusLg = 16;
+  static const double radiusXl = 24;
+
+  static const double minTapTarget = 48;
+
   // Seed color for Material 3 color generation
   static const Color _seedColor = Color(0xFF1976D2); // Professional Blue
 
@@ -50,72 +65,70 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: const Color(0xFFFAFAFA),
+      scaffoldBackgroundColor: scheme.surface,
 
       // AppBar
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 1,
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF111827),
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
         titleTextStyle: const TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: Color(0xFF111827),
           fontFamily: 'Nyala',
         ),
-        iconTheme: const IconThemeData(color: Color(0xFF111827)),
+        iconTheme: IconThemeData(color: scheme.onSurface),
       ),
 
       // Bottom Navigation
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
         height: 64,
-        backgroundColor: Colors.white,
+        backgroundColor: scheme.surface,
         indicatorColor: scheme.primaryContainer,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? scheme.primary : const Color(0xFF6B7280),
+            color: selected ? scheme.primary : scheme.onSurfaceVariant,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 24,
-            color: selected ? scheme.primary : const Color(0xFF6B7280),
+            color: selected ? scheme.primary : scheme.onSurfaceVariant,
           );
         }),
       ),
 
       // Navigation Rail (desktop)
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: scheme.surface,
         indicatorColor: scheme.primaryContainer,
         selectedIconTheme: IconThemeData(color: scheme.primary),
-        unselectedIconTheme: const IconThemeData(color: Color(0xFF6B7280)),
+        unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
         selectedLabelTextStyle: TextStyle(
           color: scheme.primary,
           fontWeight: FontWeight.w600,
           fontSize: 14,
         ),
-        unselectedLabelTextStyle: const TextStyle(
-          color: Color(0xFF6B7280),
+        unselectedLabelTextStyle: TextStyle(
+          color: scheme.onSurfaceVariant,
           fontSize: 14,
         ),
       ),
 
       // Cards
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: scheme.surfaceContainerLow,
         elevation: 1,
         shadowColor: scheme.shadow.withValues(alpha: 0.05),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
 
@@ -197,8 +210,8 @@ class AppTheme {
           horizontal: 16,
           vertical: 16,
         ),
-        labelStyle: const TextStyle(
-          color: Color(0xFF6B7280),
+        labelStyle: TextStyle(
+          color: scheme.onSurfaceVariant,
           fontWeight: FontWeight.w500,
           fontSize: 14,
         ),
@@ -368,22 +381,22 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: const Color(0xFF0F172A),
+      scaffoldBackgroundColor: scheme.surface,
 
       // AppBar
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 1,
-        backgroundColor: Color(0xFF1E293B),
-        foregroundColor: Color(0xFFF1F5F9),
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
         titleTextStyle: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: Color(0xFFF1F5F9),
           fontFamily: 'Nyala',
         ),
-        iconTheme: IconThemeData(color: Color(0xFFF1F5F9)),
+        iconTheme: IconThemeData(color: scheme.onSurface),
       ),
 
       // Bottom Navigation
@@ -432,7 +445,10 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: scheme.outline.withValues(alpha: 0.2), width: 1),
+          side: BorderSide(
+            color: scheme.outline.withValues(alpha: 0.2),
+            width: 1,
+          ),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),

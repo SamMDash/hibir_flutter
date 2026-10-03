@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/theme.dart';
 
 class CalculatorOptionButton extends StatelessWidget {
   final String? selectedValue;
@@ -54,7 +55,7 @@ class CalculatorToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
       child: (isSelected
           ? FilledButton(onPressed: onTap, child: Text(label))
           : FilledButton.tonal(onPressed: onTap, child: Text(label))),
@@ -87,10 +88,9 @@ class CalculatorInputField extends StatelessWidget {
         labelText: label,
         hintText: hintText,
         suffixText: suffixText,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
+          horizontal: AppTheme.spaceLg,
+          vertical: AppTheme.spaceMd,
         ),
       ),
     );

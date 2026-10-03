@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import 'constants/theme.dart';
 import 'widgets/main_navigation.dart';
@@ -9,14 +10,19 @@ import 'providers/content_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await FavoritesService.instance.init();
+  await LiquidGlassWidgets.initialize();
 
   runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider(create: (_) => ContentProvider()),
-      ],
-      child: const HibirApp(),
+    LiquidGlassWidgets.wrap(
+      brightnessResolver: Theme.maybeBrightnessOf,
+      adaptiveQuality: true,
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => ContentProvider()),
+        ],
+        child: const HibirApp(),
+      ),
     ),
   );
 }

@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
-import '../constants/theme.dart';
 import '../widgets/hibir_logo.dart';
 
 class WelcomeScreen extends StatefulWidget {
   final VoidCallback onComplete;
 
-  const WelcomeScreen({
-    super.key,
-    required this.onComplete,
-  });
+  const WelcomeScreen({super.key, required this.onComplete});
 
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -28,21 +24,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       vsync: this,
     );
 
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
-    ));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
+      ),
+    );
 
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0.0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
-    ));
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0.0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
+          ),
+        );
 
     _animationController.forward();
 
@@ -62,15 +57,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: AppTheme.primaryColor,
+      backgroundColor: cs.primary,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              AppTheme.primaryColor,
-              AppTheme.primaryDark,
-            ],
+            colors: [cs.primary, cs.primaryContainer],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -82,10 +76,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               children: [
                 FadeTransition(
                   opacity: _fadeAnimation,
-                  child: const HibirLogo(
-                    size: 120,
-                    color: AppTheme.cardLight,
-                  ),
+                  child: HibirLogo(size: 120, color: cs.onPrimary),
                 ),
                 const SizedBox(height: 40),
                 SlideTransition(
@@ -98,7 +89,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           'Professional Medical Calculator',
                           style: TextStyle(
                             fontSize: 18,
-                            color: AppTheme.cardLight.withValues(alpha: 0.9),
+                            color: cs.onPrimary.withValues(alpha: 0.9),
                             fontFamily: 'Nyala',
                             fontWeight: FontWeight.w500,
                           ),
@@ -109,7 +100,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           'Ethiopian Calendar Support',
                           style: TextStyle(
                             fontSize: 16,
-                            color: AppTheme.cardLight.withValues(alpha: 0.7),
+                            color: cs.onPrimary.withValues(alpha: 0.7),
                             fontFamily: 'Nyala',
                           ),
                           textAlign: TextAlign.center,
@@ -129,10 +120,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.cardLight.withValues(alpha: 0.2),
+                        color: cs.onPrimary.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(25),
                         border: Border.all(
-                          color: AppTheme.cardLight.withValues(alpha: 0.3),
+                          color: cs.onPrimary.withValues(alpha: 0.3),
                           width: 1,
                         ),
                       ),
@@ -142,7 +133,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           Text(
                             'Tap to continue',
                             style: TextStyle(
-                              color: AppTheme.cardLight.withValues(alpha: 0.9),
+                              color: cs.onPrimary.withValues(alpha: 0.9),
                               fontSize: 16,
                               fontFamily: 'Nyala',
                             ),
@@ -150,7 +141,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           const SizedBox(width: 8),
                           Icon(
                             Icons.arrow_forward,
-                            color: AppTheme.cardLight.withValues(alpha: 0.9),
+                            color: cs.onPrimary.withValues(alpha: 0.9),
                             size: 16,
                           ),
                         ],

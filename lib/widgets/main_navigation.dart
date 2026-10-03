@@ -1,6 +1,6 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../screens/obgyn_screen.dart';
 import '../screens/medicine_screen.dart';
 import '../screens/surgery_screen.dart';
@@ -74,279 +74,52 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Widget _buildMobileLayout(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final bottom = MediaQuery.of(context).padding.bottom;
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final cs = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          IndexedStack(index: _currentIndex, children: _screens),
-          IgnorePointer(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                height: 170,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      cs.primary.withValues(alpha: isDark ? 0.10 : 0.06),
-                      cs.tertiary.withValues(alpha: isDark ? 0.12 : 0.08),
-                    ],
-                    stops: const [0.0, 0.58, 1.0],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      body: IndexedStack(index: _currentIndex, children: _screens),
+      bottomBar: GlassTabBar.bottom(
+        tabs: _buildGlassTabs(),
+        selectedIndex: _currentIndex,
+        onTabSelected: _onPrimaryTabTapped,
+        extraButton: GlassTabBarExtraButton(
+          icon: const Icon(Icons.grid_view_rounded),
+          label: 'More',
+          iconColor: cs.onSurfaceVariant,
+          onTap: () => _openMoreSheet(context),
+          size: 58,
+        ),
+        horizontalPadding: 12,
+        verticalPadding: 8,
+        spacing: 4,
+        barHeight: 60,
+        tabPadding: const EdgeInsets.symmetric(horizontal: 2),
+        iconLabelSpacing: 3,
+        labelFontSize: 11,
+        selectedIconColor: cs.primary,
+        unselectedIconColor: cs.onSurfaceVariant,
+        selectedLabelColor: cs.primary,
+        unselectedLabelColor: cs.onSurfaceVariant,
+        indicatorColor: cs.primaryContainer.withValues(alpha: 0.72),
+        adaptiveBrightness: true,
       ),
       extendBody: true,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        minimum: EdgeInsets.only(bottom: bottom == 0 ? 8 : 0),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 3),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: isDark
-                  ? cs.surface.withValues(alpha: 0.32)
-                  : cs.surface.withValues(alpha: 0.28),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.16)
-                    : Colors.white.withValues(alpha: 0.62),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.10),
-                  blurRadius: 30,
-                  offset: const Offset(0, 12),
-                  spreadRadius: -6,
-                ),
-                BoxShadow(
-                  color: cs.primary.withValues(alpha: isDark ? 0.18 : 0.09),
-                  blurRadius: 22,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(30),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: isDark
-                                ? [
-                                    Colors.white.withValues(alpha: 0.07),
-                                    Colors.white.withValues(alpha: 0.015),
-                                  ]
-                                : [
-                                    Colors.white.withValues(alpha: 0.16),
-                                    cs.primary.withValues(alpha: 0.035),
-                                  ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 20,
-                      right: 20,
-                      top: 0,
-                      child: Container(
-                        height: 1,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.transparent,
-                              Colors.white.withValues(
-                                alpha: isDark ? 0.22 : 0.38,
-                              ),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Material(
-                      color: Colors.transparent,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            for (int i = 0; i < _destinations.length; i++)
-                              _buildPillNavItem(
-                                context,
-                                i,
-                                reduceMotion: reduceMotion,
-                              ),
-                            _buildMorePillItem(
-                              context,
-                              reduceMotion: reduceMotion,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      contentAwareBrightness: true,
     );
   }
 
-  Widget _buildPillNavItem(
-    BuildContext context,
-    int index, {
-    required bool reduceMotion,
-  }) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final dest = _destinations[index];
-    final selected = _currentIndex == index;
-
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: () => _onPrimaryTabTapped(index),
-          child: AnimatedContainer(
-            duration: reduceMotion
-                ? Duration.zero
-                : const Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              color: selected
-                  ? (isDark
-                        ? Colors.white.withValues(alpha: 0.12)
-                        : Colors.white.withValues(alpha: 0.30))
-                  : Colors.transparent,
-              border: Border.all(
-                color: selected
-                    ? (isDark
-                          ? Colors.white.withValues(alpha: 0.20)
-                          : Colors.white.withValues(alpha: 0.48))
-                    : Colors.transparent,
-              ),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: cs.primary.withValues(
-                          alpha: isDark ? 0.22 : 0.10,
-                        ),
-                        blurRadius: 12,
-                        offset: const Offset(0, 3),
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconTheme(
-                  data: IconThemeData(
-                    color: selected ? cs.primary : cs.onSurfaceVariant,
-                    size: selected ? 24 : 23,
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: reduceMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 220),
-                    switchInCurve: Curves.easeOut,
-                    child: KeyedSubtree(
-                      key: ValueKey('$index-$selected'),
-                      child: selected
-                          ? (dest.selectedIcon ?? dest.icon)
-                          : dest.icon,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 3),
-                AnimatedDefaultTextStyle(
-                  duration: reduceMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 200),
-                  curve: Curves.easeOut,
-                  style: TextStyle(
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    fontSize: 11,
-                    color: selected ? cs.primary : cs.onSurfaceVariant,
-                    letterSpacing: 0.1,
-                  ),
-                  child: Text(dest.label),
-                ),
-              ],
-            ),
+  List<GlassTab> _buildGlassTabs() {
+    return _destinations
+        .map(
+          (destination) => GlassTab(
+            icon: destination.icon,
+            activeIcon: destination.selectedIcon,
+            label: destination.label,
+            semanticLabel: destination.label,
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMorePillItem(
-    BuildContext context, {
-    required bool reduceMotion,
-  }) {
-    final cs = Theme.of(context).colorScheme;
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: () => _openMoreSheet(context),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.grid_view_rounded,
-                  color: cs.onSurfaceVariant,
-                  size: 23,
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  'More',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 11,
-                    color: cs.onSurfaceVariant,
-                    letterSpacing: 0.1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+        )
+        .toList(growable: false);
   }
 
   Widget _buildWideLayout(BuildContext context) {

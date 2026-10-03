@@ -15,7 +15,8 @@ class HibirLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logoColor = color ?? AppTheme.primaryColor;
+    final cs = Theme.of(context).colorScheme;
+    final logoColor = color ?? cs.primary;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -45,7 +46,7 @@ class HibirLogo extends StatelessWidget {
               Icon(
                 Icons.medical_information,
                 size: size * 0.4,
-                color: AppTheme.cardLight,
+                color: cs.onPrimary,
               ),
               // Positioned Stethoscope
               Positioned(
@@ -54,7 +55,7 @@ class HibirLogo extends StatelessWidget {
                 child: Icon(
                   Icons.healing,
                   size: size * 0.2,
-                  color: AppTheme.cardLight.withValues(alpha: 0.8),
+                  color: cs.onPrimary.withValues(alpha: 0.8),
                 ),
               ),
             ],
@@ -76,7 +77,7 @@ class HibirLogo extends StatelessWidget {
             'Medical Calculator',
             style: TextStyle(
               fontSize: size * 0.12,
-              color: AppTheme.textSecondary,
+              color: cs.onSurfaceVariant,
               fontFamily: 'Nyala',
               fontWeight: FontWeight.w500,
             ),
@@ -105,26 +106,24 @@ class SpecialtyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
     return Card(
       elevation: 2, // Reduced elevation
-      shadowColor: AppTheme.textPrimary.withValues(
-        alpha: 0.05,
-      ), // Very subtle shadow
+      shadowColor: cs.shadow.withValues(alpha: 0.05), // Very subtle shadow
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12), // Less rounded
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd), // Less rounded
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         child: Container(
-          padding: const EdgeInsets.all(16), // Reduced padding
+          padding: const EdgeInsets.all(AppTheme.spaceLg), // Reduced padding
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: AppTheme.cardLight,
-            border: Border.all(
-              color: AppTheme.borderColorLight, // Light grey border
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            color: cs.surfaceContainerLow,
+            border: Border.all(color: cs.outlineVariant, width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,47 +131,25 @@ class SpecialtyCard extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10), // Smaller icon container
+                    padding: const EdgeInsets.all(AppTheme.spaceSm),
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withValues(
-                        alpha: 0.1,
-                      ), // Very subtle background
-                      borderRadius: BorderRadius.circular(8),
+                      color: color.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     ),
-                    child: Icon(
-                      icon,
-                      color: AppTheme
-                          .primaryColor, // Use primary color for all icons
-                      size: 20,
-                    ),
+                    child: Icon(icon, color: color, size: 20),
                   ),
                   const Spacer(),
                   Icon(
                     Icons.arrow_forward_ios,
-                    color: AppTheme.greyMedium,
+                    color: cs.onSurfaceVariant,
                     size: 14,
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                  fontFamily: 'Nyala',
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppTheme.textTertiary,
-                  fontFamily: 'Nyala',
-                ),
-              ),
+              const SizedBox(height: AppTheme.spaceMd),
+              Text(title, style: theme.textTheme.titleMedium),
+              const SizedBox(height: AppTheme.spaceXs),
+              Text(subtitle, style: theme.textTheme.bodySmall),
             ],
           ),
         ),
@@ -201,7 +178,7 @@ class ProfessionalButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? AppTheme.primaryColor;
+    final bgColor = backgroundColor ?? Theme.of(context).colorScheme.primary;
 
     if (isOutlined) {
       return OutlinedButton.icon(
@@ -212,7 +189,7 @@ class ProfessionalButton extends StatelessWidget {
           foregroundColor: bgColor,
           side: BorderSide(color: bgColor, width: 2),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           textStyle: const TextStyle(
@@ -232,7 +209,9 @@ class ProfessionalButton extends StatelessWidget {
         backgroundColor: bgColor,
         foregroundColor: foregroundColor,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
       ),
     );
