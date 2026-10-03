@@ -26,8 +26,10 @@ class _ContentCentreScreenState extends State<ContentCentreScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    _contentRepository =
-        Provider.of<ContentProvider>(context, listen: false).contentRepository;
+    _contentRepository = Provider.of<ContentProvider>(
+      context,
+      listen: false,
+    ).contentRepository;
     _contentFuture = Future.wait([
       _contentRepository.getProtocols(),
       _contentRepository.loadAllDrugs(),
@@ -87,8 +89,7 @@ class _InstalledTab extends StatelessWidget {
           return Center(child: Text('Error: ${snapshot.error}'));
         }
 
-        final protocols =
-            (snapshot.data?[0] as List<ClinicalProtocol>?) ?? [];
+        final protocols = (snapshot.data?[0] as List<ClinicalProtocol>?) ?? [];
         final drugs = (snapshot.data?[1] as List<Drug>?) ?? [];
 
         final sampleProtocol = protocols.isNotEmpty ? protocols.first : null;
@@ -103,18 +104,17 @@ class _InstalledTab extends StatelessWidget {
 
             // Bundle version chip
             Chip(
-              avatar: Icon(Icons.archive_outlined,
-                  color: cs.primary, size: 18),
-              label: Text(
-                  'Bundle version ${ContentCatalog.bundleVersion}'),
+              avatar: Icon(Icons.archive_outlined, color: cs.primary, size: 18),
+              label: Text('Bundle version ${ContentCatalog.bundleVersion}'),
               backgroundColor: cs.primaryContainer,
-              labelStyle:
-                  TextStyle(color: cs.onPrimaryContainer),
+              labelStyle: TextStyle(color: cs.onPrimaryContainer),
             ),
             const SizedBox(height: 16),
 
-            Text('Installed content',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Installed content',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             _ContentRow(
               icon: Icons.menu_book_outlined,
@@ -136,37 +136,45 @@ class _InstalledTab extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Source registry — show one sample panel per type
-            Text('Source registry',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Source registry',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             if (sampleProtocol != null) ...[
               ContentProvenancePanel(
-                  metadata:
-                      ContentCatalog.forProtocol(sampleProtocol)),
+                metadata: ContentCatalog.forProtocol(sampleProtocol),
+              ),
               const SizedBox(height: 12),
             ],
             if (sampleDrug != null) ...[
               ContentProvenancePanel(
-                  metadata: ContentCatalog.forDrug(sampleDrug)),
+                metadata: ContentCatalog.forDrug(sampleDrug),
+              ),
               const SizedBox(height: 12),
             ],
 
             // Review workflow
-            Text('Review workflow',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Review workflow',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             const _ReviewStep(
-                number: '1',
-                text:
-                    'Record the official source, edition, and relevant section for each item.'),
+              number: '1',
+              text:
+                  'Record the official source, edition, and relevant section for each item.',
+            ),
             const _ReviewStep(
-                number: '2',
-                text:
-                    'Obtain named clinical and pharmacy review; record reviewers and date.'),
+              number: '2',
+              text:
+                  'Obtain named clinical and pharmacy review; record reviewers and date.',
+            ),
             const _ReviewStep(
-                number: '3',
-                text:
-                    'Publish a versioned offline bundle with release notes; never push executable code.'),
+              number: '3',
+              text:
+                  'Publish a versioned offline bundle with release notes; never push executable code.',
+            ),
           ],
         );
       },
@@ -198,9 +206,9 @@ class _SafetyNotice extends StatelessWidget {
               'Confirm current local policy, medicine availability, '
               'and senior review before any patient-care decision.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: cs.onErrorContainer,
-                    height: 1.35,
-                  ),
+                color: cs.onErrorContainer,
+                height: 1.35,
+              ),
             ),
           ),
         ],
@@ -213,8 +221,11 @@ class _ContentRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String detail;
-  const _ContentRow(
-      {required this.icon, required this.title, required this.detail});
+  const _ContentRow({
+    required this.icon,
+    required this.title,
+    required this.detail,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -226,12 +237,14 @@ class _ContentRow extends StatelessWidget {
           Icon(icon, color: cs.primary),
           const SizedBox(width: 12),
           Expanded(
-              child: Text(title,
-                  style: Theme.of(context).textTheme.titleSmall)),
-          Text(detail,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  )),
+            child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+          ),
+          Text(
+            detail,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
         ],
       ),
     );
@@ -254,13 +267,15 @@ class _ReviewStep extends StatelessWidget {
           CircleAvatar(
             radius: 12,
             backgroundColor: cs.primaryContainer,
-            child: Text(number,
-                style: TextStyle(color: cs.onPrimaryContainer, fontSize: 11)),
+            child: Text(
+              number,
+              style: TextStyle(color: cs.onPrimaryContainer, fontSize: 11),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
-              child: Text(text,
-                  style: Theme.of(context).textTheme.bodyMedium)),
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
         ],
       ),
     );
@@ -287,10 +302,11 @@ class _UpdatesTabState extends State<_UpdatesTab> {
   Future<void> _check() async {
     setState(() => _checking = true);
     final summary = await _sync.checkForUpdates();
-    if (mounted) setState(() {
-      _summary = summary;
-      _checking = false;
-    });
+    if (mounted)
+      setState(() {
+        _summary = summary;
+        _checking = false;
+      });
   }
 
   Future<void> _rollback() async {
@@ -304,11 +320,13 @@ class _UpdatesTabState extends State<_UpdatesTab> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Roll back')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Roll back'),
+          ),
         ],
       ),
     );
@@ -322,7 +340,8 @@ class _UpdatesTabState extends State<_UpdatesTab> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Content rolled back to bundled version.')),
+          content: Text('Content rolled back to bundled version.'),
+        ),
       );
     }
   }
@@ -336,15 +355,19 @@ class _UpdatesTabState extends State<_UpdatesTab> {
       padding: const EdgeInsets.all(16),
       children: [
         // Installed version chip
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             Chip(
-              avatar: Icon(Icons.inventory_2_outlined,
-                  color: cs.primary, size: 18),
-              label: Text(
-                  'Installed: ${ContentSyncService.installedVersion}'),
+              avatar: Icon(
+                Icons.inventory_2_outlined,
+                color: cs.primary,
+                size: 18,
+              ),
+              label: Text('Installed: ${ContentSyncService.installedVersion}'),
             ),
-            const Spacer(),
             if (summary != null)
               Chip(
                 avatar: Icon(
@@ -386,49 +409,61 @@ class _UpdatesTabState extends State<_UpdatesTab> {
               subtitle: 'No new or changed content found.',
             ),
           if (summary.newItems.isNotEmpty) ...[
-            Text('New items (${summary.newItems.length})',
-                style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              'New items (${summary.newItems.length})',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             const SizedBox(height: 6),
-            ...summary.newItems.map((id) => _ItemTile(
-                  id: id,
-                  badge: 'NEW',
-                  badgeColor: Colors.green.shade700,
-                  onDefer: () async {
-                    await _sync.deferUpdate(id);
-                    await _check();
-                  },
-                )),
+            ...summary.newItems.map(
+              (id) => _ItemTile(
+                id: id,
+                badge: 'NEW',
+                badgeColor: Colors.green.shade700,
+                onDefer: () async {
+                  await _sync.deferUpdate(id);
+                  await _check();
+                },
+              ),
+            ),
             const SizedBox(height: 12),
           ],
           if (summary.changedItems.isNotEmpty) ...[
-            Text('Changed items (${summary.changedItems.length})',
-                style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              'Changed items (${summary.changedItems.length})',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             const SizedBox(height: 6),
-            ...summary.changedItems.map((id) => _ItemTile(
-                  id: id,
-                  badge: 'UPDATED',
-                  badgeColor: cs.primary,
-                  onDefer: () async {
-                    await _sync.deferUpdate(id);
-                    await _check();
-                  },
-                )),
+            ...summary.changedItems.map(
+              (id) => _ItemTile(
+                id: id,
+                badge: 'UPDATED',
+                badgeColor: cs.primary,
+                onDefer: () async {
+                  await _sync.deferUpdate(id);
+                  await _check();
+                },
+              ),
+            ),
             const SizedBox(height: 12),
           ],
           if (summary.deferredItems.isNotEmpty) ...[
-            Text('Deferred (${summary.deferredItems.length})',
-                style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              'Deferred (${summary.deferredItems.length})',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             const SizedBox(height: 6),
-            ...summary.deferredItems.map((id) => _ItemTile(
-                  id: id,
-                  badge: 'DEFERRED',
-                  badgeColor: Colors.orange.shade700,
-                  trailingLabel: 'Undefer',
-                  onDefer: () async {
-                    await _sync.undeferUpdate(id);
-                    await _check();
-                  },
-                )),
+            ...summary.deferredItems.map(
+              (id) => _ItemTile(
+                id: id,
+                badge: 'DEFERRED',
+                badgeColor: Colors.orange.shade700,
+                trailingLabel: 'Undefer',
+                onDefer: () async {
+                  await _sync.undeferUpdate(id);
+                  await _check();
+                },
+              ),
+            ),
             const SizedBox(height: 12),
           ],
         ],
@@ -441,17 +476,20 @@ class _UpdatesTabState extends State<_UpdatesTab> {
           leading: Icon(Icons.settings_backup_restore, color: cs.error),
           title: const Text('Roll back to bundled content'),
           subtitle: const Text(
-              'Deletes downloaded files and reverts to the version shipped with the app.'),
+            'Deletes downloaded files and reverts to the version shipped with the app.',
+          ),
           trailing: _rolling
               ? const SizedBox(
                   width: 24,
                   height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2))
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : OutlinedButton(
                   onPressed: _rollback,
                   style: OutlinedButton.styleFrom(
-                      foregroundColor: cs.error,
-                      side: BorderSide(color: cs.error)),
+                    foregroundColor: cs.error,
+                    side: BorderSide(color: cs.error),
+                  ),
                   child: const Text('Roll back'),
                 ),
         ),
@@ -465,19 +503,20 @@ class _InfoTile extends StatelessWidget {
   final Color color;
   final String title;
   final String subtitle;
-  const _InfoTile(
-      {required this.icon,
-      required this.color,
-      required this.title,
-      required this.subtitle});
+  const _InfoTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+  });
 
   @override
   Widget build(BuildContext context) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: Icon(icon, color: color),
-        title: Text(title),
-        subtitle: Text(subtitle),
-      );
+    contentPadding: EdgeInsets.zero,
+    leading: Icon(icon, color: color),
+    title: Text(title),
+    subtitle: Text(subtitle),
+  );
 }
 
 class _ItemTile extends StatelessWidget {
@@ -505,16 +544,17 @@ class _ItemTile extends StatelessWidget {
           color: badgeColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text(badge,
-            style: TextStyle(
-                color: badgeColor,
-                fontSize: 10,
-                fontWeight: FontWeight.w700)),
+        child: Text(
+          badge,
+          style: TextStyle(
+            color: badgeColor,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
-      title: Text(id,
-          style: const TextStyle(fontSize: 13)),
-      trailing: TextButton(
-          onPressed: onDefer, child: Text(trailingLabel)),
+      title: Text(id, style: const TextStyle(fontSize: 13)),
+      trailing: TextButton(onPressed: onDefer, child: Text(trailingLabel)),
     );
   }
 }
@@ -549,14 +589,17 @@ class _DiscrepanciesTabState extends State<_DiscrepanciesTab> {
       builder: (ctx) => AlertDialog(
         title: const Text('Clear all reports?'),
         content: const Text(
-            'This permanently deletes all locally stored discrepancy reports.'),
+          'This permanently deletes all locally stored discrepancy reports.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Clear')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Clear'),
+          ),
         ],
       ),
     );
@@ -585,8 +628,10 @@ class _DiscrepanciesTabState extends State<_DiscrepanciesTab> {
                 children: [
                   Icon(Icons.flag_outlined, size: 48, color: Colors.grey),
                   SizedBox(height: 12),
-                  Text('No discrepancy reports yet.',
-                      style: TextStyle(color: Colors.grey)),
+                  Text(
+                    'No discrepancy reports yet.',
+                    style: TextStyle(color: Colors.grey),
+                  ),
                   SizedBox(height: 6),
                   Text(
                     'Tap "Report" on any content source panel to file one.',
@@ -605,8 +650,10 @@ class _DiscrepanciesTabState extends State<_DiscrepanciesTab> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Row(
                 children: [
-                  Text('${reports.length} report(s)',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    '${reports.length} report(s)',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                   const Spacer(),
                   TextButton.icon(
                     onPressed: _clearAll,
@@ -618,19 +665,21 @@ class _DiscrepanciesTabState extends State<_DiscrepanciesTab> {
             ),
             Expanded(
               child: ListView.separated(
-                padding:
-                    const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                 itemCount: reports.length,
                 separatorBuilder: (_, __) => const Divider(height: 1),
                 itemBuilder: (context, i) {
                   final r = reports[i];
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.flag_outlined,
-                        color: Colors.orange),
-                    title: Text(r.itemId,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w600)),
+                    leading: const Icon(
+                      Icons.flag_outlined,
+                      color: Colors.orange,
+                    ),
+                    title: Text(
+                      r.itemId,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: Text(
                       '${r.concern}\n'
                       'v${r.contentVersion} · '

@@ -13,6 +13,7 @@ import '../services/favorites_service.dart';
 import '../constants/theme.dart';
 import '../widgets/universal_search_delegate.dart';
 import '../widgets/calendar_converter_sheet.dart';
+import '../widgets/clinical_calculator_card.dart';
 
 class PediatricsScreen extends StatefulWidget {
   const PediatricsScreen({super.key});
@@ -30,7 +31,8 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     {
       'id': 'peds_dosing',
       'name': 'Pediatric Drug Dosing',
-      'description': 'Weight-based dosing & liquid mL conversion for 30+ NEML drugs',
+      'description':
+          'Weight-based dosing & liquid mL conversion for 30+ NEML drugs',
       'route': 'dosing',
       'widget': const PediatricDosingCalculator(),
       'icon': Icons.medication_liquid,
@@ -39,7 +41,8 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     {
       'id': 'peds_drug_formulary',
       'name': 'Essential Drug Formulary',
-      'description': 'Full EFDA/NEML formulary with pediatric suspensions & dosing',
+      'description':
+          'Full EFDA/NEML formulary with pediatric suspensions & dosing',
       'route': 'DrugFormulary',
       'widget': const DrugFormularyScreen(),
       'icon': Icons.menu_book_outlined,
@@ -48,7 +51,8 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     {
       'id': 'peds_sam',
       'name': 'SAM Protocol & Feeding',
-      'description': 'Inpatient F-75/ReSoMal & OTP RUTF sachets (Ethiopian FMOH)',
+      'description':
+          'Inpatient F-75/ReSoMal & OTP RUTF sachets (Ethiopian FMOH)',
       'route': 'sam',
       'widget': const SAMCalculator(),
       'icon': Icons.child_care,
@@ -57,7 +61,8 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     {
       'id': 'peds_dehydration',
       'name': 'Dehydration Fluid Planner',
-      'description': 'WHO/IMNCI diarrhea Plan A, Plan B (ORS) & Plan C (IV fluids)',
+      'description':
+          'WHO/IMNCI diarrhea Plan A, Plan B (ORS) & Plan C (IV fluids)',
       'route': 'dehydration',
       'widget': const DehydrationFluidCalculator(),
       'icon': Icons.water_drop_outlined,
@@ -252,121 +257,39 @@ class _PediatricsScreenState extends State<PediatricsScreen>
     final primaryColor = themeColors[index % themeColors.length];
     final icon = calculator['icon'] as IconData? ?? Icons.child_care;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      child: InkWell(
-        onTap: () {
-          if (calculator['widget'] != null) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => calculator['widget'],
-              ),
-            );
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('${calculator['name']} - Coming Soon!'),
-                backgroundColor: theme.colorScheme.primary,
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            );
-          }
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Category icon badge
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: primaryColor, size: 24),
-              ),
-              const SizedBox(width: 16),
-              // Title + subtitle + category tag
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      calculator['name'],
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      calculator['description'] ?? 'Tap to calculate',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: primaryColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        'PEDIATRICS & CHILD HEALTH',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: primaryColor,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ValueListenableBuilder<Set<String>>(
-                    valueListenable: FavoritesService.instance.favorites,
-                    builder: (context, favorites, _) {
-                      final isFavorite = favorites.contains(calculator['id']);
-                      return IconButton(
-                        icon: Icon(
-                          isFavorite ? Icons.star : Icons.star_outline,
-                          color: isFavorite
-                              ? AppTheme.warningColor
-                              : theme.colorScheme.outlineVariant,
-                          size: 22,
-                        ),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        onPressed: () async {
-                          await FavoritesService.instance.toggleFavorite(
-                            calculator['id'],
-                          );
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(Icons.chevron_right, color: theme.colorScheme.outline),
-                ],
-              ),
-            ],
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: FavoritesService.instance.favorites,
+      builder: (context, favorites, _) {
+        return ClinicalCalculatorCard(
+          icon: icon,
+          title: calculator['name'] as String,
+          subtitle: calculator['description'] as String? ?? 'Tap to calculate',
+          badge: 'PEDIATRICS & CHILD HEALTH',
+          accentColor: primaryColor,
+          isFavorite: favorites.contains(calculator['id']),
+          onFavoriteToggle: () => FavoritesService.instance.toggleFavorite(
+            calculator['id'] as String,
           ),
-        ),
-      ),
+          onTap: () {
+            if (calculator['widget'] != null) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => calculator['widget'] as Widget,
+                ),
+              );
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('${calculator['name']} - Coming Soon!'),
+                  backgroundColor: theme.colorScheme.primary,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+          },
+        );
+      },
     );
   }
 }

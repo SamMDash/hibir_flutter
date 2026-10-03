@@ -46,19 +46,24 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Column(
       children: [
         ElevatedButton(
           onPressed: () => _showCalendarDialog(),
           style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-            backgroundColor: AppTheme.primaryColor,
-            foregroundColor: AppTheme.cardLight,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spaceXl,
+              vertical: AppTheme.spaceMd,
+            ),
+            backgroundColor: cs.primary,
+            foregroundColor: cs.onPrimary,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
             elevation: 2,
-            shadowColor: AppTheme.primaryColor.withValues(alpha: 0.3),
+            shadowColor: cs.primary.withValues(alpha: 0.3),
           ),
           child: Text(
             widget.buttonText,
@@ -194,13 +199,17 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      backgroundColor: AppTheme.textPrimary.withValues(alpha: 0.87),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+      ),
+      backgroundColor: cs.surfaceContainerHighest,
       child: Container(
         height: 400,
         width: 280,
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppTheme.spaceXl),
         child: Column(
           children: [
             const SizedBox(height: 20),
@@ -335,12 +344,9 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
               children: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text(
+                  child: Text(
                     'ዝጋ',
-                    style: TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: cs.onSurfaceVariant, fontSize: 16),
                   ),
                 ),
                 ElevatedButton(
@@ -361,17 +367,17 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                     Navigator.of(context).pop();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: AppTheme.cardLight,
+                    backgroundColor: cs.primary,
+                    foregroundColor: cs.onPrimary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
                       vertical: 12,
                     ),
                     elevation: 2,
-                    shadowColor: AppTheme.primaryColor.withValues(alpha: 0.3),
+                    shadowColor: cs.primary.withValues(alpha: 0.3),
                   ),
                   child: const Text(
                     'ምረጥ',
@@ -397,6 +403,8 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
     required ValueChanged<int> onSelectedItemChanged,
     required String label,
   }) {
+    final cs = Theme.of(context).colorScheme;
+
     // For infinite scroll, we'll use a large number of items and handle wrapping
     final bool isInfinite =
         label == 'ቀን' || label == 'ወር'; // Make day and month infinite
@@ -456,7 +464,7 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                         child: AnimatedDefaultTextStyle(
                           duration: const Duration(milliseconds: 200),
                           style: TextStyle(
-                            color: AppTheme.cardLight,
+                            color: cs.onSurface,
                             fontSize: distance == 0
                                 ? 20
                                 : 18, // Larger text for selected item
@@ -479,14 +487,14 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
         Center(
           child: Transform.translate(
             offset: const Offset(0, -25),
-            child: Container(height: 1, color: AppTheme.textSecondary),
+            child: Container(height: 1, color: cs.outlineVariant),
           ),
         ),
         // Bottom divider (below selected item)
         Center(
           child: Transform.translate(
             offset: const Offset(0, 25),
-            child: Container(height: 1, color: AppTheme.textSecondary),
+            child: Container(height: 1, color: cs.outlineVariant),
           ),
         ),
       ],

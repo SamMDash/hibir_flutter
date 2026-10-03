@@ -6,6 +6,7 @@ import 'calculators/obgyn/bishop_score_calculator.dart';
 import 'calculators/obgyn/mgso4_protocol_calculator.dart';
 import '../widgets/universal_search_delegate.dart';
 import '../widgets/calendar_converter_sheet.dart';
+import '../widgets/clinical_calculator_card.dart';
 
 class ObGynScreen extends StatelessWidget {
   const ObGynScreen({super.key});
@@ -75,9 +76,7 @@ class ObGynScreen extends StatelessWidget {
             badgeColor: const Color(0xFF0284C7),
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const BishopScoreCalculator(),
-              ),
+              MaterialPageRoute(builder: (_) => const BishopScoreCalculator()),
             ),
           ),
           const SizedBox(height: 12),
@@ -112,76 +111,13 @@ class ObGynScreen extends StatelessWidget {
     required Color badgeColor,
     required VoidCallback onTap,
   }) {
-    final theme = Theme.of(context);
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppTheme.obgynColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: AppTheme.obgynColor, size: 24),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: badgeColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        badge,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: badgeColor,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right,
-                color: theme.colorScheme.outlineVariant,
-              ),
-            ],
-          ),
-        ),
-      ),
+    return ClinicalCalculatorCard(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      badge: badge,
+      accentColor: badgeColor,
+      onTap: onTap,
     );
   }
 }

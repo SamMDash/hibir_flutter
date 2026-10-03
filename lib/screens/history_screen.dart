@@ -97,9 +97,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.search),
                       hintText: 'Filter by patient name',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
                     ),
                     onChanged: (v) => setState(() => _patientFilter = v),
                   ),
@@ -147,35 +144,31 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     ),
                                   ],
                                 ),
-                                trailing: SizedBox(
-                                  width: 72,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.compare_arrows,
-                                          size: 18,
-                                        ),
-                                        onPressed:
-                                            (entry.patientId ?? '').isEmpty
-                                            ? null
-                                            : () => _showCompareDialog(
-                                                context,
-                                                entry,
-                                                filtered,
-                                              ),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.compare_arrows,
+                                        size: 18,
                                       ),
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.copy_outlined,
-                                          size: 18,
-                                        ),
-                                        onPressed: () =>
-                                            _copyEntry(context, entry),
+                                      onPressed: (entry.patientId ?? '').isEmpty
+                                          ? null
+                                          : () => _showCompareDialog(
+                                              context,
+                                              entry,
+                                              filtered,
+                                            ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.copy_outlined,
+                                        size: 18,
                                       ),
-                                    ],
-                                  ),
+                                      onPressed: () =>
+                                          _copyEntry(context, entry),
+                                    ),
+                                  ],
                                 ),
                               ),
                             );

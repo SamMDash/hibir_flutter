@@ -8,6 +8,7 @@ import 'protocol_detail_screen.dart';
 import '../formulary/drug_formulary_screen.dart';
 import '../../widgets/universal_search_delegate.dart';
 import '../../widgets/calendar_converter_sheet.dart';
+import '../../widgets/clinical_calculator_card.dart';
 import "../content/content_centre_screen.dart";
 
 /// Phase 3 — Ethiopian STG Clinical Protocols Screen.
@@ -40,8 +41,12 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
   void initState() {
     super.initState();
     try {
-      _contentRepository = widget.contentRepository ??
-          Provider.of<ContentProvider>(context, listen: false).contentRepository;
+      _contentRepository =
+          widget.contentRepository ??
+          Provider.of<ContentProvider>(
+            context,
+            listen: false,
+          ).contentRepository;
     } catch (_) {
       _contentRepository = widget.contentRepository ?? ContentRepository();
     }
@@ -51,9 +56,10 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
       duration: const Duration(milliseconds: 250),
       vsync: this,
     );
-    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeIn),
-    );
+    _fadeAnim = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeIn));
     _animController.forward();
   }
 
@@ -135,7 +141,7 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
               MaterialPageRoute(builder: (_) => const ContentCentreScreen()),
             ),
           ),
-                    IconButton(
+          IconButton(
             icon: const Icon(Icons.search),
             tooltip: 'Universal Clinical Search',
             onPressed: () => showSearch(
@@ -153,9 +159,7 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
             tooltip: 'Drug Formulary (EFDA/NEML)',
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const DrugFormularyScreen(),
-              ),
+              MaterialPageRoute(builder: (_) => const DrugFormularyScreen()),
             ),
           ),
         ],
@@ -229,13 +233,17 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.error_outline,
-                        size: 64, color: AppTheme.errorColor),
+                    const Icon(
+                      Icons.error_outline,
+                      size: 64,
+                      color: AppTheme.errorColor,
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       'Error Loading Protocols',
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -291,13 +299,17 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(isError ? Icons.cloud_off_outlined : Icons.search_off,
-                size: 64, color: theme.colorScheme.outlineVariant),
+            Icon(
+              isError ? Icons.cloud_off_outlined : Icons.search_off,
+              size: 64,
+              color: theme.colorScheme.outlineVariant,
+            ),
             const SizedBox(height: 16),
             Text(
               isError ? 'No Content Available' : 'No protocols found',
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -375,72 +387,13 @@ class _ProtocolCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Category icon badge
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: categoryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(categoryIcon, color: categoryColor, size: 24),
-              ),
-              const SizedBox(width: 16),
-              // Title + subtitle + category tag
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      protocol.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      protocol.subtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: categoryColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        protocol.category.label.toUpperCase(),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: categoryColor,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: theme.colorScheme.outline),
-            ],
-          ),
-        ),
-      ),
+    return ClinicalCalculatorCard(
+      icon: categoryIcon,
+      title: protocol.title,
+      subtitle: protocol.subtitle,
+      badge: protocol.category.label.toUpperCase(),
+      accentColor: categoryColor,
+      onTap: onTap,
     );
   }
 }

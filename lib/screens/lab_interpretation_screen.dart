@@ -167,10 +167,7 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
         ),
         const SizedBox(height: 8),
         TextField(
-          decoration: InputDecoration(
-            hintText: 'e.g., AB-24',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-          ),
+          decoration: InputDecoration(hintText: 'e.g., AB-24'),
           onChanged: (v) => setState(() => _patientId = v),
         ),
         const SizedBox(height: 16),
@@ -185,7 +182,6 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
           decoration: InputDecoration(
             labelText: 'Sodium (mmol/L)',
             hintText: 'e.g., 140',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
           keyboardType: TextInputType.number,
           onChanged: (v) => setState(() => _sodium = v),
@@ -195,7 +191,6 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
           decoration: InputDecoration(
             labelText: 'Chloride (mmol/L)',
             hintText: 'e.g., 102',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
           keyboardType: TextInputType.number,
           onChanged: (v) => setState(() => _chloride = v),
@@ -205,7 +200,6 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
           decoration: InputDecoration(
             labelText: 'Bicarbonate (mmol/L)',
             hintText: 'e.g., 24',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
           keyboardType: TextInputType.number,
           onChanged: (v) => setState(() => _bicarbonate = v),
@@ -234,7 +228,6 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
           decoration: InputDecoration(
             labelText: 'Total Calcium (mg/dL)',
             hintText: 'e.g., 8.8',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
           keyboardType: TextInputType.number,
           onChanged: (v) => setState(() => _totalCalcium = v),
@@ -244,7 +237,6 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
           decoration: InputDecoration(
             labelText: 'Albumin (g/dL)',
             hintText: 'e.g., 3.4',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
           keyboardType: TextInputType.number,
           onChanged: (v) => setState(() => _albumin = v),

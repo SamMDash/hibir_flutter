@@ -37,7 +37,7 @@ class CalculatorOption {
   final String label;
   final String value;
 
-  CalculatorOption({required this.label, required this.value});
+  const CalculatorOption({required this.label, required this.value});
 }
 
 class CalculatorToggleButton extends StatelessWidget {
@@ -84,6 +84,7 @@ class CalculatorInputField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      textInputAction: TextInputAction.next,
       decoration: InputDecoration(
         labelText: label,
         hintText: hintText,

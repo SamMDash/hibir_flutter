@@ -4,6 +4,7 @@ import '../data/calculator_registry.dart';
 import '../constants/theme.dart';
 import '../widgets/universal_search_delegate.dart';
 import '../widgets/calendar_converter_sheet.dart';
+import '../widgets/clinical_calculator_card.dart';
 import 'formulary/drug_formulary_screen.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -172,32 +173,20 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
               return Column(
                 children: favCalcs.map((calc) {
-                  return Card(
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: calc.color.withAlpha(35),
-                        child: Icon(calc.icon, color: calc.color),
-                      ),
-                      title: Text(
-                        calc.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: Text(
-                        calc.description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => calc.builder(context),
-                          ),
-                        );
-                      },
-                    ),
+                  return ClinicalCalculatorCard(
+                    icon: calc.icon,
+                    title: calc.name,
+                    subtitle: calc.description,
+                    badge: calc.module.toUpperCase(),
+                    accentColor: calc.color,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => calc.builder(context),
+                        ),
+                      );
+                    },
                   );
                 }).toList(),
               );

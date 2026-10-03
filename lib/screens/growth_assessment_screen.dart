@@ -5,6 +5,7 @@ import 'calculators/pediatrics/lhfa_calculator.dart';
 import 'calculators/pediatrics/wfa_calculator.dart';
 import 'calculators/pediatrics/wfh_calculator.dart';
 import 'calculators/pediatrics/comprehensive_growth_calculator.dart';
+import '../widgets/clinical_calculator_card.dart';
 
 class GrowthAssessmentScreen extends StatefulWidget {
   const GrowthAssessmentScreen({super.key});
@@ -150,41 +151,13 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
     BuildContext context,
     Map<String, dynamic> calculator,
   ) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      child: Card(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            Navigator.push(
-              context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) =>
-                    calculator['widget'],
-                transitionsBuilder:
-                    (context, animation, secondaryAnimation, child) {
-                      return SlideTransition(
-                        position: animation.drive(
-                          Tween(
-                            begin: const Offset(1.0, 0.0),
-                            end: Offset.zero,
-                          ).chain(CurveTween(curve: Curves.easeOutCubic)),
-                        ),
-                        child: child,
-                      );
-                    },
-                transitionDuration: const Duration(milliseconds: 300),
-              ),
-            );
-          },
-          child: ListTile(
-            leading: const Icon(Icons.flash_on),
-            title: Text(calculator['name']!),
-            subtitle: Text(calculator['description']!),
-            trailing: const Icon(Icons.chevron_right),
-          ),
-        ),
-      ),
+    return ClinicalCalculatorCard(
+      icon: calculator['icon'] as IconData,
+      title: calculator['name'] as String,
+      subtitle: calculator['description'] as String,
+      badge: 'FEATURED',
+      accentColor: calculator['color'] as Color,
+      onTap: () => _openCalculator(context, calculator['widget'] as Widget),
     );
   }
 
@@ -193,56 +166,33 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
     Map<String, dynamic> calculator,
     int index,
   ) {
-    final colors = [
-      [AppTheme.primaryColor, AppTheme.primaryColor.withValues(alpha: 0.8)],
-      [AppTheme.successColor, AppTheme.successColor.withValues(alpha: 0.8)],
-      [AppTheme.accentBlue, AppTheme.accentBlue.withValues(alpha: 0.8)],
-      [AppTheme.warningColor, AppTheme.warningColor.withValues(alpha: 0.8)],
-    ];
+    return ClinicalCalculatorCard(
+      icon: calculator['icon'] as IconData,
+      title: calculator['name'] as String,
+      subtitle: calculator['description'] as String,
+      badge: 'WHO GROWTH STANDARD',
+      accentColor: calculator['color'] as Color,
+      onTap: () => _openCalculator(context, calculator['widget'] as Widget),
+    );
+  }
 
-    // Adjust index for color mapping since comprehensive calculator is at index 0
-    final colorIndex = calculator['featured'] == true
-        ? 0
-        : (index - 1) % colors.length;
-    final colorPair = colors[colorIndex];
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      child: Card(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            Navigator.push(
-              context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) =>
-                    calculator['widget'],
-                transitionsBuilder:
-                    (context, animation, secondaryAnimation, child) {
-                      return SlideTransition(
-                        position: animation.drive(
-                          Tween(
-                            begin: const Offset(1.0, 0.0),
-                            end: Offset.zero,
-                          ).chain(CurveTween(curve: Curves.easeOutCubic)),
-                        ),
-                        child: child,
-                      );
-                    },
-                transitionDuration: const Duration(milliseconds: 300),
-              ),
-            );
-          },
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: colorPair[0].withValues(alpha: 0.15),
-              child: Icon(calculator['icon'], color: colorPair[1]),
+  void _openCalculator(BuildContext context, Widget calculator) {
+    Navigator.push(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) => calculator,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return SlideTransition(
+            position: animation.drive(
+              Tween(
+                begin: const Offset(1.0, 0.0),
+                end: Offset.zero,
+              ).chain(CurveTween(curve: Curves.easeOutCubic)),
             ),
-            title: Text(calculator['name']!),
-            subtitle: Text(calculator['description']!),
-            trailing: const Icon(Icons.chevron_right),
-          ),
-        ),
+            child: child,
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 300),
       ),
     );
   }

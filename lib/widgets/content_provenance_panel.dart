@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../constants/theme.dart';
 import '../models/content_metadata.dart';
 import '../services/content_sync_service.dart';
 
@@ -12,17 +13,16 @@ class ContentProvenancePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final warning =
-        metadata.reviewStatus == ContentReviewStatus.reviewRequired;
-    final statusColor =
-        warning ? Colors.orange.shade800 : Colors.green.shade700;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final warning = metadata.reviewStatus == ContentReviewStatus.reviewRequired;
+    final statusColor = warning ? cs.error : AppTheme.successColor;
 
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppTheme.spaceMd),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -30,13 +30,13 @@ class ContentProvenancePanel extends StatelessWidget {
             Row(
               children: [
                 Icon(Icons.verified_user_outlined, color: cs.primary, size: 20),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Expanded(
                   child: Text(
                     'Content source and review',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 Text(
@@ -49,31 +49,31 @@ class ContentProvenancePanel extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppTheme.spaceSm),
 
             // Source title + edition
             Text(
               '${metadata.sourceTitle} (${metadata.sourceEdition})',
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: theme.textTheme.bodyMedium,
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: AppTheme.spaceXs),
             Text(
               metadata.sourceReference,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
 
             // Use notice
             Text(
               metadata.useNotice,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    height: 1.35,
-                  ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.35,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
 
             // Change summary (shown only when present)
             if (metadata.changeSummary != null) ...[
@@ -86,9 +86,9 @@ class ContentProvenancePanel extends StatelessWidget {
                     child: Text(
                       metadata.changeSummary!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                            fontStyle: FontStyle.italic,
-                          ),
+                        color: cs.onSurfaceVariant,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ),
                 ],
@@ -103,15 +103,18 @@ class ContentProvenancePanel extends StatelessWidget {
             // Facility scope row
             Row(
               children: [
-                Icon(Icons.account_tree_outlined,
-                    size: 15, color: cs.onSurfaceVariant),
+                Icon(
+                  Icons.account_tree_outlined,
+                  size: 15,
+                  color: cs.onSurfaceVariant,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     metadata.facilityScope.join(' | '),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ),
               ],
@@ -123,9 +126,9 @@ class ContentProvenancePanel extends StatelessWidget {
               children: [
                 Text(
                   'Content ${metadata.contentVersion}',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
                 const Spacer(),
                 TextButton.icon(
@@ -152,14 +155,12 @@ class ContentProvenancePanel extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(Icons.rate_review_outlined,
-            size: 15, color: cs.onSurfaceVariant),
+        Icon(Icons.rate_review_outlined, size: 15, color: cs.onSurfaceVariant),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             'Reviewers: ${metadata.reviewers.join(', ')}',
-            style: textTheme.bodySmall
-                ?.copyWith(color: cs.onSurfaceVariant),
+            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -247,7 +248,8 @@ class ContentProvenancePanel extends StatelessWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text(
-                        'Report saved. A plain-text copy was placed on your clipboard.'),
+                      'Report saved. A plain-text copy was placed on your clipboard.',
+                    ),
                     duration: Duration(seconds: 4),
                   ),
                 );

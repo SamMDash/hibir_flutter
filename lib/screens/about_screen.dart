@@ -110,30 +110,33 @@ class AboutScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            SegmentedButton<ThemeMode>(
-              segments: const [
-                ButtonSegment(
-                  value: ThemeMode.light,
-                  icon: Icon(Icons.wb_sunny_outlined),
-                  label: Text('Light'),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.dark,
-                  icon: Icon(Icons.nightlight_outlined),
-                  label: Text('Dark'),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.system,
-                  icon: Icon(Icons.settings_system_daydream_outlined),
-                  label: Text('System'),
-                ),
-              ],
-              selected: {themeProvider.themeMode},
-              onSelectionChanged: (Set<ThemeMode> newSelection) {
-                if (newSelection.isNotEmpty) {
-                  themeProvider.setTheme(newSelection.first);
-                }
-              },
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    icon: Icon(Icons.wb_sunny_outlined),
+                    label: Text('Light'),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    icon: Icon(Icons.nightlight_outlined),
+                    label: Text('Dark'),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    icon: Icon(Icons.settings_system_daydream_outlined),
+                    label: Text('System'),
+                  ),
+                ],
+                selected: {themeProvider.themeMode},
+                onSelectionChanged: (Set<ThemeMode> newSelection) {
+                  if (newSelection.isNotEmpty) {
+                    themeProvider.setTheme(newSelection.first);
+                  }
+                },
+              ),
             ),
           ],
         ),
@@ -265,7 +268,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                       child: Icon(
                         action['icon'] as IconData,
-                        color: AppTheme.cardLight,
+                        color: theme.colorScheme.onPrimary,
                         size: 22,
                       ),
                     ),
