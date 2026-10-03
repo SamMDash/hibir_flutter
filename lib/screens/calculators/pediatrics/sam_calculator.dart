@@ -42,7 +42,6 @@ class _SAMCalculatorState extends State<SAMCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('SAM Protocol & Feeding'),
-        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,
@@ -360,7 +359,6 @@ class _SAMCalculatorState extends State<SAMCalculator> {
 
   Widget _buildOTPCalculations(BuildContext context, double w) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
 
     double sachetsPerDay;
     double sachetsPerWeek;

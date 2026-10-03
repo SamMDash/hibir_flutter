@@ -419,7 +419,6 @@ class _MaintenanceFluidCalculatorState
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Maintenance Fluid Calculator'),
-        adaptiveBrightness: true,
       ),
       body: SafeArea(
         child: ListView(

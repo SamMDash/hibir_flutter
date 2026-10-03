@@ -338,7 +338,6 @@ class _ComprehensiveGrowthCalculatorState
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Comprehensive Growth'),
-        adaptiveBrightness: true,
       ),
       body: SafeArea(
         child: FadeTransition(

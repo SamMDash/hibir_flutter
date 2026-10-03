@@ -114,7 +114,6 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('APGAR Score'),
-        adaptiveBrightness: true,
       ),
       body: SafeArea(
         child: SingleChildScrollView(

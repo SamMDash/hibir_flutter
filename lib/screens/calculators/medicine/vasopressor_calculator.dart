@@ -319,7 +319,6 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
           'Vasopressor Calculator',
           style: TextStyle(fontWeight: FontWeight.w600, fontFamily: 'Nyala'),
         ),
-        adaptiveBrightness: true,
       ),
       body: FadeTransition(
         opacity: _fadeAnimation,

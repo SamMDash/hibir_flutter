@@ -432,13 +432,15 @@ List<String> _asStringList(dynamic value) {
 }
 
 List<FacilityLevel> _asFacilityLevels(dynamic value) {
-  if (value == null) return [
+  if (value == null) {
+    return [
     FacilityLevel.healthPost,
     FacilityLevel.healthCentre,
     FacilityLevel.primaryHospital,
     FacilityLevel.generalHospital,
     FacilityLevel.specializedHospital,
   ];
+  }
   final list = <FacilityLevel>[];
   if (value is List) {
     for (final e in value) {

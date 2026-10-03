@@ -149,7 +149,6 @@ class _WFACalculatorState extends State<WFACalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Weight for Age'),
-        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,

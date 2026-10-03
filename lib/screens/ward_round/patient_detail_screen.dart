@@ -253,7 +253,6 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: Text(widget.patient.name),
-        adaptiveBrightness: true,
         centerTitle: true,
         actions: [
           IconButton(
@@ -370,11 +369,17 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddTaskSheet,
-        icon: const Icon(Icons.add_task_rounded),
-        label: const Text('Add Task'),
-      ),
+      bodyOverlays: [
+        Positioned(
+          bottom: 24,
+          right: 24,
+          child: FloatingActionButton.extended(
+            onPressed: _showAddTaskSheet,
+            icon: const Icon(Icons.add_task_rounded),
+            label: const Text('Add Task'),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -618,7 +623,7 @@ class _QuickActionsRow extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: actions.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppTheme.spaceMd),
+        separatorBuilder: (_, _) => const SizedBox(width: AppTheme.spaceMd),
         itemBuilder: (context, index) {
           final a = actions[index];
           return GestureDetector(

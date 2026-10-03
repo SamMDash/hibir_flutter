@@ -57,7 +57,9 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
   Set<String> get _allCategories {
     final cats = <String>{};
-    for (final d in _allDrugs) cats.add(d.category);
+    for (final d in _allDrugs) {
+      cats.add(d.category);
+    }
     return cats;
   }
 
@@ -123,8 +125,6 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
       appBar: GlassAppBar(
         title: const Text('Essential Drug Formulary'),
         centerTitle: true,
-        adaptiveBrightness: true,
-        foregroundColor: cs.onSurface,
         actions: [
           IconButton(
             icon: Icon(_showFilters ? Icons.filter_list_off : Icons.filter_list),

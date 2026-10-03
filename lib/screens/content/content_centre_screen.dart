@@ -302,11 +302,12 @@ class _UpdatesTabState extends State<_UpdatesTab> {
   Future<void> _check() async {
     setState(() => _checking = true);
     final summary = await _sync.checkForUpdates();
-    if (mounted)
+    if (mounted) {
       setState(() {
         _summary = summary;
         _checking = false;
       });
+    }
   }
 
   Future<void> _rollback() async {
@@ -667,7 +668,7 @@ class _DiscrepanciesTabState extends State<_DiscrepanciesTab> {
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                 itemCount: reports.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
+                separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, i) {
                   final r = reports[i];
                   return ListTile(

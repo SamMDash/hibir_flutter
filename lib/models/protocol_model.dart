@@ -1,6 +1,7 @@
 /// Strongly-typed models for Ethiopian STG Clinical Protocols (Phase 3).
 /// Each [ClinicalProtocol] encodes a disease condition with all five
 /// STG sections: Presentation, Investigations, Management, Treatment, Referral.
+library;
 import 'package:flutter/foundation.dart';
 
 import 'content_metadata.dart';

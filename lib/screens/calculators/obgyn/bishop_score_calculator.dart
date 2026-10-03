@@ -59,7 +59,6 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Bishop Score (Induction)'),
-        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

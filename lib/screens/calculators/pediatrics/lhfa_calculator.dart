@@ -148,7 +148,6 @@ class _LHFACalculatorState extends State<LHFACalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Length/Height for Age'),
-        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,

@@ -143,7 +143,6 @@ class _PatientListScreenState extends State<PatientListScreen> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Ward Round'),
-        adaptiveBrightness: true,
         centerTitle: true,
       ),
       body: FutureBuilder<List<Patient>>(
@@ -229,7 +228,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
               AppTheme.spaceXxl,
             ),
             itemCount: patients.length,
-            separatorBuilder: (_, __) =>
+            separatorBuilder: (_, _) =>
                 const SizedBox(height: AppTheme.spaceSm),
             itemBuilder: (context, index) {
               final patient = patients[index];
@@ -301,10 +300,16 @@ class _PatientListScreenState extends State<PatientListScreen> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddPatientDialog,
-        child: const Icon(Icons.add),
-      ),
+      bodyOverlays: [
+        Positioned(
+          bottom: 24,
+          right: 24,
+          child: FloatingActionButton(
+            onPressed: _showAddPatientDialog,
+            child: const Icon(Icons.add),
+          ),
+        ),
+      ],
     );
   }
 }

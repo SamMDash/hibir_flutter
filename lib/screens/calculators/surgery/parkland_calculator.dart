@@ -71,7 +71,6 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Burn Resuscitation (Parkland)'),
-        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,

@@ -229,7 +229,6 @@ class _DehydrationFluidCalculatorState
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Dehydration & Fluids'),
-        adaptiveBrightness: true,
       ),
       body: SafeArea(
         child: SingleChildScrollView(

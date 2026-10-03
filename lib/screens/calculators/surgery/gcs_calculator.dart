@@ -53,7 +53,6 @@ class _GcsCalculatorState extends State<GcsCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Glasgow Coma Scale (GCS)'),
-        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

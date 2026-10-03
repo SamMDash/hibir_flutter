@@ -75,7 +75,6 @@ class _TriageCalculatorState extends State<TriageCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Emergency Triage (EHMI)'),
-        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

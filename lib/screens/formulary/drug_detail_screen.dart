@@ -17,7 +17,7 @@ class DrugDetailScreen extends StatefulWidget {
 class _DrugDetailScreenState extends State<DrugDetailScreen> {
   final TextEditingController _weightController = TextEditingController();
   int _selectedFormIndex = 0;
-  Set<int> _checklistTapped = <int>{};
+  final Set<int> _checklistTapped = <int>{};
 
   @override
   void dispose() {
@@ -98,7 +98,6 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: Text(drug.name),
-        adaptiveBrightness: true,
         centerTitle: true,
       ),
       body: ListView(
@@ -1357,6 +1356,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
   }
 
   Widget _buildChoiceChip(DosageForm f, int i, ColorScheme cs) {
+    final theme = Theme.of(context);
     final selected = _selectedFormIndex == i;
     return Material(
       color: selected ? cs.primary : cs.surface,

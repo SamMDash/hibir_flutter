@@ -178,7 +178,6 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('GA & EDD Calculator'),
-        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),

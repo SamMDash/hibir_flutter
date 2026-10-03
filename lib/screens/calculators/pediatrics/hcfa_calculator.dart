@@ -149,7 +149,6 @@ class _HCFACalculatorState extends State<HCFACalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('HCFA'),
-        adaptiveBrightness: true,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -484,9 +483,8 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             child: Text(
               value,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: isHighlight ? 16 : 14,
                 fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w600,
-                fontSizeDelta: isHighlight ? 2 : 0,
               ),
               textAlign: TextAlign.end,
             ),

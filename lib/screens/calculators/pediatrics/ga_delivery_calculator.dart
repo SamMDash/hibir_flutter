@@ -29,7 +29,6 @@ class GADeliveryView extends StatelessWidget {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('GA at Delivery'),
-        adaptiveBrightness: true,
       ),
       body: SafeArea(
         child: Consumer<GADeliveryProvider>(
@@ -402,7 +401,6 @@ class GADeliveryView extends StatelessWidget {
   }
 
   Widget _buildInfoCard(ColorScheme cs) {
-    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(

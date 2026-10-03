@@ -147,7 +147,6 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Weight for Age (SOFA)'),
-        adaptiveBrightness: true,
       ),
       body: SafeArea(
         child: SingleChildScrollView(

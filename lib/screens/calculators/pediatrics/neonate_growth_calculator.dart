@@ -309,7 +309,6 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Neonate Growth Calculator'),
-        adaptiveBrightness: true,
       ),
       body: SafeArea(
         child: FadeTransition(

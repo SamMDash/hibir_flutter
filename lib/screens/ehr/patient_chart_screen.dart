@@ -47,7 +47,6 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Patient Chart (EHR)'),
-        adaptiveBrightness: true,
         centerTitle: true,
         actions: [
           IconButton(
@@ -80,7 +79,7 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
           return ListView.separated(
             padding: const EdgeInsets.all(AppTheme.spaceLg),
             itemCount: patients.length,
-            separatorBuilder: (_, __) =>
+            separatorBuilder: (_, _) =>
                 const SizedBox(height: AppTheme.spaceMd),
             itemBuilder: (context, index) {
               return _PatientChartCard(

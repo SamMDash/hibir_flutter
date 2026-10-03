@@ -40,7 +40,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
         final d = biteDate.add(Duration(days: daysOffsets[i]));
         final eth = EthiopianDate.fromGregorian(d);
         schedule.add({
-          'dose': 'Dose ${i + 1} (Day ${daysOffsets[i])',
+          'dose': 'Dose ${i + 1} (Day ${daysOffsets[i]})',
           'greg': '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
           'eth': '${eth.monthAmharic} ${eth.day}, ${eth.year} ዓ.ም',
           'route': '1.0 mL IM in deltoid (anterolateral thigh in infant)',
@@ -83,9 +83,8 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Rabies PEP (EPHI Protocol)'),
-        adaptiveBrightness: true,
+      appBar: const GlassAppBar(
+        title: Text('Rabies PEP (EPHI Protocol)'),
       ),
       body: ListView(
         padding: EdgeInsets.zero,
@@ -279,7 +278,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.calendar_month, color: cs.primary),
+                              Icon(Icons.calendar_month, color: cs.primary),
                               const SizedBox(width: AppTheme.spaceSm),
                               Text(
                                 'Vaccination Schedule (Dual Calendar)',

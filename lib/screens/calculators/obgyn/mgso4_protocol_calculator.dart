@@ -29,7 +29,6 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('MgSO₄ Protocol (Eclampsia)'),
-        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,

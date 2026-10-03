@@ -91,7 +91,6 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Wells Score for DVT'),
-        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

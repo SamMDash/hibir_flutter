@@ -118,7 +118,6 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Braden Score Calculator'),
-        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,

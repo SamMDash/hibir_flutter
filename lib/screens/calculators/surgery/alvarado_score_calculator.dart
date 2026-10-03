@@ -70,7 +70,6 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Alvarado Appendicitis Score'),
-        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

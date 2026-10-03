@@ -139,7 +139,6 @@ class _WFHCalculatorState extends State<WFHCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Weight for Height'),
-        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,

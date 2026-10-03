@@ -410,7 +410,6 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('Pediatric Essential Dosing'),
-        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,

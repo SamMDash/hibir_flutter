@@ -117,7 +117,6 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: const Text('eGFR & CrCl Calculator'),
-        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

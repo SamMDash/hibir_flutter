@@ -87,7 +87,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
         title: Text(widget.calculator.name),
-        adaptiveBrightness: true,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
