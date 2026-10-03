@@ -2,6 +2,9 @@ name: Build and Release App
 
 on:
   push:
+    branches:
+      - main
+      - master
     tags:
       - "v*.*.*"
   workflow_dispatch:
@@ -31,9 +34,42 @@ permissions:
 
 jobs:
   # ==========================================================
+  # JOB 0: QUALITY GATE — Analyze + Test (Runs first on every push)
+  # ==========================================================
+  quality-gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Run static analysis
+        run: flutter analyze
+
+      - name: Run widget & unit tests
+        run: flutter test --coverage=false
+
+  # ==========================================================
   # JOB 1: BUILD ANDROID APKs (Runs on Linux)
   # ==========================================================
   build-android:
+    needs: quality-gate
     if: ${{ github.event_name == 'push' || inputs.build_android == true }}
     runs-on: ubuntu-latest
     permissions:
@@ -154,6 +190,7 @@ jobs:
   # JOB 2: BUILD AND DEPLOY WEB (Runs on Linux)
   # ==========================================================
   deploy-web:
+    needs: quality-gate
     if: ${{ github.event_name == 'push' || inputs.build_web == true }}
     runs-on: ubuntu-latest
     permissions:
