@@ -110,19 +110,19 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       extendBody: true,
       bottomNavigationBar: SafeArea(
         top: false,
-        minimum: EdgeInsets.only(bottom: bottom == 0 ? 14 : 2),
+        minimum: EdgeInsets.only(bottom: bottom == 0 ? 8 : 0),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 3),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: isDark
-                  ? cs.surface.withValues(alpha: 0.68)
-                  : Colors.white.withValues(alpha: 0.60),
+                  ? cs.surface.withValues(alpha: 0.32)
+                  : cs.surface.withValues(alpha: 0.28),
               borderRadius: BorderRadius.circular(30),
               border: Border.all(
                 color: isDark
-                    ? Colors.white.withValues(alpha: 0.18)
-                    : Colors.white.withValues(alpha: 0.82),
+                    ? Colors.white.withValues(alpha: 0.16)
+                    : Colors.white.withValues(alpha: 0.62),
                 width: 1,
               ),
               boxShadow: [
@@ -142,7 +142,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(30),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                 child: Stack(
                   children: [
                     Positioned.fill(
@@ -153,12 +153,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                             end: Alignment.bottomRight,
                             colors: isDark
                                 ? [
-                                    Colors.white.withValues(alpha: 0.10),
-                                    Colors.white.withValues(alpha: 0.025),
+                                    Colors.white.withValues(alpha: 0.07),
+                                    Colors.white.withValues(alpha: 0.015),
                                   ]
                                 : [
-                                    Colors.white.withValues(alpha: 0.34),
-                                    cs.primary.withValues(alpha: 0.05),
+                                    Colors.white.withValues(alpha: 0.16),
+                                    cs.primary.withValues(alpha: 0.035),
                                   ],
                           ),
                         ),
@@ -175,7 +175,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                             colors: [
                               Colors.transparent,
                               Colors.white.withValues(
-                                alpha: isDark ? 0.34 : 0.90,
+                                alpha: isDark ? 0.22 : 0.38,
                               ),
                               Colors.transparent,
                             ],
@@ -188,7 +188,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 4,
-                          vertical: 4,
+                          vertical: 2,
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -229,103 +229,80 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final selected = _currentIndex == index;
 
     return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: () => _onPrimaryTabTapped(index),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                duration: reduceMotion
-                    ? Duration.zero
-                    : const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                width: 60,
-                height: 34,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: selected
-                      ? LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: isDark
-                              ? [
-                                  Colors.white.withValues(alpha: 0.28),
-                                  cs.primary.withValues(alpha: 0.38),
-                                  cs.primary.withValues(alpha: 0.16),
-                                ]
-                              : [
-                                  Colors.white.withValues(alpha: 0.95),
-                                  cs.primaryContainer.withValues(alpha: 0.65),
-                                  cs.primary.withValues(alpha: 0.22),
-                                ],
-                          stops: const [0.0, 0.45, 1.0],
-                        )
-                      : null,
-                  border: Border.all(
-                    color: selected
-                        ? (isDark
-                              ? Colors.white.withValues(alpha: 0.32)
-                              : Colors.white.withValues(alpha: 0.90))
-                        : Colors.transparent,
-                    width: 1.4,
-                  ),
-                  boxShadow: selected
-                      ? [
-                          BoxShadow(
-                            color: cs.primary.withValues(
-                              alpha: isDark ? 0.40 : 0.22,
-                            ),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                            spreadRadius: -1,
-                          ),
-                          BoxShadow(
-                            color: Colors.white.withValues(
-                              alpha: isDark ? 0.12 : 0.60,
-                            ),
-                            blurRadius: 4,
-                            offset: const Offset(0, -1),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Center(
-                  child: IconTheme(
-                    data: IconThemeData(
-                      color: selected ? cs.primary : cs.onSurfaceVariant,
-                      size: selected ? 24 : 23,
-                    ),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      switchInCurve: Curves.easeOut,
-                      child: KeyedSubtree(
-                        key: ValueKey('$index-$selected'),
-                        child: selected
-                            ? (dest.selectedIcon ?? dest.icon)
-                            : dest.icon,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => _onPrimaryTabTapped(index),
+          child: AnimatedContainer(
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              color: selected
+                  ? (isDark
+                        ? Colors.white.withValues(alpha: 0.12)
+                        : Colors.white.withValues(alpha: 0.30))
+                  : Colors.transparent,
+              border: Border.all(
+                color: selected
+                    ? (isDark
+                          ? Colors.white.withValues(alpha: 0.20)
+                          : Colors.white.withValues(alpha: 0.48))
+                    : Colors.transparent,
+              ),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: cs.primary.withValues(
+                          alpha: isDark ? 0.22 : 0.10,
+                        ),
+                        blurRadius: 12,
+                        offset: const Offset(0, 3),
                       ),
+                    ]
+                  : null,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconTheme(
+                  data: IconThemeData(
+                    color: selected ? cs.primary : cs.onSurfaceVariant,
+                    size: selected ? 24 : 23,
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOut,
+                    child: KeyedSubtree(
+                      key: ValueKey('$index-$selected'),
+                      child: selected
+                          ? (dest.selectedIcon ?? dest.icon)
+                          : dest.icon,
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              AnimatedDefaultTextStyle(
-                duration: reduceMotion
-                    ? Duration.zero
-                    : const Duration(milliseconds: 200),
-                curve: Curves.easeOut,
-                style: TextStyle(
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: 11,
-                  color: selected ? cs.primary : cs.onSurfaceVariant,
-                  letterSpacing: 0.1,
+                const SizedBox(height: 3),
+                AnimatedDefaultTextStyle(
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  style: TextStyle(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 11,
+                    color: selected ? cs.primary : cs.onSurfaceVariant,
+                    letterSpacing: 0.1,
+                  ),
+                  child: Text(dest.label),
                 ),
-                child: Text(dest.label),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -338,40 +315,34 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }) {
     final cs = Theme.of(context).colorScheme;
     return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: () => _openMoreSheet(context),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 60,
-                height: 34,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: Colors.transparent,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => _openMoreSheet(context),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.grid_view_rounded,
+                  color: cs.onSurfaceVariant,
+                  size: 23,
                 ),
-                child: Center(
-                  child: Icon(
-                    Icons.grid_view_rounded,
+                const SizedBox(height: 3),
+                Text(
+                  'More',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 11,
                     color: cs.onSurfaceVariant,
-                    size: 23,
+                    letterSpacing: 0.1,
                   ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                'More',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 11,
-                  color: cs.onSurfaceVariant,
-                  letterSpacing: 0.1,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
