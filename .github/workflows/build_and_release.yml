@@ -17,12 +17,12 @@ on:
         description: "Build Android APK"
         type: boolean
         required: true
-        default: true
+        default: false
       build_web:
         description: "Build and Deploy Web Application"
         type: boolean
         required: true
-        default: true
+        default: false
       web_base_href:
         description: "Base path for the web app (e.g. /hibir_flutter/ or / for custom domain)"
         type: string
