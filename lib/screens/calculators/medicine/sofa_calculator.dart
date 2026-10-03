@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
@@ -141,114 +142,72 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Weight for Age (SOFA)'), elevation: 0),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppTheme.primaryColor.withValues(alpha: 0.03),
-              AppTheme.surfaceLight,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 20),
-                      Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: AppTheme.primaryColor.withValues(
-                                alpha: 0.1,
+    final cs = Theme.of(context).colorScheme;
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
+        title: const Text('Weight for Age (SOFA)'),
+        adaptiveBrightness: true,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppTheme.spaceXl),
+                child: Column(
+                  children: [
+                    const SizedBox(height: AppTheme.spaceLg),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppTheme.spaceLg),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(AppTheme.spaceMd),
+                              decoration: BoxDecoration(
+                                color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                               ),
-                              borderRadius: BorderRadius.circular(16),
+                              child: const Icon(
+                                Icons.monitor_weight,
+                                size: 28,
+                                color: AppTheme.primaryColor,
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.monitor_weight,
-                              size: 48,
-                              color: AppTheme.primaryColor,
+                            const SizedBox(width: AppTheme.spaceMd),
+                            Text(
+                              'Weight for Age',
+                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.primaryColor,
+                                fontFamily: 'Nyala',
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Weight for Age',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryColor,
-                              fontFamily: 'Nyala',
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 32),
-                      Container(
-                        decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                          color: Colors.transparent,
+                          ],
                         ),
-                        child: _buildNoteCard(),
                       ),
-                      const SizedBox(height: 16),
-                      Container(
-                        decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                          color: Colors.transparent,
-                        ),
-                        child: _buildInputCard(),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceXxl),
+                    _buildNoteCard(),
+                    const SizedBox(height: AppTheme.spaceLg),
+                    _buildInputCard(),
+                  ],
                 ),
-                if (_results != null)
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(24),
-                        topRight: Radius.circular(24),
-                      ),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppTheme.cardLight,
-                          AppTheme.accentBlue,
-                          AppTheme.primaryLight,
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.accentBlue.withValues(alpha: 0.1),
-                          blurRadius: 8,
-                          offset: const Offset(0, -2),
-                        ),
-                      ],
-                    ),
-                    child: _buildResultsCard(),
-                  ),
-                if (_results != null)
-                  Container(
-                    width: double.infinity,
-                    color: AppTheme.cardLight,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: _buildInfoCard(),
-                    ),
-                  ),
-              ],
-            ),
+              ),
+              if (_results != null)
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: _buildResultsCard(),
+                ),
+              if (_results != null)
+                Padding(
+                  padding: const EdgeInsets.all(AppTheme.spaceLg),
+                  child: _buildInfoCard(),
+                ),
+            ],
           ),
         ),
       ),
@@ -256,148 +215,152 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
   }
 
   Widget _buildNoteCard() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppTheme.warningColor.withValues(alpha: 0.1),
-          border: Border.all(
-            color: AppTheme.warningColor.withValues(alpha: 0.25),
-            width: 1,
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Container(
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
+          decoration: BoxDecoration(
+            color: AppTheme.warningColor.withValues(alpha: 0.1),
+            border: Border.all(
+              color: AppTheme.warningColor.withValues(alpha: 0.25),
+              width: 1,
+            ),
+            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
           ),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  color: AppTheme.warningColor.withValues(alpha: 0.9),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Important Note',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.info_outline,
                     color: AppTheme.warningColor.withValues(alpha: 0.9),
-                    fontFamily: 'Nyala',
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              '*If the child\'s age is less than the respective value, please leave the field empty or set it to zero. Head circumference should be measured at the largest occipital-frontal circumference.',
-              style: TextStyle(fontSize: 14, height: 1.4),
-            ),
-          ],
+                  const SizedBox(width: AppTheme.spaceSm),
+                  Text(
+                    'Important Note',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.warningColor.withValues(alpha: 0.9),
+                      fontFamily: 'Nyala',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppTheme.spaceMd),
+              const Text(
+                '*If the child\'s age is less than the respective value, please leave the field empty or set it to zero. Head circumference should be measured at the largest occipital-frontal circumference.',
+                style: TextStyle(fontSize: 14, height: 1.4),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildInputCard() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Title section
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceXl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Title section
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppTheme.spaceSm),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                  ),
+                  child: Icon(
+                    Icons.child_care,
+                    color: AppTheme.primaryColor.withValues(alpha: 0.9),
+                    size: 20,
+                  ),
                 ),
-                child: Icon(
-                  Icons.child_care,
-                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
-                  size: 20,
+                const SizedBox(width: AppTheme.spaceMd),
+                Text(
+                  'Patient Information',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                    fontSize: 18,
+                    fontFamily: 'Nyala',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'Patient Information',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                  fontSize: 18,
-                  fontFamily: 'Nyala',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Enter child details to calculate weight percentile',
-            style: TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              fontFamily: 'Nyala',
+              ],
             ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-
-          CalculatorInputField(
-            controller: _weightController,
-            label: 'Weight',
-            keyboardType: TextInputType.number,
-            suffixText: 'kg',
-          ),
-          const SizedBox(height: 16),
-
-          // Age input row
-          Row(
-            children: [
-              Expanded(
-                child: CalculatorInputField(
-                  controller: _yearsController,
-                  label: 'Years',
-                  keyboardType: TextInputType.number,
-                ),
+            const SizedBox(height: AppTheme.spaceSm),
+            Text(
+              'Enter child details to calculate weight percentile',
+              style: TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                fontFamily: 'Nyala',
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: CalculatorInputField(
-                  controller: _monthsController,
-                  label: 'Months',
-                  keyboardType: TextInputType.number,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: CalculatorInputField(
-                  controller: _daysController,
-                  label: 'Days',
-                  keyboardType: TextInputType.number,
-                ),
-              ),
-            ],
-          ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppTheme.spaceXl),
 
-          const SizedBox(height: 16),
-          CalculatorOptionButton(
-            selectedValue: _selectedSex,
-            placeholder: "Select Sex",
-            options: sexOptions,
-            onSelected: (value) => setState(() => _selectedSex = value),
-          ),
-          const SizedBox(height: 20),
-          CalculatorActionRow(
-            onCalculate: _calculate,
-            onReset: _clearAll,
-            isBusy: _isCalculating,
-          ),
-        ],
+            CalculatorInputField(
+              controller: _weightController,
+              label: 'Weight',
+              keyboardType: TextInputType.number,
+              suffixText: 'kg',
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+
+            // Age input row
+            Row(
+              children: [
+                Expanded(
+                  child: CalculatorInputField(
+                    controller: _yearsController,
+                    label: 'Years',
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: AppTheme.spaceMd),
+                Expanded(
+                  child: CalculatorInputField(
+                    controller: _monthsController,
+                    label: 'Months',
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: AppTheme.spaceMd),
+                Expanded(
+                  child: CalculatorInputField(
+                    controller: _daysController,
+                    label: 'Days',
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: AppTheme.spaceLg),
+            CalculatorOptionButton(
+              selectedValue: _selectedSex,
+              placeholder: "Select Sex",
+              options: sexOptions,
+              onSelected: (value) => setState(() => _selectedSex = value),
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            CalculatorActionRow(
+              onCalculate: _calculate,
+              onReset: _clearAll,
+              isBusy: _isCalculating,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -407,7 +370,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
     final percentile = results['percentile'] as double;
 
     return Padding(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(AppTheme.spaceXl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -415,7 +378,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -423,7 +386,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                       getResultColor(percentile).withValues(alpha: 0.8),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                   boxShadow: [
                     BoxShadow(
                       color: getResultColor(percentile).withValues(alpha: 0.3),
@@ -438,7 +401,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                   size: 28,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppTheme.spaceLg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -468,14 +431,14 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
             ],
           ),
 
-          const SizedBox(height: 28),
+          const SizedBox(height: AppTheme.spaceXl),
 
           // Main Results
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
               color: getResultColor(percentile).withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               border: Border.all(
                 color: getResultColor(percentile).withValues(alpha: 0.2),
                 width: 1,
@@ -505,14 +468,14 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: AppTheme.spaceLg),
 
           // Additional Details
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
               color: Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
             child: Column(
               children: [
@@ -528,14 +491,14 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: AppTheme.spaceLg),
 
           // Clinical Information
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
               color: AppTheme.accentBlue.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               border: Border.all(
                 color: AppTheme.accentBlue.withValues(alpha: 0.25),
               ),
@@ -549,7 +512,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                       Icons.info_outline,
                       color: AppTheme.accentBlue.withValues(alpha: 0.9),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppTheme.spaceSm),
                     Text(
                       'Head Circumference Categories:',
                       style: TextStyle(
@@ -560,7 +523,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppTheme.spaceSm),
                 const Text(
                   '• < 2nd percentile: Underweight\n'
                   '• 2nd - 85th percentile: Normal weight\n'
@@ -584,7 +547,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
     String? subtitle,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
       child: Column(
         children: [
           Row(
@@ -625,7 +588,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
             ],
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppTheme.spaceXs),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -650,14 +613,14 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
 
   Widget _buildInfoCard() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
         color: AppTheme.primaryColor.withValues(alpha: 0.1),
         border: Border.all(
           color: AppTheme.primaryColor.withValues(alpha: 0.25),
           width: 1,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -668,7 +631,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                 Icons.medical_information,
                 color: AppTheme.primaryColor.withValues(alpha: 0.9),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppTheme.spaceSm),
               Text(
                 'Clinical Significance',
                 style: TextStyle(
@@ -680,7 +643,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           const Text(
             'Weight-for-age reflects past nutritional experience and is used to assess underweight but not overweight or obesity. Clinical evaluation recommended for children below the 2nd percentile or above the 97th percentile. Assessment based on WHO Child Growth Standards.',
             style: TextStyle(fontSize: 13, height: 1.4),

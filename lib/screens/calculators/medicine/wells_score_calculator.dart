@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 
 class WellsScoreCalculator extends StatefulWidget {
@@ -82,13 +83,15 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final score = calculateScore();
     final riskColor = getRiskColor(score);
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Wells Score for DVT'),
-        elevation: 0,
+        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -100,58 +103,33 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.accentBlue.withValues(alpha: 0.1),
-                  AppTheme.secondaryColor.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.accentBlue, AppTheme.secondaryColor],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.bloodtype, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Deep Vein Thrombosis (DVT) Probability & Ethiopian STG Protocol',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Icon(Icons.bloodtype, color: cs.primary, size: 28),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Text(
+                            'Deep Vein Thrombosis (DVT) Probability & Ethiopian STG Protocol',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -161,12 +139,12 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         Text(
                           'Check all criteria that apply to the patient:',
                           style: theme.textTheme.bodySmall,
                         ),
-                        const Divider(height: 24),
+                        const Divider(height: AppTheme.spaceXl),
                         ...checked.keys.map((key) {
                           final isNegative = key == 'alternativeDiagnosis';
                           return CheckboxListTile(
@@ -194,12 +172,12 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceLg),
                 Card(
                   elevation: 2,
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                       gradient: LinearGradient(
                         colors: [
                           riskColor.withValues(alpha: 0.12),
@@ -207,14 +185,14 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                         ],
                       ),
                     ),
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
                             Icon(Icons.assessment, color: riskColor, size: 26),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppTheme.spaceMd),
                             Expanded(
                               child: Text(
                                 'Wells DVT Score: $score',
@@ -226,12 +204,12 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppTheme.spaceMd),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceSm),
                           decoration: BoxDecoration(
                             color: riskColor.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                           ),
                           child: Text(
                             getTwoTierClassification(score),
@@ -242,7 +220,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppTheme.spaceSm),
                         Text(
                           getRiskLevel(score),
                           style: TextStyle(
@@ -251,7 +229,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                             color: theme.textTheme.bodyMedium?.color,
                           ),
                         ),
-                        const Divider(height: 24),
+                        const Divider(height: AppTheme.spaceXl),
                         _buildDVTManagementCard(context, score),
                       ],
                     ),
@@ -275,7 +253,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
         Row(
           children: [
             Icon(Icons.local_pharmacy_outlined, size: 20, color: theme.colorScheme.primary),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppTheme.spaceSm),
             Text(
               'Ethiopian STG Diagnostic & Treatment Protocol',
               style: theme.textTheme.titleMedium?.copyWith(
@@ -285,12 +263,12 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppTheme.spaceMd),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             border: Border.all(color: theme.dividerColor),
           ),
           child: Column(
@@ -302,19 +280,19 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                     : 'Recommended Diagnostic Step: High-Sensitivity D-dimer (or Ultrasound if D-dimer unavailable)',
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppTheme.spaceSm),
               Text(
                 isLikely
                     ? '• Perform proximal venous compression ultrasound of symptomatic leg.\n• If ultrasound cannot be performed within 4 hours, initiate empiric therapeutic anticoagulation unless major bleeding contraindications exist.'
                     : '• If D-dimer is negative (< 500 ng/mL): DVT is safely ruled out; anticoagulation is NOT needed.\n• If D-dimer is positive or unavailable (common in Primary Hospitals): Proceed to venous ultrasound.',
                 style: const TextStyle(fontSize: 12.5, height: 1.4),
               ),
-              const Divider(height: 20),
+              const Divider(height: AppTheme.spaceLg),
               const Text(
                 'Anticoagulation Regimens (Ethiopian STG 4th Ed):',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.accentTeal),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceXs),
               const Text(
                 '1. Low Molecular Weight Heparin (LMWH - 1st Line):',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
@@ -323,7 +301,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                 '• Enoxaparin: 1 mg/kg SC q12h OR 1.5 mg/kg SC once daily (preferred in pregnancy and malignancy).',
                 style: TextStyle(fontSize: 12, height: 1.3),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceXs),
               const Text(
                 '2. Direct Oral Anticoagulant (DOAC - 1st Line):',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
@@ -332,7 +310,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                 '• Rivaroxaban: 15 mg PO BID with food for 21 days, followed by 20 mg PO once daily.',
                 style: TextStyle(fontSize: 12, height: 1.3),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceXs),
               const Text(
                 '3. Warfarin with Heparin Bridge:',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
@@ -341,7 +319,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                 '• Warfarin 5 mg PO daily started day 1, overlap with LMWH or UFH for minimum 5 days AND until INR is 2.0–3.0 for 2 consecutive days.',
                 style: TextStyle(fontSize: 12, height: 1.3),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceXs),
               const Text(
                 '4. Unfractionated Heparin (if CrCl < 30 mL/min):',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
@@ -350,7 +328,7 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                 '• 80 units/kg IV bolus, then 18 units/kg/hr infusion, titrated to aPTT 1.5–2.5x control.',
                 style: TextStyle(fontSize: 12, height: 1.3),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppTheme.spaceSm),
               const Text(
                 'Treatment Duration: Provoked (e.g. trauma, surgery) = 3 months. Unprovoked or recurrent = minimum 6 months to indefinite.',
                 style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: AppTheme.greyDark),

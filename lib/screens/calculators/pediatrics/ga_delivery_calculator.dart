@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import 'package:provider/provider.dart';
 import '../../../models/ethiopian_date.dart';
@@ -22,536 +23,456 @@ class GADeliveryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('GA at Delivery'), elevation: 0),
-      body: Consumer<GADeliveryProvider>(
-        builder: (context, provider, child) {
-          return ScrollConfiguration(
-            behavior: ScrollConfiguration.of(
-              context,
-            ).copyWith(scrollbars: false),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // Main content with padding
-                  Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
+        title: const Text('GA at Delivery'),
+        adaptiveBrightness: true,
+      ),
+      body: SafeArea(
+        child: Consumer<GADeliveryProvider>(
+          builder: (context, provider, child) {
+            return ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                child: Column(
+                  children: [
+                    Column(
                       children: [
-                        // Header Section - matching pediatrics screen style
-                        const SizedBox(height: 40),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          child: Column(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.pediatricsColor.withValues(
-                                    alpha: 0.1,
-                                  ),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Icon(
-                                  Icons.baby_changing_station,
-                                  size: 48,
-                                  color: AppTheme.pediatricsColor,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                'GA at Delivery',
-                                style: TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.pediatricsColor,
-                                  fontFamily: 'Nyala',
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'Calculate gestational age at time of delivery\nbased on LNMP and delivery date',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: AppTheme.textPrimary,
-                                  fontFamily: 'Nyala',
-                                  height: 1.4,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
+                        Text(
+                          'GA at Delivery',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: cs.primary,
                           ),
+                          textAlign: TextAlign.center,
                         ),
-
-                        const SizedBox(height: 32),
-
-                        // LNMP and DOD Section - Side by Side
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // LNMP Section - transparent background
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  color: Colors.transparent,
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(20),
-                                  child: Column(
-                                    children: [
-                                      EthiopianCalendarPicker(
-                                        buttonText: 'Select LNMP',
-                                        showSelectedDate: true,
-                                        initialDate:
-                                            provider.lnmp ??
-                                            EthiopianDate.now(),
-                                        onDateSelected: (date) {
-                                          provider.setLnmp(date);
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(width: 16),
-
-                            // DOD Section - transparent background
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  color: Colors.transparent,
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(20),
-                                  child: Column(
-                                    children: [
-                                      EthiopianCalendarPicker(
-                                        buttonText: 'Select DoD',
-                                        showSelectedDate: true,
-                                        initialDate:
-                                            provider.dod ?? EthiopianDate.now(),
-                                        onDateSelected: (date) {
-                                          provider.setDod(date);
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                        const SizedBox(height: AppTheme.spaceSm),
+                        Text(
+                          'Calculate gestational age at time of delivery\nbased on LNMP and delivery date',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            height: 1.4,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
-                  ),
 
-                  // Results Section - Full width with no bottom border radius
-                  if (provider.results != null) ...[
-                    Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(24),
-                          topRight: Radius.circular(24),
-                        ),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            AppTheme.cardLight,
-                            AppTheme.surfaceLight,
-                            AppTheme.primaryLight,
-                          ],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppTheme.pediatricsColor.withValues(
-                              alpha: 0.15,
+                    const SizedBox(height: AppTheme.spaceXl),
+
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Card(
+                            color: cs.surfaceContainerLow,
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppTheme.spaceLg),
+                              child: EthiopianCalendarPicker(
+                                buttonText: 'Select LNMP',
+                                showSelectedDate: true,
+                                initialDate: provider.lnmp ?? EthiopianDate.now(),
+                                onDateSelected: (date) {
+                                  provider.setLnmp(date);
+                                },
+                              ),
                             ),
-                            blurRadius: 20,
-                            offset: const Offset(0, -5),
                           ),
-                        ],
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(28),
-                        child: Column(
-                          children: [
-                            // Header with icon and title
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        AppTheme.pediatricsColor,
-                                        AppTheme.pediatricsColor.withValues(
-                                          alpha: 0.8,
-                                        ),
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: const Color(
-                                          0xFF7C3AED,
-                                        ).withValues(alpha: 0.3),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Icon(
-                                    Icons.baby_changing_station,
-                                    color: AppTheme.cardLight,
-                                    size: 28,
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Delivery Analysis',
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppTheme.pediatricsColor,
-                                          letterSpacing: -0.5,
-                                          fontFamily: 'Nyala',
-                                        ),
-                                      ),
-                                      Text(
-                                        'Gestational age at delivery',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppTheme.textSecondary,
-                                          fontWeight: FontWeight.w500,
-                                          fontFamily: 'Nyala',
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 28),
-
-                            // GA at Delivery - Main highlight
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    AppTheme.primaryColor,
-                                    AppTheme.secondaryColor,
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(
-                                      0xFF37474F,
-                                    ).withValues(alpha: 0.3),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    'Gestational Age at Delivery',
-                                    style: TextStyle(
-                                      color: AppTheme.cardLight.withValues(
-                                        alpha: 0.9,
-                                      ),
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
-                                      fontFamily: 'Nyala',
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    '${provider.results!.weeks}w ${provider.results!.daysInWeek}d',
-                                    style: const TextStyle(
-                                      color: AppTheme.cardLight,
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: -1,
-                                      fontFamily: 'Nyala',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(height: 24),
-
-                            // Delivery Classification (prominent)
-                            if (provider.results!.isPreterm ||
-                                provider.results!.isTerm ||
-                                provider.results!.isPostterm) ...[
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(24),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      _getClassificationColor(
-                                        provider.results!,
-                                      ),
-                                      _getClassificationColor(
-                                        provider.results!,
-                                      ).withValues(alpha: 0.8),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: _getClassificationColor(
-                                        provider.results!,
-                                      ).withValues(alpha: 0.3),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: AppTheme.cardLight.withValues(
-                                          alpha: 0.2,
-                                        ),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Icon(
-                                        _getClassificationIcon(
-                                          provider.results!,
-                                        ),
-                                        color: AppTheme.cardLight,
-                                        size: 32,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 20),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Classification',
-                                            style: TextStyle(
-                                              color: AppTheme.cardLight
-                                                  .withValues(alpha: 0.9),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w500,
-                                              fontFamily: 'Nyala',
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            _getClassificationText(
-                                              provider.results!,
-                                            ),
-                                            style: const TextStyle(
-                                              color: AppTheme.cardLight,
-                                              fontSize: 28,
-                                              fontWeight: FontWeight.bold,
-                                              letterSpacing: -0.5,
-                                              fontFamily: 'Nyala',
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            _getClassificationDescription(
-                                              provider.results!,
-                                            ),
-                                            style: TextStyle(
-                                              color: AppTheme.cardLight
-                                                  .withValues(alpha: 0.9),
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                              fontFamily: 'Nyala',
-                                            ),
-                                          ),
-                                          if (_getViabilityStatus(
-                                            provider.results!,
-                                          ).isNotEmpty) ...[
-                                            const SizedBox(height: 6),
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 12,
-                                                    vertical: 6,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: AppTheme.cardLight
-                                                    .withValues(alpha: 0.2),
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                              ),
-                                              child: Text(
-                                                _getViabilityStatus(
-                                                  provider.results!,
-                                                ),
-                                                style: TextStyle(
-                                                  color: AppTheme.cardLight,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontFamily: 'Nyala',
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              const SizedBox(height: 20),
-
-                              // Clinical Information Card
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(24),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.cardLight,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: const Color(
-                                      0xFF6B7280,
-                                    ).withValues(alpha: 0.2),
-                                    width: 1,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(
-                                        0xFF6B7280,
-                                      ).withValues(alpha: 0.05),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.all(8),
-                                          decoration: BoxDecoration(
-                                            color: const Color(
-                                              0xFF6B7280,
-                                            ).withValues(alpha: 0.1),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          child: Icon(
-                                            Icons.info_outline,
-                                            color: AppTheme.textSecondary,
-                                            size: 20,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Text(
-                                          'Clinical Information',
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                            color: AppTheme.textPrimary,
-                                            fontFamily: 'Nyala',
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 16),
-                                    _buildClinicalInfo(provider.results!),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 24),
-                            ],
-
-                            // Medical Standards Reference
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: AppTheme.surfaceLight,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: const Color(
-                                    0xFF6B7280,
-                                  ).withValues(alpha: 0.2),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.library_books,
-                                        color: AppTheme.textSecondary,
-                                        size: 16,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        'Medical Standards Reference',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppTheme.textPrimary,
-                                          fontFamily: 'Nyala',
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'Classifications based on:\n'
-                                    '• ACOG Committee Opinion No. 579 (2013) - Definition of Term Pregnancy\n'
-                                    '• WHO Guidelines on Preterm Birth Classification\n'
-                                    '• Standard obstetric and neonatal care protocols',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppTheme.textSecondary,
-                                      height: 1.5,
-                                      fontFamily: 'Nyala',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
                         ),
+
+                        const SizedBox(width: AppTheme.spaceLg),
+
+                        Expanded(
+                          child: Card(
+                            color: cs.surfaceContainerLow,
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppTheme.spaceLg),
+                              child: EthiopianCalendarPicker(
+                                buttonText: 'Select DoD',
+                                showSelectedDate: true,
+                                initialDate: provider.dod ?? EthiopianDate.now(),
+                                onDateSelected: (date) {
+                                  provider.setDod(date);
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    if (provider.results != null) ...[
+                      const SizedBox(height: AppTheme.spaceXl),
+                      Card(
+                        color: cs.surfaceContainerLow,
+                        child: _buildResultsCard(context, provider.results!),
+                      ),
+                    ],
+                    const SizedBox(height: AppTheme.spaceLg),
+                    Card(
+                      color: cs.surfaceContainerLow,
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppTheme.spaceLg),
+                        child: _buildInfoCard(cs),
                       ),
                     ),
                   ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResultsCard(
+    BuildContext context,
+    GACalculationResult result,
+  ) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.all(AppTheme.spaceXxl),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppTheme.spaceMd),
+                decoration: BoxDecoration(
+                  color: cs.primary,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                ),
+                child: Icon(
+                  Icons.baby_changing_station,
+                  color: cs.surface,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: AppTheme.spaceLg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Delivery Analysis',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: cs.primary,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    Text(
+                      'Gestational age at delivery',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: AppTheme.spaceXxl),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppTheme.spaceXl),
+            decoration: BoxDecoration(
+              color: cs.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+              border: Border.all(color: cs.primary, width: 2),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  'Gestational Age at Delivery',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: cs.primary.withValues(alpha: 0.9),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceSm),
+                Text(
+                  '${result.weeks}w ${result.daysInWeek}d',
+                  style: TextStyle(
+                    color: cs.primary,
+                    fontSize: 36,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: AppTheme.spaceXl),
+
+          if (result.isPreterm || result.isTerm || result.isPostterm) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppTheme.spaceXl),
+              decoration: BoxDecoration(
+                color: _getClassificationColor(result).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+                border: Border.all(
+                  color: _getClassificationColor(result),
+                  width: 2,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    decoration: BoxDecoration(
+                      color: _getClassificationColor(result),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    ),
+                    child: Icon(
+                      _getClassificationIcon(result),
+                      color: Colors.white,
+                      size: 32,
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.spaceLg),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Classification',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: _getClassificationColor(result),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: AppTheme.spaceXs),
+                        Text(
+                          _getClassificationText(result),
+                          style: TextStyle(
+                            color: _getClassificationColor(result),
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: AppTheme.spaceXs),
+                        Text(
+                          _getClassificationDescription(result),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        if (_getViabilityStatus(result).isNotEmpty) ...[
+                          const SizedBox(height: AppTheme.spaceSm),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppTheme.spaceMd,
+                              vertical: AppTheme.spaceSm,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _getClassificationColor(result).withValues(
+                                alpha: 0.2,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                AppTheme.radiusMd,
+                              ),
+                            ),
+                            child: Text(
+                              _getViabilityStatus(result),
+                              style: TextStyle(
+                                color: _getClassificationColor(result),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          );
-        },
+
+            const SizedBox(height: AppTheme.spaceLg),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppTheme.spaceXl),
+              decoration: BoxDecoration(
+                color: cs.surface,
+                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                border: Border.all(
+                  color: cs.outlineVariant,
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(AppTheme.spaceSm),
+                        decoration: BoxDecoration(
+                          color: cs.secondary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                        ),
+                        child: Icon(
+                          Icons.info_outline,
+                          color: cs.secondary,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: AppTheme.spaceMd),
+                      Text(
+                        'Clinical Information',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTheme.spaceLg),
+                  _buildClinicalInfo(result, theme, cs),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTheme.spaceXl),
+          ],
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
+            decoration: BoxDecoration(
+              color: cs.primary.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              border: Border.all(
+                color: cs.outlineVariant,
+                width: 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.library_books,
+                      color: cs.onSurfaceVariant,
+                      size: 16,
+                    ),
+                    const SizedBox(width: AppTheme.spaceSm),
+                    Text(
+                      'Medical Standards Reference',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTheme.spaceMd),
+                Text(
+                  'Classifications based on:\n'
+                  '• ACOG Committee Opinion No. 579 (2013) - Definition of Term Pregnancy\n'
+                  '• WHO Guidelines on Preterm Birth Classification\n'
+                  '• Standard obstetric and neonatal care protocols',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: cs.onSurfaceVariant,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(ColorScheme cs) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primary.withValues(alpha: 0.1),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.medical_information,
+                color: cs.primary.withValues(alpha: 0.9),
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'Gestational Age Classification',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: cs.primary.withValues(alpha: 0.9),
+                  fontFamily: 'Nyala',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          _buildInfoRow("Extremely Preterm", "< 28 weeks"),
+          _buildInfoRow("Very Preterm", "28 - 31+6 weeks"),
+          _buildInfoRow("Moderate Preterm", "32 - 33+6 weeks"),
+          _buildInfoRow("Late Preterm", "34 - 36+6 weeks"),
+          _buildInfoRow("Early Term", "37 - 38+6 weeks"),
+          _buildInfoRow("Full Term", "39 - 40+6 weeks"),
+          _buildInfoRow("Late Term", "41 - 41+6 weeks"),
+          _buildInfoRow("Postterm", "≥ 42 weeks"),
+          const SizedBox(height: AppTheme.spaceSm),
+          Text(
+            'Reference: ACOG/WHO clinical definitions',
+            style: TextStyle(
+              fontSize: 12,
+              color: cs.onSurfaceVariant,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String title, String desc) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 150,
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ),
+          Expanded(
+            child: Text(desc, style: const TextStyle(fontSize: 13)),
+          ),
+        ],
       ),
     );
   }
@@ -559,25 +480,25 @@ class GADeliveryView extends StatelessWidget {
   Color _getClassificationColor(GACalculationResult result) {
     switch (result.detailedClassification) {
       case 'Extremely Early Preterm':
-        return AppTheme.errorColor; // Muted red from your theme
+        return AppTheme.errorColor;
       case 'Extremely Preterm':
-        return AppTheme.warningColor; // Muted brown from your theme
+        return AppTheme.warningColor;
       case 'Very Preterm':
-        return AppTheme.warningColor; // Muted brown from your theme
+        return AppTheme.warningColor;
       case 'Moderate Preterm':
-        return AppTheme.accentBlue; // Muted blue from your theme
+        return AppTheme.warningColor;
       case 'Late Preterm':
-        return AppTheme.secondaryColor; // Secondary color from your theme
+        return AppTheme.warningColor;
       case 'Early Term':
-        return AppTheme.successColor; // Muted green from your theme
+        return AppTheme.successColor;
       case 'Full Term':
-        return AppTheme.successColor; // Muted green from your theme
+        return AppTheme.successColor;
       case 'Late Term':
-        return AppTheme.primaryColor; // Primary color from your theme
+        return AppTheme.primaryColor;
       case 'Postterm':
-        return AppTheme.primaryColor; // Primary color from your theme
+        return AppTheme.errorColor;
       default:
-        return AppTheme.textSecondary; // Grey - pending
+        return AppTheme.warningColor;
     }
   }
 
@@ -585,19 +506,19 @@ class GADeliveryView extends StatelessWidget {
     switch (result.detailedClassification) {
       case 'Extremely Early Preterm':
       case 'Extremely Preterm':
-        return Icons.local_hospital; // Critical care needed
+        return Icons.local_hospital;
       case 'Very Preterm':
-        return Icons.warning_amber; // High attention needed
+        return Icons.warning_amber;
       case 'Moderate Preterm':
       case 'Late Preterm':
-        return Icons.watch_later; // Monitoring needed
+        return Icons.watch_later;
       case 'Early Term':
       case 'Full Term':
-        return Icons.check_circle; // Good outcome
+        return Icons.check_circle;
       case 'Late Term':
-        return Icons.schedule; // Watch timing
+        return Icons.schedule;
       case 'Postterm':
-        return Icons.alarm; // Action may be needed
+        return Icons.alarm;
       default:
         return Icons.help;
     }
@@ -615,7 +536,11 @@ class GADeliveryView extends StatelessWidget {
         : 'Gestational age classification';
   }
 
-  Widget _buildClinicalInfo(GACalculationResult result) {
+  Widget _buildClinicalInfo(
+    GACalculationResult result,
+    ThemeData theme,
+    ColorScheme cs,
+  ) {
     String clinicalInfo = '';
     String recommendations = '';
 
@@ -686,41 +611,33 @@ class GADeliveryView extends StatelessWidget {
       children: [
         Text(
           'Clinical Significance:',
-          style: TextStyle(
-            fontSize: 14,
+          style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-            fontFamily: 'Nyala',
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppTheme.spaceSm),
         Text(
           clinicalInfo,
           style: TextStyle(
             fontSize: 14,
-            color: AppTheme.textSecondary,
+            color: cs.onSurfaceVariant,
             height: 1.5,
-            fontFamily: 'Nyala',
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppTheme.spaceLg),
         Text(
           'Recommendations:',
-          style: TextStyle(
-            fontSize: 14,
+          style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-            fontFamily: 'Nyala',
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppTheme.spaceSm),
         Text(
           recommendations,
           style: TextStyle(
             fontSize: 14,
-            color: AppTheme.textSecondary,
+            color: cs.onSurfaceVariant,
             height: 1.5,
-            fontFamily: 'Nyala',
           ),
         ),
       ],
@@ -755,9 +672,8 @@ class GADeliveryProvider extends ChangeNotifier {
 
   void setLnmp(EthiopianDate date) {
     _lnmp = date;
-    _results = null; // Clear previous results
+    _results = null;
     notifyListeners();
-    // Auto-calculate if both dates are available
     if (_dod != null) {
       calculateGA();
     }
@@ -765,9 +681,8 @@ class GADeliveryProvider extends ChangeNotifier {
 
   void setDod(EthiopianDate date) {
     _dod = date;
-    _results = null; // Clear previous results
+    _results = null;
     notifyListeners();
-    // Auto-calculate if both dates are available
     if (_lnmp != null) {
       calculateGA();
     }
@@ -781,7 +696,6 @@ class GADeliveryProvider extends ChangeNotifier {
       _results = gaResults;
       notifyListeners();
     } catch (e) {
-      // Handle error
       notifyListeners();
     }
   }

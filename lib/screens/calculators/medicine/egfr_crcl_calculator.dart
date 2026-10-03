@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 
 class EgfrCrclCalculator extends StatefulWidget {
@@ -110,11 +111,13 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('eGFR & CrCl Calculator'),
-        elevation: 0,
+        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -126,58 +129,33 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.accentTeal.withValues(alpha: 0.1),
-                  AppTheme.accentBlue.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.accentTeal, AppTheme.accentBlue],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.filter_alt_outlined, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'CKD-EPI 2021 eGFR, Cockcroft-Gault & Renal Drug Dosing',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Icon(Icons.filter_alt_outlined, color: cs.primary, size: 28),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Text(
+                            'CKD-EPI 2021 eGFR, Cockcroft-Gault & Renal Drug Dosing',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -187,11 +165,11 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         Row(
                           children: [
                             const Text('Biological Sex: ', style: TextStyle(fontWeight: FontWeight.w600)),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppTheme.spaceSm),
                             SegmentedButton<bool>(
                               segments: const [
                                 ButtonSegment(value: false, label: Text('Male'), icon: Icon(Icons.male, size: 16)),
@@ -205,7 +183,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppTheme.spaceLg),
                         Row(
                           children: [
                             Expanded(
@@ -220,7 +198,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                                 onChanged: (_) => _calculate(),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppTheme.spaceMd),
                             Expanded(
                               child: TextField(
                                 controller: _weightController,
@@ -235,7 +213,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppTheme.spaceLg),
                         Row(
                           children: [
                             Expanded(
@@ -250,7 +228,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                                 onChanged: (_) => _calculate(),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppTheme.spaceSm),
                             ChoiceChip(
                               label: Text(isMicromol ? 'µmol/L' : 'mg/dL'),
                               selected: true,
@@ -268,12 +246,12 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                   ),
                 ),
                 if (egfr != null) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppTheme.spaceLg),
                   Card(
                     elevation: 2,
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                         gradient: LinearGradient(
                           colors: [
                             getStageColor(egfr!).withValues(alpha: 0.12),
@@ -281,14 +259,14 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                           ],
                         ),
                       ),
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(AppTheme.spaceLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               Icon(Icons.assessment, color: getStageColor(egfr!), size: 26),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: AppTheme.spaceMd),
                               Text(
                                 'Renal Function Assessment',
                                 style: theme.textTheme.titleMedium?.copyWith(
@@ -298,7 +276,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppTheme.spaceLg),
                           Row(
                             children: [
                               Expanded(
@@ -306,7 +284,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     const Text('eGFR (CKD-EPI 2021):', style: TextStyle(fontSize: 12)),
-                                    const SizedBox(height: 2),
+                                    const SizedBox(height: AppTheme.spaceXs),
                                     Text(
                                       egfr!.toStringAsFixed(1),
                                       style: TextStyle(
@@ -325,7 +303,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       const Text('CrCl (Cockcroft-Gault):', style: TextStyle(fontSize: 12)),
-                                      const SizedBox(height: 2),
+                                      const SizedBox(height: AppTheme.spaceXs),
                                       Text(
                                         crcl!.toStringAsFixed(1),
                                         style: TextStyle(
@@ -341,12 +319,12 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                               ],
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppTheme.spaceMd),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceSm),
                             decoration: BoxDecoration(
                               color: getStageColor(egfr!).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                             ),
                             child: Text(
                               getCkdStage(egfr!),
@@ -357,7 +335,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                               ),
                             ),
                           ),
-                          const Divider(height: 24),
+                          const Divider(height: AppTheme.spaceXl),
                           _buildRenalDosingGuide(context, crcl ?? egfr!),
                         ],
                       ),
@@ -381,19 +359,19 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
         Row(
           children: [
             Icon(Icons.medication_outlined, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppTheme.spaceSm),
             Text(
               'Ethiopian STG Renal Drug Adjustments (${clearance.toStringAsFixed(0)} mL/min):',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: theme.colorScheme.primary),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppTheme.spaceMd),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             border: Border.all(color: theme.dividerColor),
           ),
           child: Column(
@@ -452,7 +430,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
     required bool isAlert,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

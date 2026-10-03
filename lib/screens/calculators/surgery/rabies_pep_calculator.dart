@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../models/ethiopian_date.dart';
 
@@ -12,9 +13,9 @@ class RabiesPepCalculator extends StatefulWidget {
 class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
   final TextEditingController _weightController = TextEditingController();
 
-  int exposureCategory = 2; // 0 = Cat I, 1 = Cat II, 2 = Cat III
-  int vaccineRegimen = 0; // 0 = Essen (5 doses), 1 = Zagreb (2-1-1)
-  int rigType = 0; // 0 = Equine (ERIG 40 IU/kg), 1 = Human (HRIG 20 IU/kg)
+  int exposureCategory = 2;
+  int vaccineRegimen = 0;
+  int rigType = 0;
 
   DateTime biteDate = DateTime.now();
 
@@ -28,26 +29,24 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final w = weight;
 
-    // Vaccine schedule dates
     final List<Map<String, dynamic>> schedule = [];
     if (vaccineRegimen == 0) {
-      // Essen: Days 0, 3, 7, 14, 28
       final daysOffsets = [0, 3, 7, 14, 28];
       for (int i = 0; i < daysOffsets.length; i++) {
         final d = biteDate.add(Duration(days: daysOffsets[i]));
         final eth = EthiopianDate.fromGregorian(d);
         schedule.add({
-          'dose': 'Dose ${i + 1} (Day ${daysOffsets[i]})',
+          'dose': 'Dose ${i + 1} (Day ${daysOffsets[i])',
           'greg': '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
           'eth': '${eth.monthAmharic} ${eth.day}, ${eth.year} ዓ.ም',
           'route': '1.0 mL IM in deltoid (anterolateral thigh in infant)',
         });
       }
     } else {
-      // Zagreb: Day 0 (2 doses), Day 7 (1 dose), Day 21 (1 dose)
       final d0 = biteDate;
       final d7 = biteDate.add(const Duration(days: 7));
       final d21 = biteDate.add(const Duration(days: 21));
@@ -76,73 +75,48 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
       });
     }
 
-    // RIG calculation
     double? rigUnits;
     if (exposureCategory == 2 && w != null && w > 0) {
       final perKg = rigType == 0 ? 40.0 : 20.0;
       rigUnits = perKg * w;
     }
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Rabies PEP (EPHI Protocol)'),
-        elevation: 0,
+        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.surgeryColor.withValues(alpha: 0.1),
-                  AppTheme.warningColor.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFB91C1C), Color(0xFFD97706)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.pets, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Rabies Post-Exposure Prophylaxis & Ethiopian Calendar Schedule',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Icon(Icons.pets, color: cs.primary, size: 28),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Text(
+                            'Rabies Post-Exposure Prophylaxis & Ethiopian Calendar Schedule',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -152,7 +126,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppTheme.spaceSm),
                         SegmentedButton<int>(
                           segments: const [
                             ButtonSegment(value: 0, label: Text('Category I')),
@@ -162,7 +136,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                           selected: {exposureCategory},
                           onSelectionChanged: (s) => setState(() => exposureCategory = s.first),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppTheme.spaceMd),
                         Text(
                           exposureCategory == 0
                               ? '• Category I: Touching/feeding animals, licks on intact skin. Risk: None.'
@@ -171,14 +145,14 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                                   : '• Category III: Transdermal bite/scratch with blood, licks on broken skin, mucous membrane saliva contact, or any wild animal bite (hyena, bat, fox).'),
                           style: const TextStyle(fontSize: 12.5, height: 1.35, fontStyle: FontStyle.italic),
                         ),
-                        const Divider(height: 24),
+                        const Divider(height: AppTheme.spaceXl),
                         Text(
                           'Step 2: Patient Weight & Bite Date',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         TextField(
                           controller: _weightController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -189,9 +163,9 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                           ),
                           onChanged: (_) => setState(() {}),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppTheme.spaceLg),
                         const Text('Vaccine Regimen:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppTheme.spaceSm),
                         SegmentedButton<int>(
                           segments: const [
                             ButtonSegment(value: 0, label: Text('Essen (5-Dose IM)')),
@@ -204,29 +178,27 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                // Local wound care card
+                const SizedBox(height: AppTheme.spaceLg),
                 Card(
-                  elevation: 2,
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.clean_hands, color: AppTheme.accentTeal),
-                            const SizedBox(width: 8),
+                            const Icon(Icons.clean_hands, color: AppTheme.infoColor),
+                            const SizedBox(width: AppTheme.spaceSm),
                             Text(
                               'Immediate Local Wound Treatment (MANDATORY)',
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.accentTeal,
+                                color: AppTheme.infoColor,
                               ),
                             ),
                           ],
                         ),
-                        const Divider(height: 16),
+                        const Divider(height: AppTheme.spaceLg),
                         const Text(
                           '1. Wash Immediately: Copious washing with soap and running water for AT LEAST 15 MINUTES! This removes up to 90% of rabies virus.\n'
                           '2. Apply Antiseptic: Clean with Povidone-Iodine 10% solution or 70% alcohol.\n'
@@ -238,29 +210,22 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                // RIG Card (for Category III)
+                const SizedBox(height: AppTheme.spaceLg),
                 if (exposureCategory == 2) ...[
                   Card(
-                    elevation: 2,
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: LinearGradient(
-                          colors: [
-                            AppTheme.errorColor.withValues(alpha: 0.1),
-                            AppTheme.errorColor.withValues(alpha: 0.02),
-                          ],
-                        ),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                        color: AppTheme.errorColor.withValues(alpha: 0.06),
                       ),
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppTheme.spaceLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               const Icon(Icons.shield, color: AppTheme.errorColor),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppTheme.spaceSm),
                               Text(
                                 'Rabies Immunoglobulin (RIG) Calculation',
                                 style: theme.textTheme.titleMedium?.copyWith(
@@ -270,7 +235,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: AppTheme.spaceMd),
                           SegmentedButton<int>(
                             segments: const [
                               ButtonSegment(value: 0, label: Text('Equine RIG (ERIG 40 IU/kg)')),
@@ -279,13 +244,13 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                             selected: {rigType},
                             onSelectionChanged: (s) => setState(() => rigType = s.first),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppTheme.spaceMd),
                           if (rigUnits != null) ...[
                             Text(
                               'Calculated RIG Dose: ${rigUnits.toStringAsFixed(0)} IU',
                               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.errorColor),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppTheme.spaceXs),
                             const Text(
                               '• Infiltration Technique: Infiltrate as much of the dose as anatomically safe directly in and around all wound(s).\n'
                               '• Any remaining volume should be injected deep IM in the anterolateral thigh (opposite side from the rabies vaccine!).\n'
@@ -303,45 +268,43 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppTheme.spaceLg),
                 ],
-                // Vaccine Schedule Card
                 if (exposureCategory >= 1) ...[
                   Card(
-                    elevation: 2,
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppTheme.spaceLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.calendar_month, color: AppTheme.primaryColor),
-                              const SizedBox(width: 8),
+                              const Icon(Icons.calendar_month, color: cs.primary),
+                              const SizedBox(width: AppTheme.spaceSm),
                               Text(
                                 'Vaccination Schedule (Dual Calendar)',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.primaryColor,
+                                  color: cs.primary,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 6),
-                          const Text(
+                          const SizedBox(height: AppTheme.spaceXs),
+                          Text(
                             'Follow-up appointment dates in Gregorian & Ethiopian calendars:',
-                            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                            style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                           ),
-                          const Divider(height: 20),
+                          const Divider(height: AppTheme.spaceLg),
                           ...schedule.map((entry) {
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.only(bottom: AppTheme.spaceMd),
                               child: Container(
-                                padding: const EdgeInsets.all(12),
+                                padding: const EdgeInsets.all(AppTheme.spaceMd),
                                 decoration: BoxDecoration(
-                                  color: theme.colorScheme.surface,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: theme.dividerColor),
+                                  color: cs.surface,
+                                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                                  border: Border.all(color: cs.outlineVariant),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,18 +318,18 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                                         ),
                                         Text(
                                           entry['greg'],
-                                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppTheme.accentBlue),
+                                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: cs.primary),
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 4),
+                                    const SizedBox(height: AppTheme.spaceXs),
                                     Text(
                                       'Ethiopian Date: ${entry['eth']}',
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.accentTeal, fontFamily: 'Nyala'),
+                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.infoColor, fontFamily: 'Nyala'),
                                     ),
                                     Text(
                                       entry['route'],
-                                      style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+                                      style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
                                     ),
                                   ],
                                 ),

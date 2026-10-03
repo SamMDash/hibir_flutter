@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 
@@ -10,16 +11,14 @@ class TriageCalculator extends StatefulWidget {
 }
 
 class _TriageCalculatorState extends State<TriageCalculator> {
-  // TEWS Physiological Parameters
-  int mobility = 0; // 0 = Walking, 1 = With help, 2 = Stretcher
-  int rrScore = 0; // 0, 1, 2, 3
-  int hrScore = 0; // 0, 1, 2, 3
-  int sbpScore = 0; // 0, 1, 2, 3
-  int tempScore = 0; // 0, 2
-  int avpuScore = 0; // 0 = Alert, 1 = Voice, 2 = Pain, 3 = Unresponsive
-  bool isTrauma = false; // +1 if trauma
+  int mobility = 0;
+  int rrScore = 0;
+  int hrScore = 0;
+  int sbpScore = 0;
+  int tempScore = 0;
+  int avpuScore = 0;
+  bool isTrauma = false;
 
-  // Emergency Discriminators
   bool hasRedDiscriminator = false;
   bool hasOrangeDiscriminator = false;
 
@@ -36,11 +35,11 @@ class _TriageCalculatorState extends State<TriageCalculator> {
     return 'GREEN (Non-Urgent / Delayed)';
   }
 
-  Color get colorCode {
-    if (hasRedDiscriminator || tewsScore >= 7) return const Color(0xFFDC2626); // Red
-    if (hasOrangeDiscriminator || tewsScore >= 5) return const Color(0xFFEA580C); // Orange
-    if (tewsScore >= 3) return const Color(0xFFEAB308); // Yellow
-    return const Color(0xFF16A34A); // Green
+  Color getTriageColor(ColorScheme cs, int score) {
+    if (hasRedDiscriminator || score >= 7) return AppTheme.errorColor;
+    if (hasOrangeDiscriminator || score >= 5) return AppTheme.warningColor;
+    if (score >= 3) return cs.tertiary;
+    return AppTheme.successColor;
   }
 
   String get targetWaitingTime {
@@ -66,15 +65,17 @@ class _TriageCalculatorState extends State<TriageCalculator> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final score = tewsScore;
     final categoryText = triageColorCategory;
-    final color = colorCode;
+    final color = getTriageColor(cs, score);
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Emergency Triage (EHMI)'),
-        elevation: 0,
+        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -86,58 +87,33 @@ class _TriageCalculatorState extends State<TriageCalculator> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.surgeryColor.withValues(alpha: 0.1),
-                  AppTheme.accentBlue.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFDC2626), Color(0xFFEA580C)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.emergency, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Ethiopian Hospital Services Triage (EHMI / SATS) & TEWS',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Icon(Icons.emergency, color: cs.primary, size: 28),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Text(
+                            'Ethiopian Hospital Services Triage (EHMI / SATS) & TEWS',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -147,48 +123,48 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         Text(
                           'Select any primary clinical danger signs present:',
                           style: theme.textTheme.bodySmall,
                         ),
-                        const Divider(height: 16),
+                        const Divider(height: AppTheme.spaceLg),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text(
+                          title: Text(
                             'RED Flag Sign Present (Immediate Life Threat)',
-                            style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFDC2626)),
+                            style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.errorColor),
                           ),
                           subtitle: const Text(
                             'Obstructed airway/stridor, severe respiratory failure, ongoing convulsion, unresponsive (P or U on AVPU), cardiac arrest, severe burn ≥ 20%, massive hemorrhage',
                             style: TextStyle(fontSize: 11.5),
                           ),
                           value: hasRedDiscriminator,
-                          activeThumbColor: const Color(0xFFDC2626),
+                          activeThumbColor: AppTheme.errorColor,
                           onChanged: (v) => setState(() => hasRedDiscriminator = v),
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text(
+                          title: Text(
                             'ORANGE Flag Sign Present (High Urgency)',
-                            style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFEA580C)),
+                            style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.warningColor),
                           ),
                           subtitle: const Text(
                             'Severe acute pain (score ≥ 7/10), acute poison ingestion, eye trauma, moderate burns, uncontrolled bleeding, fever with neutropenia',
                             style: TextStyle(fontSize: 11.5),
                           ),
                           value: hasOrangeDiscriminator,
-                          activeThumbColor: const Color(0xFFEA580C),
+                          activeThumbColor: AppTheme.warningColor,
                           onChanged: (v) => setState(() => hasOrangeDiscriminator = v),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceLg),
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -198,9 +174,9 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const Divider(height: 20),
+                        const Divider(height: AppTheme.spaceLg),
                         const Text('1. Patient Mobility:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Mobility',
                           selectedValue: mobility.toString(),
@@ -211,9 +187,9 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                           ],
                           onSelected: (v) => setState(() => mobility = int.parse(v)),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppTheme.spaceLg),
                         const Text('2. Respiratory Rate (breaths/min):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Respiratory Rate',
                           selectedValue: rrScore.toString(),
@@ -225,9 +201,9 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                           ],
                           onSelected: (v) => setState(() => rrScore = int.parse(v)),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppTheme.spaceLg),
                         const Text('3. Heart Rate (beats/min):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Heart Rate',
                           selectedValue: hrScore.toString(),
@@ -239,9 +215,9 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                           ],
                           onSelected: (v) => setState(() => hrScore = int.parse(v)),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppTheme.spaceLg),
                         const Text('4. Systolic Blood Pressure (mmHg):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Systolic BP',
                           selectedValue: sbpScore.toString(),
@@ -253,9 +229,9 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                           ],
                           onSelected: (v) => setState(() => sbpScore = int.parse(v)),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppTheme.spaceLg),
                         const Text('5. Temperature (°C):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Temperature',
                           selectedValue: tempScore.toString(),
@@ -265,9 +241,9 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                           ],
                           onSelected: (v) => setState(() => tempScore = int.parse(v)),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppTheme.spaceLg),
                         const Text('6. Neurological (AVPU):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'AVPU',
                           selectedValue: avpuScore.toString(),
@@ -279,7 +255,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                           ],
                           onSelected: (v) => setState(() => avpuScore = int.parse(v)),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppTheme.spaceLg),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text('Trauma Patient? (+1 point to TEWS)'),
@@ -291,13 +267,11 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                // Triage result card
+                const SizedBox(height: AppTheme.spaceLg),
                 Card(
-                  elevation: 3,
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                       gradient: LinearGradient(
                         colors: [
                           color.withValues(alpha: 0.15),
@@ -306,21 +280,21 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                       ),
                       border: Border.all(color: color, width: 2),
                     ),
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(AppTheme.spaceSm),
                               decoration: BoxDecoration(
                                 color: color,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(Icons.flash_on, color: Colors.white, size: 22),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppTheme.spaceMd),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,18 +316,18 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(AppTheme.spaceSm),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: theme.dividerColor),
+                            color: cs.surface,
+                            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                            border: Border.all(color: cs.outlineVariant),
                           ),
                           child: Row(
                             children: [
                               const Icon(Icons.schedule, size: 18),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppTheme.spaceSm),
                               Expanded(
                                 child: Text(
                                   targetWaitingTime,
@@ -363,12 +337,12 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                             ],
                           ),
                         ),
-                        const Divider(height: 24),
+                        const Divider(height: AppTheme.spaceXl),
                         const Text(
                           'Ethiopian Hospital Protocol:',
                           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         Text(
                           hasRedDiscriminator || score >= 7
                               ? '• Transfer immediately to Resuscitation Room.\n'

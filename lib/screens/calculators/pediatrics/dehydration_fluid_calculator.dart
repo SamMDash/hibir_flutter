@@ -1,45 +1,218 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
+import '../../../widgets/calculator_widgets.dart';
 
 class DehydrationFluidCalculator extends StatefulWidget {
   const DehydrationFluidCalculator({super.key});
 
   @override
-  State<DehydrationFluidCalculator> createState() => _DehydrationFluidCalculatorState();
+  State<DehydrationFluidCalculator> createState() =>
+      _DehydrationFluidCalculatorState();
 }
 
-class _DehydrationFluidCalculatorState extends State<DehydrationFluidCalculator> {
+class _DehydrationFluidCalculatorState
+    extends State<DehydrationFluidCalculator> {
   final TextEditingController _weightController = TextEditingController();
 
-  int ageGroup = 1; // 0: < 12 months, 1: >= 12 months to 5 years
-  int mentalStatus = 0; // 0: Well/alert, 1: Restless/irritable, 2: Lethargic/floppy/unconscious
-  int eyes = 0; // 0: Normal, 1: Sunken
-  int thirst = 0; // 0: Normal/not thirsty, 1: Thirsty/drinks eagerly, 2: Unable to drink/poorly
-  int skinPinch = 0; // 0: Normal (immediate), 1: Slow (< 2 sec), 2: Very slow (> 2 sec)
+  String? _selectedDehydration;
+  String? _selectedDehydrationSeverity;
 
-  double? get weight => double.tryParse(_weightController.text.trim());
+  Map<String, dynamic>? _result;
 
-  int get classification {
-    // 2: Severe Dehydration (Plan C)
-    if (mentalStatus == 2 || thirst == 2 || skinPinch == 2) {
-      int countSevere = 0;
-      if (mentalStatus == 2) countSevere++;
-      if (eyes == 1) countSevere++;
-      if (thirst == 2) countSevere++;
-      if (skinPinch == 2) countSevere++;
-      if (countSevere >= 2) return 2;
+  final List<CalculatorOption> dehydrationOptions = [
+    CalculatorOption(label: "No Dehydration (Plan A)", value: "A"),
+    CalculatorOption(
+      label: "Some Dehydration (Plan B)",
+      value: "B",
+    ),
+    CalculatorOption(
+      label: "Severe Dehydration (Plan C)",
+      value: "C",
+    ),
+  ];
+
+  final List<CalculatorOption> severeOptions = [
+    CalculatorOption(label: "Infants (< 12 months)", value: "infant"),
+    CalculatorOption(label: "Children (≥ 12 months)", value: "child"),
+  ];
+
+  String getDehydrationPlan() {
+    switch (_selectedDehydration) {
+      case "A":
+        return "Plan A - Home Treatment";
+      case "B":
+        return "Plan B - Rehydration Therapy";
+      case "C":
+        return "Plan C - Rapid IV Rehydration";
+      default:
+        return "";
+    }
+  }
+
+  Color getPlanColor() {
+    switch (_selectedDehydration) {
+      case "A":
+        return AppTheme.successColor;
+      case "B":
+        return AppTheme.warningColor;
+      case "C":
+        return AppTheme.errorColor;
+      default:
+        return AppTheme.warningColor;
+    }
+  }
+
+  void _calculate() {
+    final weight = double.tryParse(_weightController.text);
+
+    if (weight == null || weight <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid weight')),
+      );
+      return;
     }
 
-    // 1: Some Dehydration (Plan B)
-    int countSome = 0;
-    if (mentalStatus >= 1) countSome++;
-    if (eyes == 1) countSome++;
-    if (thirst >= 1) countSome++;
-    if (skinPinch >= 1) countSome++;
-    if (countSome >= 2) return 1;
+    if (_selectedDehydration == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select dehydration level')),
+      );
+      return;
+    }
 
-    // 0: No Dehydration (Plan A)
-    return 0;
+    if (_selectedDehydration == "C" && _selectedDehydrationSeverity == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select age group for Plan C')),
+      );
+      return;
+    }
+
+    setState(() {
+      _result = _buildPlanResult(weight);
+    });
+  }
+
+  Map<String, dynamic> _buildPlanResult(double weight) {
+    switch (_selectedDehydration) {
+      case "A":
+        return {
+          "plan": "Plan A",
+          "color": AppTheme.successColor,
+          "treatment": "Home Treatment - No Dehydration",
+          "recommendations": [
+            {"title": "ORS Solution", "text": "Give 75 mL/kg ORS over 4 hours"},
+            {
+              "title": "Zinc Supplementation",
+              "text":
+                  "20 mg/day for 10-14 days (10 mg/day for infants < 6 months)",
+            },
+            {"title": "Continue Breastfeeding", "text": "As frequently as desired"},
+            {
+              "title": "Continue Regular Diet",
+              "text": "Avoid highly sugary or osmotically concentrated foods",
+            },
+            {
+              "title": "Reassess",
+              "text": "If not improving or worsens, reassess within 24 hours",
+            },
+          ],
+        };
+      case "B":
+        return {
+          "plan": "Plan B",
+          "color": AppTheme.warningColor,
+          "treatment": "Rehydration Therapy - Some Dehydration",
+          "ors_total": (75 * weight).roundToDouble(),
+          "ors_rate": (75 * weight / 4).roundToDouble(),
+          "duration_hours": 4,
+          "sips_frequency": "1-2 teaspoons every 1-2 minutes",
+          "recommendations": [
+            {
+              "title": "Total ORS Volume",
+              "text":
+                  "${(75 * weight).toStringAsFixed(0)} mL over 4 hours (75 mL/kg)",
+            },
+            {
+              "title": "Administration",
+              "text": "1-2 teaspoons (5-10 mL) every 1-2 minutes",
+            },
+            {
+              "title": "For Infants",
+              "text":
+                  "Continue breastfeeding; give ORS between feeds via syringe or cup/spoon",
+            },
+            {
+              "title": "Reassessment",
+              "text":
+                  "Every 1-2 hours; if vomiting, give smaller amounts more frequently",
+            },
+            {
+              "title": "After 4 Hours",
+              "text":
+                  "Reassess hydration status; switch to Plan A if improved; Plan C if worsened",
+            },
+          ],
+        };
+      case "C":
+        final isInfant = _selectedDehydrationSeverity == "infant";
+        return {
+          "plan": "Plan C",
+          "color": AppTheme.errorColor,
+          "treatment": "Rapid IV Rehydration - Severe Dehydration",
+          "phase1_volume": (30 * weight).roundToDouble(),
+          "phase1_duration_min": isInfant ? 60 : 30,
+          "phase2_volume": (70 * weight).roundToDouble(),
+          "phase2_duration_hr": isInfant ? 5 : 2.5,
+          "total_volume": (100 * weight).roundToDouble(),
+          "total_duration_hr": isInfant ? 6 : 3,
+          "age_group": isInfant ? "Infants (< 12 months)" : "Children (≥ 12 months)",
+          "fluid_type": "Ringer's Lactate (RL) or Normal Saline (NS)",
+          "resomal_5ml_kg": 5 * weight,
+          "recommendations": [
+            {
+              "title": "Phase 1 (${isInfant ? "1 hour" : "30 minutes"})",
+              "text":
+                  "IV ${(30 * weight).toStringAsFixed(0)} mL (30 mL/kg) RL/NS\n${isInfant ? "1 Hour" : "30 minutes"}",
+            },
+            {
+              "title": "Phase 2 (${isInfant ? "5 hours" : "2.5 hours"})",
+              "text":
+                  "IV ${(70 * weight).toStringAsFixed(0)} mL (70 mL/kg) RL/NS\n${isInfant ? "5 Hours" : "2.5 Hours"}",
+            },
+            {
+              "title": "ReSoMal",
+              "text":
+                  "Give ReSoMal at 5 mL/kg/hour (${(5 * weight).toStringAsFixed(0)} mL/hr) when child can drink",
+            },
+            {
+              "title": "Total IV Volume",
+              "text":
+                  "${(100 * weight).toStringAsFixed(0)} mL (100 mL/kg) over ${isInfant ? "6 hours" : "3 hours"}",
+            },
+            {
+              "title": "Monitoring",
+              "text":
+                  "Check pulse, respiration, skin turgor, mental status every 15-30 minutes",
+            },
+            {
+              "title": "Referral / Emergency",
+              "text":
+                  "Monitor closely for shock; if no IV access, give ORS or refer immediately",
+            },
+          ],
+        };
+      default:
+        return {};
+    }
+  }
+
+  void _clearAll() {
+    setState(() {
+      _weightController.clear();
+      _selectedDehydration = null;
+      _selectedDehydrationSeverity = null;
+      _result = null;
+    });
   }
 
   @override
@@ -51,234 +224,464 @@ class _DehydrationFluidCalculatorState extends State<DehydrationFluidCalculator>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final currentWeight = weight;
-    final plan = classification; // 0: A, 1: B, 2: C
-
-    Color planColor;
-    String planTitle;
-    if (plan == 2) {
-      planColor = AppTheme.errorColor;
-      planTitle = 'SEVERE DEHYDRATION (PLAN C - EMERGENCY IV FLUIDS)';
-    } else if (plan == 1) {
-      planColor = AppTheme.warningColor;
-      planTitle = 'SOME DEHYDRATION (PLAN B - ORAL REHYDRATION ORS)';
-    } else {
-      planColor = AppTheme.successColor;
-      planTitle = 'NO DEHYDRATION (PLAN A - HOME MANAGEMENT & ZINC)';
-    }
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dehydration & Fluid Planner'),
-        elevation: 0,
+    final cs = theme.colorScheme;
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
+        title: const Text('Dehydration & Fluids'),
+        adaptiveBrightness: true,
       ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.pediatricsColor.withValues(alpha: 0.1),
-                  AppTheme.accentBlue.withValues(alpha: 0.1),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
+          child: Column(
+            children: [
+              Column(
+                children: [
+                  Text(
+                    'Dehydration & Fluids',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: cs.primary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppTheme.spaceSm),
+                  Text(
+                    'IMNCI Dehydration Assessment & Management',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.accentBlue, AppTheme.accentTeal],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
+              const SizedBox(height: AppTheme.spaceXl),
+              Card(
+                color: cs.surfaceContainerLow,
+                child: _buildNoteCard(theme, cs),
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+              Card(
+                color: cs.surfaceContainerLow,
+                child: _buildInputCard(theme, cs),
+              ),
+              if (_result != null) ...[
+                const SizedBox(height: AppTheme.spaceXl),
+                Card(
+                  color: cs.surfaceContainerLow,
+                  child: _buildResultsCard(theme, cs),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
+                  color: cs.surfaceContainerLow,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: _buildInfoCard(cs),
                   ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.water_drop_outlined, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'WHO / IMNCI Diarrhea Dehydration Assessment & Fluid Planner',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
-                        ),
-                      ),
-                    ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoteCard(ThemeData theme, ColorScheme cs) {
+    return Padding(
+      padding: const EdgeInsets.all(AppTheme.spaceXl),
+      child: Container(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        decoration: BoxDecoration(
+          color: AppTheme.warningColor.withValues(alpha: 0.1),
+          border: Border.all(
+            color: AppTheme.warningColor.withValues(alpha: 0.25),
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  color: AppTheme.warningColor.withValues(alpha: 0.9),
+                ),
+                const SizedBox(width: AppTheme.spaceSm),
+                Text(
+                  'Clinical Note',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.warningColor.withValues(alpha: 0.9),
                   ),
                 ),
               ],
             ),
+            const SizedBox(height: AppTheme.spaceMd),
+            Text(
+              'Based on Integrated Management of Neonatal and Childhood Illness (IMNCI) guidelines. Assess hydration status by checking general condition, eyes, tears, mouth/tongue, and skin pinch.',
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInputCard(ThemeData theme, ColorScheme cs) {
+    return Padding(
+      padding: const EdgeInsets.all(AppTheme.spaceXl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppTheme.spaceSm),
+                decoration: BoxDecoration(
+                  color: cs.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                ),
+                child: Icon(
+                  Icons.water_drop,
+                  color: cs.primary.withValues(alpha: 0.9),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: AppTheme.spaceMd),
+              Text(
+                'Assessment',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 18,
+                ),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Step 1: Patient Characteristics',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _weightController,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(
-                                  labelText: 'Weight (kg) *',
-                                  hintText: 'e.g., 9.0',
-                                  prefixIcon: Icon(Icons.monitor_weight_outlined),
-                                ),
-                                onChanged: (_) => setState(() {}),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        const Text('Age Group:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                        const SizedBox(height: 6),
-                        SegmentedButton<int>(
-                          segments: const [
-                            ButtonSegment(value: 0, label: Text('< 12 Months (Infant)')),
-                            ButtonSegment(value: 1, label: Text('≥ 12 Months to 5 Years')),
-                          ],
-                          selected: {ageGroup},
-                          onSelectionChanged: (s) => setState(() => ageGroup = s.first),
-                        ),
-                      ],
-                    ),
-                  ),
+          const SizedBox(height: AppTheme.spaceSm),
+          Text(
+            'Enter child weight and dehydration classification',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppTheme.spaceXl),
+
+          CalculatorInputField(
+            controller: _weightController,
+            label: 'Weight',
+            keyboardType: TextInputType.number,
+            suffixText: 'kg',
+          ),
+          const SizedBox(height: AppTheme.spaceLg),
+
+          CalculatorOptionButton(
+            selectedValue: _selectedDehydration,
+            placeholder: "Select Dehydration Plan",
+            options: dehydrationOptions,
+            onSelected: (value) => setState(() {
+              _selectedDehydration = value;
+              if (value != "C") _selectedDehydrationSeverity = null;
+            }),
+          ),
+          const SizedBox(height: AppTheme.spaceLg),
+
+          if (_selectedDehydration == "C")
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppTheme.spaceLg),
+              child: CalculatorOptionButton(
+                selectedValue: _selectedDehydrationSeverity,
+                placeholder: "Select Age Group for Plan C",
+                options: severeOptions,
+                onSelected: (value) => setState(() {
+                  _selectedDehydrationSeverity = value;
+                }),
+              ),
+            ),
+
+          CalculatorActionRow(onCalculate: _calculate, onReset: _clearAll),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultsCard(ThemeData theme, ColorScheme cs) {
+    final r = _result!;
+    final color = r['color'] as Color;
+
+    return Padding(
+      padding: const EdgeInsets.all(AppTheme.spaceXxl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppTheme.spaceMd),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Step 2: Clinical Signs of Dehydration',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const Divider(height: 20),
-                        const Text('1. General Condition & Sensorium:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                        const SizedBox(height: 4),
-                        SegmentedButton<int>(
-                          segments: const [
-                            ButtonSegment(value: 0, label: Text('Alert')),
-                            ButtonSegment(value: 1, label: Text('Restless / Irritable')),
-                            ButtonSegment(value: 2, label: Text('Lethargic / Floppy')),
-                          ],
-                          selected: {mentalStatus},
-                          onSelectionChanged: (s) => setState(() => mentalStatus = s.first),
-                        ),
-                        const SizedBox(height: 14),
-                        const Text('2. Eyes:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                        const SizedBox(height: 4),
-                        SegmentedButton<int>(
-                          segments: const [
-                            ButtonSegment(value: 0, label: Text('Normal')),
-                            ButtonSegment(value: 1, label: Text('Sunken Eyes')),
-                          ],
-                          selected: {eyes},
-                          onSelectionChanged: (s) => setState(() => eyes = s.first),
-                        ),
-                        const SizedBox(height: 14),
-                        const Text('3. Thirst & Drinking:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                        const SizedBox(height: 4),
-                        SegmentedButton<int>(
-                          segments: const [
-                            ButtonSegment(value: 0, label: Text('Drinks Normally')),
-                            ButtonSegment(value: 1, label: Text('Thirsty / Eager')),
-                            ButtonSegment(value: 2, label: Text('Unable / Drinks Poorly')),
-                          ],
-                          selected: {thirst},
-                          onSelectionChanged: (s) => setState(() => thirst = s.first),
-                        ),
-                        const SizedBox(height: 14),
-                        const Text('4. Skin Pinch (Abdomen):', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                        const SizedBox(height: 4),
-                        SegmentedButton<int>(
-                          segments: const [
-                            ButtonSegment(value: 0, label: Text('Immediate')),
-                            ButtonSegment(value: 1, label: Text('Slow (< 2 sec)')),
-                            ButtonSegment(value: 2, label: Text('Very Slow (> 2 sec)')),
-                          ],
-                          selected: {skinPinch},
-                          onSelectionChanged: (s) => setState(() => skinPinch = s.first),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: const Icon(
+                  Icons.local_hospital,
+                  color: Colors.white,
+                  size: 28,
                 ),
-                const SizedBox(height: 16),
-                // Classification card
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: planColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: planColor),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(plan == 2 ? Icons.emergency : (plan == 1 ? Icons.warning_amber : Icons.check_circle), color: planColor, size: 26),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              planTitle,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                color: planColor,
-                              ),
-                            ),
-                          ),
-                        ],
+              ),
+              const SizedBox(width: AppTheme.spaceLg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      r['treatment'] as String,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: color,
+                        letterSpacing: -0.5,
                       ),
-                    ],
-                  ),
+                    ),
+                    Text(
+                      r['plan'] as String,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                if (currentWeight != null && currentWeight > 0) ...[
-                  if (plan == 2)
-                    _buildPlanCCard(context, currentWeight)
-                  else if (plan == 1)
-                    _buildPlanBCard(context, currentWeight)
-                  else
-                    _buildPlanACard(context, currentWeight),
-                ] else ...[
-                  const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text('Enter weight above to calculate exact fluid volume and infusion timeline.'),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: AppTheme.spaceXxl),
+
+          if (r['ors_total'] != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.spaceLg,
+                AppTheme.spaceXl,
+                AppTheme.spaceLg,
+                AppTheme.spaceXl,
+              ),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                border: Border.all(color: color, width: 2),
+                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    'ORS Rehydration Summary',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spaceXl),
+                  _buildHighlightedStat(
+                    context,
+                    'Total Volume',
+                    '${(r['ors_total'] as double).toStringAsFixed(0)} mL',
+                    '75 mL/kg × weight',
+                    color,
+                  ),
+                  const SizedBox(height: AppTheme.spaceLg),
+                  _buildHighlightedStat(
+                    context,
+                    'Administration Rate',
+                    '${(r['ors_rate'] as double).toStringAsFixed(0)} mL/hr',
+                    'over ${r['duration_hours']} hours',
+                    color,
+                  ),
+                  const SizedBox(height: AppTheme.spaceLg),
+                  Container(
+                    padding: const EdgeInsets.all(AppTheme.spaceMd),
+                    decoration: BoxDecoration(
+                      color: cs.surface,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.timelapse, color: color),
+                        const SizedBox(width: AppTheme.spaceSm),
+                        Expanded(
+                          child: Text(
+                            r['sips_frequency'] as String,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: color,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
+              ),
+            ),
+
+          if (r['phase1_volume'] != null) ...[
+            Container(
+              padding: const EdgeInsets.all(AppTheme.spaceLg),
+              decoration: BoxDecoration(
+                color: cs.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                border: Border.all(
+                  color: cs.primary.withValues(alpha: 0.2),
+                  width: 2,
+                ),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    'IV FLUID SUMMARY',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: cs.primary,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spaceMd),
+                  Text(
+                    r['age_group'] as String,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppTheme.spaceSm),
+                  Text(
+                    r['fluid_type'] as String,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontStyle: FontStyle.italic,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            Row(
+              children: [
+                Expanded(
+                  child: _buildPhaseBox(
+                    context,
+                    'PHASE 1',
+                    r['phase1_duration_min'] is int
+                        ? '${r['phase1_duration_min']} min'
+                        : '${r['phase1_duration_min']}',
+                    '${(r['phase1_volume'] as double).toStringAsFixed(0)} mL',
+                    AppTheme.errorColor,
+                    '30 mL/kg',
+                  ),
+                ),
+                const SizedBox(width: AppTheme.spaceMd),
+                Expanded(
+                  child: _buildPhaseBox(
+                    context,
+                    'PHASE 2',
+                    r['phase2_duration_hr'] is double
+                        ? '${r['phase2_duration_hr']} hrs'
+                        : '${r['phase2_duration_hr']}',
+                    '${(r['phase2_volume'] as double).toStringAsFixed(0)} mL',
+                    AppTheme.warningColor,
+                    '70 mL/kg',
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppTheme.spaceLg),
+              decoration: BoxDecoration(
+                color: AppTheme.successColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                border: Border.all(
+                  color: AppTheme.successColor.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.water_drop,
+                        color: AppTheme.successColor,
+                      ),
+                      const SizedBox(width: AppTheme.spaceSm),
+                      Text(
+                        'TOTAL: ${(r['total_volume'] as double).toStringAsFixed(0)} mL',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: AppTheme.successColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTheme.spaceXs),
+                  Text(
+                    '100 mL/kg over ${r['total_duration_hr']} hours | ReSoMal: ${(r['resomal_5ml_kg'] as double).toStringAsFixed(0)} mL/hr',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: cs.onSurfaceVariant,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          const SizedBox(height: AppTheme.spaceLg),
+          Container(
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              border: Border.all(
+                color: color.withValues(alpha: 0.2),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.menu_book, color: color),
+                    const SizedBox(width: AppTheme.spaceSm),
+                    Text(
+                      'Detailed Recommendations',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: color,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTheme.spaceMd),
+                ...(r['recommendations'] as List<Map<String, dynamic>>).map(
+                  (rec) => Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppTheme.spaceXs,
+                    ),
+                    child: _buildRecommendationItem(rec['title'], rec['text']),
+                  ),
+                ),
               ],
             ),
           ),
@@ -287,196 +690,231 @@ class _DehydrationFluidCalculatorState extends State<DehydrationFluidCalculator>
     );
   }
 
-  Widget _buildPlanACard(BuildContext context, double w) {
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Plan A: Treatment of Diarrhea at Home',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.successColor),
-            ),
-            const Divider(height: 20),
-            const Text(
-              '4 Core Rules of Home Treatment (IMNCI):',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              '1. Give Extra Fluid: Breastfeed frequently. Offer ORS solution after each loose stool:\n'
-              '   • Age < 2 years: 50–100 mL after each loose stool.\n'
-              '   • Age ≥ 2 years: 100–200 mL after each loose stool.\n'
-              '2. Give Zinc Supplementation: For 10–14 days:\n'
-              '   • Age < 6 months: 10 mg daily (half 20mg tablet dissolved in breastmilk).\n'
-              '   • Age ≥ 6 months: 20 mg daily (whole 20mg tablet).\n'
-              '3. Continue Feeding: Frequent small nutrient-rich meals; increase feeding during recovery.\n'
-              '4. When to Return Immediately (Danger Signs):\n'
-              '   • Unable to drink or breastfeed, develops fever, blood in stool, or vomiting everything.',
-              style: TextStyle(fontSize: 12.5, height: 1.4),
-            ),
-          ],
+  Widget _buildRecommendationItem(String title, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          margin: const EdgeInsets.only(top: AppTheme.spaceXs),
+          padding: const EdgeInsets.all(AppTheme.spaceXs),
+          decoration: BoxDecoration(
+            color: Colors.grey.shade400.withValues(alpha: 0.2),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.chevron_right,
+            size: 12,
+            color: Colors.grey,
+          ),
         ),
+        const SizedBox(width: AppTheme.spaceMd),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHighlightedStat(
+    BuildContext context,
+    String label,
+    String value,
+    String subtext,
+    Color color,
+  ) {
+    return Column(
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color: Colors.grey,
+            letterSpacing: 1.1,
+          ),
+        ),
+        const SizedBox(height: AppTheme.spaceXs),
+        Text(
+          value,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 26,
+            color: color,
+          ),
+        ),
+        Text(
+          subtext,
+          style: TextStyle(
+            fontSize: 12,
+            color: Colors.grey.shade600,
+            fontStyle: FontStyle.italic,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPhaseBox(
+    BuildContext context,
+    String title,
+    String time,
+    String volume,
+    Color color,
+    String subtitle,
+  ) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(color: color, width: 2),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spaceSm,
+              vertical: 2,
+            ),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+            ),
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: cs.surface,
+                letterSpacing: 1.5,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppTheme.spaceSm),
+          Text(
+            time,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
+            volume,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.grey.shade600,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildPlanBCard(BuildContext context, double w) {
-    // 75 mL/kg over 4 hours
-    final totalOrs = 75 * w;
-    final hourlyOrs = totalOrs / 4;
-
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Plan B: Oral Rehydration Therapy (ORS)',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.warningColor),
-            ),
-            const Divider(height: 20),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.warningColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Total ORS Required (over 4 hours):', style: TextStyle(fontSize: 12)),
-                  Text(
-                    '${totalOrs.toStringAsFixed(0)} mL of low-osmolarity ORS',
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.warningColor),
-                  ),
-                  Text('Approx. ${hourlyOrs.toStringAsFixed(0)} mL every hour for 4 hours (give small sips from cup/spoon)', style: const TextStyle(fontSize: 12)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Clinical Monitoring during Plan B:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              '• If child vomits: Wait 10 minutes, then resume giving ORS more slowly (one teaspoon every 1–2 minutes).\n'
-              '• Breastfed infants: Continue breastfeeding whenever the child wants.\n'
-              '• Re-assess after 4 hours: Re-evaluate using Step 2 above. If improved to No Dehydration  →  switch to Plan A. If still Some Dehydration  →  repeat Plan B for 4 more hours. If deteriorated to Severe  →  immediately start Plan C.',
-              style: TextStyle(fontSize: 12.5, height: 1.4),
-            ),
-          ],
+  Widget _buildInfoCard(ColorScheme cs) {
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primary.withValues(alpha: 0.1),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+          width: 1,
         ),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.medical_information,
+                color: cs.primary.withValues(alpha: 0.9),
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'IMNCI Dehydration Guide',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: cs.primary.withValues(alpha: 0.9),
+                  fontFamily: 'Nyala',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          _buildInfoRow("Plan A", "No dehydration - Home care with ORS + Zinc"),
+          _buildInfoRow(
+            "Plan B",
+            "Some dehydration - 75 mL/kg ORS over 4 hours in facility",
+          ),
+          _buildInfoRow(
+            "Plan C",
+            "Severe dehydration - 100 mL/kg IV RL/NS (Phase 1 + 2)",
+          ),
+          const SizedBox(height: AppTheme.spaceSm),
+          Text(
+            'IMPORTANT: Always confirm IV access, monitor vital signs, and reassess frequently. For Plan C, infants receive 30 mL/kg over 60 min then 70 mL/kg over 5 hours; children receive 30 mL/kg over 30 min then 70 mL/kg over 2.5 hours.',
+            style: TextStyle(
+              fontSize: 12,
+              color: cs.onSurfaceVariant,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildPlanCCard(BuildContext context, double w) {
-    // Total 100 mL/kg of IV fluid (Ringer's Lactate or Normal Saline)
-    final totalFluid = 100 * w;
-    final bolus30 = 30 * w;
-    final maintenance70 = 70 * w;
-
-    final isInfant = ageGroup == 0;
-    final firstPhaseTime = isInfant ? '1 Hour' : '30 Minutes';
-    final secondPhaseTime = isInfant ? '5 Hours' : '2.5 Hours';
-    final totalTime = isInfant ? '6 Hours' : '3 Hours';
-
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Plan C: Emergency IV Fluid Resuscitation',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.errorColor),
+  Widget _buildInfoRow(String plan, String desc) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 60,
+            child: Text(
+              plan,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 4),
-            const Text(
-              'First-Choice IV Fluid: Ringer\'s Lactate (or 0.9% Normal Saline if RL unavailable)',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.accentBlue),
-            ),
-            const Divider(height: 20),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.errorColor.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppTheme.errorColor.withValues(alpha: 0.3)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Total Resuscitation Volume (100 mL/kg):', style: TextStyle(fontSize: 12)),
-                  Text(
-                    '${totalFluid.toStringAsFixed(0)} mL over $totalTime',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppTheme.errorColor),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Phase 1 (30 mL/kg):', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                              Text('${bolus30.toStringAsFixed(0)} mL', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.errorColor)),
-                              Text('Give over $firstPhaseTime', style: const TextStyle(fontSize: 11)),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Phase 2 (70 mL/kg):', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                              Text('${maintenance70.toStringAsFixed(0)} mL', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
-                              Text('Give over $secondPhaseTime', style: const TextStyle(fontSize: 11)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Critical Monitoring in Severe Dehydration:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              '• Check radial pulse and capillary refill every 15–30 minutes until strong.\n'
-              '• If radial pulse is still weak or undetectable at end of Phase 1 (30 mL/kg), repeat Phase 1 once!\n'
-              '• Start ORS (5 mL/kg/hr) as soon as child is able to drink, even while IV continues.\n'
-              '• Re-assess after 6 hours (infants) or 3 hours (older children) to select Plan A, B, or continuation.',
-              style: TextStyle(fontSize: 12.5, height: 1.4),
-            ),
-          ],
-        ),
+          ),
+          Expanded(
+            child: Text(desc, style: const TextStyle(fontSize: 13, height: 1.3)),
+          ),
+        ],
       ),
     );
   }

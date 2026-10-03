@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 
 class MgSO4ProtocolCalculator extends StatefulWidget {
@@ -21,90 +22,74 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('MgSO₄ Protocol (Eclampsia)'),
-        elevation: 0,
+        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.obgynColor.withValues(alpha: 0.1),
-                  AppTheme.secondaryColor.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.obgynColor, Color(0xFF9333EA)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.shield_outlined, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Severe Pre-eclampsia & Eclampsia MgSO₄ Protocols',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
+          Padding(
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.shield_outlined, color: AppTheme.obgynColor, size: 28),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Text(
+                            'Severe Pre-eclampsia & Eclampsia MgSO₄ Protocols',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.obgynColor,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment<int>(
-                      value: 0,
-                      label: Text('Pritchard (IM/IV - STG Standard)'),
-                      icon: Icon(Icons.vaccines, size: 16),
+                      ],
                     ),
-                    ButtonSegment<int>(
-                      value: 1,
-                      label: Text('Zuspan (IV Infusion)'),
-                      icon: Icon(Icons.water_drop, size: 16),
+                    const SizedBox(height: AppTheme.spaceLg),
+                    SegmentedButton<int>(
+                      segments: const [
+                        ButtonSegment<int>(
+                          value: 0,
+                          label: Text('Pritchard (IM/IV - STG Standard)'),
+                          icon: Icon(Icons.vaccines, size: 16),
+                        ),
+                        ButtonSegment<int>(
+                          value: 1,
+                          label: Text('Zuspan (IV Infusion)'),
+                          icon: Icon(Icons.water_drop, size: 16),
+                        ),
+                      ],
+                      selected: {selectedRegimen},
+                      onSelectionChanged: (newVal) {
+                        setState(() {
+                          selectedRegimen = newVal.first;
+                        });
+                      },
                     ),
                   ],
-                  selected: {selectedRegimen},
-                  onSelectionChanged: (newVal) {
-                    setState(() {
-                      selectedRegimen = newVal.first;
-                    });
-                  },
                 ),
-              ],
+              ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, 0, AppTheme.spaceLg, AppTheme.spaceLg),
             child: Column(
               children: [
                 // Safety Checklist
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -115,7 +100,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                               color: isSafeToAdminister ? AppTheme.successColor : AppTheme.errorColor,
                               size: 22,
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppTheme.spaceSm),
                             Text(
                               'Pre-Administration Safety Checks',
                               style: theme.textTheme.titleMedium?.copyWith(
@@ -124,12 +109,12 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         Text(
                           'Required BEFORE each maintenance dose is administered:',
                           style: theme.textTheme.bodySmall,
                         ),
-                        const Divider(height: 20),
+                        const Divider(height: AppTheme.spaceLg),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text('1. Patellar (Knee-jerk) Reflex Present?'),
@@ -154,14 +139,14 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                           activeThumbColor: AppTheme.successColor,
                           onChanged: (val) => setState(() => urineOutputOk = val),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppTheme.spaceMd),
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(AppTheme.spaceMd),
                           decoration: BoxDecoration(
                             color: isSafeToAdminister
                                 ? AppTheme.successColor.withValues(alpha: 0.12)
                                 : AppTheme.errorColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                             border: Border.all(
                               color: isSafeToAdminister ? AppTheme.successColor : AppTheme.errorColor,
                             ),
@@ -172,7 +157,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                                 isSafeToAdminister ? Icons.check_circle_outline : Icons.cancel_outlined,
                                 color: isSafeToAdminister ? AppTheme.successColor : AppTheme.errorColor,
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: AppTheme.spaceMd),
                               Expanded(
                                 child: Text(
                                   isSafeToAdminister
@@ -192,29 +177,29 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceLg),
                 // Regimen Details
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: selectedRegimen == 0
                         ? _buildPritchardDetails(context)
                         : _buildZuspanDetails(context),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceLg),
                 // Antidote and Antihypertensive Protocols
                 Card(
                   elevation: 2,
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
                             const Icon(Icons.emergency, color: AppTheme.errorColor, size: 22),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppTheme.spaceSm),
                             Text(
                               'Emergency Toxicity Antidote (Calcium Gluconate)',
                               style: theme.textTheme.titleMedium?.copyWith(
@@ -224,7 +209,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppTheme.spaceSm),
                         const Text(
                           'If respiratory depression (RR < 12), loss of reflexes with weakness, or cardiac arrhythmia occur:\n'
                           '1. STOP Magnesium Sulfate immediately.\n'
@@ -233,11 +218,11 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                           '4. Assist ventilation if patient is in respiratory failure.',
                           style: TextStyle(fontSize: 12.5, height: 1.45),
                         ),
-                        const Divider(height: 24),
+                        const Divider(height: AppTheme.spaceXl),
                         Row(
                           children: [
                             const Icon(Icons.favorite, color: AppTheme.accentBlue, size: 20),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppTheme.spaceSm),
                             Text(
                               'Severe BP Control (BP ≥ 160/110 mmHg)',
                               style: theme.textTheme.titleMedium?.copyWith(
@@ -247,7 +232,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppTheme.spaceSm),
                         const Text(
                           'Goal: Reduce BP to 140–150 / 90–100 mmHg (avoid precipitous drop which compromises placental perfusion):\n'
                           '• Hydralazine (1st line IV): 5 mg IV slowly over 3–5 min. Recheck BP after 20 min. If still ≥ 160/110, give 5–10 mg IV every 20–30 min (max cumulative dose 20 mg).\n'
@@ -275,17 +260,17 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
           'Pritchard Regimen (Ethiopian Standard of Care)',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.obgynColor),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppTheme.spaceXs),
         const Text(
           'Preferred in Ethiopian health centers and hospitals due to safety without infusion pumps.',
           style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
-        const Divider(height: 20),
+        const Divider(height: AppTheme.spaceLg),
         const Text(
           'A. Loading Dose (Total 14 g MgSO₄):',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppTheme.spaceSm),
         const Text(
           '1. IV Component (4 g):\n'
           '   • Take 8 mL of 50% MgSO4 solution (4 g).\n'
@@ -297,12 +282,12 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
           '   • Add 1 mL of 2% Lidocaine in the same syringe to minimize injection pain.',
           style: TextStyle(fontSize: 12.5, height: 1.4),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppTheme.spaceLg),
         const Text(
           'B. Maintenance Dose (Every 4 Hours):',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppTheme.spaceSm),
         const Text(
           '• Administer 5 g (10 mL of 50% solution) deep IM into alternating buttocks every 4 hours.\n'
           '• Mix with 1 mL of 2% Lidocaine.\n'
@@ -321,28 +306,28 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
           'Zuspan Regimen (Continuous IV Infusion)',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.accentBlue),
         ),
-        SizedBox(height: 4),
+        SizedBox(height: AppTheme.spaceXs),
         Text(
           'Used in tertiary/specialized centers with infusion pumps or micro-drip chambers.',
           style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
-        Divider(height: 20),
+        Divider(height: AppTheme.spaceLg),
         Text(
           'A. Loading Dose (4 g IV):',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
-        SizedBox(height: 6),
+        SizedBox(height: AppTheme.spaceSm),
         Text(
           '• 4 g (8 mL of 50% solution) diluted in 100 mL Normal Saline or Ringer\'s Lactate.\n'
           '• Infuse IV piggyback over 15–20 minutes.',
           style: TextStyle(fontSize: 12.5, height: 1.4),
         ),
-        SizedBox(height: 14),
+        SizedBox(height: AppTheme.spaceLg),
         Text(
           'B. Maintenance Infusion (1–2 g/hour):',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
-        SizedBox(height: 6),
+        SizedBox(height: AppTheme.spaceSm),
         Text(
           '• Mix 10 g of MgSO4 (20 mL of 50% solution) into 500 mL Normal Saline or Ringer\'s Lactate (concentration = 20 mg/mL).\n'
           '• Infusion rate: 1 g/hr = 50 mL/hr (or 2 g/hr = 100 mL/hr if seizures recur).\n'

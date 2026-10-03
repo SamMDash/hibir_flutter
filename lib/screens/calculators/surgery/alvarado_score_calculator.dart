@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 
 class AlvaradoScoreCalculator extends StatefulWidget {
@@ -9,19 +10,16 @@ class AlvaradoScoreCalculator extends StatefulWidget {
 }
 
 class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
-  // Symptoms (M-A-N)
-  bool migration = false; // +1
-  bool anorexia = false; // +1
-  bool nauseaVomiting = false; // +1
+  bool migration = false;
+  bool anorexia = false;
+  bool nauseaVomiting = false;
 
-  // Signs (T-R-E)
-  bool rlqTenderness = false; // +2
-  bool reboundTenderness = false; // +1
-  bool elevatedTemp = false; // +1
+  bool rlqTenderness = false;
+  bool reboundTenderness = false;
+  bool elevatedTemp = false;
 
-  // Laboratory (L-S)
-  bool leukocytosis = false; // +2
-  bool shiftToLeft = false; // +1
+  bool leukocytosis = false;
+  bool shiftToLeft = false;
 
   int calculateTotal() {
     int total = 0;
@@ -63,14 +61,16 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final total = calculateTotal();
     final color = getScoreColor(total);
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Alvarado Appendicitis Score'),
-        elevation: 0,
+        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -82,58 +82,33 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.surgeryColor.withValues(alpha: 0.1),
-                  AppTheme.warningColor.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.surgeryColor, Color(0xFFE11D48)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.healing, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Alvarado (MANTRELS) Acute Appendicitis Decision Aid',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Icon(Icons.healing, color: cs.primary, size: 28),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Text(
+                            'Alvarado (MANTRELS) Acute Appendicitis Decision Aid',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -143,7 +118,7 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const Divider(height: 16),
+                        const Divider(height: AppTheme.spaceLg),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text('Migration of pain to Right Lower Quadrant (RLQ) (+1)'),
@@ -165,14 +140,14 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
                           activeColor: AppTheme.surgeryColor,
                           onChanged: (v) => setState(() => nauseaVomiting = v ?? false),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         Text(
                           'Physical Signs',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const Divider(height: 16),
+                        const Divider(height: AppTheme.spaceLg),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text(
@@ -197,14 +172,14 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
                           activeColor: AppTheme.surgeryColor,
                           onChanged: (v) => setState(() => elevatedTemp = v ?? false),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         Text(
                           'Laboratory Findings',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const Divider(height: 16),
+                        const Divider(height: AppTheme.spaceLg),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text(
@@ -226,27 +201,21 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceLg),
                 Card(
-                  elevation: 2,
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(
-                        colors: [
-                          color.withValues(alpha: 0.12),
-                          color.withValues(alpha: 0.04),
-                        ],
-                      ),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                      color: color.withValues(alpha: 0.08),
                     ),
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
                             Icon(Icons.assessment, color: color, size: 26),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: AppTheme.spaceMd),
                             Text(
                               'Alvarado Score: $total / 10',
                               style: theme.textTheme.titleLarge?.copyWith(
@@ -256,7 +225,7 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppTheme.spaceSm),
                         Text(
                           getRiskLevel(total),
                           style: TextStyle(
@@ -265,7 +234,7 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
                             color: color,
                           ),
                         ),
-                        const Divider(height: 24),
+                        const Divider(height: AppTheme.spaceXl),
                         _buildSurgicalGuidance(context, total),
                       ],
                     ),
@@ -281,6 +250,7 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
 
   Widget _buildSurgicalGuidance(BuildContext context, int score) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
     String recommendation;
     if (score >= 7) {
@@ -308,21 +278,21 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
       children: [
         Row(
           children: [
-            Icon(Icons.medical_services, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: 8),
+            Icon(Icons.medical_services, size: 18, color: cs.primary),
+            const SizedBox(width: AppTheme.spaceSm),
             Text(
               'Ethiopian STG Surgical Recommendations:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: theme.colorScheme.primary),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: cs.primary),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppTheme.spaceMd),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: theme.dividerColor),
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            border: Border.all(color: cs.outlineVariant),
           ),
           child: Text(
             recommendation,

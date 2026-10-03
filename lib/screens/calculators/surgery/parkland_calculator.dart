@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../constants/theme.dart';
 
@@ -36,11 +37,8 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
     }
 
     setState(() {
-      // Parkland Formula: 4 mL * Weight (kg) * % TBSA (2nd & 3rd degree burns)
       totalCrystalloid = 4 * weightValue * burnAreaValue;
-      // 50% given in first 8 hours (divided by 8)
       rateFirst8Hours = (totalCrystalloid! * 0.5) / 8;
-      // 50% given in next 16 hours (divided by 16)
       rateNext16Hours = (totalCrystalloid! * 0.5) / 16;
     });
   }
@@ -64,74 +62,51 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final weightVal = double.tryParse(_weightController.text) ?? 0;
     final isPediatric = weightVal > 0 && weightVal < 30;
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Burn Resuscitation (Parkland)'),
-        elevation: 0,
+        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.errorColor.withValues(alpha: 0.1),
-                  AppTheme.warningColor.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.errorColor, AppTheme.warningColor],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(
-                        Icons.local_fire_department,
-                        color: Colors.white,
-                        size: 28,
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Parkland Burn Resuscitation & Fluid Titration',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.local_fire_department,
+                          color: cs.primary,
+                          size: 28,
+                        ),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Text(
+                            'Parkland Burn Resuscitation & Fluid Titration',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -141,7 +116,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         TextField(
                           controller: _weightController,
                           keyboardType: const TextInputType.numberWithOptions(
@@ -154,7 +129,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                           ),
                           onChanged: (_) => calculateFluidResuscitation(),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppTheme.spaceLg),
                         TextField(
                           controller: _burnAreaController,
                           keyboardType: const TextInputType.numberWithOptions(
@@ -182,10 +157,10 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                           onChanged: (_) => calculateFluidResuscitation(),
                         ),
                         if (_showRuleOfNines) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppTheme.spaceMd),
                           _buildRuleOfNinesGuide(context),
                         ],
-                        const SizedBox(height: 20),
+                        const SizedBox(height: AppTheme.spaceLg),
                         CalculatorActionRow(
                           onCalculate: calculateFluidResuscitation,
                           onReset: _clearAll,
@@ -195,41 +170,35 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                   ),
                 ),
                 if (totalCrystalloid != null) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppTheme.spaceLg),
                   Card(
-                    elevation: 2,
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: LinearGradient(
-                          colors: [
-                            AppTheme.primaryColor.withValues(alpha: 0.1),
-                            AppTheme.accentBlue.withValues(alpha: 0.03),
-                          ],
-                        ),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                        color: cs.primary.withValues(alpha: 0.06),
                       ),
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(AppTheme.spaceLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.water_drop,
-                                color: AppTheme.primaryColor,
+                                color: cs.primary,
                                 size: 26,
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: AppTheme.spaceMd),
                               Text(
                                 'Resuscitation Fluid (Ringer\'s Lactate)',
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.primaryColor,
+                                  color: cs.primary,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppTheme.spaceLg),
                           _buildFluidMetric(
                             title: 'Total 24-Hour Fluid (Parkland)',
                             value: '${totalCrystalloid!.toStringAsFixed(0)} mL',
@@ -237,7 +206,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                 '4 mL × ${weightVal.toStringAsFixed(1)} kg × ${_burnAreaController.text}% TBSA',
                             isPrimary: true,
                           ),
-                          const Divider(height: 24),
+                          const Divider(height: AppTheme.spaceXl),
                           Row(
                             children: [
                               Expanded(
@@ -249,45 +218,45 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                   subtitle: '50% of total from burn time',
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: AppTheme.spaceMd),
                               Expanded(
                                 child: _buildFluidRateCard(
                                   title: 'Next 16 Hours',
                                   totalMl: totalCrystalloid! * 0.5,
                                   ratePerHour: rateNext16Hours!,
-                                  color: AppTheme.accentTeal,
+                                  color: AppTheme.infoColor,
                                   subtitle: 'Remaining 50%',
                                 ),
                               ),
                             ],
                           ),
                           if (isPediatric) ...[
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppTheme.spaceLg),
                             Container(
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.all(AppTheme.spaceMd),
                               decoration: BoxDecoration(
                                 color: AppTheme.pediatricsColor.withValues(
                                   alpha: 0.12,
                                 ),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                                 border: Border.all(
                                   color: AppTheme.pediatricsColor.withValues(
                                     alpha: 0.3,
                                   ),
                                 ),
                               ),
-                              child: const Column(
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.child_care,
                                         size: 18,
                                         color: AppTheme.pediatricsColor,
                                       ),
-                                      SizedBox(width: 6),
-                                      Text(
+                                      const SizedBox(width: AppTheme.spaceXs),
+                                      const Text(
                                         'Pediatric Patient Alert (< 30 kg)',
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
@@ -297,8 +266,8 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                       ),
                                     ],
                                   ),
-                                  SizedBox(height: 4),
-                                  Text(
+                                  const SizedBox(height: AppTheme.spaceXs),
+                                  const Text(
                                     'Children have smaller glycogen stores and risk hypoglycemia! In addition to Ringer\'s Lactate resuscitation, add maintenance fluid containing 5% Dextrose (e.g., D5W in 0.45% Saline) via Holliday-Segar formula.',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -309,7 +278,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                               ),
                             ),
                           ],
-                          const Divider(height: 28),
+                          const Divider(height: AppTheme.spaceXl),
                           _buildClinicalTargetsSection(context, isPediatric),
                         ],
                       ),
@@ -325,22 +294,23 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
   }
 
   Widget _buildRuleOfNinesGuide(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
-        color: AppTheme.greyLight,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppTheme.borderColorLight),
+        color: cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        border: Border.all(color: cs.outlineVariant),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const Text(
             'Rule of Nines (% TBSA for Adults):',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
           ),
-          SizedBox(height: 6),
-          Text(
+          const SizedBox(height: AppTheme.spaceSm),
+          const Text(
             '• Head & Neck: 9% (4.5% anterior, 4.5% posterior)\n'
             '• Anterior Trunk (Chest & Abdomen): 18%\n'
             '• Posterior Trunk (Upper & Lower Back): 18%\n'
@@ -350,13 +320,13 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
             '• Patient\'s Palm (with fingers): ~1% TBSA (useful for scattered burns)',
             style: TextStyle(fontSize: 12, height: 1.4),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: AppTheme.spaceXs),
           Text(
             'Note: 1st degree burns (sunburn/superficial erythema without blisters) are NOT counted in TBSA.',
             style: TextStyle(
               fontSize: 11.5,
               fontStyle: FontStyle.italic,
-              color: AppTheme.greyDark,
+              color: cs.onSurfaceVariant,
             ),
           ),
         ],
@@ -370,6 +340,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
     required String subtitle,
     bool isPrimary = false,
   }) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -380,18 +351,18 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppTheme.spaceXs),
         Text(
           value,
           style: TextStyle(
             fontSize: isPrimary ? 24 : 18,
             fontWeight: FontWeight.bold,
-            color: AppTheme.primaryColor,
+            color: cs.primary,
           ),
         ),
         Text(
           subtitle,
-          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
         ),
       ],
     );
@@ -405,10 +376,10 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
     required String subtitle,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
@@ -422,7 +393,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
               color: color,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppTheme.spaceXs),
           Text(
             '${ratePerHour.toStringAsFixed(0)} mL/hr',
             style: TextStyle(
@@ -435,7 +406,7 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
             'Total: ${totalMl.toStringAsFixed(0)} mL',
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppTheme.spaceXs),
           Text(
             subtitle,
             style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
@@ -452,14 +423,14 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
         const Row(
           children: [
             Icon(Icons.monitor_heart, size: 20, color: AppTheme.primaryColor),
-            SizedBox(width: 8),
+            SizedBox(width: AppTheme.spaceSm),
             Text(
               'Resuscitation Endpoints & Monitoring',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppTheme.spaceSm),
         Text(
           isPediatric
               ? '• Target Urine Output: 1.0 – 1.5 mL/kg/hr.\n'

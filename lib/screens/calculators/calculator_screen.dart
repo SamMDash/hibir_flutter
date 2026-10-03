@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:hibir/constants/theme.dart';
 import 'package:hibir/models/calculator_model.dart';
 import 'package:hibir/data/content_catalog.dart';
 import 'package:hibir/widgets/safety/clinical_safety_shell.dart';
@@ -80,10 +82,15 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.calculator.name)),
+    final cs = Theme.of(context).colorScheme;
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
+        title: Text(widget.calculator.name),
+        adaptiveBrightness: true,
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: ClinicalSafetyShell(
           metadata: ContentCatalog.forCalculator(widget.calculator),
           warnings: widget.calculator.safetyWarnings,
@@ -96,14 +103,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               children: [
                 ...widget.calculator.inputs.map((input) {
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 16.0),
+                    padding: const EdgeInsets.only(bottom: AppTheme.spaceLg),
                     child: _buildInputWidget(input),
                   );
                 }),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppTheme.spaceMd),
                 CalculatorActionRow(onCalculate: _calculate, onReset: _reset),
                 if (_output != null) ...[
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppTheme.spaceXl),
                   _buildOutputWidget(_output!),
                 ],
               ],
@@ -161,20 +168,20 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
             if (hasWarning)
               Padding(
-                padding: const EdgeInsets.only(top: 6, left: 4),
+                padding: const EdgeInsets.only(top: AppTheme.spaceXs, left: AppTheme.spaceXs),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.warning_amber_rounded,
-                      color: Colors.orange,
+                      color: AppTheme.warningColor,
                       size: 16,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppTheme.spaceXs),
                     Expanded(
                       child: Text(
                         warningText!,
                         style: TextStyle(
-                          color: Colors.orange.shade800,
+                          color: AppTheme.warningColor,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -234,14 +241,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             Text(input.label, style: Theme.of(context).textTheme.titleSmall),
             if (input.helperText != null)
               Padding(
-                padding: const EdgeInsets.only(top: 2, bottom: 6),
+                padding: const EdgeInsets.only(top: AppTheme.spaceXs, bottom: AppTheme.spaceSm),
                 child: Text(
                   input.helperText!,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               )
             else
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceSm),
             SegmentedButton<String>(
               segments: input.options!
                   .map(
@@ -270,17 +277,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         output.emergencyEscalation != null;
 
     return Card(
-      elevation: 2,
+      elevation: 1,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         side: BorderSide(
           color: isCritical ? cs.error : cs.outlineVariant,
           width: isCritical ? 2 : 1,
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(18.0),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -290,47 +297,46 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   isCritical ? Icons.emergency : Icons.assessment_outlined,
                   color: isCritical ? cs.error : cs.primary,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  'Calculated Result',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isCritical ? cs.error : cs.onSurface,
+                const SizedBox(width: AppTheme.spaceSm),
+                Expanded(
+                  child: Text(
+                    'Calculated Result',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: isCritical ? cs.error : cs.onSurface,
+                    ),
                   ),
                 ),
-                const Spacer(),
                 if (isCritical)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+                      horizontal: AppTheme.spaceSm,
+                      vertical: AppTheme.spaceXs,
                     ),
                     decoration: BoxDecoration(
                       color: cs.error,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     ),
                     child: Text(
                       'CRITICAL',
-                      style: TextStyle(
+                      style: textTheme.labelSmall?.copyWith(
                         color: cs.onError,
-                        fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
 
-            // Value & Primary Score
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
               decoration: BoxDecoration(
                 color: isCritical
                     ? cs.errorContainer.withValues(alpha: 0.5)
                     : cs.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,7 +348,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       color: isCritical ? cs.error : cs.primary,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppTheme.spaceXs),
                   Text(
                     output.interpretation,
                     style: textTheme.bodyMedium?.copyWith(
@@ -354,15 +360,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               ),
             ),
 
-            // Emergency Escalation Banner
             if (output.emergencyEscalation != null ||
                 (output.redFlags != null && output.redFlags!.isNotEmpty)) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
                   color: cs.errorContainer,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   border: Border.all(color: cs.error),
                 ),
                 child: Column(
@@ -374,18 +379,20 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                           Icons.warning_amber_rounded,
                           color: cs.onErrorContainer,
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'EMERGENCY ESCALATION & RED FLAGS',
-                          style: textTheme.titleSmall?.copyWith(
-                            color: cs.onErrorContainer,
-                            fontWeight: FontWeight.bold,
+                        const SizedBox(width: AppTheme.spaceSm),
+                        Expanded(
+                          child: Text(
+                            'EMERGENCY ESCALATION & RED FLAGS',
+                            style: textTheme.titleSmall?.copyWith(
+                              color: cs.onErrorContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
                     ),
                     if (output.emergencyEscalation != null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         output.emergencyEscalation!,
                         style: textTheme.bodySmall?.copyWith(
@@ -395,10 +402,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       ),
                     ],
                     if (output.redFlags != null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppTheme.spaceXs),
                       ...output.redFlags!.map(
                         (flag) => Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: AppTheme.spaceXs),
                           child: Text(
                             '• $flag',
                             style: textTheme.bodySmall?.copyWith(
@@ -413,51 +420,50 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               ),
             ],
 
-            // What it means
             if (output.whatItMeans != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
               Text(
                 'What This Means',
                 style: textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               Text(
                 output.whatItMeans!,
                 style: textTheme.bodySmall?.copyWith(height: 1.35),
               ),
             ],
 
-            // Do not use when (Contraindications)
             if (output.doNotUseWhen != null &&
                 output.doNotUseWhen!.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
               Row(
                 children: [
-                  const Icon(Icons.block, color: Colors.red, size: 16),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Contraindications / Do Not Use When:',
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.red.shade800,
+                  const Icon(Icons.block, color: AppTheme.errorColor, size: 16),
+                  const SizedBox(width: AppTheme.spaceXs),
+                  Expanded(
+                    child: Text(
+                      'Contraindications / Do Not Use When:',
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.errorColor,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               ...output.doNotUseWhen!.map(
                 (c) => Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: AppTheme.spaceXs),
                   child: Text('• $c', style: textTheme.bodySmall),
                 ),
               ),
             ],
 
-            // Monitoring Requirements
             if (output.monitor != null && output.monitor!.isNotEmpty) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
               Row(
                 children: [
                   Icon(
@@ -465,31 +471,32 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     color: cs.primary,
                     size: 16,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Monitoring & Reassessment:',
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(width: AppTheme.spaceXs),
+                  Expanded(
+                    child: Text(
+                      'Monitoring & Reassessment:',
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               ...output.monitor!.map(
                 (m) => Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: AppTheme.spaceXs),
                   child: Text('• $m', style: textTheme.bodySmall),
                 ),
               ),
             ],
 
-            // False Reassurance Disclaimer
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(AppTheme.spaceSm + AppTheme.spaceXs),
               decoration: BoxDecoration(
                 color: cs.surfaceContainerHighest.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,7 +506,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     size: 16,
                     color: cs.onSurfaceVariant,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppTheme.spaceSm),
                   Expanded(
                     child: Text(
                       widget.calculator.falseReassuranceWarning ??

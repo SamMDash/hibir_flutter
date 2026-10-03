@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 
@@ -108,106 +109,86 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final score = calculateScore();
     final riskLevel = getRiskLevel(score);
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Braden Score Calculator'),
-        elevation: 0,
+        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.primaryColor.withValues(alpha: 0.1),
-                  AppTheme.primaryColor.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppTheme.primaryColor,
-                        AppTheme.primaryColor.withValues(alpha: 0.8),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.health_and_safety,
-                    size: 36,
-                    color: AppTheme.cardLight,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Braden Score',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryColor.withValues(alpha: 0.9),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Pressure Ulcer Risk Assessment',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.textSecondary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
-                  elevation: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(AppTheme.spaceSm),
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer,
+                            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                          ),
+                          child: Icon(
+                            Icons.health_and_safety,
+                            size: 36,
+                            color: cs.onPrimaryContainer,
+                          ),
+                        ),
+                        const SizedBox(height: AppTheme.spaceLg),
+                        Text(
+                          'Braden Score',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: cs.primary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppTheme.spaceSm),
+                        Text(
+                          'Pressure Ulcer Risk Assessment',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.all(AppTheme.spaceSm),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(8),
+                                color: cs.primaryContainer,
+                                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                               ),
                               child: Icon(
                                 Icons.assessment,
-                                color: theme.colorScheme.onPrimaryContainer,
+                                color: cs.onPrimaryContainer,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppTheme.spaceMd),
                             Text(
                               'Risk Factors Assessment',
                               style: theme.textTheme.titleMedium?.copyWith(
@@ -216,7 +197,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: AppTheme.spaceLg),
                         CalculatorOptionButton(
                           selectedValue: sensoryPerception,
                           placeholder: "Select Sensory Perception",
@@ -260,13 +241,13 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                               setState(() => frictionShear = value),
                         ),
                         if (allFieldsSelected) ...[
-                          const SizedBox(height: 20),
+                          const SizedBox(height: AppTheme.spaceLg),
                           OutlinedButton.icon(
                             onPressed: _clearAll,
                             icon: const Icon(Icons.refresh),
                             label: const Text('Clear All'),
                             style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceMd),
                             ),
                           ),
                         ],
@@ -275,50 +256,37 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                   ),
                 ),
                 if (allFieldsSelected) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppTheme.spaceLg),
                   Card(
-                    elevation: 4,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                     ),
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: LinearGradient(
-                          colors: [
-                            getRiskColor(score).withValues(alpha: 0.1),
-                            getRiskColor(score).withValues(alpha: 0.05),
-                          ],
-                        ),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                        color: getRiskColor(score).withValues(alpha: 0.08),
                       ),
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(AppTheme.spaceLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(AppTheme.spaceSm),
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      getRiskColor(score),
-                                      getRiskColor(
-                                        score,
-                                      ).withValues(alpha: 0.8),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: getRiskColor(score),
+                                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                                 ),
                                 child: Icon(
                                   score <= 12
                                       ? Icons.warning
                                       : Icons.check_circle,
-                                  color: AppTheme.cardLight,
+                                  color: Colors.white,
                                   size: 20,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: AppTheme.spaceMd),
                               Text(
                                 'Risk Assessment Results',
                                 style: theme.textTheme.titleMedium?.copyWith(
@@ -328,7 +296,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppTheme.spaceLg),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -349,7 +317,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                               ),
                             ],
                           ),
-                          const Divider(height: 24),
+                          const Divider(height: AppTheme.spaceXl),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -374,7 +342,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppTheme.spaceLg),
                   _buildInterpretationCard(),
                 ],
               ],
@@ -386,9 +354,10 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
   }
 
   Widget _buildInterpretationCard() {
+    final cs = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -397,21 +366,21 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.accentBlue.withValues(alpha: 0.9),
+                color: cs.primary,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
             const Text('• ≤9: Very High Risk', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppTheme.spaceXs),
             const Text('• 10-12: High Risk', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppTheme.spaceXs),
             const Text(
               '• 13-14: Moderate Risk',
               style: TextStyle(fontSize: 14),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppTheme.spaceXs),
             const Text('• 15-18: Mild Risk', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppTheme.spaceXs),
             const Text('• 19-23: No Risk', style: TextStyle(fontSize: 14)),
           ],
         ),

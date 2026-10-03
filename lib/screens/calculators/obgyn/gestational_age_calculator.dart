@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../models/ethiopian_date.dart';
 import '../../../utils/ga_calculator.dart';
@@ -172,9 +173,12 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
+    final cs = Theme.of(context).colorScheme;
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('GA & EDD Calculator'),
+        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
@@ -184,23 +188,22 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceMd, AppTheme.spaceLg, AppTheme.spaceXxl),
         children: [
-          // ── Hero Banner ──────────────────────────────────────────
           _buildHeroHeader(context),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceLg),
 
           // ── Patient Info (Optional) ──────────────────────────────
           _buildPatientInput(context),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceLg),
 
           // ── Method 1: LNMP Dating ────────────────────────────────
           _buildLnmpSection(context),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceLg),
 
           // ── Method 2: Early Ultrasound Dating ───────────────────
           _buildUltrasoundSection(context),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppTheme.spaceLg),
 
           // ── Calculate Button ─────────────────────────────────────
           SizedBox(
@@ -212,7 +215,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 backgroundColor: AppTheme.obgynColor,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 ),
                 elevation: 3,
               ),
@@ -226,7 +229,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
           // ── Results Display ──────────────────────────────────────
           if (_hasCalculated && _results != null) ...[
-            const SizedBox(height: 24),
+            const SizedBox(height: AppTheme.spaceXl),
             _buildResultsSection(context),
           ],
         ],
@@ -236,72 +239,45 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
   Widget _buildHeroHeader(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final cs = theme.colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  AppTheme.obgynColor.withValues(alpha: 0.35),
-                  const Color(0xFF831843).withValues(alpha: 0.25),
-                ]
-              : [
-                  const Color(0xFFFDF2F8),
-                  const Color(0xFFFCE7F3),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              decoration: BoxDecoration(
+                color: AppTheme.obgynColor,
+                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+              ),
+              child: const Icon(Icons.pregnant_woman_rounded,
+                  color: Colors.white, size: 28),
+            ),
+            const SizedBox(width: AppTheme.spaceLg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Gestational Age & EDD',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spaceXs),
+                  Text(
+                    'Ethiopian Calendar (ዓ.ም.) & early scan correlation',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
                 ],
-        ),
-        border: Border.all(
-          color: AppTheme.obgynColor.withValues(alpha: isDark ? 0.35 : 0.25),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.obgynColor,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.obgynColor.withValues(alpha: 0.35),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              ),
             ),
-            child: const Icon(Icons.pregnant_woman_rounded,
-                color: Colors.white, size: 28),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Gestational Age & EDD',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : const Color(0xFF831843),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Ethiopian Calendar (ዓ.ም.) & early scan correlation',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.75)
-                        : const Color(0xFF9D174D),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -314,17 +290,17 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? cs.surfaceContainerHigh : Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.5),
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
       child: Row(
         children: [
           Icon(Icons.person_outline_rounded,
               color: cs.onSurfaceVariant, size: 22),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppTheme.spaceMd),
           Expanded(
             child: TextField(
               controller: _nameController,
@@ -358,7 +334,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? cs.surfaceContainerHigh : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
         border: Border.all(
           color: _lnmp != null
               ? AppTheme.obgynColor.withValues(alpha: 0.45)
@@ -366,22 +342,22 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
           width: _lnmp != null ? 1.5 : 1.0,
         ),
       ),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppTheme.spaceSm),
                 decoration: BoxDecoration(
                   color: AppTheme.obgynColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 ),
                 child: const Icon(Icons.calendar_month_rounded,
                     color: AppTheme.obgynColor, size: 20),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppTheme.spaceMd),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +391,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceLg),
           if (_lnmp == null) ...[
             Center(
               child: EthiopianCalendarPicker(
@@ -430,10 +406,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
             ),
           ] else ...[
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
               decoration: BoxDecoration(
                 color: AppTheme.obgynColor.withValues(alpha: isDark ? 0.15 : 0.08),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 border: Border.all(
                   color: AppTheme.obgynColor.withValues(alpha: 0.3),
                 ),
@@ -442,7 +418,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 children: [
                   const Icon(Icons.check_circle_rounded,
                       color: AppTheme.obgynColor, size: 22),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppTheme.spaceMd),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,34 +475,35 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
+    const ultrasoundBlue = Color(0xFF0284C7);
 
     return Container(
       decoration: BoxDecoration(
         color: isDark ? cs.surfaceContainerHigh : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
         border: Border.all(
           color: _usDate != null
-              ? const Color(0xFF0284C7).withValues(alpha: 0.45)
+              ? ultrasoundBlue.withValues(alpha: 0.45)
               : cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.5),
           width: _usDate != null ? 1.5 : 1.0,
         ),
       ),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppTheme.spaceSm),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0284C7).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  color: ultrasoundBlue.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 ),
                 child: const Icon(Icons.settings_input_antenna_rounded,
-                    color: Color(0xFF0284C7), size: 20),
+                    color: ultrasoundBlue, size: 20),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppTheme.spaceMd),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,7 +537,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceLg),
 
           // Scan Date Picker
           if (_usDate == null) ...[
@@ -575,20 +552,20 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
             ),
           ] else ...[
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
               decoration: BoxDecoration(
-                color: const Color(0xFF0284C7)
+                color: ultrasoundBlue
                     .withValues(alpha: isDark ? 0.15 : 0.08),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 border: Border.all(
-                  color: const Color(0xFF0284C7).withValues(alpha: 0.3),
+                  color: ultrasoundBlue.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.event_available_rounded,
-                      color: Color(0xFF0284C7), size: 20),
-                  const SizedBox(width: 10),
+                      color: ultrasoundBlue, size: 20),
+                  const SizedBox(width: AppTheme.spaceMd),
                   Expanded(
                     child: Text(
                       'Scan: ${_usDate!.day} ${_usDate!.monthAmharic} ${_usDate!.year} ዓ.ም.',
@@ -618,7 +595,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
 
             // Gestational Age at Scan Steppers
             Text(
@@ -627,22 +604,22 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             Row(
               children: [
                 // Weeks selector
                 Expanded(
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                     onTap: () => _pickWeeksDialog(context),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
+                          horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
                       decoration: BoxDecoration(
                         color: isDark
                             ? cs.surfaceContainerHighest
                             : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                         border: Border.all(
                           color: cs.outlineVariant
                               .withValues(alpha: isDark ? 0.3 : 0.6),
@@ -671,21 +648,21 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spaceMd),
 
                 // Days selector
                 Expanded(
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                     onTap: () => _pickDaysDialog(context),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
+                          horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
                       decoration: BoxDecoration(
                         color: isDark
                             ? cs.surfaceContainerHighest
                             : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                         border: Border.all(
                           color: cs.outlineVariant
                               .withValues(alpha: isDark ? 0.3 : 0.6),
@@ -716,7 +693,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             Text(
               'Biometric Measurement: ${GAUtils.getMeasurementParameter(_usWeeks)} (Margin: ±${GAUtils.ultrasoundMarginDays(_usWeeks)} days)',
               style: TextStyle(
@@ -735,13 +712,13 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusXl)),
       ),
       builder: (ctx) {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             const Text(
               'Select Biometric Weeks at Scan',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -777,14 +754,14 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusXl)),
       ),
       builder: (ctx) {
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
               const Text(
                 'Select Additional Days (0 - 6)',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -802,7 +779,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     Navigator.pop(ctx);
                   },
                 ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppTheme.spaceSm),
             ],
           ),
         );
@@ -815,6 +792,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final res = _results!;
+    const ultrasoundBlue = Color(0xFF0284C7);
 
     final primaryGA = res['us_currentGA'] ?? res['lnmp_currentGA'] ?? 'N/A';
     final primaryEDD = res['us_edd'] ?? res['lnmp_edd'] ?? 'N/A';
@@ -834,7 +812,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppTheme.radiusXl),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -851,7 +829,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               ),
             ],
           ),
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.all(AppTheme.spaceXl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -860,10 +838,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                        horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceXs),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
                     ),
                     child: Text(
                       res['decision'] == 'ultrasound'
@@ -878,10 +856,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                        horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceXs),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
                     ),
                     child: Text(
                       stage,
@@ -894,7 +872,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
               const Text(
                 'Current Gestational Age',
                 style: TextStyle(
@@ -903,7 +881,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               Text(
                 primaryGA,
                 style: const TextStyle(
@@ -913,9 +891,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   letterSpacing: -0.5,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
               const Divider(color: Colors.white24, height: 1),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppTheme.spaceLg),
 
               // EDD Row
               Row(
@@ -931,7 +909,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                           fontSize: 12,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         primaryEDD,
                         style: const TextStyle(
@@ -953,7 +931,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                             fontSize: 12,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppTheme.spaceXs),
                         Text(
                           res['lnmp_conceptionDate']!,
                           style: const TextStyle(
@@ -966,7 +944,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
 
               // Visual Progress Bar (40 weeks)
               Column(
@@ -988,9 +966,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppTheme.spaceSm),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     child: LinearProgressIndicator(
                       value: (weeksNum / 40.0).clamp(0.0, 1.0),
                       backgroundColor: Colors.white24,
@@ -1004,21 +982,21 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppTheme.spaceLg),
 
         // ── Discordance & Recommendation (if both available) ───────
         if (res.containsKey('recommendation')) ...[
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
               color: res['decision'] == 'ultrasound'
                   ? const Color(0xFFFEF3C7)
                   : const Color(0xFFECFDF5),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               border: Border.all(
                 color: res['decision'] == 'ultrasound'
-                    ? const Color(0xFFF59E0B)
-                    : const Color(0xFF10B981),
+                    ? AppTheme.warningColor
+                    : AppTheme.successColor,
                 width: 1.2,
               ),
             ),
@@ -1034,7 +1012,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       : const Color(0xFF059669),
                   size: 24,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spaceMd),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1051,7 +1029,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                               : const Color(0xFF065F46),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         res['recommendation']!,
                         style: TextStyle(
@@ -1068,19 +1046,19 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceLg),
         ],
 
         // ── Detailed Side-by-side Table ───────────────────────────
         Container(
           decoration: BoxDecoration(
             color: isDark ? cs.surfaceContainerHigh : Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppTheme.radiusXl),
             border: Border.all(
               color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.5),
             ),
           ),
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1090,7 +1068,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppTheme.spaceMd),
               if (_lnmp != null) ...[
                 _buildComparisonRow(
                   context,
@@ -1099,7 +1077,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   edd: res['lnmp_edd'] ?? 'N/A',
                   color: AppTheme.obgynColor,
                 ),
-                if (_usDate != null) const Divider(height: 20),
+                if (_usDate != null) const Divider(height: AppTheme.spaceLg),
               ],
               if (_usDate != null)
                 _buildComparisonRow(
@@ -1107,12 +1085,12 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   title: 'Ultrasound Method',
                   ga: res['us_currentGA'] ?? 'N/A',
                   edd: res['us_edd'] ?? 'N/A',
-                  color: const Color(0xFF0284C7),
+                  color: ultrasoundBlue,
                 ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppTheme.spaceLg),
 
         // ── Save History Button ────────────────────────────────────
         SizedBox(
@@ -1124,7 +1102,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               foregroundColor: AppTheme.obgynColor,
               side: const BorderSide(color: AppTheme.obgynColor, width: 1.5),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               ),
             ),
             icon: const Icon(Icons.bookmark_add_outlined, size: 20),
@@ -1158,7 +1136,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
             borderRadius: BorderRadius.circular(4),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppTheme.spaceMd),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

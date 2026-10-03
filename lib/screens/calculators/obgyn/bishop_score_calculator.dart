@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 
@@ -49,14 +50,16 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final totalScore = calculateTotal();
     final scoreColor = getScoreColor(totalScore);
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Bishop Score (Induction)'),
-        elevation: 0,
+        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -68,58 +71,36 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.obgynColor.withValues(alpha: 0.1),
-                  AppTheme.secondaryColor.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.obgynColor, Color(0xFFDB2777)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.pregnant_woman, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Cervical Ripening & Induction of Labor Readiness',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
+          Padding(
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                child: Row(
+                  children: [
+                    Icon(Icons.pregnant_woman, color: AppTheme.obgynColor, size: 28),
+                    const SizedBox(width: AppTheme.spaceMd),
+                    Expanded(
+                      child: Text(
+                        'Cervical Ripening & Induction of Labor Readiness',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.obgynColor,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, 0, AppTheme.spaceLg, AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -129,7 +110,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const Divider(height: 24),
+                        const Divider(height: AppTheme.spaceXl),
                         _buildSectionHeader('1. Cervical Dilatation'),
                         CalculatorOptionButton(
                           placeholder: 'Dilatation',
@@ -142,7 +123,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                           ],
                           onSelected: (v) => setState(() => dilatation = int.parse(v)),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppTheme.spaceLg),
                         _buildSectionHeader('2. Cervical Effacement (Length)'),
                         CalculatorOptionButton(
                           placeholder: 'Effacement',
@@ -155,7 +136,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                           ],
                           onSelected: (v) => setState(() => effacement = int.parse(v)),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppTheme.spaceLg),
                         _buildSectionHeader('3. Fetal Station (Relative to Ischial Spines)'),
                         CalculatorOptionButton(
                           placeholder: 'Station',
@@ -168,7 +149,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                           ],
                           onSelected: (v) => setState(() => station = int.parse(v)),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppTheme.spaceLg),
                         _buildSectionHeader('4. Cervical Consistency'),
                         CalculatorOptionButton(
                           placeholder: 'Consistency',
@@ -180,7 +161,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                           ],
                           onSelected: (v) => setState(() => consistency = int.parse(v)),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppTheme.spaceLg),
                         _buildSectionHeader('5. Cervical Position'),
                         CalculatorOptionButton(
                           placeholder: 'Position',
@@ -196,12 +177,12 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceLg),
                 Card(
                   elevation: 2,
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                       gradient: LinearGradient(
                         colors: [
                           scoreColor.withValues(alpha: 0.12),
@@ -209,14 +190,14 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                         ],
                       ),
                     ),
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
                             Icon(Icons.assignment_turned_in, color: scoreColor, size: 26),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppTheme.spaceMd),
                             Expanded(
                               child: Text(
                                 'Bishop Score: $totalScore / 13',
@@ -228,7 +209,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppTheme.spaceSm),
                         Text(
                           getInterpretation(totalScore),
                           style: TextStyle(
@@ -237,7 +218,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                             color: scoreColor,
                           ),
                         ),
-                        const Divider(height: 24),
+                        const Divider(height: AppTheme.spaceXl),
                         _buildInductionRecommendation(context, totalScore),
                       ],
                     ),
@@ -253,7 +234,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
 
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
       child: Text(
         title,
         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
@@ -272,7 +253,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
         Row(
           children: [
             Icon(Icons.medical_information, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppTheme.spaceSm),
             Text(
               'Ethiopian STG Clinical Action Guide',
               style: TextStyle(
@@ -283,12 +264,12 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppTheme.spaceMd),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             border: Border.all(color: theme.dividerColor),
           ),
           child: Column(
@@ -299,7 +280,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                   'Favorable Cervix (Score ≥ 8):',
                   style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.successColor, fontSize: 13.5),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppTheme.spaceXs),
                 const Text(
                   '• Cervical ripening is NOT required.\n'
                   '• Proceed directly with Oxytocin infusion protocol or Amniotomy (artificial rupture of membranes).\n'
@@ -311,7 +292,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                   'Moderately Favorable Cervix (Score 6–7):',
                   style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.warningColor, fontSize: 13.5),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppTheme.spaceXs),
                 const Text(
                   '• Re-evaluate parity (multiparous women may succeed directly with oxytocin; nulliparous may benefit from ripening).\n'
                   '• If proceeding with induction, monitor progress closely with partograph once active labor is reached.',
@@ -322,7 +303,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                   'Unfavorable Cervix (Score ≤ 5) — Ripening Required:',
                   style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.errorColor, fontSize: 13.5),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppTheme.spaceXs),
                 const Text(
                   '• Cervical ripening is mandatory prior to oxytocin to prevent induction failure and uterine rupture.\n'
                   '• Option 1 (Pharmacological): Misoprostol 25 mcg (one-quarter of 100 mcg tablet) vaginally every 4–6 hours (max 4 doses), OR oral misoprostol 25 mcg solution q2h. Contraindicated in previous cesarean section!\n'

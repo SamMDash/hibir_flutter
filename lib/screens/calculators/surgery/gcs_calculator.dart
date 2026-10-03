@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 
@@ -15,7 +16,7 @@ class _GcsCalculatorState extends State<GcsCalculator> {
   int eyeScore = 4;
   int verbalScore = 5;
   int motorScore = 6;
-  int pupilUnreactiveCount = 0; // 0: Both react, 1: One reacts, 2: Neither reacts
+  int pupilUnreactiveCount = 0;
 
   int get totalGcs => eyeScore + verbalScore + motorScore;
   int get gcsP => totalGcs - pupilUnreactiveCount;
@@ -43,14 +44,16 @@ class _GcsCalculatorState extends State<GcsCalculator> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final currentGcs = totalGcs;
     final color = getSeverityColor(currentGcs);
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Glasgow Coma Scale (GCS)'),
-        elevation: 0,
+        adaptiveBrightness: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -62,67 +65,46 @@ class _GcsCalculatorState extends State<GcsCalculator> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.surgeryColor.withValues(alpha: 0.1),
-                  AppTheme.accentBlue.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFDC2626), Color(0xFF4F46E5)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.psychology, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Glasgow Coma Scale & GCS-Pupil (GCS-P) Assessment',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: false, label: Text('Adult GCS'), icon: Icon(Icons.person, size: 16)),
-                    ButtonSegment(value: true, label: Text('Pediatric GCS (< 5 Yrs)'), icon: Icon(Icons.child_care, size: 16)),
-                  ],
-                  selected: {isPediatric},
-                  onSelectionChanged: (s) => setState(() => isPediatric = s.first),
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.psychology, color: cs.primary, size: 28),
+                            const SizedBox(width: AppTheme.spaceMd),
+                            Expanded(
+                              child: Text(
+                                'Glasgow Coma Scale & GCS-Pupil (GCS-P) Assessment',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppTheme.spaceLg),
+                        SegmentedButton<bool>(
+                          segments: const [
+                            ButtonSegment(value: false, label: Text('Adult GCS'), icon: Icon(Icons.person, size: 16)),
+                            ButtonSegment(value: true, label: Text('Pediatric GCS (< 5 Yrs)'), icon: Icon(Icons.child_care, size: 16)),
+                          ],
+                          selected: {isPediatric},
+                          onSelectionChanged: (s) => setState(() => isPediatric = s.first),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -132,10 +114,9 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const Divider(height: 20),
-                        // 1. Eye Opening
+                        const Divider(height: AppTheme.spaceXl),
                         const Text('1. Eye Opening Response (E):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppTheme.spaceSm),
                         CalculatorOptionButton(
                           placeholder: 'Eye Response',
                           selectedValue: eyeScore.toString(),
@@ -147,10 +128,9 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                           ],
                           onSelected: (v) => setState(() => eyeScore = int.parse(v)),
                         ),
-                        const SizedBox(height: 16),
-                        // 2. Verbal Response
+                        const SizedBox(height: AppTheme.spaceLg),
                         const Text('2. Verbal Response (V):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppTheme.spaceSm),
                         CalculatorOptionButton(
                           placeholder: 'Verbal Response',
                           selectedValue: verbalScore.toString(),
@@ -171,10 +151,9 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                                 ],
                           onSelected: (v) => setState(() => verbalScore = int.parse(v)),
                         ),
-                        const SizedBox(height: 16),
-                        // 3. Motor Response
+                        const SizedBox(height: AppTheme.spaceLg),
                         const Text('3. Motor Response (M):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppTheme.spaceSm),
                         CalculatorOptionButton(
                           placeholder: 'Motor Response',
                           selectedValue: motorScore.toString(),
@@ -197,12 +176,11 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                                 ],
                           onSelected: (v) => setState(() => motorScore = int.parse(v)),
                         ),
-                        const Divider(height: 28),
-                        // 4. Pupils (GCS-P)
+                        const Divider(height: AppTheme.spaceXl),
                         const Text('4. Pupil Reactivity to Light (GCS-P Extension):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                        const SizedBox(height: 4),
-                        const Text('Light reflex in both pupils:', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppTheme.spaceXs),
+                        Text('Light reflex in both pupils:', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                        const SizedBox(height: AppTheme.spaceSm),
                         SegmentedButton<int>(
                           segments: const [
                             ButtonSegment(value: 0, label: Text('Both React (0)')),
@@ -216,27 +194,21 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceLg),
                 Card(
-                  elevation: 2,
                   child: Container(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(
-                        colors: [
-                          color.withValues(alpha: 0.12),
-                          color.withValues(alpha: 0.04),
-                        ],
-                      ),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                      color: color.withValues(alpha: 0.08),
                     ),
-                    padding: const EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
                             Icon(Icons.monitor_heart, color: color, size: 26),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: AppTheme.spaceMd),
                             Expanded(
                               child: Text(
                                 'GCS: $totalGcs / 15  (E$eyeScore V$verbalScore M$motorScore)',
@@ -249,13 +221,13 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                           ],
                         ),
                         if (pupilUnreactiveCount > 0) ...[
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppTheme.spaceXs),
                           Text(
                             'GCS-P: $gcsP (Pupil Reactivity Score = -$pupilUnreactiveCount)',
                             style: TextStyle(fontWeight: FontWeight.w600, color: color, fontSize: 14),
                           ),
                         ],
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppTheme.spaceSm),
                         Text(
                           getSeverityInterpretation(currentGcs),
                           style: TextStyle(
@@ -264,7 +236,7 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                             color: color,
                           ),
                         ),
-                        const Divider(height: 24),
+                        const Divider(height: AppTheme.spaceXl),
                         _buildTbiRecommendations(context, currentGcs),
                       ],
                     ),
@@ -280,6 +252,7 @@ class _GcsCalculatorState extends State<GcsCalculator> {
 
   Widget _buildTbiRecommendations(BuildContext context, int score) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
     String actionPlan;
     if (score <= 8) {
@@ -309,21 +282,21 @@ class _GcsCalculatorState extends State<GcsCalculator> {
       children: [
         Row(
           children: [
-            Icon(Icons.emergency, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: 8),
+            Icon(Icons.emergency, size: 18, color: cs.primary),
+            const SizedBox(width: AppTheme.spaceSm),
             Text(
               'Emergency Trauma Management Guide:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: theme.colorScheme.primary),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: cs.primary),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppTheme.spaceMd),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: theme.dividerColor),
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            border: Border.all(color: cs.outlineVariant),
           ),
           child: Text(
             actionPlan,

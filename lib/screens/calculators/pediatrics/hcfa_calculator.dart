@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
@@ -30,7 +31,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
     final years = int.tryParse(_yearsController.text) ?? 0;
     final months = int.tryParse(_monthsController.text) ?? 0;
     final days = int.tryParse(_daysController.text) ?? 0;
-    return years * 365 + months * 30 + days; // Approximate month as 30 days
+    return years * 365 + months * 30 + days;
   }
 
   String getInterpretation(double percentile) {
@@ -101,7 +102,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
           'interpretation': interpretation,
           'ageInDays': ageInDays,
           'headCircumference': headCircumference,
-          'ageUsed': lmsData.day, // The actual age from the data
+          'ageUsed': lmsData.day,
         };
         _isCalculating = false;
       });
@@ -142,146 +143,85 @@ class _HCFACalculatorState extends State<HCFACalculator> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Head Circumference for Age'),
-        elevation: 0,
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
+        title: const Text('HCFA'),
+        adaptiveBrightness: true,
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppTheme.primaryColor.withValues(alpha: 0.03),
-              AppTheme.surfaceLight,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 12),
-                      Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppTheme.primaryColor,
-                                  AppTheme.primaryColor.withValues(alpha: 0.8),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(
-                                    0xFF6366F1,
-                                  ).withValues(alpha: 0.3),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.psychology,
-                              size: 32,
-                              color: AppTheme.cardLight,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Head Circumference for Age',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceMd),
+                child: Column(
+                  children: [
+                    Text(
+                      'Head Circumference for Age',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
-                      const SizedBox(height: 20),
-                      Container(
-                        decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                          color: Colors.transparent,
-                        ),
-                        child: _buildNoteCard(),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppTheme.spaceSm),
+                    Text(
+                      'WHO Child Growth Standards',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
                       ),
-                      const SizedBox(height: 16),
-                      Container(
-                        decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                          color: Colors.transparent,
-                        ),
-                        child: _buildInputCard(),
-                      ),
-                    ],
-                  ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-                if (_results != null)
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(24),
-                        topRight: Radius.circular(24),
-                      ),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppTheme.cardLight,
-                          AppTheme.accentBlue,
-                          AppTheme.primaryLight,
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.accentBlue.withValues(alpha: 0.1),
-                          blurRadius: 8,
-                          offset: const Offset(0, -2),
-                        ),
-                      ],
-                    ),
-                    child: _buildResultsCard(),
-                  ),
-                if (_results != null)
-                  Container(
-                    width: double.infinity,
-                    color: AppTheme.cardLight,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: _buildInfoCard(),
-                    ),
-                  ),
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+              Card(
+                color: cs.surfaceContainerLow,
+                child: _buildNoteCard(theme, cs),
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+              Card(
+                color: cs.surfaceContainerLow,
+                child: _buildInputCard(theme, cs),
+              ),
+              if (_results != null) ...[
+                const SizedBox(height: AppTheme.spaceXl),
+                Card(
+                  color: cs.surfaceContainerLow,
+                  child: _buildResultsCard(theme, cs),
+                ),
               ],
-            ),
+              const SizedBox(height: AppTheme.spaceLg),
+              Card(
+                color: cs.surfaceContainerLow,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTheme.spaceLg),
+                  child: _buildInfoCard(cs),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildNoteCard() {
+  Widget _buildNoteCard(ThemeData theme, ColorScheme cs) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppTheme.spaceXl),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         decoration: BoxDecoration(
           color: AppTheme.warningColor.withValues(alpha: 0.1),
           border: Border.all(
             color: AppTheme.warningColor.withValues(alpha: 0.25),
             width: 1,
           ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,22 +232,20 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                   Icons.info_outline,
                   color: AppTheme.warningColor.withValues(alpha: 0.9),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Text(
-                  'Important Note',
-                  style: TextStyle(
-                    fontSize: 16,
+                  'Brain Growth Assessment',
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppTheme.warningColor.withValues(alpha: 0.9),
-                    fontFamily: 'Nyala',
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            const Text(
-              '*If the child\'s age is less than the respective value, please leave the field empty or set it to zero. Head circumference should be measured at the largest occipital-frontal circumference.',
-              style: TextStyle(fontSize: 14, height: 1.4),
+            const SizedBox(height: AppTheme.spaceMd),
+            Text(
+              'Assesses head circumference growth to screen for microcephaly (< 2nd percentile) or macrocephaly (≥ 98th percentile). Based on WHO Multicentre Growth Reference Study.',
+              style: theme.textTheme.bodyMedium,
             ),
           ],
         ),
@@ -315,62 +253,54 @@ class _HCFACalculatorState extends State<HCFACalculator> {
     );
   }
 
-  Widget _buildInputCard() {
+  Widget _buildInputCard(ThemeData theme, ColorScheme cs) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppTheme.spaceXl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Title section
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppTheme.spaceSm),
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: cs.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                 ),
                 child: Icon(
-                  Icons.child_care,
-                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
+                  Icons.psychology,
+                  color: cs.primary.withValues(alpha: 0.9),
                   size: 20,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppTheme.spaceMd),
               Text(
-                'Patient Information',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                'Child Details',
+                style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
                   fontSize: 18,
-                  fontFamily: 'Nyala',
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppTheme.spaceSm),
           Text(
-            'Enter child details to calculate head circumference percentile',
-            style: TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              fontFamily: 'Nyala',
+            'Enter age, sex, and head circumference measurement',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppTheme.spaceXl),
 
-          CalculatorInputField(
-            controller: _headCircumferenceController,
-            label: 'Head Circumference',
-            keyboardType: TextInputType.number,
-            suffixText: 'cm',
+          Text(
+            'Age',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          const SizedBox(height: 16),
-
-          // Age input row
+          const SizedBox(height: AppTheme.spaceSm),
           Row(
             children: [
               Expanded(
@@ -380,7 +310,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                   keyboardType: TextInputType.number,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppTheme.spaceMd),
               Expanded(
                 child: CalculatorInputField(
                   controller: _monthsController,
@@ -388,7 +318,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                   keyboardType: TextInputType.number,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppTheme.spaceMd),
               Expanded(
                 child: CalculatorInputField(
                   controller: _daysController,
@@ -399,14 +329,23 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceLg),
+
+          CalculatorInputField(
+            controller: _headCircumferenceController,
+            label: 'Head Circumference',
+            keyboardType: TextInputType.number,
+            suffixText: 'cm',
+          ),
+          const SizedBox(height: AppTheme.spaceLg),
+
           CalculatorOptionButton(
             selectedValue: _selectedSex,
             placeholder: "Select Sex",
             options: sexOptions,
             onSelected: (value) => setState(() => _selectedSex = value),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppTheme.spaceLg),
           CalculatorActionRow(
             onCalculate: _calculate,
             onReset: _clearAll,
@@ -417,173 +356,101 @@ class _HCFACalculatorState extends State<HCFACalculator> {
     );
   }
 
-  Widget _buildResultsCard() {
-    final results = _results!;
-    final percentile = results['percentile'] as double;
-
+  Widget _buildResultsCard(ThemeData theme, ColorScheme cs) {
+    final r = _results!;
+    final p = r['percentile'] as double;
+    final c = getResultColor(p);
     return Padding(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.fromLTRB(
+        AppTheme.spaceXl,
+        AppTheme.spaceXl,
+        AppTheme.spaceXl,
+        AppTheme.spaceXl,
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with icon and title - matching ObGyn style
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppTheme.spaceSm),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      getResultColor(percentile),
-                      getResultColor(percentile).withValues(alpha: 0.8),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: getResultColor(percentile).withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  color: c.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                 ),
-                child: const Icon(
-                  Icons.psychology,
-                  color: AppTheme.cardLight,
-                  size: 28,
+                child: Icon(
+                  Icons.analytics,
+                  color: c,
+                  size: 20,
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Head Circumference Results',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: getResultColor(percentile),
-                        letterSpacing: -0.5,
-                        fontFamily: 'Nyala',
-                      ),
-                    ),
-                    Text(
-                      'Head Circumference for Age Analysis',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppTheme.textSecondary,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: 'Nyala',
-                      ),
-                    ),
-                  ],
+              const SizedBox(width: AppTheme.spaceMd),
+              Text(
+                'Results',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-
-          const SizedBox(height: 28),
-
-          // Main Results
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: getResultColor(percentile).withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: getResultColor(percentile).withValues(alpha: 0.2),
-                width: 1,
-              ),
+          const SizedBox(height: AppTheme.spaceSm),
+          Text(
+            'Head Circumference for Age (HCFA)',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
             ),
-            child: Column(
-              children: [
-                _buildResultRow(
-                  'Z-Score',
-                  results['zScore'].toStringAsFixed(1),
-                  isHighlight: true,
-                ),
-                const Divider(),
-                _buildResultRow(
-                  'Percentile',
-                  '${percentile.toStringAsFixed(1)}%',
-                  isHighlight: true,
-                ),
-                const Divider(),
-                _buildResultRow(
-                  'Interpretation',
-                  results['interpretation'],
-                  isHighlight: true,
-                  textColor: getResultColor(percentile),
-                ),
-              ],
-            ),
+            textAlign: TextAlign.center,
           ),
-
-          const SizedBox(height: 20),
-
-          // Additional Details
+          const SizedBox(height: AppTheme.spaceLg),
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              color: c.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              border: Border.all(color: c),
             ),
             child: Column(
               children: [
                 _buildResultRow(
+                  theme,
+                  cs,
                   'Head Circumference',
-                  '${results['headCircumference']} cm',
+                  '${r['headCircumference']} cm',
                 ),
-                _buildResultRow('Age (days)', '${results['ageInDays']} days'),
-                if (results['ageUsed'] != results['ageInDays'])
-                  _buildResultRow(
-                    'Data Age Used',
-                    '${results['ageUsed']} days',
-                    subtitle: 'Closest available reference data',
+                _buildResultRow(
+                  theme,
+                  cs,
+                  'Z-Score',
+                  (r['zScore'] as double).toStringAsFixed(2),
+                ),
+                _buildResultRow(
+                  theme,
+                  cs,
+                  'Percentile',
+                  '${(r['percentile'] as double).toStringAsFixed(1)}%',
+                  isHighlight: true,
+                ),
+                const SizedBox(height: AppTheme.spaceSm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppTheme.spaceMd,
+                    horizontal: AppTheme.spaceLg,
                   ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // Clinical Information
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppTheme.accentBlue.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppTheme.accentBlue.withValues(alpha: 0.25),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: AppTheme.accentBlue.withValues(alpha: 0.9),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Head Circumference Categories:',
+                  decoration: BoxDecoration(
+                    color: c.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                  ),
+                  child: Center(
+                    child: Text(
+                      r['interpretation'] as String,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.accentBlue.withValues(alpha: 0.9),
-                        fontSize: 14,
+                        fontSize: 16,
+                        color: c,
                       ),
+                      textAlign: TextAlign.center,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  '• < 2nd percentile: Microcephaly\n'
-                  '• 2nd - 98th percentile: Normal head size\n'
-                  '• > 98th percentile: Macrocephaly',
-                  style: TextStyle(fontSize: 13),
+                  ),
                 ),
               ],
             ),
@@ -594,87 +461,51 @@ class _HCFACalculatorState extends State<HCFACalculator> {
   }
 
   Widget _buildResultRow(
+    ThemeData theme,
+    ColorScheme cs,
     String label,
     String value, {
     bool isHighlight = false,
-    Color? textColor,
-    String? subtitle,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                flex: 2,
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: isHighlight ? 15 : 14,
-                    fontWeight: isHighlight
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                    color:
-                        textColor ??
-                        (isHighlight
-                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
-                            : null),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: isHighlight ? 15 : 14,
-                    fontWeight: FontWeight.bold,
-                    color:
-                        textColor ??
-                        (isHighlight
-                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
-                            : null),
-                  ),
-                  textAlign: TextAlign.right,
-                ),
-              ),
-            ],
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                      fontStyle: FontStyle.italic,
-                    ),
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-              ],
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: cs.onSurfaceVariant,
             ),
-          ],
+          ),
+          Flexible(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w600,
+                fontSizeDelta: isHighlight ? 2 : 0,
+              ),
+              textAlign: TextAlign.end,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildInfoCard() {
+  Widget _buildInfoCard(ColorScheme cs) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+        color: cs.primary.withValues(alpha: 0.1),
         border: Border.all(
-          color: AppTheme.primaryColor.withValues(alpha: 0.25),
+          color: cs.primary.withValues(alpha: 0.25),
           width: 1,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -683,23 +514,26 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             children: [
               Icon(
                 Icons.medical_information,
-                color: AppTheme.primaryColor.withValues(alpha: 0.9),
+                color: cs.primary.withValues(alpha: 0.9),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppTheme.spaceSm),
               Text(
-                'Clinical Significance',
+                'HCFA Reference',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
+                  color: cs.primary.withValues(alpha: 0.9),
                   fontFamily: 'Nyala',
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           const Text(
-            'Head circumference reflects brain growth and development. Microcephaly and macrocephaly may indicate underlying neurological conditions and require further evaluation. Assessment is based on WHO Child Growth Standards.',
+            '• Microcephaly: < 2nd percentile - refer for neurological evaluation\n'
+            '• Normal: 2nd to 97th percentile inclusive\n'
+            '• Macrocephaly: ≥ 98th percentile - assess for hydrocephalus, familial pattern\n\n'
+            'Reference: WHO Child Growth Standards (0-5 years). Serial measurements more important than single value.',
             style: TextStyle(fontSize: 13, height: 1.4),
           ),
         ],
