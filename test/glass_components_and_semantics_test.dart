@@ -4,14 +4,9 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:hibir/constants/theme.dart';
 import 'package:hibir/widgets/calculator_widgets.dart';
 import 'package:hibir/providers/theme_provider.dart';
-import 'package:hibir/providers/content_provider.dart';
 import 'package:provider/provider.dart';
 
 void main() {
-  tearDownAll(() {
-    WidgetsBinding.instance.resetTestValues();
-  });
-
   group('AppTheme Design Tokens — Contract Tests', () {
     test('spacing tokens match the HIBIR design system spec', () {
       expect(AppTheme.spaceXs, 4);
@@ -31,17 +26,17 @@ void main() {
     });
 
     test('specialty indicator colors are locked at their palette values', () {
-      expect(AppTheme.obgynColor.value, 0xFFEC4899);
-      expect(AppTheme.medicineColor.value, 0xFF3B82F6);
-      expect(AppTheme.surgeryColor.value, 0xFFEF4444);
-      expect(AppTheme.pediatricsColor.value, 0xFFA855F7);
+      expect(AppTheme.obgynColor.toARGB32(), 0xFFEC4899);
+      expect(AppTheme.medicineColor.toARGB32(), 0xFF3B82F6);
+      expect(AppTheme.surgeryColor.toARGB32(), 0xFFEF4444);
+      expect(AppTheme.pediatricsColor.toARGB32(), 0xFFA855F7);
     });
 
     test('status colors are stable for badges and banners', () {
-      expect(AppTheme.successColor.value, 0xFF10B981);
-      expect(AppTheme.warningColor.value, 0xFFF59E0B);
-      expect(AppTheme.errorColor.value, 0xFFEF4444);
-      expect(AppTheme.infoColor.value, 0xFF1976D2);
+      expect(AppTheme.successColor.toARGB32(), 0xFF10B981);
+      expect(AppTheme.warningColor.toARGB32(), 0xFFF59E0B);
+      expect(AppTheme.errorColor.toARGB32(), 0xFFEF4444);
+      expect(AppTheme.infoColor.toARGB32(), 0xFF1976D2);
     });
 
     test('lightTheme uses Material3 with a valid scheme and scaffold surface', () {
@@ -82,7 +77,6 @@ void main() {
                 backgroundColor: Theme.of(context).colorScheme.surface,
                 appBar: GlassAppBar(
                   title: const Text('Test'),
-                  adaptiveBrightness: true,
                 ),
                 body: const Text('body content'),
               );
@@ -109,7 +103,6 @@ void main() {
                 backgroundColor: Theme.of(context).colorScheme.surface,
                 appBar: GlassAppBar(
                   title: const Text('Dark Test'),
-                  adaptiveBrightness: true,
                 ),
                 body: const Text('dark body content'),
               );
@@ -140,7 +133,6 @@ void main() {
                 backgroundColor: Theme.of(context).colorScheme.surface,
                 appBar: GlassAppBar(
                   title: const Text('Opaque Surface Test'),
-                  adaptiveBrightness: true,
                 ),
                 body: Padding(
                   padding: const EdgeInsets.all(AppTheme.spaceLg),
@@ -184,7 +176,6 @@ void main() {
                 backgroundColor: Theme.of(context).colorScheme.surface,
                 appBar: GlassAppBar(
                   title: const Text('Action Row Test'),
-                  adaptiveBrightness: true,
                 ),
                 body: Padding(
                   padding: const EdgeInsets.all(AppTheme.spaceLg),

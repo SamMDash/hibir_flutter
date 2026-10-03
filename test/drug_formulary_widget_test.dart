@@ -48,9 +48,9 @@ Map<String, dynamic> _baseDrug({
     if (isAntibiotic != null) 'isAntibiotic': isAntibiotic,
     if (facilityLevels != null) 'facilityLevels': facilityLevels,
     if (antibioticInfo != null) 'antibioticInfo': antibioticInfo,
-    if (lasaNote != null) 'lasaNote': lasaNote,
-    if (lookAlike != null) 'lookAlikeSoundAlike': lookAlike,
-    if (interactions != null) 'interactions': interactions,
+    'lasaNote': lasaNote,
+    'lookAlikeSoundAlike': lookAlike,
+    'interactions': interactions,
     'dosageForms': [
       {
         'form': form,
