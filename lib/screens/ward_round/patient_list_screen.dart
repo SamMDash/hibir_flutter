@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+import '../../constants/theme.dart';
 import '../../models/patient.dart';
 import '../../services/database_service.dart';
 import 'patient_detail_screen.dart';
@@ -54,6 +56,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                         validator: (value) =>
                             value == null || value.trim().isEmpty ? 'Please enter a name' : null,
                       ),
+                      const SizedBox(height: AppTheme.spaceSm),
                       TextFormField(
                         controller: ageController,
                         decoration: const InputDecoration(labelText: 'Age'),
@@ -64,6 +67,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                           return null;
                         },
                       ),
+                      const SizedBox(height: AppTheme.spaceSm),
                       DropdownButtonFormField<String>(
                         initialValue: sex,
                         decoration: const InputDecoration(labelText: 'Sex'),
@@ -77,12 +81,14 @@ class _PatientListScreenState extends State<PatientListScreen> {
                           }
                         },
                       ),
+                      const SizedBox(height: AppTheme.spaceSm),
                       TextFormField(
                         controller: locationController,
                         decoration: const InputDecoration(labelText: 'Location (e.g. Ward 3, Bed 5)'),
                         validator: (value) =>
                             value == null || value.trim().isEmpty ? 'Please enter a location' : null,
                       ),
+                      const SizedBox(height: AppTheme.spaceSm),
                       TextFormField(
                         controller: diagnosisController,
                         decoration: const InputDecoration(labelText: 'Diagnosis'),
@@ -130,9 +136,15 @@ class _PatientListScreenState extends State<PatientListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Ward Round'),
+        adaptiveBrightness: true,
+        centerTitle: true,
       ),
       body: FutureBuilder<List<Patient>>(
         future: _patients,
@@ -140,27 +152,150 @@ class _PatientListScreenState extends State<PatientListScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTheme.spaceXxl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 56,
+                      color: cs.error,
+                    ),
+                    const SizedBox(height: AppTheme.spaceLg),
+                    Text(
+                      'Failed to load patients',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceSm),
+                    Text(
+                      snapshot.error.toString(),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceMd),
+                    FilledButton.icon(
+                      onPressed: _refreshPatientList,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            );
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text('No patients yet.'));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTheme.spaceXxl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.people_outline,
+                      size: 64,
+                      color: cs.outlineVariant,
+                    ),
+                    const SizedBox(height: AppTheme.spaceLg),
+                    Text(
+                      'No Patients Yet',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceSm),
+                    Text(
+                      'Tap + below to add your first patient for ward round tracking.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
 
           final patients = snapshot.data!;
-          return ListView.builder(
+          return ListView.separated(
+            padding: EdgeInsets.fromLTRB(
+              AppTheme.spaceLg,
+              AppTheme.spaceSm,
+              AppTheme.spaceLg,
+              AppTheme.spaceXxl,
+            ),
             itemCount: patients.length,
+            separatorBuilder: (_, __) =>
+                const SizedBox(height: AppTheme.spaceSm),
             itemBuilder: (context, index) {
               final patient = patients[index];
-              return ListTile(
-                title: Text(patient.name),
-                subtitle: Text(patient.diagnosis),
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => PatientDetailScreen(patient: patient),
+              return Card(
+                margin: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            PatientDetailScreen(patient: patient),
+                      ),
+                    );
+                    _refreshPatientList();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceMd),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: cs.primaryContainer,
+                          child: Text(
+                            patient.name.isNotEmpty
+                                ? patient.name[0].toUpperCase()
+                                : '?',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: cs.primary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                patient.name,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: AppTheme.spaceXs),
+                              Text(
+                                'Age: ${patient.age} · ${patient.sex} · ${patient.location}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: AppTheme.spaceXs),
+                              Text(
+                                patient.diagnosis,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  );
-                  _refreshPatientList();
-                },
+                  ),
+                ),
               );
             },
           );

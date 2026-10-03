@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../constants/theme.dart';
 import '../../models/drug_model.dart';
 import "../../data/content_catalog.dart";
@@ -93,35 +94,37 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
         (drug.lookAlikeSoundAlike != null &&
             drug.lookAlikeSoundAlike!.isNotEmpty);
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: Text(drug.name),
+        adaptiveBrightness: true,
         centerTitle: true,
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
         children: [
           if (drug.isHighAlert) _buildHighAlertBanner(theme),
-          if (drug.isHighAlert) const SizedBox(height: 10),
+          if (drug.isHighAlert) const SizedBox(height: AppTheme.spaceMd),
           _buildHeaderCard(drug, form, theme, cs),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           if (hasLasa) ...[
             _buildLasaCard(drug, theme, cs),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
           ],
           ContentProvenancePanel(
             metadata: ContentCatalog.forDrug(drug),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           _buildFacilityCoverageCard(drug, theme, cs),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           if (abInfo != null) ...[
             _buildAntibioticStewardshipCard(abInfo, theme, cs),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
           ],
           if (drug.dosageForms.length > 1)
             _buildFormulationSelector(drug, theme, cs),
-          if (drug.dosageForms.length > 1) const SizedBox(height: 12),
+          if (drug.dosageForms.length > 1) const SizedBox(height: AppTheme.spaceMd),
           _CollapsibleCard(
             title: 'Formulations & Routes',
             icon: Icons.inventory_2_outlined,
@@ -130,34 +133,33 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _miniRowLabel('Form', cs.primary),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppTheme.spaceXs),
                 Padding(
-                  padding: const EdgeInsets.only(left: 12),
+                  padding: const EdgeInsets.only(left: AppTheme.spaceMd),
                   child: Text(
                     form.form,
                     style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppTheme.spaceSm),
                 _miniRowLabel('Strengths', cs.primary),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppTheme.spaceXs),
                 Padding(
-                  padding: const EdgeInsets.only(left: 12),
+                  padding: const EdgeInsets.only(left: AppTheme.spaceMd),
                   child: Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: AppTheme.spaceSm,
+                    runSpacing: AppTheme.spaceXs,
                     children: form.strengths
                         .map((s) => Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
+                                  horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                               decoration: BoxDecoration(
                                 color: cs.primary.withAlpha(14),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                               ),
                               child: Text(
                                 s,
-                                style: TextStyle(
-                                  fontSize: 11.5,
+                                style: theme.textTheme.labelSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: cs.primary,
                                 ),
@@ -166,28 +168,27 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                         .toList(),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppTheme.spaceSm),
                 _miniRowLabel('Administration Routes', cs.primary),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppTheme.spaceXs),
                 Padding(
-                  padding: const EdgeInsets.only(left: 12),
+                  padding: const EdgeInsets.only(left: AppTheme.spaceMd),
                   child: Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: AppTheme.spaceSm,
+                    runSpacing: AppTheme.spaceXs,
                     children: form.routes
                         .map((r) => Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
+                                  horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                               decoration: BoxDecoration(
                                 color: cs.secondary.withAlpha(14),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                                 border: Border.all(
                                     color: cs.secondary.withAlpha(50)),
                               ),
                               child: Text(
                                 r.label,
-                                style: TextStyle(
-                                  fontSize: 11,
+                                style: theme.textTheme.labelSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: cs.secondary,
                                 ),
@@ -197,11 +198,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   ),
                 ),
                 if (form.dilutionReconstitution != null) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppTheme.spaceMd),
                   _miniRowLabel('Dilution / Reconstitution', cs.primary),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: AppTheme.spaceXs),
                   Padding(
-                    padding: const EdgeInsets.only(left: 12),
+                    padding: const EdgeInsets.only(left: AppTheme.spaceMd),
                     child: Text(
                       form.dilutionReconstitution!,
                       style:
@@ -210,11 +211,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   ),
                 ],
                 if (form.infusionRate != null) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppTheme.spaceMd),
                   _miniRowLabel('Infusion Rate', cs.primary),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: AppTheme.spaceXs),
                   Padding(
-                    padding: const EdgeInsets.only(left: 12),
+                    padding: const EdgeInsets.only(left: AppTheme.spaceMd),
                     child: Text(
                       form.infusionRate!,
                       style:
@@ -225,7 +226,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           _CollapsibleCard(
             title: 'Indications',
             icon: Icons.list_alt_outlined,
@@ -235,13 +236,13 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               children: form.indications
                   .map(
                     (ind) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
+                      padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(Icons.double_arrow,
                               size: 14, color: cs.primary),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppTheme.spaceSm),
                           Expanded(
                             child: Text(
                               ind,
@@ -256,7 +257,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   .toList(),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           _CollapsibleCard(
             title: 'Dosing & Administration',
             icon: Icons.medication_outlined,
@@ -294,7 +295,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   ],
                   color: cs.primary,
                 ),
-                const Divider(height: 24),
+                const Divider(height: AppTheme.spaceXl),
                 _DoseRow(
                   label: 'Pediatric Dose',
                   doseText: form.pediatricDosing.dose,
@@ -320,7 +321,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   color: AppTheme.pediatricsColor,
                 ),
                 if (form.frequency != null || form.duration != null) ...[
-                  const Divider(height: 24),
+                  const Divider(height: AppTheme.spaceXl),
                   if (form.frequency != null)
                     _ExtraDoseInfo('Course frequency:', form.frequency!),
                   if (form.duration != null)
@@ -329,7 +330,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           _CollapsibleCard(
             title: 'Renal Dose Adjustments',
             icon: Icons.water_drop_outlined,
@@ -342,20 +343,20 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   detail: form.renalDosing.crclOver50,
                   badgeColor: AppTheme.successColor,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppTheme.spaceSm),
                 _RenalRow(
                   title: 'CrCl 10–50 mL/min (Moderate Impairment)',
                   detail: form.renalDosing.crcl10to50,
                   badgeColor: AppTheme.warningColor,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppTheme.spaceSm),
                 _RenalRow(
                   title: 'CrCl < 10 mL/min (Severe / ESRD)',
                   detail: form.renalDosing.crclUnder10,
                   badgeColor: AppTheme.errorColor,
                 ),
                 if (form.renalDosing.dialysisNotes != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppTheme.spaceSm),
                   _RenalRow(
                     title: 'Hemodialysis Notes',
                     detail: form.renalDosing.dialysisNotes!,
@@ -365,7 +366,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           if (form.hepaticDosing != null) ...[
             _CollapsibleCard(
               title: 'Hepatic Dose Adjustments',
@@ -381,7 +382,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       badgeColor: AppTheme.successColor,
                     ),
                   if (form.hepaticDosing!.mildImpairment != null)
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppTheme.spaceSm),
                   if (form.hepaticDosing!.moderateImpairment != null)
                     _RenalRow(
                       title: 'Moderate Hepatic Impairment',
@@ -389,7 +390,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       badgeColor: AppTheme.warningColor,
                     ),
                   if (form.hepaticDosing!.moderateImpairment != null)
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppTheme.spaceSm),
                   if (form.hepaticDosing!.severeImpairment != null)
                     _RenalRow(
                       title: 'Severe Hepatic Impairment',
@@ -397,19 +398,19 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       badgeColor: AppTheme.errorColor,
                     ),
                   if (form.hepaticDosing!.notes != null) ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppTheme.spaceMd),
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(AppTheme.spaceMd),
                       decoration: BoxDecoration(
                         color: AppTheme.warningColor.withAlpha(20),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Icon(Icons.info_outline,
                               size: 16, color: AppTheme.warningColor),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppTheme.spaceSm),
                           Expanded(
                             child: Text(
                               form.hepaticDosing!.notes!,
@@ -424,7 +425,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
           ],
           _CollapsibleCard(
             title: 'Pregnancy & Lactation Safety',
@@ -437,22 +438,21 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                          horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                       decoration: BoxDecoration(
                         color: _pregnancyColor(form.pregnancyInfo.category)
                             .withAlpha(30),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                       ),
                       child: Text(
                         'Pregnancy Cat ${form.pregnancyInfo.category}',
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: theme.textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: _pregnancyColor(form.pregnancyInfo.category),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppTheme.spaceSm),
                     Expanded(
                       child: Text(
                         'Pregnancy',
@@ -463,17 +463,17 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppTheme.spaceSm),
                 Text(
                   form.pregnancyInfo.summary,
                   style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
                 ),
-                const Divider(height: 20),
+                const Divider(height: AppTheme.spaceXl),
                 Row(
                   children: [
                     const Icon(Icons.water_drop,
                         size: 16, color: AppTheme.obgynColor),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppTheme.spaceSm),
                     Text(
                       'Lactation & Breastfeeding',
                       style: theme.textTheme.titleSmall?.copyWith(
@@ -482,13 +482,13 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppTheme.spaceSm),
                 Text(
                   form.pregnancyInfo.lactation,
                   style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
                 ),
                 if (form.pregnancyInfo.source != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppTheme.spaceSm),
                   Text(
                     'Source: ${form.pregnancyInfo.source}',
                     style: theme.textTheme.labelSmall?.copyWith(
@@ -499,7 +499,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           if (interactions.isNotEmpty) ...[
             _CollapsibleCard(
               title: 'Clinically Significant Interactions',
@@ -511,12 +511,12 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 children: [
                   for (int i = 0; i < interactions.length; i++) ...[
                     _buildInteractionRow(interactions[i], theme, cs),
-                    if (i < interactions.length - 1) const SizedBox(height: 10),
+                    if (i < interactions.length - 1) const SizedBox(height: AppTheme.spaceMd),
                   ],
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
           ],
           if ((drug.monitoring != null && drug.monitoring!.isNotEmpty) ||
               (form.monitoringRequirements != null &&
@@ -530,10 +530,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 children: [
                   if (drug.monitoring != null && drug.monitoring!.isNotEmpty) ...[
                     _miniRowLabel('Drug-level monitoring', AppTheme.infoColor),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppTheme.spaceXs),
                     ...drug.monitoring!.map(
                       (m) => Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
+                        padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -552,16 +552,16 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                     ),
                     if (form.monitoringRequirements != null &&
                         form.monitoringRequirements!.isNotEmpty)
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppTheme.spaceMd),
                   ],
                   if (form.monitoringRequirements != null &&
                       form.monitoringRequirements!.isNotEmpty) ...[
                     _miniRowLabel(
                         'By formulation & route', AppTheme.infoColor),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppTheme.spaceXs),
                     ...form.monitoringRequirements!.map(
                       (m) => Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
+                        padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -582,7 +582,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
           ],
           _CollapsibleCard(
             title: 'Contraindications & Adverse Effects',
@@ -593,16 +593,15 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               children: [
                 Text(
                   'Contraindications:',
-                  style: TextStyle(
-                    fontSize: 12.5,
+                  style: theme.textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppTheme.errorColor,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppTheme.spaceSm),
                 ...form.contraindications.map(
                   (c) => Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
+                    padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -618,14 +617,14 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppTheme.spaceMd),
                 if (drug.allergyClasses != null &&
                     drug.allergyClasses!.isNotEmpty) ...[
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(AppTheme.spaceMd),
                     decoration: BoxDecoration(
                       color: AppTheme.errorColor.withAlpha(14),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                       border:
                           Border.all(color: AppTheme.errorColor.withAlpha(40)),
                     ),
@@ -634,29 +633,27 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       children: [
                         Text(
                           'Cross-allergy classes:',
-                          style: TextStyle(
-                            fontSize: 12,
+                          style: theme.textTheme.labelLarge?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: AppTheme.errorColor,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
+                          spacing: AppTheme.spaceSm,
+                          runSpacing: AppTheme.spaceXs,
                           children: drug.allergyClasses!
                               .map((ac) => Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 2),
+                                        horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                                     decoration: BoxDecoration(
                                       color:
                                           AppTheme.errorColor.withAlpha(22),
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                                     ),
                                     child: Text(
                                       ac,
-                                      style: TextStyle(
-                                        fontSize: 11,
+                                      style: theme.textTheme.labelSmall?.copyWith(
                                         fontWeight: FontWeight.w700,
                                         color: AppTheme.errorColor,
                                       ),
@@ -667,20 +664,19 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppTheme.spaceMd),
                 ],
                 Text(
                   'Key Adverse Effects:',
-                  style: TextStyle(
-                    fontSize: 12.5,
+                  style: theme.textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppTheme.warningColor,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppTheme.spaceSm),
                 ...form.adverseEffects.map(
                   (ae) => Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
+                    padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -699,7 +695,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
           if (form.clinicalPearls.isNotEmpty) ...[
             _CollapsibleCard(
               title: 'Clinical Pearls & Administration Tips',
@@ -710,7 +706,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 children: form.clinicalPearls
                     .map(
                       (pearl) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -731,7 +727,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                     .toList(),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
           ],
           _buildPrescriptionChecklistCard(theme, cs),
         ],
@@ -743,20 +739,19 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
     return Text(
       text,
       style: TextStyle(
-        fontSize: 11.5,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.2,
         color: color,
-      ),
+      ).apply(fontSizeFactor: 11.5 / 12),
     );
   }
 
   Widget _buildHighAlertBanner(ThemeData theme) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
       decoration: BoxDecoration(
         color: Colors.red.shade50,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: Colors.red.shade300, width: 1.2),
       ),
       child: Row(
@@ -764,7 +759,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
         children: [
           const Icon(Icons.dangerous_outlined,
               color: Colors.red, size: 22),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppTheme.spaceMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -772,13 +767,12 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 Text(
                   'HIGH-ALERT MEDICATION',
                   style: TextStyle(
-                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: Colors.red.shade900,
                     letterSpacing: 0.3,
-                  ),
+                  ).apply(fontSizeFactor: 13 / 14),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppTheme.spaceXs),
                 Text(
                   'Independent double-check of dose, route, patient weight, infusion rate/dilution, and indication is required prior to prescribing and administration per local policy.',
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -794,10 +788,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
 
   Widget _buildLasaCard(Drug drug, ThemeData theme, ColorScheme cs) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
       decoration: BoxDecoration(
         color: Colors.deepOrange.shade50,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: Colors.deepOrange.shade300, width: 1.1),
       ),
       child: Row(
@@ -805,7 +799,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
         children: [
           const Icon(Icons.compare_outlined,
               color: Colors.deepOrange, size: 22),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppTheme.spaceMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -813,12 +807,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 Text(
                   'Look-Alike / Sound-Alike (LASA) Caution',
                   style: TextStyle(
-                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: Colors.deepOrange.shade900,
-                  ),
+                  ).apply(fontSizeFactor: 13 / 14),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: AppTheme.spaceXs),
                 if (drug.lasaNote != null)
                   Text(
                     drug.lasaNote!,
@@ -827,10 +820,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   ),
                 if (drug.lookAlikeSoundAlike != null &&
                     drug.lookAlikeSoundAlike!.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppTheme.spaceXs),
                   for (final pair in drug.lookAlikeSoundAlike!)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
+                      padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -850,7 +843,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       ),
                     ),
                 ],
-                const SizedBox(height: 4),
+                const SizedBox(height: AppTheme.spaceXs),
                 Text(
                   'Confirm correct medicine against patient and product label; avoid verbal orders where possible.',
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -872,15 +865,8 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
         drug.genericName!.toLowerCase() != drug.name.toLowerCase();
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [cs.primary.withAlpha(25), cs.surface],
-          ),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -895,11 +881,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                         drug.name,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
-                          fontSize: 20,
                         ),
                       ),
                       if (hasGeneric) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppTheme.spaceXs),
                         Text(
                           'Generic: ${drug.genericName}',
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -908,16 +893,15 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         drug.category,
-                        style: TextStyle(
-                          fontSize: 11.5,
+                        style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.primary,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         form.indications.join(', '),
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -925,27 +909,26 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                           height: 1.3,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppTheme.spaceSm),
                       if (drug.therapeuticClasses != null &&
                           drug.therapeuticClasses!.isNotEmpty)
                         Wrap(
-                          spacing: 5,
-                          runSpacing: 3,
+                          spacing: AppTheme.spaceXs,
+                          runSpacing: AppTheme.spaceXs,
                           children: drug.therapeuticClasses!
                               .map((tc) => Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 7, vertical: 2),
+                                        horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                                     decoration: BoxDecoration(
                                       color: cs.tertiary.withAlpha(16),
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                                     ),
                                     child: Text(
                                       tc,
-                                      style: TextStyle(
-                                        fontSize: 10.5,
+                                      style: theme.textTheme.labelSmall?.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: cs.tertiary,
-                                      ),
+                                      ).apply(fontSizeFactor: 10.5 / 11),
                                     ),
                                   ))
                               .toList(),
@@ -953,14 +936,14 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4),
+                      horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceXs),
                   decoration: BoxDecoration(
                     color: _pregnancyColor(form.pregnancyInfo.category)
                         .withAlpha(25),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                     border: Border.all(
                       color: _pregnancyColor(form.pregnancyInfo.category)
                           .withAlpha(120),
@@ -971,51 +954,47 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       Text(
                         'FDA',
                         style: TextStyle(
-                          fontSize: 9,
                           color: _pregnancyColor(form.pregnancyInfo.category),
                           fontWeight: FontWeight.bold,
-                        ),
+                        ).apply(fontSizeFactor: 9 / 11),
                       ),
                       Text(
                         form.pregnancyInfo.category,
                         style: TextStyle(
-                          fontSize: 16,
                           fontWeight: FontWeight.w900,
                           color: _pregnancyColor(form.pregnancyInfo.category),
-                        ),
+                        ).apply(fontSizeFactor: 16 / 14),
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
             if (drug.brandNames.isNotEmpty) ...[
               Text(
                 'Common Brands in Ethiopia:',
-                style: TextStyle(
-                  fontSize: 11.5,
+                style: theme.textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: cs.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceSm),
               Wrap(
-                spacing: 6,
-                runSpacing: 4,
+                spacing: AppTheme.spaceSm,
+                runSpacing: AppTheme.spaceXs,
                 children: drug.brandNames
                     .map(
                       (brand) => Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
+                            horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                         decoration: BoxDecoration(
                           color: cs.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                         ),
                         child: Text(
                           brand,
-                          style: TextStyle(
-                            fontSize: 11,
+                          style: theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: cs.onSurface,
                           ),
@@ -1026,18 +1005,18 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               ),
             ],
             if (drug.localStockNote != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: AppTheme.spaceMd),
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppTheme.spaceSm),
                 decoration: BoxDecoration(
                   color: cs.secondary.withAlpha(12),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                 ),
                 child: Row(
                   children: [
                     const Icon(Icons.inventory_2_outlined,
                         size: 14, color: AppTheme.warningColor),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppTheme.spaceSm),
                     Expanded(
                       child: Text(
                         'Stock: ${drug.localStockNote!}',
@@ -1066,18 +1045,18 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: AppTheme.spaceSm,
+            runSpacing: AppTheme.spaceSm,
             children: FacilityLevel.values.map((f) {
               final covered = drug.facilityLevels.contains(f);
               return Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceXs),
                 decoration: BoxDecoration(
                   color: covered
                       ? cs.secondary.withAlpha(18)
                       : Colors.grey.shade300.withAlpha(70),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   border: Border.all(
                     color: covered
                         ? cs.secondary.withAlpha(80)
@@ -1092,11 +1071,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       size: 13,
                       color: covered ? cs.secondary : Colors.grey.shade600,
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: AppTheme.spaceXs),
                     Text(
                       f.label,
-                      style: TextStyle(
-                        fontSize: 11.5,
+                      style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: covered
                             ? cs.secondary
@@ -1108,19 +1086,19 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               );
             }).toList(),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppTheme.spaceMd),
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
             decoration: BoxDecoration(
               color: cs.surfaceContainerHighest.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(Icons.info_outline,
                     size: 16, color: Colors.blueGrey),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Expanded(
                   child: Text(
                     coveredText(drug),
@@ -1158,11 +1136,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
       color: fg,
       initiallyCollapsed: false,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 4),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.only(bottom: AppTheme.spaceXs),
+        padding: const EdgeInsets.all(AppTheme.spaceMd),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           border: Border.all(color: fg.withAlpha(60)),
         ),
         child: Column(
@@ -1172,20 +1150,19 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               children: [
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceXs),
                   decoration: BoxDecoration(
                     color: fg.withAlpha(18),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(_awareIcon(ab.awareCategory), size: 14, color: fg),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: AppTheme.spaceXs),
                       Text(
                         'AWaRe: ${ab.awareCategory.label}',
-                        style: TextStyle(
-                            fontSize: 12,
+                        style: theme.textTheme.labelLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                             color: fg),
                       ),
@@ -1194,7 +1171,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppTheme.spaceSm),
             Text(
               ab.awareCategory.description,
               style:
@@ -1202,14 +1179,14 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
             ),
             if (ab.restrictedIndications != null &&
                 ab.restrictedIndications!.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: AppTheme.spaceMd),
               const _StewardshipSub(
                 label: 'Restricted / Reserved Indications',
                 icon: Icons.lock_outline,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               ...ab.restrictedIndications!.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
+                    padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1228,14 +1205,14 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
             ],
             if (ab.spectrumOfActivity != null &&
                 ab.spectrumOfActivity!.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: AppTheme.spaceMd),
               const _StewardshipSub(
                 label: 'Spectrum of Activity',
                 icon: Icons.bubble_chart_outlined,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               ...ab.spectrumOfActivity!.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
+                    padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1254,14 +1231,14 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
             ],
             if (ab.culturesToCollect != null &&
                 ab.culturesToCollect!.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: AppTheme.spaceMd),
               const _StewardshipSub(
                 label: 'Cultures & Diagnostics to Collect BEFORE First Dose',
                 icon: Icons.biotech_outlined,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               ...ab.culturesToCollect!.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
+                    padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1279,17 +1256,16 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   )),
             ],
             if (ab.defaultReviewStopDays != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: AppTheme.spaceMd),
               Row(
                 children: [
                   const Icon(Icons.calendar_today_outlined,
                       size: 14, color: AppTheme.warningColor),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppTheme.spaceSm),
                   Expanded(
                     child: Text(
                       'Clinical review / automatic stop-date: ${ab.defaultReviewStopDays!}',
-                      style: TextStyle(
-                          fontSize: 12,
+                      style: theme.textTheme.labelSmall?.copyWith(
                           height: 1.4,
                           fontWeight: FontWeight.w700,
                           color: Colors.brown.shade800),
@@ -1299,12 +1275,12 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               ),
             ],
             if (ab.stewardshipNotes != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: AppTheme.spaceMd),
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   border: Border.all(color: fg.withAlpha(40)),
                 ),
                 child: Row(
@@ -1312,7 +1288,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   children: [
                     const Icon(Icons.assignment_outlined,
                         size: 15, color: AppTheme.infoColor),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppTheme.spaceSm),
                     Expanded(
                       child: Text(
                         ab.stewardshipNotes!,
@@ -1344,10 +1320,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
   Widget _buildFormulationSelector(
       Drug drug, ThemeData theme, ColorScheme cs) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
         color: cs.primary.withAlpha(10),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: cs.primary.withAlpha(40)),
       ),
       child: Column(
@@ -1357,20 +1333,19 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
             children: [
               Icon(Icons.medication_outlined,
                   size: 14, color: cs.primary),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppTheme.spaceSm),
               Text(
                 'Select Formulation / Strength',
-                style: TextStyle(
+                style: theme.textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
                     color: cs.primary),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppTheme.spaceSm),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: AppTheme.spaceSm,
+            runSpacing: AppTheme.spaceSm,
             children: [
               for (int i = 0; i < drug.dosageForms.length; i++)
                 _buildChoiceChip(drug.dosageForms[i], i, cs),
@@ -1385,22 +1360,21 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
     final selected = _selectedFormIndex == i;
     return Material(
       color: selected ? cs.primary : cs.surface,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
         onTap: () => setState(() => _selectedFormIndex = i),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceSm),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppTheme.radiusXl),
             border: Border.all(
               color: selected ? cs.primary : cs.outlineVariant.withAlpha(60),
             ),
           ),
           child: Text(
             '${f.form} · ${f.strengths.first}',
-            style: TextStyle(
-              fontSize: 11,
+            style: theme.textTheme.labelSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: selected ? cs.onPrimary : cs.onSurface,
             ),
@@ -1414,10 +1388,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
       DrugInteraction d, ThemeData theme, ColorScheme cs) {
     final sc = _severityColor(d.severity);
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
         color: sc.withAlpha(14),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: sc.withAlpha(40)),
       ),
       child: Column(
@@ -1426,12 +1400,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
           Row(
             children: [
               Icon(Icons.compare_arrows, size: 14, color: sc),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppTheme.spaceSm),
               Expanded(
                 child: Text(
                   d.agent,
-                  style: TextStyle(
-                      fontSize: 12.5,
+                  style: theme.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: sc),
                 ),
@@ -1439,36 +1412,35 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               if (d.severity != null)
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                   decoration: BoxDecoration(
                     color: sc.withAlpha(25),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   ),
                   child: Text(
                     d.severity!.toUpperCase(),
                     style: TextStyle(
-                      fontSize: 9.5,
                       fontWeight: FontWeight.w800,
                       color: sc,
                       letterSpacing: 0.4,
-                    ),
+                    ).apply(fontSizeFactor: 9.5 / 11),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppTheme.spaceXs),
           Text(
             d.effect,
             style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
           ),
           if (d.management != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppTheme.spaceXs),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(Icons.rule_outlined,
                     size: 13, color: AppTheme.successColor),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppTheme.spaceSm),
                 Expanded(
                   child: Text(
                     'Management: ${d.management!}',
@@ -1493,17 +1465,17 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
             decoration: BoxDecoration(
               color: cs.tertiary.withAlpha(12),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(Icons.school_outlined,
                     size: 16, color: AppTheme.infoColor),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Expanded(
                   child: Text(
                     'Learning aid for trainees: walk through every item before finalising a prescription. Tap to acknowledge each point.',
@@ -1513,18 +1485,18 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppTheme.spaceMd),
           ...List.generate(
             PrescriptionChecklist.items.length,
             (i) {
               final item = PrescriptionChecklist.items[i];
               final done = _checklistTapped.contains(i);
               return Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     onTap: () {
                       setState(() {
                         if (done) {
@@ -1535,12 +1507,12 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       });
                     },
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                      padding: const EdgeInsets.fromLTRB(AppTheme.spaceMd, AppTheme.spaceSm, AppTheme.spaceMd, AppTheme.spaceSm),
                       decoration: BoxDecoration(
                         color: done
                             ? AppTheme.successColor.withAlpha(14)
                             : cs.surfaceContainerHighest.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                         border: Border.all(
                           color: done
                               ? AppTheme.successColor.withAlpha(60)
@@ -1554,7 +1526,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                             duration: const Duration(milliseconds: 200),
                             width: 20,
                             height: 20,
-                            margin: const EdgeInsets.only(right: 10, top: 1),
+                            margin: const EdgeInsets.only(right: AppTheme.spaceMd, top: 1),
                             decoration: BoxDecoration(
                               color: done
                                   ? AppTheme.successColor
@@ -1565,7 +1537,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                                     : cs.outline,
                                 width: 1.5,
                               ),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppTheme.spaceXs),
                             ),
                             child: done
                                 ? const Icon(Icons.check,
@@ -1585,7 +1557,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                                         : cs.onSurface,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: AppTheme.spaceXs),
                                 Text(
                                   item['detail']!,
                                   style:
@@ -1607,7 +1579,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               );
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppTheme.spaceMd),
           _buildProgress(theme, cs),
         ],
       ),
@@ -1626,8 +1598,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
           children: [
             Text(
               '$done / $total reviewed',
-              style: TextStyle(
-                fontSize: 12,
+              style: theme.textTheme.labelSmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: cs.onSurfaceVariant,
               ),
@@ -1637,11 +1608,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 children: [
                   const Icon(Icons.verified_outlined,
                       size: 14, color: AppTheme.successColor),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppTheme.spaceXs),
                   Text(
                     'All points reviewed',
-                    style: TextStyle(
-                        fontSize: 11.5,
+                    style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: AppTheme.successColor),
                   ),
@@ -1649,9 +1619,9 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppTheme.spaceSm),
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
@@ -1673,27 +1643,27 @@ class _ExtraDoseInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(left: 16, top: 4),
+      padding: const EdgeInsets.only(left: AppTheme.spaceLg, top: AppTheme.spaceXs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 11.5,
+            style: theme.textTheme.labelSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              color: Colors.black54,
+              color: cs.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppTheme.spaceSm),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontSize: 11.5,
+              style: theme.textTheme.labelSmall?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: Colors.black87,
+                color: cs.onSurface,
                 height: 1.35,
               ),
             ),
@@ -1711,17 +1681,18 @@ class _StewardshipSub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     return Row(
       children: [
         Icon(icon, size: 14, color: AppTheme.infoColor),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppTheme.spaceSm),
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
-                fontSize: 11.5,
+            style: theme.textTheme.labelSmall?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: Colors.black87),
+                color: cs.onSurface),
           ),
         ),
       ],
@@ -1771,11 +1742,11 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
             onTap: () => setState(() => _expanded = !_expanded),
             child: Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
               child: Row(
                 children: [
                   Icon(widget.icon, size: 20, color: widget.color),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppTheme.spaceMd),
                   Expanded(
                     child: Text(
                       widget.title,
@@ -1800,7 +1771,7 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
             duration: const Duration(milliseconds: 200),
             child: _expanded
                 ? Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: widget.child,
                   )
                 : const SizedBox.shrink(),
@@ -1837,20 +1808,19 @@ class _DoseRow extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppTheme.spaceSm),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 13,
+              style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: color,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppTheme.spaceXs),
         Padding(
-          padding: const EdgeInsets.only(left: 16),
+          padding: const EdgeInsets.only(left: AppTheme.spaceLg),
           child: Text(
             doseText,
             style: theme.textTheme.bodySmall
@@ -1878,10 +1848,10 @@ class _RenalRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
         color: badgeColor.withAlpha(16),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
         border: Border.all(color: badgeColor.withAlpha(60)),
       ),
       child: Column(
@@ -1889,13 +1859,12 @@ class _RenalRow extends StatelessWidget {
         children: [
           Text(
             title,
-            style: TextStyle(
-              fontSize: 12,
+            style: theme.textTheme.labelSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: badgeColor,
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: AppTheme.spaceXs),
           Text(
             detail,
             style: theme.textTheme.bodySmall?.copyWith(height: 1.3),

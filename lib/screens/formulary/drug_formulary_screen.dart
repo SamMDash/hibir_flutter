@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
+import '../../constants/theme.dart';
 import '../../providers/content_provider.dart';
 import '../../models/drug_model.dart';
 import '../../services/content_repository.dart';
@@ -116,10 +118,13 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Essential Drug Formulary'),
         centerTitle: true,
+        adaptiveBrightness: true,
+        foregroundColor: cs.onSurface,
         actions: [
           IconButton(
             icon: Icon(_showFilters ? Icons.filter_list_off : Icons.filter_list),
@@ -143,7 +148,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, 0, AppTheme.spaceLg, AppTheme.spaceSm),
                 child: SearchBar(
                   controller: _searchController,
                   hintText:
@@ -163,14 +168,14 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                 ),
               ),
               if (_showFilters) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: AppTheme.spaceXs),
                 _buildFacilityChips(theme),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppTheme.spaceSm),
                 _buildSafetyCategoryChips(theme),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppTheme.spaceSm),
                 _buildCategoryChips(theme),
               ] else
-                const SizedBox(height: 8),
+                const SizedBox(height: AppTheme.spaceSm),
             ],
           ),
         ),
@@ -199,9 +204,9 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
               _buildResultsBanner(theme, drugs.length),
               Expanded(
                 child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXl),
                   itemCount: drugs.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: AppTheme.spaceSm),
                   itemBuilder: (context, i) {
                     final drug = drugs[i];
                     return _buildDrugCard(drug, theme, cs);
@@ -218,13 +223,13 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
   Widget _buildResultsBanner(ThemeData theme, int count) {
     final cs = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceSm),
       color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
       child: Row(
         children: [
           Icon(Icons.medication_liquid_outlined,
               size: 16, color: cs.onSurfaceVariant),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppTheme.spaceSm),
           Expanded(
             child: Text(
               '$count medication${count == 1 ? '' : 's'} match${count == 1 ? '' : 'es'} your filters.',
@@ -238,7 +243,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
   Widget _buildFacilityChips(ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg),
       child: SizedBox(
         height: 36,
         child: ListView(
@@ -250,7 +255,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
               theme: theme,
               onTap: () => setState(() => _selectedFacility = null),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppTheme.spaceSm),
             for (final f in FacilityLevel.values) ...[
               _chip(
                 label: f.label,
@@ -261,7 +266,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                   () => _selectedFacility = _selectedFacility == f ? null : f,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppTheme.spaceSm),
             ],
           ],
         ),
@@ -271,10 +276,10 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
   Widget _buildSafetyCategoryChips(ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg),
       child: Wrap(
-        spacing: 6,
-        runSpacing: 4,
+        spacing: AppTheme.spaceSm,
+        runSpacing: AppTheme.spaceXs,
         alignment: WrapAlignment.start,
         children: [
           _chip(
@@ -310,7 +315,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
     final cats = _allCategories.toList()..sort();
     if (cats.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg),
       child: SizedBox(
         height: 36,
         child: ListView(
@@ -322,7 +327,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
               theme: theme,
               onTap: () => setState(() => _selectedCategory = null),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppTheme.spaceSm),
             for (final c in cats) ...[
               _chip(
                 label: c,
@@ -332,7 +337,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                   () => _selectedCategory = _selectedCategory == c ? null : c,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppTheme.spaceSm),
             ],
           ],
         ),
@@ -352,18 +357,18 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
     final bg = selected ? cs.primary : cs.surfaceContainerHighest.withValues(alpha: 0.6);
     return Material(
       color: bg,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceSm),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
                 Icon(icon, size: 14, color: fg),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppTheme.spaceXs),
               ],
               Text(
                 label,
@@ -389,7 +394,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
       clipBehavior: Clip.antiAlias,
       elevation: drug.isHighAlert ? 2 : 1,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         side: BorderSide(
           color: drug.isHighAlert
               ? Colors.redAccent.withValues(alpha: 0.8)
@@ -409,7 +414,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
           );
         },
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+          padding: const EdgeInsets.fromLTRB(AppTheme.spaceMd, AppTheme.spaceMd, AppTheme.spaceMd, AppTheme.spaceMd),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -432,12 +437,12 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               Row(
                 children: [
                   if (abInfo != null) ...[
                     _awareBadge(abInfo.awareCategory, cs),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppTheme.spaceSm),
                   ],
                   if (lasa)
                     _smallBadge(
@@ -448,7 +453,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               if (drug.genericName != null &&
                   drug.genericName!.toLowerCase() !=
                       drug.name.toLowerCase())
@@ -462,25 +467,28 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
               if (drug.brandNames.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppTheme.spaceXs),
                 Text(
                   'Brands: ${drug.brandNames.join(', ')}',
-                  style: TextStyle(fontSize: 12, color: cs.primary),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: cs.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceSm),
               Text(
                 drug.dosageForms.first.indications.join(' · '),
                 style: theme.textTheme.bodySmall,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppTheme.spaceSm),
               Wrap(
-                spacing: 6,
-                runSpacing: 4,
+                spacing: AppTheme.spaceSm,
+                runSpacing: AppTheme.spaceXs,
                 children: [
                   _tinyBadge(drug.category, cs.primary.withValues(alpha: 0.08),
                       cs.primary),
@@ -494,12 +502,12 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                 ],
               ),
               if (drug.localStockNote != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: AppTheme.spaceSm),
                 Row(
                   children: [
                     Icon(Icons.inventory_2_outlined,
                         size: 14, color: cs.onSurfaceVariant),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppTheme.spaceXs),
                     Expanded(
                       child: Text(
                         drug.localStockNote!,
@@ -527,17 +535,17 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
       AWaReCategory.reserve => (Colors.red.shade50, Colors.red.shade800),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
       decoration: BoxDecoration(
         color: col,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: fg.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(_awareIcon(a), size: 12, color: fg),
-          const SizedBox(width: 3),
+          const SizedBox(width: AppTheme.spaceXs),
           Text(
             'AWaRe ${a.label}',
             style: TextStyle(
@@ -565,17 +573,17 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
   Widget _smallBadge(
       String label, Color fg, Color bg, IconData icon) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: fg.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 12, color: fg),
-          const SizedBox(width: 3),
+          const SizedBox(width: AppTheme.spaceXs),
           Text(
             label,
             style: TextStyle(
@@ -591,10 +599,10 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
   Widget _tinyBadge(String label, Color bg, Color fg) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
       ),
       child: Text(
         label,
@@ -610,19 +618,19 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
   Widget _buildEmpty(ThemeData theme) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppTheme.spaceXxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.medication_outlined,
                 size: 64, color: theme.colorScheme.outlineVariant),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             Text(
               'No Medications Found',
               style: theme.textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             Text(
               'Try syncing the content or adjusting your search.',
               style: theme.textTheme.bodyMedium,
@@ -637,25 +645,25 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
   Widget _buildEmptyFiltered(ThemeData theme) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppTheme.spaceXxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.filter_alt_off_outlined,
                 size: 56, color: theme.colorScheme.outlineVariant),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             Text(
               'No medications match your filters',
               style: theme.textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             Text(
               'Try clearing the category, facility, or safety filters to broaden your results.',
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
             OutlinedButton.icon(
               onPressed: () {
                 setState(() {

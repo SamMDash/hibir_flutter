@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../constants/theme.dart';
 import '../../models/clinical_task.dart';
@@ -40,11 +41,14 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final cs = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Patient Chart (EHR)'),
+        adaptiveBrightness: true,
+        centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
@@ -70,13 +74,14 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
           final patients = snapshot.data ?? [];
 
           if (patients.isEmpty) {
-            return _EmptyView(colorScheme: colorScheme, theme: theme);
+            return _EmptyView(colorScheme: cs, theme: theme);
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             itemCount: patients.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            separatorBuilder: (_, __) =>
+                const SizedBox(height: AppTheme.spaceMd),
             itemBuilder: (context, index) {
               return _PatientChartCard(
                 patient: patients[index],
@@ -111,7 +116,7 @@ class _PatientChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final cs = theme.colorScheme;
 
     return FutureBuilder<List<ClinicalTask>>(
       future: patient.id != null
@@ -130,20 +135,20 @@ class _PatientChartCard extends StatelessWidget {
 
         return InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               border: Border.all(
                 color: overdueCount > 0
                     ? AppTheme.errorColor.withValues(alpha: 0.4)
-                    : colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    : cs.outlineVariant.withValues(alpha: 0.5),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: 0.04),
+                  color: cs.shadow.withValues(alpha: 0.04),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -157,19 +162,18 @@ class _PatientChartCard extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 22,
-                      backgroundColor:
-                          colorScheme.primaryContainer,
+                      backgroundColor: cs.primaryContainer,
                       child: Text(
                         patient.name.isNotEmpty
                             ? patient.name[0].toUpperCase()
                             : '?',
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onPrimaryContainer,
+                          color: cs.onPrimaryContainer,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppTheme.spaceMd),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,7 +187,7 @@ class _PatientChartCard extends StatelessWidget {
                           Text(
                             '${patient.age} yrs · ${patient.sex} · ${patient.location}',
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                              color: cs.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -192,40 +196,39 @@ class _PatientChartCard extends StatelessWidget {
                     if (overdueCount > 0)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                          horizontal: AppTheme.spaceSm,
+                          vertical: AppTheme.spaceXs,
                         ),
                         decoration: BoxDecoration(
                           color: AppTheme.errorColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                         ),
                         child: Text(
                           '$overdueCount overdue',
-                          style: TextStyle(
-                            fontSize: 11,
+                          style: theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: AppTheme.errorColor,
                           ),
                         ),
                       ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppTheme.spaceXs),
                     Icon(
                       Icons.chevron_right_rounded,
-                      color: colorScheme.outlineVariant,
+                      color: cs.outlineVariant,
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppTheme.spaceMd),
 
                 // Diagnosis chip
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+                    horizontal: AppTheme.spaceMd,
+                    vertical: AppTheme.spaceXs,
                   ),
                   decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(8),
+                    color: cs.primaryContainer.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -233,14 +236,14 @@ class _PatientChartCard extends StatelessWidget {
                       Icon(
                         Icons.local_hospital_rounded,
                         size: 13,
-                        color: colorScheme.primary,
+                        color: cs.primary,
                       ),
-                      const SizedBox(width: 5),
+                      const SizedBox(width: AppTheme.spaceXs),
                       Flexible(
                         child: Text(
                           patient.diagnosis,
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.primary,
+                            color: cs.primary,
                             fontWeight: FontWeight.w600,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -252,9 +255,9 @@ class _PatientChartCard extends StatelessWidget {
 
                 // Task summary (only if there are tasks)
                 if (tasks.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppTheme.spaceMd),
                   const Divider(height: 1),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppTheme.spaceMd),
                   Row(
                     children: [
                       _TaskStat(
@@ -263,7 +266,7 @@ class _PatientChartCard extends StatelessWidget {
                         color: AppTheme.warningColor,
                         icon: Icons.pending_rounded,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppTheme.spaceMd),
                       _TaskStat(
                         count: doneCount,
                         label: 'Done',
@@ -271,7 +274,7 @@ class _PatientChartCard extends StatelessWidget {
                         icon: Icons.check_circle_rounded,
                       ),
                       if (overdueCount > 0) ...[
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppTheme.spaceMd),
                         _TaskStat(
                           count: overdueCount,
                           label: 'Overdue',
@@ -285,13 +288,13 @@ class _PatientChartCard extends StatelessWidget {
                         Icon(
                           Icons.schedule_rounded,
                           size: 13,
-                          color: colorScheme.onSurfaceVariant,
+                          color: cs.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 3),
+                        const SizedBox(width: AppTheme.spaceXs),
                         Text(
                           _nextDueLabel(tasks),
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                            color: cs.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -336,15 +339,15 @@ class _TaskStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 13, color: color),
-        const SizedBox(width: 3),
+        const SizedBox(width: AppTheme.spaceXs),
         Text(
           '$count $label',
-          style: TextStyle(
-            fontSize: 11,
+          style: theme.textTheme.labelSmall?.copyWith(
             fontWeight: FontWeight.w600,
             color: color,
           ),
@@ -368,7 +371,7 @@ class _EmptyView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppTheme.spaceXxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -377,14 +380,14 @@ class _EmptyView extends StatelessWidget {
               size: 72,
               color: colorScheme.outlineVariant,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             Text(
               'No patients on record',
               style: theme.textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             Text(
               'Add patients via the Ward Round screen to see their charts here.',
               style: theme.textTheme.bodySmall,
@@ -405,9 +408,10 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppTheme.spaceXxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -416,18 +420,18 @@ class _ErrorView extends StatelessWidget {
               size: 64,
               color: AppTheme.errorColor,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             Text(
               'Failed to load data',
-              style: Theme.of(context).textTheme.titleMedium,
+              style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             Text(
               message,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: theme.textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppTheme.spaceXl),
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),

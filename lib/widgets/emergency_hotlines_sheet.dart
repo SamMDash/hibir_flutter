@@ -1,22 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/theme.dart';
 
-/// Ethiopian emergency hotlines bottom sheet with one-tap phone dialing.
-///
-/// Covers national, medical, and Addis Ababa-specific emergency numbers.
 class EmergencyHotlinesSheet extends StatelessWidget {
   const EmergencyHotlinesSheet({super.key});
 
-  /// Show the sheet from anywhere with a [BuildContext].
   static void show(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusXl)),
       ),
       builder: (_) => const EmergencyHotlinesSheet(),
     );
@@ -35,9 +32,8 @@ class EmergencyHotlinesSheet extends StatelessWidget {
       builder: (context, scrollController) {
         return Column(
           children: [
-            // Handle bar
             Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 8),
+              padding: const EdgeInsets.only(top: AppTheme.spaceMd, bottom: AppTheme.spaceSm),
               child: Center(
                 child: Container(
                   width: 40,
@@ -50,13 +46,12 @@ class EmergencyHotlinesSheet extends StatelessWidget {
               ),
             ),
 
-            // Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              padding: const EdgeInsets.fromLTRB(AppTheme.spaceXl, AppTheme.spaceSm, AppTheme.spaceXl, AppTheme.spaceLg),
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(AppTheme.spaceMd),
                     decoration: BoxDecoration(
                       color: AppTheme.errorColor.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
@@ -67,7 +62,7 @@ class EmergencyHotlinesSheet extends StatelessWidget {
                       size: 24,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppTheme.spaceMd),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,11 +92,10 @@ class EmergencyHotlinesSheet extends StatelessWidget {
 
             const Divider(height: 1),
 
-            // Hotlines list
             Expanded(
               child: ListView(
                 controller: scrollController,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceMd, AppTheme.spaceLg, AppTheme.spaceXl),
                 children: const [
                   _SectionHeader('🇪🇹 National Emergency'),
                   _HotlineTile(
@@ -132,7 +126,7 @@ class EmergencyHotlinesSheet extends StatelessWidget {
                     icon: Icons.emergency_rounded,
                     color: Color(0xFFDC2626),
                   ),
-                  SizedBox(height: 8),
+                  SizedBox(height: AppTheme.spaceSm),
                   _SectionHeader('🏥 Medical & Poison'),
                   _HotlineTile(
                     name: 'Ethiopian Red Cross',
@@ -157,7 +151,7 @@ class EmergencyHotlinesSheet extends StatelessWidget {
                     color: AppTheme.infoColor,
                     displayNumber: '+251 11 551 3477',
                   ),
-                  SizedBox(height: 8),
+                  SizedBox(height: AppTheme.spaceSm),
                   _SectionHeader('📞 Other Useful Numbers'),
                   _HotlineTile(
                     name: 'EPHI Disease Alert',
@@ -193,10 +187,6 @@ class EmergencyHotlinesSheet extends StatelessWidget {
   }
 }
 
-// ============================================================================
-// Section header
-// ============================================================================
-
 class _SectionHeader extends StatelessWidget {
   final String title;
 
@@ -205,7 +195,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 8, left: 4),
+      padding: const EdgeInsets.only(top: AppTheme.spaceMd, bottom: AppTheme.spaceSm, left: AppTheme.spaceXs),
       child: Text(
         title,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -216,10 +206,6 @@ class _SectionHeader extends StatelessWidget {
     );
   }
 }
-
-// ============================================================================
-// Hotline tile
-// ============================================================================
 
 class _HotlineTile extends StatelessWidget {
   final String name;
@@ -260,33 +246,31 @@ class _HotlineTile extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
       child: InkWell(
         onTap: () => _dial(context),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
             color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
             border: Border.all(
               color: colorScheme.outlineVariant.withValues(alpha: 0.5),
             ),
           ),
           child: Row(
             children: [
-              // Icon container
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 ),
                 child: Icon(icon, color: color, size: 22),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppTheme.spaceMd),
 
-              // Text
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,7 +281,7 @@ class _HotlineTile extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppTheme.spaceXs),
                     Text(
                       description,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -307,9 +291,8 @@ class _HotlineTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppTheme.spaceSm),
 
-              // Phone number + call button
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -321,26 +304,25 @@ class _HotlineTile extends StatelessWidget {
                       fontFamily: 'monospace',
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppTheme.spaceXs),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      horizontal: AppTheme.spaceMd,
+                      vertical: AppTheme.spaceXs,
                     ),
                     decoration: BoxDecoration(
                       color: color,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(Icons.call_rounded,
                             size: 13, color: Colors.white),
-                        const SizedBox(width: 4),
-                        const Text(
+                        const SizedBox(width: AppTheme.spaceXs),
+                        Text(
                           'Call',
-                          style: TextStyle(
-                            fontSize: 11,
+                          style: theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../constants/theme.dart';
 import '../../models/protocol_model.dart';
 import '../../data/content_catalog.dart';
@@ -35,7 +36,7 @@ class ProtocolDetailScreen extends StatelessWidget {
   MarkdownStyleSheet _createMarkdownStyleSheet(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
-    final colorScheme = theme.colorScheme;
+    final cs = theme.colorScheme;
 
     return MarkdownStyleSheet(
       p: textTheme.bodyLarge?.copyWith(height: 1.5),
@@ -45,19 +46,19 @@ class ProtocolDetailScreen extends StatelessWidget {
       h4: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
       listBullet: textTheme.bodyLarge,
       blockquoteDecoration: BoxDecoration(
-        color: colorScheme.primaryContainer.withValues(alpha: 0.1),
+        color: cs.primaryContainer.withValues(alpha: 0.1),
         border: Border(
-          left: BorderSide(color: colorScheme.primary, width: 4),
+          left: BorderSide(color: cs.primary, width: 4),
         ),
       ),
-      blockquotePadding: const EdgeInsets.all(16),
+      blockquotePadding: const EdgeInsets.all(AppTheme.spaceLg),
       code: textTheme.bodyMedium?.copyWith(
         fontFamily: 'SpaceMono',
-        backgroundColor: theme.colorScheme.surfaceContainerHighest,
+        backgroundColor: cs.surfaceContainerHighest,
       ),
       codeblockDecoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
+        color: cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
       ),
     );
   }
@@ -71,7 +72,8 @@ class ProtocolDetailScreen extends StatelessWidget {
     final color = _categoryColor();
     final markdownStyle = _createMarkdownStyleSheet(context);
 
-    return Scaffold(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
       body: CustomScrollView(
         slivers: [
           // ── SliverAppBar header ──────────────────────────────────────────
@@ -81,12 +83,12 @@ class ProtocolDetailScreen extends StatelessWidget {
             backgroundColor: cs.surface,
             foregroundColor: cs.onSurface,
             flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.fromLTRB(56, 0, 16, 14),
+              titlePadding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceXxl, 0, AppTheme.spaceLg, AppTheme.spaceMd),
               title: Text(
                 protocol.title,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
-                  fontSize: 17,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -104,27 +106,28 @@ class ProtocolDetailScreen extends StatelessWidget {
                 ),
                 child: SafeArea(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 48, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(
+                        AppTheme.spaceLg, AppTheme.spaceXl, AppTheme.spaceLg, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
+                              horizontal: AppTheme.spaceMd,
+                              vertical: AppTheme.spaceXs),
                           decoration: BoxDecoration(
                             color: color.withAlpha(30),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                           ),
                           child: Text(
                             '${protocol.category.emoji} ${protocol.category.label}',
-                            style: TextStyle(
-                              fontSize: 12,
+                            style: theme.textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: color,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTheme.spaceXs),
                         Text(
                           protocol.subtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -143,7 +146,8 @@ class ProtocolDetailScreen extends StatelessWidget {
 
           // ── Content ──────────────────────────────────────────────────────
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm,
+                AppTheme.spaceLg, AppTheme.spaceXxl),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 ClinicalSafetyShell(
@@ -166,7 +170,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                           styleSheet: markdownStyle,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppTheme.spaceMd),
 
                       // 2. Investigations
                       _SectionCard(
@@ -178,7 +182,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                           styleSheet: markdownStyle,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppTheme.spaceMd),
 
                       // 3. Management
                       _SectionCard(
@@ -190,7 +194,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                           styleSheet: markdownStyle,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppTheme.spaceMd),
 
                       // 4. Treatment
                       _SectionCard(
@@ -202,7 +206,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                           styleSheet: markdownStyle,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppTheme.spaceMd),
 
                       // 5. Referral Criteria
                       _SectionCard(
@@ -261,12 +265,14 @@ class _SectionCardState extends State<_SectionCard> {
           InkWell(
             onTap: () => setState(() => _expanded = !_expanded),
             child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
               child: Row(
                 children: [
-                  Text(widget.emoji, style: const TextStyle(fontSize: 18)),
-                  const SizedBox(width: 8),
+                  Text(widget.emoji,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 18)),
+                  const SizedBox(width: AppTheme.spaceSm),
                   Expanded(
                     child: Text(
                       widget.title,
@@ -292,7 +298,11 @@ class _SectionCardState extends State<_SectionCard> {
             duration: const Duration(milliseconds: 200),
             child: _expanded
                 ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(
+                        AppTheme.spaceLg,
+                        AppTheme.spaceLg,
+                        AppTheme.spaceLg,
+                        AppTheme.spaceLg),
                     child: widget.child,
                   )
                 : const SizedBox.shrink(),

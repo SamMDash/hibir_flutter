@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import '../providers/content_provider.dart';
 import '../constants/theme.dart';
@@ -121,20 +122,20 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
         if (totalCount == 0) {
           return Center(
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.all(AppTheme.spaceXl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.search_off,
                       size: 64, color: cs.outlineVariant),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppTheme.spaceLg),
                   Text(
                     'No clinical results for "$query"',
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppTheme.spaceSm),
                   Text(
                     'Try searching for an Ethiopian condition (e.g., Malaria, Pre-eclampsia, SAM), a drug (e.g., Coartem, Ceftriaxone), or score (e.g., Bishop, GCS, Alvarado).',
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -149,7 +150,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
         }
 
         return ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
           children: [
             // ── Calculators Group ──────────────────────────────────────────────
             if (matchingCalcs.isNotEmpty) ...[
@@ -159,7 +160,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
                 icon: Icons.calculate_outlined,
                 color: cs.primary,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceXs),
               ...matchingCalcs.map(
                 (c) => _SearchResultCard(
                   title: c.name,
@@ -173,7 +174,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
             ],
 
             // ── Protocols Group ────────────────────────────────────────────────
@@ -184,7 +185,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
                 icon: Icons.assignment_outlined,
                 color: AppTheme.accentTeal,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceXs),
               ...matchingProtocols.map(
                 (p) => _SearchResultCard(
                   title: p.title,
@@ -200,7 +201,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
             ],
 
             // ── Drugs Group ────────────────────────────────────────────────────
@@ -211,7 +212,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
                 icon: Icons.medication_outlined,
                 color: AppTheme.pediatricsColor,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceXs),
               ...matchingDrugs.map(
                 (d) => _SearchResultCard(
                   title: d.name,
@@ -229,7 +230,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
             ],
           ],
         );
@@ -257,12 +258,12 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
     ];
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       children: [
         Row(
           children: [
             Icon(Icons.trending_up, size: 20, color: cs.primary),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppTheme.spaceSm),
             Text(
               'High-Yield Clinical Searches',
               style: theme.textTheme.titleSmall?.copyWith(
@@ -272,10 +273,10 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppTheme.spaceMd),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppTheme.spaceSm,
+          runSpacing: AppTheme.spaceSm,
           children: popularQueries.map((item) {
             final label = item['label'] as String;
             final icon = item['icon'] as IconData;
@@ -290,12 +291,12 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
             );
           }).toList(),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppTheme.spaceXl),
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
           decoration: BoxDecoration(
             color: cs.surfaceContainerHighest.withAlpha(80),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             border: Border.all(color: cs.outlineVariant.withAlpha(80)),
           ),
           child: Column(
@@ -304,7 +305,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
               Row(
                 children: [
                   const Icon(Icons.info_outline, size: 18),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppTheme.spaceSm),
                   Text(
                     'Instant Search Index',
                     style: theme.textTheme.titleSmall?.copyWith(
@@ -313,7 +314,7 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppTheme.spaceSm),
               Text(
                 '• 24 Clinical Calculators & Decision Scoring Tools\n'
                 '• 26 Ethiopian STG 4th Ed. (2021) Treatment Protocols\n'
@@ -346,31 +347,30 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Row(
       children: [
         Icon(icon, size: 18, color: color),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppTheme.spaceSm),
         Expanded(
           child: Text(
             title,
-            style: TextStyle(
-              fontSize: 13.5,
+            style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: color,
             ),
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
           decoration: BoxDecoration(
             color: color.withAlpha(25),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           ),
           child: Text(
             '$count',
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.bold,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
               color: color,
             ),
           ),
@@ -401,12 +401,12 @@ class _SearchResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppTheme.spaceSm),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceMd),
           child: Row(
             children: [
               Container(
@@ -414,11 +414,11 @@ class _SearchResultCard extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   color: color.withAlpha(24),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                 ),
                 child: Icon(icon, size: 20, color: color),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppTheme.spaceMd),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,29 +430,27 @@ class _SearchResultCard extends StatelessWidget {
                             title,
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              fontSize: 14,
                             ),
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                              horizontal: 6, vertical: AppTheme.spaceXs),
                           decoration: BoxDecoration(
                             color: color.withAlpha(20),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                           ),
                           child: Text(
                             badge,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.bold,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
                               color: color,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AppTheme.spaceXs),
                     Text(
                       subtitle,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -465,7 +463,7 @@ class _SearchResultCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppTheme.spaceSm),
               const Icon(Icons.chevron_right, size: 18),
             ],
           ),

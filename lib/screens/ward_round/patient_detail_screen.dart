@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:intl/intl.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../constants/theme.dart';
 import '../../models/clinical_task.dart';
@@ -95,17 +96,19 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusXl)),
       ),
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setSheetState) {
+            final sheetTheme = Theme.of(sheetCtx);
+            final sheetCs = sheetTheme.colorScheme;
             return Padding(
               padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 24,
-                bottom: MediaQuery.viewInsetsOf(sheetCtx).bottom + 24,
+                left: AppTheme.spaceXl,
+                right: AppTheme.spaceXl,
+                top: AppTheme.spaceXl,
+                bottom: MediaQuery.viewInsetsOf(sheetCtx).bottom + AppTheme.spaceXl,
               ),
               child: Form(
                 key: formKey,
@@ -118,9 +121,9 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                       child: Container(
                         width: 40,
                         height: 4,
-                        margin: const EdgeInsets.only(bottom: 20),
+                        margin: const EdgeInsets.only(bottom: AppTheme.spaceXl),
                         decoration: BoxDecoration(
-                          color: Theme.of(sheetCtx).colorScheme.outlineVariant,
+                          color: sheetCs.outlineVariant,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -128,9 +131,9 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
 
                     Text(
                       'Add Clinical Task',
-                      style: Theme.of(sheetCtx).textTheme.titleLarge,
+                      style: sheetTheme.textTheme.titleLarge,
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppTheme.spaceLg),
 
                     // Description field
                     TextFormField(
@@ -147,11 +150,11 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                               ? 'Please enter a description'
                               : null,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppTheme.spaceLg),
 
                     // Due date picker row
                     InkWell(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: sheetCtx,
@@ -169,14 +172,14 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
+                          horizontal: AppTheme.spaceLg,
+                          vertical: AppTheme.spaceMd,
                         ),
                         decoration: BoxDecoration(
-                          color: Theme.of(sheetCtx).colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(12),
+                          color: sheetCs.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                           border: Border.all(
-                            color: Theme.of(sheetCtx).colorScheme.outlineVariant,
+                            color: sheetCs.outlineVariant,
                           ),
                         ),
                         child: Row(
@@ -184,25 +187,25 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                             Icon(
                               Icons.calendar_today_rounded,
                               size: 18,
-                              color: Theme.of(sheetCtx).colorScheme.primary,
+                              color: sheetCs.primary,
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppTheme.spaceMd),
                             Text(
                               'Due: ${DateFormat('EEE, dd MMM yyyy').format(selectedDate)}',
-                              style: Theme.of(sheetCtx).textTheme.bodyMedium?.copyWith(
+                              style: sheetTheme.textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.w500,
                                   ),
                             ),
                             const Spacer(),
                             Icon(
                               Icons.chevron_right_rounded,
-                              color: Theme.of(sheetCtx).colorScheme.onSurfaceVariant,
+                              color: sheetCs.onSurfaceVariant,
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppTheme.spaceXl),
 
                     // Save button
                     SizedBox(
@@ -244,12 +247,14 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final cs = theme.colorScheme;
 
-    return Scaffold(
-      backgroundColor: colorScheme.surfaceContainerLowest,
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: Text(widget.patient.name),
+        adaptiveBrightness: true,
+        centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.add_task_rounded),
@@ -273,19 +278,20 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
           // ── Tasks section title ──────────────────────────────────────────
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+              padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceXl, AppTheme.spaceXl, AppTheme.spaceXl, AppTheme.spaceXs),
               child: Row(
                 children: [
                   Icon(
                     Icons.checklist_rounded,
                     size: 20,
-                    color: colorScheme.primary,
+                    color: cs.primary,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppTheme.spaceSm),
                   Text(
                     'Clinical Tasks',
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: colorScheme.primary,
+                      color: cs.primary,
                     ),
                   ),
                 ],
@@ -295,7 +301,8 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
 
           // ── Tasks list ───────────────────────────────────────────────────
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+            padding: const EdgeInsets.fromLTRB(
+                AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
             sliver: FutureBuilder<List<ClinicalTask>>(
               future: _tasksFuture,
               builder: (context, snapshot) {
@@ -303,7 +310,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                   return const SliverToBoxAdapter(
                     child: Center(
                       child: Padding(
-                        padding: EdgeInsets.all(32),
+                        padding: EdgeInsets.all(AppTheme.spaceXxl),
                         child: CircularProgressIndicator(),
                       ),
                     ),
@@ -384,21 +391,22 @@ class _PatientHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final cs = theme.colorScheme;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.fromLTRB(
+          AppTheme.spaceLg, AppTheme.spaceLg, AppTheme.spaceLg, AppTheme.spaceXs),
+      padding: const EdgeInsets.all(AppTheme.spaceXl),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            colorScheme.primaryContainer,
-            colorScheme.primaryContainer.withValues(alpha: 0.6),
+            cs.primaryContainer,
+            cs.primaryContainer.withValues(alpha: 0.6),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,18 +416,18 @@ class _PatientHeaderCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 28,
-                backgroundColor: colorScheme.primary.withValues(alpha: 0.15),
+                backgroundColor: cs.primary.withValues(alpha: 0.15),
                 child: Text(
                   patient.name.isNotEmpty
                       ? patient.name[0].toUpperCase()
                       : '?',
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    color: colorScheme.primary,
+                    color: cs.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppTheme.spaceLg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,20 +435,20 @@ class _PatientHeaderCard extends StatelessWidget {
                     Text(
                       patient.name,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: colorScheme.onPrimaryContainer,
+                        color: cs.onPrimaryContainer,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppTheme.spaceXs),
                     // Age / Sex badge
                     Row(
                       children: [
                         _InfoChip(
                           label: '${patient.age} yrs',
                           icon: Icons.cake_rounded,
-                          color: colorScheme.primary,
+                          color: cs.primary,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppTheme.spaceSm),
                         _InfoChip(
                           label: patient.sex,
                           icon: patient.sex.toLowerCase() == 'female'
@@ -457,7 +465,7 @@ class _PatientHeaderCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceLg),
 
           // Location row
           Row(
@@ -465,30 +473,31 @@ class _PatientHeaderCard extends StatelessWidget {
               Icon(
                 Icons.location_on_rounded,
                 size: 16,
-                color: colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+                color: cs.onPrimaryContainer.withValues(alpha: 0.8),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppTheme.spaceSm),
               Expanded(
                 child: Text(
                   patient.location,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onPrimaryContainer.withValues(alpha: 0.9),
+                    color: cs.onPrimaryContainer.withValues(alpha: 0.9),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppTheme.spaceMd),
 
           // Diagnosis chip
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceSm),
             decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              color: cs.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               border: Border.all(
-                color: colorScheme.primary.withValues(alpha: 0.3),
+                color: cs.primary.withValues(alpha: 0.3),
               ),
             ),
             child: Row(
@@ -497,14 +506,14 @@ class _PatientHeaderCard extends StatelessWidget {
                 Icon(
                   Icons.local_hospital_rounded,
                   size: 14,
-                  color: colorScheme.primary,
+                  color: cs.primary,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppTheme.spaceSm),
                 Flexible(
                   child: Text(
                     patient.diagnosis,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.primary,
+                      color: cs.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -535,21 +544,22 @@ class _InfoChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceXs),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 13, color: color),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppTheme.spaceXs),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 12,
+            style: theme.textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: color,
             ),
@@ -571,7 +581,8 @@ class _QuickActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
     final actions = [
       _QuickAction(
@@ -602,11 +613,12 @@ class _QuickActionsRow extends StatelessWidget {
 
     return Container(
       height: 90,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(
+          horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceSm),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: actions.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        separatorBuilder: (_, __) => const SizedBox(width: AppTheme.spaceMd),
         itemBuilder: (context, index) {
           final a = actions[index];
           return GestureDetector(
@@ -614,14 +626,14 @@ class _QuickActionsRow extends StatelessWidget {
             child: Container(
               width: 82,
               decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
+                color: cs.surface,
+                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 border: Border.all(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  color: cs.outlineVariant.withValues(alpha: 0.5),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: colorScheme.shadow.withValues(alpha: 0.04),
+                    color: cs.shadow.withValues(alpha: 0.04),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -631,23 +643,22 @@ class _QuickActionsRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(AppTheme.spaceSm),
                     decoration: BoxDecoration(
                       color: a.color.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(a.icon, size: 20, color: a.color),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppTheme.spaceSm),
                   Text(
                     a.label,
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10,
+                    style: theme.textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface,
+                      color: cs.onSurface,
                     ),
                   ),
                 ],
@@ -695,7 +706,8 @@ class _EmptyTasksPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 48),
       child: Column(
@@ -703,22 +715,22 @@ class _EmptyTasksPlaceholder extends StatelessWidget {
           Icon(
             Icons.playlist_add_check_circle_rounded,
             size: 64,
-            color: colorScheme.outlineVariant,
+            color: cs.outlineVariant,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceLg),
           Text(
             'No tasks yet',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+            style: theme.textTheme.titleMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
                 ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppTheme.spaceSm),
           Text(
             'Tap the button below to add a clinical task',
-            style: Theme.of(context).textTheme.bodySmall,
+            style: theme.textTheme.bodySmall,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppTheme.spaceXl),
           FilledButton.icon(
             onPressed: onAddTask,
             icon: const Icon(Icons.add_task_rounded),
@@ -754,14 +766,14 @@ class _TaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final cs = theme.colorScheme;
     final isDone = task.status == TaskStatus.done;
     final now = DateTime.now();
     final isOverdue =
         !isDone && task.dueDate.isBefore(DateTime(now.year, now.month, now.day));
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
       child: Slidable(
         key: ValueKey(task.id),
         endActionPane: ActionPane(
@@ -775,7 +787,7 @@ class _TaskTile extends StatelessWidget {
               icon: Icons.delete_rounded,
               label: 'Delete',
               borderRadius: const BorderRadius.horizontal(
-                right: Radius.circular(16),
+                right: Radius.circular(AppTheme.radiusLg),
               ),
             ),
           ],
@@ -783,18 +795,18 @@ class _TaskTile extends StatelessWidget {
         child: GestureDetector(
           onTap: onToggleStatus,
           child: Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
             decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               border: Border.all(
                 color: isDone
                     ? AppTheme.successColor.withValues(alpha: 0.3)
-                    : colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    : cs.outlineVariant.withValues(alpha: 0.5),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: 0.04),
+                  color: cs.shadow.withValues(alpha: 0.04),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -812,7 +824,7 @@ class _TaskTile extends StatelessWidget {
                     color: statusColor,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spaceMd),
 
                 Expanded(
                   child: Column(
@@ -826,12 +838,12 @@ class _TaskTile extends StatelessWidget {
                               ? TextDecoration.lineThrough
                               : TextDecoration.none,
                           color: isDone
-                              ? colorScheme.onSurface.withValues(alpha: 0.5)
-                              : colorScheme.onSurface,
+                              ? cs.onSurface.withValues(alpha: 0.5)
+                              : cs.onSurface,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppTheme.spaceSm),
 
                       // Bottom row: status chip + due date
                       Row(
@@ -839,23 +851,22 @@ class _TaskTile extends StatelessWidget {
                           // Status chip
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                              horizontal: AppTheme.spaceSm,
+                              vertical: AppTheme.spaceXs,
                             ),
                             decoration: BoxDecoration(
                               color: statusColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                             ),
                             child: Text(
                               statusLabel,
-                              style: TextStyle(
-                                fontSize: 11,
+                              style: theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: statusColor,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppTheme.spaceSm),
 
                           // Due date
                           Icon(
@@ -863,34 +874,33 @@ class _TaskTile extends StatelessWidget {
                             size: 13,
                             color: isOverdue
                                 ? AppTheme.errorColor
-                                : colorScheme.onSurfaceVariant,
+                                : cs.onSurfaceVariant,
                           ),
-                          const SizedBox(width: 3),
+                          const SizedBox(width: AppTheme.spaceXs),
                           Text(
                             DateFormat('dd MMM').format(task.dueDate),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: isOverdue
                                   ? AppTheme.errorColor
-                                  : colorScheme.onSurfaceVariant,
+                                  : cs.onSurfaceVariant,
                               fontWeight:
                                   isOverdue ? FontWeight.w700 : FontWeight.w500,
                             ),
                           ),
                           if (isOverdue) ...[
-                            const SizedBox(width: 4),
+                            const SizedBox(width: AppTheme.spaceXs),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
+                                horizontal: AppTheme.spaceXs,
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
                                 color: AppTheme.errorColor.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                               ),
                               child: Text(
                                 'Overdue',
-                                style: TextStyle(
-                                  fontSize: 10,
+                                style: theme.textTheme.labelSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: AppTheme.errorColor,
                                 ),
@@ -907,7 +917,7 @@ class _TaskTile extends StatelessWidget {
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 16,
-                  color: colorScheme.outlineVariant,
+                  color: cs.outlineVariant,
                 ),
               ],
             ),
