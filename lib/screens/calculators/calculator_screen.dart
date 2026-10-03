@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hibir/models/calculator_model.dart';
 import 'package:hibir/data/content_catalog.dart';
 import 'package:hibir/widgets/safety/clinical_safety_shell.dart';
+import 'package:hibir/widgets/calculator_widgets.dart';
 
 class CalculatorScreen extends StatefulWidget {
   final ClinicalCalculator calculator;
@@ -22,8 +23,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   void initState() {
     super.initState();
     _inputValues = {
-      for (var input in widget.calculator.inputs)
-        input.id: input.defaultValue
+      for (var input in widget.calculator.inputs) input.id: input.defaultValue,
     };
   }
 
@@ -41,7 +41,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     setState(() {
       _inputValues = {
         for (var input in widget.calculator.inputs)
-          input.id: input.defaultValue
+          input.id: input.defaultValue,
       };
       _physiologicWarnings.clear();
       _output = null;
@@ -60,7 +60,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     if (number != null && input.warningRules != null) {
       final warnMin = input.warningRules!['warnMin'] as num?;
       final warnMax = input.warningRules!['warnMax'] as num?;
-      final msg = input.warningRules!['message'] as String? ??
+      final msg =
+          input.warningRules!['message'] as String? ??
           'Physiologically unusual value. Please confirm.';
 
       if ((warnMin != null && number < warnMin) ||
@@ -80,9 +81,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.calculator.name),
-      ),
+      appBar: AppBar(title: Text(widget.calculator.name)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: ClinicalSafetyShell(
@@ -102,25 +101,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   );
                 }),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: _calculate,
-                        icon: const Icon(Icons.calculate),
-                        label: const Text('Calculate'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _reset,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Reset'),
-                      ),
-                    ),
-                  ],
-                ),
+                CalculatorActionRow(onCalculate: _calculate, onReset: _reset),
                 if (_output != null) ...[
                   const SizedBox(height: 24),
                   _buildOutputWidget(_output!),
@@ -150,7 +131,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 helperText: input.helperText,
                 border: const OutlineInputBorder(),
               ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               onChanged: (val) => _checkPhysiologicRange(input, val),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -181,8 +164,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 padding: const EdgeInsets.only(top: 6, left: 4),
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber_rounded,
-                        color: Colors.orange, size: 16),
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: Colors.orange,
+                      size: 16,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -227,10 +213,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             border: const OutlineInputBorder(),
           ),
           items: input.options!
-              .map((option) => DropdownMenuItem(
-                    value: option,
-                    child: Text(option),
-                  ))
+              .map(
+                (option) =>
+                    DropdownMenuItem(value: option, child: Text(option)),
+              )
               .toList(),
           onChanged: (value) {
             setState(() {
@@ -258,10 +244,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               const SizedBox(height: 6),
             SegmentedButton<String>(
               segments: input.options!
-                  .map((option) => ButtonSegment(
-                        value: option,
-                        label: Text(option),
-                      ))
+                  .map(
+                    (option) =>
+                        ButtonSegment(value: option, label: Text(option)),
+                  )
                   .toList(),
               selected: {_inputValues[input.id]},
               onSelectionChanged: (newSelection) {
@@ -278,7 +264,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   Widget _buildOutputWidget(CalculatorOutput output) {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final isCritical = output.isEmergency ||
+    final isCritical =
+        output.isEmergency ||
         (output.redFlags != null && output.redFlags!.isNotEmpty) ||
         output.emergencyEscalation != null;
 
@@ -314,8 +301,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 const Spacer(),
                 if (isCritical)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: cs.error,
                       borderRadius: BorderRadius.circular(12),
@@ -381,8 +370,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.warning_amber_rounded,
-                            color: cs.onErrorContainer),
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          color: cs.onErrorContainer,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'EMERGENCY ESCALATION & RED FLAGS',
@@ -405,15 +396,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ],
                     if (output.redFlags != null) ...[
                       const SizedBox(height: 6),
-                      ...output.redFlags!.map((flag) => Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              '• $flag',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onErrorContainer,
-                              ),
+                      ...output.redFlags!.map(
+                        (flag) => Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            '• $flag',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: cs.onErrorContainer,
                             ),
-                          )),
+                          ),
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -425,7 +418,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               const SizedBox(height: 16),
               Text(
                 'What This Means',
-                style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -452,10 +447,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 ],
               ),
               const SizedBox(height: 4),
-              ...output.doNotUseWhen!.map((c) => Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text('• $c', style: textTheme.bodySmall),
-                  )),
+              ...output.doNotUseWhen!.map(
+                (c) => Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text('• $c', style: textTheme.bodySmall),
+                ),
+              ),
             ],
 
             // Monitoring Requirements
@@ -463,8 +460,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Icon(Icons.monitor_heart_outlined,
-                      color: cs.primary, size: 16),
+                  Icon(
+                    Icons.monitor_heart_outlined,
+                    color: cs.primary,
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Monitoring & Reassessment:',
@@ -475,10 +475,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 ],
               ),
               const SizedBox(height: 4),
-              ...output.monitor!.map((m) => Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text('• $m', style: textTheme.bodySmall),
-                  )),
+              ...output.monitor!.map(
+                (m) => Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text('• $m', style: textTheme.bodySmall),
+                ),
+              ),
             ],
 
             // False Reassurance Disclaimer
@@ -492,15 +494,18 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.health_and_safety_outlined,
-                      size: 16, color: cs.onSurfaceVariant),
+                  Icon(
+                    Icons.health_and_safety_outlined,
+                    size: 16,
+                    color: cs.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       widget.calculator.falseReassuranceWarning ??
                           'Caution against false reassurance: A low or normal score '
-                          'does not guarantee stability. Always evaluate clinical '
-                          'trajectory, bedside vitals, and senior clinician review.',
+                              'does not guarantee stability. Always evaluate clinical '
+                              'trajectory, bedside vitals, and senior clinician review.',
                       style: textTheme.labelSmall?.copyWith(
                         color: cs.onSurfaceVariant,
                         fontStyle: FontStyle.italic,

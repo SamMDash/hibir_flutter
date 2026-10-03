@@ -514,33 +514,10 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
               onSelected: (v) => setState(() => _selectedSex = v),
             ),
             const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _isCalculating ? null : _calculate,
-                    icon: _isCalculating
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                AppTheme.cardLight,
-                              ),
-                            ),
-                          )
-                        : const Icon(Icons.calculate),
-                    label: const Text('Calculate'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                OutlinedButton.icon(
-                  onPressed: _clear,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Clear'),
-                ),
-              ],
+            CalculatorActionRow(
+              onCalculate: _calculate,
+              onReset: _clear,
+              isBusy: _isCalculating,
             ),
           ],
         ),

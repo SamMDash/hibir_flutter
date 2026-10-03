@@ -352,39 +352,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             onSelected: (value) => setState(() => _skinColor = value),
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: ElevatedButton.icon(
-                  onPressed: _calculate,
-                  icon: const Icon(Icons.calculate),
-                  label: const Text('Calculate Score'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.successColor,
-                    foregroundColor: AppTheme.cardLight,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              IconButton(
-                onPressed: _clearAll,
-                icon: const Icon(Icons.refresh),
-                style: IconButton.styleFrom(
-                  backgroundColor: AppTheme.greyMedium.withValues(alpha: 0.25),
-                  foregroundColor: AppTheme.greyDark,
-                  padding: const EdgeInsets.all(16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          CalculatorActionRow(onCalculate: _calculate, onReset: _clearAll),
         ],
       ),
     );

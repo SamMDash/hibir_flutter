@@ -191,9 +191,9 @@ class _WFACalculatorState extends State<WFACalculator> {
                 const SizedBox(height: 8),
                 Text(
                   'WHO Growth Standard Assessment',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppTheme.textSecondary,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -365,34 +365,10 @@ class _WFACalculatorState extends State<WFACalculator> {
               onSelected: (value) => setState(() => _selectedSex = value),
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: FilledButton.icon(
-                    onPressed: _isCalculating ? null : _calculate,
-                    icon: _isCalculating
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                AppTheme.cardLight,
-                              ),
-                            ),
-                          )
-                        : const Icon(Icons.calculate),
-                    label: const Text('Calculate'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                OutlinedButton.icon(
-                  onPressed: _clearAll,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Clear'),
-                ),
-              ],
+            CalculatorActionRow(
+              onCalculate: _calculate,
+              onReset: _clearAll,
+              isBusy: _isCalculating,
             ),
           ],
         ),
@@ -534,7 +510,9 @@ class _WFACalculatorState extends State<WFACalculator> {
             decoration: BoxDecoration(
               color: AppTheme.accentBlue.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.accentBlue.withValues(alpha: 0.25)),
+              border: Border.all(
+                color: AppTheme.accentBlue.withValues(alpha: 0.25),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

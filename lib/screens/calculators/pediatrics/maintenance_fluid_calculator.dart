@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../widgets/calculator_widgets.dart';
 import '../../../constants/theme.dart';
 
 class MaintenanceFluidCalculator extends StatefulWidget {
@@ -613,35 +614,7 @@ class _MaintenanceFluidCalculatorState
               ),
             ),
             const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: _calculate,
-                    icon: const Icon(Icons.calculate),
-                    label: const Text('Calculate'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryColor,
-                      foregroundColor: AppTheme.cardLight,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                IconButton(
-                  onPressed: _clearAll,
-                  icon: const Icon(Icons.refresh),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppTheme.greyMedium.withValues(alpha: 0.2),
-                    foregroundColor: AppTheme.greyDark,
-                    padding: const EdgeInsets.all(12),
-                  ),
-                ),
-              ],
-            ),
+            CalculatorActionRow(onCalculate: _calculate, onReset: _clearAll),
           ],
         ),
       ),

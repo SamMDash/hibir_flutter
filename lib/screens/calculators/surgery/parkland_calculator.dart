@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../widgets/calculator_widgets.dart';
 import '../../../constants/theme.dart';
 
 class ParklandCalculator extends StatefulWidget {
@@ -101,7 +102,11 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.local_fire_department, color: Colors.white, size: 28),
+                      Icon(
+                        Icons.local_fire_department,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                       SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -139,7 +144,9 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                         const SizedBox(height: 12),
                         TextField(
                           controller: _weightController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           decoration: const InputDecoration(
                             labelText: 'Patient Weight (kg)',
                             hintText: 'e.g., 65',
@@ -150,14 +157,19 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                         const SizedBox(height: 16),
                         TextField(
                           controller: _burnAreaController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           decoration: InputDecoration(
-                            labelText: 'Burn Area % TBSA (2nd & 3rd degree only)',
+                            labelText:
+                                'Burn Area % TBSA (2nd & 3rd degree only)',
                             hintText: 'e.g., 25',
                             prefixIcon: const Icon(Icons.percent),
                             suffixIcon: IconButton(
                               icon: Icon(
-                                _showRuleOfNines ? Icons.visibility_off : Icons.help_outline,
+                                _showRuleOfNines
+                                    ? Icons.visibility_off
+                                    : Icons.help_outline,
                               ),
                               tooltip: 'Rule of Nines Reference',
                               onPressed: () {
@@ -174,25 +186,9 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                           _buildRuleOfNinesGuide(context),
                         ],
                         const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 2,
-                              child: FilledButton.icon(
-                                onPressed: calculateFluidResuscitation,
-                                icon: const Icon(Icons.calculate),
-                                label: const Text('Calculate Fluids'),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _clearAll,
-                                icon: const Icon(Icons.refresh),
-                                label: const Text('Clear'),
-                              ),
-                            ),
-                          ],
+                        CalculatorActionRow(
+                          onCalculate: calculateFluidResuscitation,
+                          onReset: _clearAll,
                         ),
                       ],
                     ),
@@ -218,7 +214,11 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.water_drop, color: AppTheme.primaryColor, size: 26),
+                              const Icon(
+                                Icons.water_drop,
+                                color: AppTheme.primaryColor,
+                                size: 26,
+                              ),
                               const SizedBox(width: 10),
                               Text(
                                 'Resuscitation Fluid (Ringer\'s Lactate)',
@@ -233,7 +233,8 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                           _buildFluidMetric(
                             title: 'Total 24-Hour Fluid (Parkland)',
                             value: '${totalCrystalloid!.toStringAsFixed(0)} mL',
-                            subtitle: '4 mL × ${weightVal.toStringAsFixed(1)} kg × ${_burnAreaController.text}% TBSA',
+                            subtitle:
+                                '4 mL × ${weightVal.toStringAsFixed(1)} kg × ${_burnAreaController.text}% TBSA',
                             isPrimary: true,
                           ),
                           const Divider(height: 24),
@@ -265,16 +266,26 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: AppTheme.pediatricsColor.withValues(alpha: 0.12),
+                                color: AppTheme.pediatricsColor.withValues(
+                                  alpha: 0.12,
+                                ),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: AppTheme.pediatricsColor.withValues(alpha: 0.3)),
+                                border: Border.all(
+                                  color: AppTheme.pediatricsColor.withValues(
+                                    alpha: 0.3,
+                                  ),
+                                ),
                               ),
                               child: const Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
                                     children: [
-                                      Icon(Icons.child_care, size: 18, color: AppTheme.pediatricsColor),
+                                      Icon(
+                                        Icons.child_care,
+                                        size: 18,
+                                        color: AppTheme.pediatricsColor,
+                                      ),
                                       SizedBox(width: 6),
                                       Text(
                                         'Pediatric Patient Alert (< 30 kg)',
@@ -289,7 +300,10 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                                   SizedBox(height: 4),
                                   Text(
                                     'Children have smaller glycogen stores and risk hypoglycemia! In addition to Ringer\'s Lactate resuscitation, add maintenance fluid containing 5% Dextrose (e.g., D5W in 0.45% Saline) via Holliday-Segar formula.',
-                                    style: TextStyle(fontSize: 12, height: 1.35),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      height: 1.35,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -339,7 +353,11 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
           SizedBox(height: 4),
           Text(
             'Note: 1st degree burns (sunburn/superficial erythema without blisters) are NOT counted in TBSA.',
-            style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: AppTheme.greyDark),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontStyle: FontStyle.italic,
+              color: AppTheme.greyDark,
+            ),
           ),
         ],
       ),
@@ -445,15 +463,15 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
         Text(
           isPediatric
               ? '• Target Urine Output: 1.0 – 1.5 mL/kg/hr.\n'
-                '• Titration: Adjust fluid infusion rate up or down by 20–30% each hour based on hourly urine output.\n'
-                '• Timing: The 8-hour window is calculated from TIME OF BURN, not time of hospital arrival!\n'
-                '• Analgesia: IV Morphine (0.1 mg/kg) or Tramadol. Avoid IM injections in burns.\n'
-                '• Tetanus Prophylaxis: Tetanus Toxoid 0.5 mL IM + Tetanus Antitoxin (TAT 1500–3000 IU) if contaminated.'
+                    '• Titration: Adjust fluid infusion rate up or down by 20–30% each hour based on hourly urine output.\n'
+                    '• Timing: The 8-hour window is calculated from TIME OF BURN, not time of hospital arrival!\n'
+                    '• Analgesia: IV Morphine (0.1 mg/kg) or Tramadol. Avoid IM injections in burns.\n'
+                    '• Tetanus Prophylaxis: Tetanus Toxoid 0.5 mL IM + Tetanus Antitoxin (TAT 1500–3000 IU) if contaminated.'
               : '• Target Urine Output: 0.5 – 1.0 mL/kg/hr (approx. 30–50 mL/hr in an adult).\n'
-                '• In electrical burns with myoglobinuria: Aim for 1.5 – 2.0 mL/kg/hr (75–100 mL/hr) until urine clears.\n'
-                '• Titration: Adjust fluid infusion rate up or down by 20–30% each hour based on hourly urine output.\n'
-                '• Timing: The 8-hour window starts from TIME OF BURN INJURY, not hospital arrival!\n'
-                '• Avoid fluid creep: Over-resuscitation causes pulmonary edema and abdominal compartment syndrome.',
+                    '• In electrical burns with myoglobinuria: Aim for 1.5 – 2.0 mL/kg/hr (75–100 mL/hr) until urine clears.\n'
+                    '• Titration: Adjust fluid infusion rate up or down by 20–30% each hour based on hourly urine output.\n'
+                    '• Timing: The 8-hour window starts from TIME OF BURN INJURY, not hospital arrival!\n'
+                    '• Avoid fluid creep: Over-resuscitation causes pulmonary edema and abdominal compartment syndrome.',
           style: const TextStyle(fontSize: 12, height: 1.4),
         ),
       ],

@@ -575,49 +575,10 @@ class _ComprehensiveGrowthCalculatorState
             onSelected: (value) => setState(() => _selectedSex = value),
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: ElevatedButton.icon(
-                  onPressed: _isCalculating ? null : _calculateAll,
-                  icon: _isCalculating
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppTheme.cardLight,
-                            ),
-                          ),
-                        )
-                      : const Icon(Icons.analytics),
-                  label: const Text('Calculate All'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.successColor,
-                    foregroundColor: AppTheme.cardLight,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              IconButton(
-                onPressed: _clearAll,
-                icon: const Icon(Icons.refresh),
-                style: IconButton.styleFrom(
-                  backgroundColor: AppTheme.greyMedium.withValues(alpha: 0.25),
-                  foregroundColor: AppTheme.greyDark,
-                  padding: const EdgeInsets.all(16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ],
+          CalculatorActionRow(
+            onCalculate: _calculateAll,
+            onReset: _clearAll,
+            isBusy: _isCalculating,
           ),
         ],
       ),
@@ -824,7 +785,9 @@ class _ComprehensiveGrowthCalculatorState
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.transparent,
-          border: Border.all(color: AppTheme.borderColorLight.withValues(alpha: 0.8)),
+          border: Border.all(
+            color: AppTheme.borderColorLight.withValues(alpha: 0.8),
+          ),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -841,10 +804,7 @@ class _ComprehensiveGrowthCalculatorState
             const SizedBox(height: 8),
             Text(
               data['error'] ?? 'Data not available',
-              style: TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 14,
-              ),
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
             ),
           ],
         ),

@@ -407,49 +407,10 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             onSelected: (value) => setState(() => _selectedSex = value),
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: ElevatedButton.icon(
-                  onPressed: _isCalculating ? null : _calculate,
-                  icon: _isCalculating
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppTheme.cardLight,
-                            ),
-                          ),
-                        )
-                      : const Icon(Icons.calculate),
-                  label: const Text('Calculate'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.successColor,
-                    foregroundColor: AppTheme.cardLight,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              IconButton(
-                onPressed: _clearAll,
-                icon: const Icon(Icons.refresh),
-                style: IconButton.styleFrom(
-                  backgroundColor: AppTheme.greyMedium.withValues(alpha: 0.25),
-                  foregroundColor: AppTheme.greyDark,
-                  padding: const EdgeInsets.all(16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ],
+          CalculatorActionRow(
+            onCalculate: _calculate,
+            onReset: _clearAll,
+            isBusy: _isCalculating,
           ),
         ],
       ),
@@ -593,7 +554,9 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             decoration: BoxDecoration(
               color: AppTheme.accentBlue.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.accentBlue.withValues(alpha: 0.25)),
+              border: Border.all(
+                color: AppTheme.accentBlue.withValues(alpha: 0.25),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/theme.dart';
+import '../models/calculator_model.dart';
 
 class CalculatorOptionButton extends StatelessWidget {
   final String? selectedValue;
@@ -93,6 +94,199 @@ class CalculatorInputField extends StatelessWidget {
           horizontal: AppTheme.spaceLg,
           vertical: AppTheme.spaceMd,
         ),
+      ),
+    );
+  }
+}
+
+class CalculatorActionRow extends StatelessWidget {
+  final VoidCallback? onCalculate;
+  final VoidCallback? onReset;
+  final bool isBusy;
+
+  const CalculatorActionRow({
+    super.key,
+    required this.onCalculate,
+    required this.onReset,
+    this.isBusy = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Expanded(
+          child: FilledButton.icon(
+            onPressed: isBusy ? null : onCalculate,
+            icon: isBusy
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: cs.onPrimary,
+                    ),
+                  )
+                : const Icon(Icons.calculate),
+            label: const Text('Calculate'),
+          ),
+        ),
+        const SizedBox(width: AppTheme.spaceMd),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: isBusy ? null : onReset,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Reset'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class CalculatorResultCard extends StatelessWidget {
+  final CalculatorOutput output;
+
+  const CalculatorResultCard({super.key, required this.output});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final isCritical =
+        output.isEmergency ||
+        (output.redFlags?.isNotEmpty ?? false) ||
+        output.emergencyEscalation != null;
+    final accent = isCritical ? cs.error : cs.primary;
+
+    return Card(
+      elevation: 1,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        side: BorderSide(color: accent, width: isCritical ? 2 : 1),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isCritical ? Icons.emergency : Icons.assessment_outlined,
+                  color: accent,
+                ),
+                const SizedBox(width: AppTheme.spaceSm),
+                Expanded(
+                  child: Text(
+                    'Calculated Result',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: accent,
+                    ),
+                  ),
+                ),
+                if (isCritical)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.spaceSm,
+                      vertical: AppTheme.spaceXs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: cs.error,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                    ),
+                    child: Text(
+                      'CRITICAL',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: cs.onError,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppTheme.spaceMd),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              decoration: BoxDecoration(
+                color: isCritical
+                    ? cs.errorContainer.withValues(alpha: 0.5)
+                    : cs.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    output.value,
+                    style: textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: accent,
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spaceXs),
+                  Text(output.interpretation, style: textTheme.bodyMedium),
+                ],
+              ),
+            ),
+            if (isCritical) ...[
+              const SizedBox(height: AppTheme.spaceMd),
+              _EscalationPanel(output: output),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EscalationPanel extends StatelessWidget {
+  final CalculatorOutput output;
+
+  const _EscalationPanel({required this.output});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
+      decoration: BoxDecoration(
+        color: cs.errorContainer,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+        border: Border.all(color: cs.error),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'EMERGENCY ESCALATION & RED FLAGS',
+            style: textTheme.titleSmall?.copyWith(
+              color: cs.onErrorContainer,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (output.emergencyEscalation != null) ...[
+            const SizedBox(height: AppTheme.spaceXs),
+            Text(
+              output.emergencyEscalation!,
+              style: textTheme.bodySmall?.copyWith(
+                color: cs.onErrorContainer,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          ...?output.redFlags?.map(
+            (flag) => Text(
+              '• $flag',
+              style: textTheme.bodySmall?.copyWith(color: cs.onErrorContainer),
+            ),
+          ),
+        ],
       ),
     );
   }
