@@ -310,6 +310,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      for (final el in find.byType(Text).evaluate()) {
+        final t = el.widget as Text;
+        print('FOUND TEXT: ${t.data}');
+      }
       expect(find.text('Antibiotic Stewardship (AWaRe)'), findsOneWidget);
       expect(find.text('AWaRe: Access'), findsOneWidget);
       expect(

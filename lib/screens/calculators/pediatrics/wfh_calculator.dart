@@ -315,7 +315,6 @@ class _WFHCalculatorState extends State<WFHCalculator> {
   Widget _buildResultsCard(BuildContext context, ThemeData theme, ColorScheme cs) {
     final results = _results!;
     final percentile = results['percentile'] as double;
-    final resultColor = getResultColor(percentile);
 
     return Card(
       margin: EdgeInsets.zero,

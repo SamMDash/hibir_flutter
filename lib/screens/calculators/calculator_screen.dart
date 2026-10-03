@@ -88,9 +88,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       appBar: GlassAppBar(
         title: Text(widget.calculator.name),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: ClinicalSafetyShell(
+      body: Material(
+        color: Colors.transparent,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
+          child: ClinicalSafetyShell(
           metadata: ContentCatalog.forCalculator(widget.calculator),
           warnings: widget.calculator.safetyWarnings,
           isHighRisk: widget.calculator.isHighRisk,
@@ -116,6 +118,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

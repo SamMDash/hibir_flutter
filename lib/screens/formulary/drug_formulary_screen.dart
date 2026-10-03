@@ -122,6 +122,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
     return GlassScaffold(
       backgroundColor: cs.surface,
+      extendBody: false,
       appBar: GlassAppBar(
         title: const Text('Essential Drug Formulary'),
         centerTitle: true,

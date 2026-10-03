@@ -738,10 +738,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
     return Text(
       text,
       style: TextStyle(
+        fontSize: 11.5,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.2,
         color: color,
-      ).apply(fontSizeFactor: 11.5 / 12),
+      ),
     );
   }
 
@@ -766,10 +767,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 Text(
                   'HIGH-ALERT MEDICATION',
                   style: TextStyle(
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: Colors.red.shade900,
                     letterSpacing: 0.3,
-                  ).apply(fontSizeFactor: 13 / 14),
+                  ),
                 ),
                 const SizedBox(height: AppTheme.spaceXs),
                 Text(
@@ -806,9 +808,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                 Text(
                   'Look-Alike / Sound-Alike (LASA) Caution',
                   style: TextStyle(
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: Colors.deepOrange.shade900,
-                  ).apply(fontSizeFactor: 13 / 14),
+                  ),
                 ),
                 const SizedBox(height: AppTheme.spaceXs),
                 if (drug.lasaNote != null)
@@ -927,7 +930,8 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                                       style: theme.textTheme.labelSmall?.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: cs.tertiary,
-                                      ).apply(fontSizeFactor: 10.5 / 11),
+                                        fontSize: 10.5,
+                                      ),
                                     ),
                                   ))
                               .toList(),
@@ -953,16 +957,18 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                       Text(
                         'FDA',
                         style: TextStyle(
+                          fontSize: 9,
                           color: _pregnancyColor(form.pregnancyInfo.category),
                           fontWeight: FontWeight.bold,
-                        ).apply(fontSizeFactor: 9 / 11),
+                        ),
                       ),
                       Text(
                         form.pregnancyInfo.category,
                         style: TextStyle(
+                          fontSize: 16,
                           fontWeight: FontWeight.w900,
                           color: _pregnancyColor(form.pregnancyInfo.category),
-                        ).apply(fontSizeFactor: 16 / 14),
+                        ),
                       ),
                     ],
                   ),
@@ -1420,10 +1426,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   child: Text(
                     d.severity!.toUpperCase(),
                     style: TextStyle(
+                      fontSize: 9.5,
                       fontWeight: FontWeight.w800,
                       color: sc,
                       letterSpacing: 0.4,
-                    ).apply(fontSizeFactor: 9.5 / 11),
+                    ),
                   ),
                 ),
             ],

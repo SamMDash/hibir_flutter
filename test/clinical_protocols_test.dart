@@ -89,6 +89,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
+      for (final el in find.byType(Text).evaluate()) {
+        final t = el.widget as Text;
+        print('FOUND PROTOCOL TEXT: ${t.data}');
+      }
       expect(find.text('Acute Appendicitis'), findsOneWidget);
       expect(find.text('Malaria'), findsNothing);
     });

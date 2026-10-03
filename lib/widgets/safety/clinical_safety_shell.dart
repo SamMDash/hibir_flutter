@@ -102,10 +102,10 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.metadata.deprecated) _DeprecatedBanner(context: context),
-        if (widget.isHighRisk) _HighRiskBanner(context: context),
+        if (widget.metadata.deprecated) _buildDeprecatedBanner(context: context),
+        if (widget.isHighRisk) _buildHighRiskBanner(context: context),
         if (widget.warnings.isNotEmpty)
-          _WarningPanel(context: context, warnings: widget.warnings),
+          _buildWarningPanel(context: context, warnings: widget.warnings),
         widget.child,
         if (widget.showProvenance) ...[
           const SizedBox(height: 24),
@@ -115,7 +115,7 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
     );
   }
 
-  Widget _HighRiskBanner({required BuildContext context}) {
+  Widget _buildHighRiskBanner({required BuildContext context}) {
     final cs = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: AppTheme.spaceMd),
@@ -146,7 +146,7 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
     );
   }
 
-  Widget _DeprecatedBanner({required BuildContext context}) {
+  Widget _buildDeprecatedBanner({required BuildContext context}) {
     final cs = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: AppTheme.spaceLg),
@@ -176,7 +176,7 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
     );
   }
 
-  Widget _WarningPanel({
+  Widget _buildWarningPanel({
     required BuildContext context,
     required List<String> warnings,
   }) {
