@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
@@ -29,7 +30,7 @@ class _WFACalculatorState extends State<WFACalculator> {
     final years = int.tryParse(_yearsController.text) ?? 0;
     final months = int.tryParse(_monthsController.text) ?? 0;
     final days = int.tryParse(_daysController.text) ?? 0;
-    return years * 365 + months * 30 + days; // Approximate month as 30 days
+    return years * 365 + months * 30 + days;
   }
 
   String getInterpretation(double percentile) {
@@ -100,7 +101,7 @@ class _WFACalculatorState extends State<WFACalculator> {
           'interpretation': interpretation,
           'ageInDays': ageInDays,
           'weight': weight,
-          'ageUsed': lmsData.day, // The actual age from the data
+          'ageUsed': lmsData.day,
         };
         _isCalculating = false;
       });
@@ -141,100 +142,88 @@ class _WFACalculatorState extends State<WFACalculator> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Weight for Age'), elevation: 0),
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
+        title: const Text('Weight for Age'),
+        adaptiveBrightness: true,
+      ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.successColor.withValues(alpha: 0.1),
-                  AppTheme.secondaryColor.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [AppTheme.successColor, AppTheme.secondaryColor],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.successColor.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.monitor_weight,
-                    size: 36,
-                    color: AppTheme.cardLight,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Weight for Age (WFA)',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'WHO Growth Standard Assessment',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.textSecondary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
-                _buildNoteCard(),
-                const SizedBox(height: 16),
-                _buildInputCard(),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(AppTheme.spaceMd),
+                          decoration: BoxDecoration(
+                            color: AppTheme.successColor.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                          ),
+                          child: Icon(
+                            Icons.monitor_weight,
+                            color: AppTheme.successColor,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Weight for Age (WFA)',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: AppTheme.spaceXs),
+                              Text(
+                                'WHO Growth Standard Assessment',
+                                style: TextStyle(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                _buildNoteCard(theme, cs),
+                const SizedBox(height: AppTheme.spaceLg),
+                _buildInputCard(theme, cs),
               ],
             ),
           ),
           if (_results != null) ...[
-            Container(
-              margin: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppTheme.cardLight,
-                    AppTheme.successColor.withValues(alpha: 0.1),
-                  ],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.successColor.withValues(alpha: 0.15),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.spaceLg,
+                0,
+                AppTheme.spaceLg,
+                AppTheme.spaceLg,
+              ),
+              child: Column(
+                children: [
+                  Card(
+                    child: _buildResultsCard(theme, cs),
                   ),
+                  const SizedBox(height: AppTheme.spaceLg),
+                  _buildInfoCard(theme, cs),
                 ],
               ),
-              child: _buildResultsCard(),
-            ),
-            Container(
-              margin: const EdgeInsets.all(16),
-              child: _buildInfoCard(),
             ),
           ],
         ],
@@ -242,16 +231,16 @@ class _WFACalculatorState extends State<WFACalculator> {
     );
   }
 
-  Widget _buildNoteCard() {
+  Widget _buildNoteCard(ThemeData theme, ColorScheme cs) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
         color: AppTheme.warningColor.withValues(alpha: 0.1),
         border: Border.all(
           color: AppTheme.warningColor.withValues(alpha: 0.25),
           width: 1,
         ),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,33 +251,29 @@ class _WFACalculatorState extends State<WFACalculator> {
                 Icons.info_outline,
                 color: AppTheme.warningColor.withValues(alpha: 0.9),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppTheme.spaceSm),
               Text(
                 'Important Note',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
+                style: theme.textTheme.titleSmall?.copyWith(
                   color: AppTheme.warningColor.withValues(alpha: 0.9),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          const Text(
+          const SizedBox(height: AppTheme.spaceSm),
+          Text(
             '*If the child\'s age is less than the respective value, please leave the field empty or set it to zero.',
-            style: TextStyle(fontSize: 13, height: 1.4),
+            style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildInputCard() {
+  Widget _buildInputCard(ThemeData theme, ColorScheme cs) {
     return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -296,10 +281,10 @@ class _WFACalculatorState extends State<WFACalculator> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(AppTheme.spaceSm),
                   decoration: BoxDecoration(
                     color: AppTheme.successColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   ),
                   child: Icon(
                     Icons.child_care,
@@ -307,29 +292,29 @@ class _WFACalculatorState extends State<WFACalculator> {
                     size: 20,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spaceMd),
                 Text(
                   'Patient Information',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             Text(
               'Enter child details to calculate weight percentile',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+              style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             CalculatorInputField(
               controller: _weightController,
               label: 'Weight',
               keyboardType: TextInputType.number,
               suffixText: 'kg',
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
             Row(
               children: [
                 Expanded(
@@ -339,7 +324,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                     keyboardType: TextInputType.number,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spaceMd),
                 Expanded(
                   child: CalculatorInputField(
                     controller: _monthsController,
@@ -347,7 +332,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                     keyboardType: TextInputType.number,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spaceMd),
                 Expanded(
                   child: CalculatorInputField(
                     controller: _daysController,
@@ -357,14 +342,14 @@ class _WFACalculatorState extends State<WFACalculator> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
             CalculatorOptionButton(
               selectedValue: _selectedSex,
               placeholder: "Select Sex",
               options: sexOptions,
               onSelected: (value) => setState(() => _selectedSex = value),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             CalculatorActionRow(
               onCalculate: _calculate,
               onReset: _clearAll,
@@ -376,64 +361,48 @@ class _WFACalculatorState extends State<WFACalculator> {
     );
   }
 
-  Widget _buildResultsCard() {
+  Widget _buildResultsCard(ThemeData theme, ColorScheme cs) {
     final results = _results!;
     final percentile = results['percentile'] as double;
 
     return Padding(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(AppTheme.spaceXl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with icon and title - matching ObGyn style
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      getResultColor(percentile),
-                      getResultColor(percentile).withValues(alpha: 0.8),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: getResultColor(percentile).withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  color: getResultColor(percentile).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.monitor_weight,
-                  color: AppTheme.cardLight,
+                  color: getResultColor(percentile),
                   size: 28,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppTheme.spaceLg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Weight for Age Reference',
-                      style: TextStyle(
-                        fontSize: 22,
+                      style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: getResultColor(percentile),
                         letterSpacing: -0.5,
-                        fontFamily: 'Nyala',
                       ),
                     ),
                     Text(
                       'Weight for Age Assessment',
                       style: TextStyle(
                         fontSize: 14,
-                        color: AppTheme.textSecondary,
+                        color: cs.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
-                        fontFamily: 'Nyala',
                       ),
                     ),
                   ],
@@ -442,14 +411,13 @@ class _WFACalculatorState extends State<WFACalculator> {
             ],
           ),
 
-          const SizedBox(height: 28),
+          const SizedBox(height: AppTheme.spaceXxl),
 
-          // Main Results
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
               color: getResultColor(percentile).withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               border: Border.all(
                 color: getResultColor(percentile).withValues(alpha: 0.2),
                 width: 1,
@@ -458,18 +426,24 @@ class _WFACalculatorState extends State<WFACalculator> {
             child: Column(
               children: [
                 _buildResultRow(
+                  theme,
+                  cs,
                   'Z-Score (WAZ)',
                   results['zScore'].toStringAsFixed(1),
                   isHighlight: true,
                 ),
                 const Divider(),
                 _buildResultRow(
+                  theme,
+                  cs,
                   'Percentile',
                   '${percentile.toStringAsFixed(1)}%',
                   isHighlight: true,
                 ),
                 const Divider(),
                 _buildResultRow(
+                  theme,
+                  cs,
                   'Interpretation',
                   results['interpretation'],
                   isHighlight: true,
@@ -479,21 +453,21 @@ class _WFACalculatorState extends State<WFACalculator> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: AppTheme.spaceXl),
 
-          // Additional Details
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
             child: Column(
               children: [
-                _buildResultRow('Weight', '${results['weight']} kg'),
-                _buildResultRow('Age (days)', '${results['ageInDays']} days'),
+                _buildResultRow(theme, cs, 'Weight', '${results['weight']} kg'),
+                _buildResultRow(theme, cs, 'Age (days)', '${results['ageInDays']} days'),
                 if (results['ageUsed'] != results['ageInDays'])
                   _buildResultRow(
+                    theme,
+                    cs,
                     'Data Age Used',
                     '${results['ageUsed']} days',
                     subtitle: 'Closest available reference data',
@@ -502,16 +476,15 @@ class _WFACalculatorState extends State<WFACalculator> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: AppTheme.spaceXl),
 
-          // Clinical Information
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
-              color: AppTheme.accentBlue.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              color: cs.primaryContainer.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               border: Border.all(
-                color: AppTheme.accentBlue.withValues(alpha: 0.25),
+                color: cs.primary.withValues(alpha: 0.25),
               ),
             ),
             child: Column(
@@ -521,26 +494,24 @@ class _WFACalculatorState extends State<WFACalculator> {
                   children: [
                     Icon(
                       Icons.info_outline,
-                      color: AppTheme.accentBlue.withValues(alpha: 0.9),
+                      color: cs.primary,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppTheme.spaceSm),
                     Text(
-                      'Head Circumference Categories:',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.accentBlue.withValues(alpha: 0.9),
-                        fontSize: 14,
+                      'Weight Categories:',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: cs.primary,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                const Text(
+                const SizedBox(height: AppTheme.spaceSm),
+                Text(
                   '• < 2nd percentile: Underweight\n'
                   '• 2nd - 85th percentile: Normal weight\n'
                   '• 85th - 97th percentile: Risk of overweight\n'
                   '• ≥ 97th percentile: Overweight/Obese',
-                  style: TextStyle(fontSize: 13),
+                  style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
                 ),
               ],
             ),
@@ -551,6 +522,8 @@ class _WFACalculatorState extends State<WFACalculator> {
   }
 
   Widget _buildResultRow(
+    ThemeData theme,
+    ColorScheme cs,
     String label,
     String value, {
     bool isHighlight = false,
@@ -558,7 +531,7 @@ class _WFACalculatorState extends State<WFACalculator> {
     String? subtitle,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
       child: Column(
         children: [
           Row(
@@ -576,8 +549,8 @@ class _WFACalculatorState extends State<WFACalculator> {
                     color:
                         textColor ??
                         (isHighlight
-                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
-                            : null),
+                            ? cs.primary
+                            : cs.onSurfaceVariant),
                   ),
                 ),
               ),
@@ -590,8 +563,8 @@ class _WFACalculatorState extends State<WFACalculator> {
                     color:
                         textColor ??
                         (isHighlight
-                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
-                            : null),
+                            ? cs.primary
+                            : cs.onSurface),
                   ),
                   textAlign: TextAlign.right,
                 ),
@@ -599,7 +572,7 @@ class _WFACalculatorState extends State<WFACalculator> {
             ],
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppTheme.spaceXs),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -608,7 +581,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppTheme.textSecondary,
+                      color: cs.onSurfaceVariant,
                       fontStyle: FontStyle.italic,
                     ),
                     textAlign: TextAlign.right,
@@ -622,16 +595,16 @@ class _WFACalculatorState extends State<WFACalculator> {
     );
   }
 
-  Widget _buildInfoCard() {
+  Widget _buildInfoCard(ThemeData theme, ColorScheme cs) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+        color: cs.primaryContainer.withValues(alpha: 0.2),
         border: Border.all(
-          color: AppTheme.primaryColor.withValues(alpha: 0.25),
+          color: cs.primary.withValues(alpha: 0.25),
           width: 1,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -640,24 +613,22 @@ class _WFACalculatorState extends State<WFACalculator> {
             children: [
               Icon(
                 Icons.medical_information,
-                color: AppTheme.primaryColor.withValues(alpha: 0.9),
+                color: cs.primary,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppTheme.spaceSm),
               Text(
                 'Clinical Significance',
-                style: TextStyle(
-                  fontSize: 16,
+                style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
-                  fontFamily: 'Nyala',
+                  color: cs.primary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          const Text(
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
             'Weight-for-age reflects past nutritional experience and is used to assess underweight but not overweight or obesity. Clinical evaluation recommended for children below the 2nd percentile or above the 97th percentile. Assessment based on WHO Child Growth Standards.',
-            style: TextStyle(fontSize: 13, height: 1.4),
+            style: TextStyle(fontSize: 13, height: 1.4, color: cs.onSurfaceVariant),
           ),
         ],
       ),

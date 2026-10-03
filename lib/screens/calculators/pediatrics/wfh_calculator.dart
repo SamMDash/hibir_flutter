@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
@@ -59,7 +60,6 @@ class _WFHCalculatorState extends State<WFHCalculator> {
     });
 
     try {
-      // For WFH, we use height as the lookup value instead of age
       final lmsData = await GrowthDataService.getLMSValues(
         _selectedSex!,
         height.round(),
@@ -93,7 +93,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
           'interpretation': interpretation,
           'weight': weight,
           'height': height,
-          'heightUsed': lmsData.day, // The actual height from the data
+          'heightUsed': lmsData.day,
         };
         _isCalculating = false;
       });
@@ -132,225 +132,143 @@ class _WFHCalculatorState extends State<WFHCalculator> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Weight for Height'), elevation: 0),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppTheme.primaryColor.withValues(alpha: 0.03),
-              AppTheme.surfaceLight,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
+        title: const Text('Weight for Height'),
+        adaptiveBrightness: true,
+      ),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
-                // Header section
-                Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 12),
-                      // Icon and title
-                      Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppTheme.primaryColor,
-                                  AppTheme.primaryColor.withValues(alpha: 0.8),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(
-                                    0xFF6366F1,
-                                  ).withValues(alpha: 0.3),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(AppTheme.spaceMd),
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer,
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                          ),
+                          child: Icon(Icons.straighten, color: cs.primary, size: 28),
+                        ),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Weight for Height',
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
                                 ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.straighten,
-                              size: 32,
-                              color: AppTheme.cardLight,
-                            ),
+                              ),
+                              Text(
+                                'WHO Growth Standards Calculator',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Weight for Height',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'WHO Growth Standards Calculator',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppTheme.textSecondary,
-                              fontWeight: FontWeight.w400,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-
-                // Transparent input section
-                Container(
-                  color: Colors.transparent,
-                  child: Column(
-                    children: [_buildInputCard(), _buildNoteCard()],
-                  ),
-                ),
-
-                // Results section
+                const SizedBox(height: AppTheme.spaceLg),
+                _buildInputCard(context, theme, cs),
+                const SizedBox(height: AppTheme.spaceLg),
+                _buildNoteCard(context, theme, cs),
                 if (_results != null) ...[
-                  const SizedBox(height: 20),
-                  _buildResultsCard(),
+                  const SizedBox(height: AppTheme.spaceLg),
+                  _buildResultsCard(context, theme, cs),
                 ],
-                const SizedBox(height: 16),
-                _buildInfoCard(),
+                const SizedBox(height: AppTheme.spaceLg),
+                _buildInfoCard(context, theme, cs),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInputCard() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Title section
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  Icons.child_care,
-                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'Patient Information',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                  fontSize: 18,
-                  fontFamily: 'Nyala',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Enter child details to calculate weight for height percentile',
-            style: TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              fontFamily: 'Nyala',
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-
-          CalculatorInputField(
-            controller: _weightController,
-            label: 'Weight',
-            keyboardType: TextInputType.number,
-            suffixText: 'kg',
-          ),
-          const SizedBox(height: 16),
-
-          CalculatorInputField(
-            controller: _heightController,
-            label: 'Height',
-            keyboardType: TextInputType.number,
-            suffixText: 'cm',
-          ),
-
-          const SizedBox(height: 16),
-          CalculatorOptionButton(
-            selectedValue: _selectedSex,
-            placeholder: "Select Sex",
-            options: sexOptions,
-            onSelected: (value) => setState(() => _selectedSex = value),
-          ),
-          const SizedBox(height: 20),
-          CalculatorActionRow(
-            onCalculate: _calculate,
-            onReset: _clearAll,
-            isBusy: _isCalculating,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildNoteCard() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppTheme.warningColor.withValues(alpha: 0.1),
-          border: Border.all(
-            color: AppTheme.warningColor.withValues(alpha: 0.25),
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(16),
-        ),
+  Widget _buildInputCard(BuildContext context, ThemeData theme, ColorScheme cs) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.info_outline,
-                  color: AppTheme.warningColor.withValues(alpha: 0.9),
+                Container(
+                  padding: const EdgeInsets.all(AppTheme.spaceSm),
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                  ),
+                  child: Icon(
+                    Icons.child_care,
+                    color: cs.primary,
+                    size: 20,
+                  ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceMd),
                 Text(
-                  'Important Note',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.warningColor.withValues(alpha: 0.9),
-                    fontFamily: 'Nyala',
+                  'Patient Information',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Weight-for-height is used to assess acute malnutrition or wasting. Height range is typically 45-120 cm for available WHO standards.',
-              style: TextStyle(fontSize: 14, height: 1.4),
+            const SizedBox(height: AppTheme.spaceSm),
+            Text(
+              'Enter child details to calculate weight for height percentile',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppTheme.spaceXl),
+            CalculatorInputField(
+              controller: _weightController,
+              label: 'Weight',
+              keyboardType: TextInputType.number,
+              suffixText: 'kg',
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            CalculatorInputField(
+              controller: _heightController,
+              label: 'Height',
+              keyboardType: TextInputType.number,
+              suffixText: 'cm',
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            CalculatorOptionButton(
+              selectedValue: _selectedSex,
+              placeholder: "Select Sex",
+              options: sexOptions,
+              onSelected: (value) => setState(() => _selectedSex = value),
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            CalculatorActionRow(
+              onCalculate: _calculate,
+              onReset: _clearAll,
+              isBusy: _isCalculating,
             ),
           ],
         ),
@@ -358,196 +276,189 @@ class _WFHCalculatorState extends State<WFHCalculator> {
     );
   }
 
-  Widget _buildResultsCard() {
-    final results = _results!;
-    final percentile = results['percentile'] as double;
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppTheme.cardLight,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primaryColor.withValues(alpha: 0.15),
-            offset: const Offset(0, -4),
-            blurRadius: 20,
-            spreadRadius: 0,
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Header with gradient
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppTheme.primaryColor.withValues(alpha: 0.1),
-                  AppTheme.primaryColor.withValues(alpha: 0.03),
-                ],
-              ),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(24),
-                topRight: Radius.circular(24),
-              ),
-            ),
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-            child: Column(
+  Widget _buildNoteCard(BuildContext context, ThemeData theme, ColorScheme cs) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.straighten,
-                        color: AppTheme.primaryColor,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Results',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary,
-                        fontFamily: 'Nyala',
-                      ),
-                    ),
-                  ],
+                Icon(
+                  Icons.info_outline,
+                  color: AppTheme.warningColor,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Text(
-                  'Weight for Height Assessment',
-                  style: TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    fontFamily: 'Nyala',
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-
-          // Results content
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: Column(
-              children: [
-                _buildResultRow(
-                  'Z-Score (WHZ)',
-                  results['zScore'].toStringAsFixed(1),
-                ),
-                _buildResultRow(
-                  'Percentile',
-                  '${percentile.toStringAsFixed(1)}%',
-                ),
-                _buildResultRow(
-                  'Classification',
-                  '${results['interpretation']}',
-                ),
-                _buildResultRow('Weight', '${results['weight']} kg'),
-                _buildResultRow('Height', '${results['height']} cm'),
-
-                if (results['heightUsed'] != results['height'].round()) ...[
-                  const SizedBox(height: 8),
-                  _buildResultRow(
-                    'Height Used',
-                    '${results['heightUsed']} cm (closest available)',
-                  ),
-                ],
-
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppTheme.accentBlue.withValues(alpha: 0.1),
-                    border: Border.all(
-                      color: AppTheme.accentBlue.withValues(alpha: 0.25),
-                      width: 1,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: AppTheme.accentBlue.withValues(alpha: 0.9),
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Clinical Significance',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.accentBlue.withValues(alpha: 0.9),
-                              fontSize: 14,
-                              fontFamily: 'Nyala',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        _getWFHInterpretation(percentile),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.4,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                    ],
+                  'Important Note',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.warningColor,
                   ),
                 ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: AppTheme.spaceMd),
+            Text(
+              'Weight-for-height is used to assess acute malnutrition or wasting. Height range is typically 45-120 cm for available WHO standards.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildResultRow(String label, String value) {
+  Widget _buildResultsCard(BuildContext context, ThemeData theme, ColorScheme cs) {
+    final results = _results!;
+    final percentile = results['percentile'] as double;
+    final resultColor = getResultColor(percentile);
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppTheme.spaceSm),
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                  ),
+                  child: Icon(
+                    Icons.straighten,
+                    color: cs.primary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: AppTheme.spaceMd),
+                Text(
+                  'Results',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTheme.spaceSm),
+            Text(
+              'Weight for Height Assessment',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppTheme.spaceMd),
+            _buildResultRow(
+              'Z-Score (WHZ)',
+              results['zScore'].toStringAsFixed(1),
+              theme,
+              cs,
+            ),
+            _buildResultRow(
+              'Percentile',
+              '${percentile.toStringAsFixed(1)}%',
+              theme,
+              cs,
+            ),
+            _buildResultRow(
+              'Classification',
+              '${results['interpretation']}',
+              theme,
+              cs,
+            ),
+            _buildResultRow('Weight', '${results['weight']} kg', theme, cs),
+            _buildResultRow('Height', '${results['height']} cm', theme, cs),
+            if (results['heightUsed'] != results['height'].round()) ...[
+              const SizedBox(height: AppTheme.spaceSm),
+              _buildResultRow(
+                'Height Used',
+                '${results['heightUsed']} cm (closest available)',
+                theme,
+                cs,
+              ),
+            ],
+            const SizedBox(height: AppTheme.spaceLg),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              decoration: BoxDecoration(
+                color: cs.primaryContainer.withValues(alpha: 0.3),
+                border: Border.all(
+                  color: cs.primary.withValues(alpha: 0.25),
+                  width: 1,
+                ),
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        color: cs.primary,
+                        size: 18,
+                      ),
+                      const SizedBox(width: AppTheme.spaceSm),
+                      Text(
+                        'Clinical Significance',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: cs.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTheme.spaceSm),
+                  Text(
+                    _getWFHInterpretation(percentile),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      height: 1.4,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResultRow(
+    String label,
+    String value,
+    ThemeData theme,
+    ColorScheme cs,
+  ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceSm),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 14,
+            style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w500,
-              color: AppTheme.textSecondary,
-              fontFamily: 'Nyala',
+              color: cs.onSurfaceVariant,
             ),
           ),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 14,
+            style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-              fontFamily: 'Nyala',
+              color: cs.onSurface,
             ),
           ),
         ],
@@ -567,20 +478,10 @@ class _WFHCalculatorState extends State<WFHCalculator> {
     }
   }
 
-  Widget _buildInfoCard() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppTheme.accentBlue.withValues(alpha: 0.1),
-          border: Border.all(
-            color: AppTheme.accentBlue.withValues(alpha: 0.25),
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(16),
-        ),
+  Widget _buildInfoCard(BuildContext context, ThemeData theme, ColorScheme cs) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -588,59 +489,67 @@ class _WFHCalculatorState extends State<WFHCalculator> {
               children: [
                 Icon(
                   Icons.info_outline,
-                  color: AppTheme.accentBlue.withValues(alpha: 0.9),
+                  color: cs.primary,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Text(
                   'Weight for Height Reference',
-                  style: TextStyle(
-                    fontSize: 16,
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.accentBlue.withValues(alpha: 0.9),
-                    fontFamily: 'Nyala',
+                    color: cs.primary,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            const Text(
+            const SizedBox(height: AppTheme.spaceMd),
+            Text(
               '• <2nd percentile: Underweight (Weight-for-height)',
-              style: TextStyle(fontSize: 14, height: 1.4),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurface,
+                height: 1.4,
+              ),
             ),
-            const SizedBox(height: 4),
-            const Text(
+            const SizedBox(height: AppTheme.spaceXs),
+            Text(
               '• 2nd-98th percentile: Normal weight',
-              style: TextStyle(fontSize: 14, height: 1.4),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurface,
+                height: 1.4,
+              ),
             ),
-            const SizedBox(height: 4),
-            const Text(
+            const SizedBox(height: AppTheme.spaceXs),
+            Text(
               '• ≥98th percentile: Overweight',
-              style: TextStyle(fontSize: 14, height: 1.4),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurface,
+                height: 1.4,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceLg),
             Row(
               children: [
                 Icon(
                   Icons.medical_information,
-                  color: AppTheme.warningColor.withValues(alpha: 0.9),
+                  color: AppTheme.warningColor,
                   size: 16,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Text(
                   'Clinical Significance',
-                  style: TextStyle(
-                    fontSize: 14,
+                  style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.warningColor.withValues(alpha: 0.9),
-                    fontFamily: 'Nyala',
+                    color: AppTheme.warningColor,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            const Text(
+            const SizedBox(height: AppTheme.spaceSm),
+            Text(
               'Weight-for-height reflects current nutritional status and is used to identify acute malnutrition (wasting). More sensitive to short-term changes than weight-for-age. Based on WHO Child Growth Standards.',
-              style: TextStyle(fontSize: 13, height: 1.4),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.4,
+              ),
             ),
           ],
         ),

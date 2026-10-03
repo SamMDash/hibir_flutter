@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
@@ -16,15 +17,12 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
-  // Gestational age at birth
   final TextEditingController _gestWeeksController = TextEditingController();
   final TextEditingController _gestDaysController = TextEditingController();
 
-  // Chronological/postnatal age
   final TextEditingController _postnatalDaysController =
       TextEditingController();
 
-  // Measurements
   final TextEditingController _birthWeightController = TextEditingController();
   final TextEditingController _currentWeightController =
       TextEditingController();
@@ -69,23 +67,20 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
 
   int _parseInt(TextEditingController c) => int.tryParse(c.text) ?? 0;
 
-  /// Gestational age at birth in days
   int get gestationalAgeInDays {
     final weeks = _parseInt(_gestWeeksController);
     final days = _parseInt(_gestDaysController);
     return weeks * 7 + days;
   }
 
-  /// Chronological age (postnatal) in days
   int get chronologicalAgeInDays => _parseInt(_postnatalDaysController);
 
-  /// Corrected age in days for preterm infants (if born < 40 weeks)
   int get correctedAgeInDays {
-    const fullTermDays = 40 * 7; // 280 days
+    const fullTermDays = 40 * 7;
     final ga = gestationalAgeInDays;
     final chron = chronologicalAgeInDays;
     if (ga >= fullTermDays) return chron;
-    final correction = fullTermDays - ga; // days to add to reach term
+    final correction = fullTermDays - ga;
     final corrected = chron - correction;
     return corrected < 0 ? 0 : corrected;
   }
@@ -129,7 +124,6 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
     try {
       final results = <String, Map<String, dynamic>>{};
 
-      // Birthweight-for-gestational-age classification (BWGA)
       try {
         final birthW = birthWeight;
         if (birthW != null && birthW > 0) {
@@ -169,7 +163,6 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
         results['BWGA'] = {'valid': false, 'error': 'BWGA data not available'};
       }
 
-      // Weight for age
       try {
         final wfaAssessment = await GrowthDataService.assessGrowth(
           _selectedSex!,
@@ -194,7 +187,6 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
         };
       }
 
-      // Length/height for age
       try {
         final lhfaAssessment = await GrowthDataService.assessGrowth(
           _selectedSex!,
@@ -219,7 +211,6 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
         };
       }
 
-      // Head circumference for age
       try {
         final hcfaAssessment = await GrowthDataService.assessGrowth(
           _selectedSex!,
@@ -244,7 +235,6 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
         };
       }
 
-      // Weight for length (use length rounded to int as height key)
       try {
         final lenCm = length.round();
         final wfhAssessment = await GrowthDataService.assessGrowth(
@@ -312,10 +302,14 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Neonate Growth Calculator'),
-        elevation: 0,
+        adaptiveBrightness: true,
       ),
       body: SafeArea(
         child: FadeTransition(
@@ -323,76 +317,57 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              // Gradient header
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppTheme.primaryColor.withValues(alpha: 0.1),
-                      AppTheme.primaryColor.withValues(alpha: 0.05),
-                    ],
-                  ),
-                ),
+              Padding(
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
                 child: Column(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            AppTheme.primaryColor,
-                            AppTheme.primaryColor.withValues(alpha: 0.8),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppTheme.spaceLg),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(AppTheme.spaceMd),
+                              decoration: BoxDecoration(
+                                color: cs.primaryContainer,
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Icon(
+                                Icons.baby_changing_station,
+                                color: cs.primary,
+                                size: 28,
+                              ),
+                            ),
+                            const SizedBox(width: AppTheme.spaceMd),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Neonate Growth Assessment',
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppTheme.spaceXs),
+                                  Text(
+                                    'WHO-based growth standards with corrected age for preterm infants',
+                                    style: TextStyle(
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(
-                              0xFF6366F1,
-                            ).withValues(alpha: 0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.baby_changing_station,
-                        size: 32,
-                        color: AppTheme.cardLight,
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Neonate Growth Assessment',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'WHO-based growth standards with corrected age for preterm infants',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppTheme.textSecondary,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    _inputCard(),
-                    const SizedBox(height: 16),
-                    if (_results != null) _resultsCard(),
+                    const SizedBox(height: AppTheme.spaceLg),
+                    _inputCard(theme, cs),
+                    const SizedBox(height: AppTheme.spaceLg),
+                    if (_results != null) _resultsCard(theme, cs),
                   ],
                 ),
               ),
@@ -403,46 +378,42 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
     );
   }
 
-  Widget _inputCard() {
+  Widget _inputCard(ThemeData theme, ColorScheme cs) {
     return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(AppTheme.spaceSm),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.child_care,
-                    color: AppTheme.primaryColor,
+                    color: cs.primary,
                     size: 20,
                   ),
                 ),
-                const SizedBox(width: 12),
-                const Text(
+                const SizedBox(width: AppTheme.spaceMd),
+                Text(
                   'Measurement Data',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            const Text(
+            const SizedBox(height: AppTheme.spaceXl),
+            Text(
               'Gestational Age at Birth',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+              style: theme.textTheme.titleSmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             Row(
               children: [
                 Expanded(
@@ -452,7 +423,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                     keyboardType: TextInputType.number,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Expanded(
                   child: CalculatorInputField(
                     controller: _gestDaysController,
@@ -462,58 +433,58 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            const Text(
+            const SizedBox(height: AppTheme.spaceLg),
+            Text(
               'Postnatal Age',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+              style: theme.textTheme.titleSmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             CalculatorInputField(
               controller: _postnatalDaysController,
               label: 'Postnatal age (days)',
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 16),
-            const Text(
+            const SizedBox(height: AppTheme.spaceLg),
+            Text(
               'Current Measurements',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+              style: theme.textTheme.titleSmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             CalculatorInputField(
               controller: _birthWeightController,
               label: 'Birth weight',
               keyboardType: TextInputType.number,
               suffixText: 'kg',
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
             CalculatorInputField(
               controller: _currentWeightController,
               label: 'Current weight',
               keyboardType: TextInputType.number,
               suffixText: 'kg',
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
             CalculatorInputField(
               controller: _lengthController,
               label: 'Length',
               keyboardType: TextInputType.number,
               suffixText: 'cm',
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
             CalculatorInputField(
               controller: _headCircumferenceController,
               label: 'Head circumference',
               keyboardType: TextInputType.number,
               suffixText: 'cm',
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             CalculatorOptionButton(
               selectedValue: _selectedSex,
               placeholder: 'Select Sex',
               options: sexOptions,
               onSelected: (v) => setState(() => _selectedSex = v),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppTheme.spaceXl),
             CalculatorActionRow(
               onCalculate: _calculate,
               onReset: _clear,
@@ -525,84 +496,63 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
     );
   }
 
-  Widget _resultsCard() {
+  Widget _resultsCard(ThemeData theme, ColorScheme cs) {
     if (_results == null) return const SizedBox();
     return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppTheme.primaryColor.withValues(alpha: 0.05),
-              AppTheme.cardLight,
-            ],
-          ),
-        ),
-        padding: const EdgeInsets.all(20),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(AppTheme.spaceSm),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppTheme.primaryColor,
-                        AppTheme.primaryColor.withValues(alpha: 0.8),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(8),
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.analytics,
-                    color: AppTheme.cardLight,
+                    color: cs.primary,
                     size: 20,
                   ),
                 ),
-                const SizedBox(width: 12),
-                const Expanded(
+                const SizedBox(width: AppTheme.spaceMd),
+                Expanded(
                   child: Text(
                     'Growth Assessment Results',
-                    style: TextStyle(
-                      fontSize: 18,
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceLg),
             Text(
               _ageUsedLabel(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w600,
-                fontSize: 14,
-                color: AppTheme.textSecondary,
+                color: cs.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spaceMd),
             if (_results!.containsKey('BWGA') &&
                 _results!['BWGA']?['valid'] == true) ...[
-              _bwgaSummary(_results!['BWGA'] as Map<String, dynamic>),
-              const SizedBox(height: 16),
+              _bwgaSummary(theme, cs, _results!['BWGA'] as Map<String, dynamic>),
+              const SizedBox(height: AppTheme.spaceLg),
             ],
             ..._results!.entries
                 .where((e) => e.key != 'BWGA')
-                .map((e) => _parameterCard(e.key, e.value)),
+                .map((e) => _parameterCard(theme, cs, e.key, e.value)),
           ],
         ),
       ),
     );
   }
 
-  Widget _bwgaSummary(Map<String, dynamic> data) {
+  Widget _bwgaSummary(ThemeData theme, ColorScheme cs, Map<String, dynamic> data) {
     final percentile = (data['percentile'] as double);
     final classification = (data['classification'] as String?) ?? '';
     Color color = percentile < 10 || percentile > 90
@@ -610,10 +560,10 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
         : AppTheme.successColor;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
         border: Border.all(color: color),
       ),
       child: Column(
@@ -632,20 +582,20 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppTheme.spaceXs),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Birthweight'),
-              Text('${data['value']} ${data['unit']}'),
+              Text('Birthweight', style: TextStyle(color: cs.onSurfaceVariant)),
+              Text('${data['value']} ${data['unit']}', style: const TextStyle(fontWeight: FontWeight.w500)),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppTheme.spaceXs),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Percentile'),
-              Text('${percentile.toStringAsFixed(1)}%'),
+              Text('Percentile', style: TextStyle(color: cs.onSurfaceVariant)),
+              Text('${percentile.toStringAsFixed(1)}%', style: const TextStyle(fontWeight: FontWeight.w500)),
             ],
           ),
         ],
@@ -653,16 +603,15 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
     );
   }
 
-  Widget _parameterCard(String parameter, Map<String, dynamic> data) {
+  Widget _parameterCard(ThemeData theme, ColorScheme cs, String parameter, Map<String, dynamic> data) {
     if (data['valid'] != true) {
       return Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+        padding: const EdgeInsets.all(AppTheme.spaceMd),
         decoration: BoxDecoration(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppTheme.radiusSm),
         ),
-        child: Text(data['error'] ?? 'Data not available'),
+        child: Text(data['error'] ?? 'Data not available', style: TextStyle(color: cs.onSurfaceVariant)),
       );
     }
 
@@ -674,12 +623,12 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
         : AppTheme.successColor;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -688,31 +637,31 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
             parameter,
             style: TextStyle(fontWeight: FontWeight.w700, color: color),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppTheme.spaceXs),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [Text('Value'), Text('${data['value']} ${data['unit']}')],
+            children: [Text('Value', style: TextStyle(color: cs.onSurfaceVariant)), Text('${data['value']} ${data['unit']}', style: const TextStyle(fontWeight: FontWeight.w500))],
           ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Z-score'),
-              Text((data['zScore'] as double).toStringAsFixed(2)),
-            ],
-          ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppTheme.spaceXs),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Percentile'),
-              Text('${(data['percentile'] as double).toStringAsFixed(1)}%'),
+              Text('Z-score', style: TextStyle(color: cs.onSurfaceVariant)),
+              Text((data['zScore'] as double).toStringAsFixed(2), style: const TextStyle(fontWeight: FontWeight.w500)),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppTheme.spaceXs),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Percentile', style: TextStyle(color: cs.onSurfaceVariant)),
+              Text('${(data['percentile'] as double).toStringAsFixed(1)}%', style: const TextStyle(fontWeight: FontWeight.w500)),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceXs),
           Text(
             'Interpretation: ${data['interpretation']}',
-            style: const TextStyle(fontSize: 13),
+            style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
           ),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../services/history_database.dart';
 import '../../../models/history_entry.dart';
@@ -34,7 +35,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'amoxicillin': {
       'name': 'Amoxicillin (Oral Suspension)',
       'category': 'Antibiotics',
-      'dosePerKg': 45.0, // High-dose for pneumonia: 80-90; standard: 45
+      'dosePerKg': 45.0,
       'dosePerKgMax': 90.0,
       'unit': 'mg/kg/day',
       'dividedDoses': 2,
@@ -152,7 +153,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'cotrimoxazole': {
       'name': 'Cotrimoxazole (TMP-SMX Oral Suspension)',
       'category': 'Antibiotics',
-      'dosePerKg': 4.0, // Based on trimethoprim component
+      'dosePerKg': 4.0,
       'dosePerKgMax': 4.0,
       'unit': 'mg/kg/dose of TMP (20 mg/kg SMX)',
       'dividedDoses': 2,
@@ -183,7 +184,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'coartem': {
       'name': 'Artemether-Lumefantrine (Coartem 20/120mg)',
       'category': 'Antimalarials',
-      'dosePerKg': 0.0, // Weight-band dosing
+      'dosePerKg': 0.0,
       'unit': 'tablets per dose',
       'isWeightBanded': true,
       'frequency': '6-dose regimen given over 3 days (0h, 8h, 24h, 36h, 48h, 60h) with fatty food/milk',
@@ -198,7 +199,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'artesunate_iv': {
       'name': 'Artesunate (IV / IM for Severe Malaria)',
       'category': 'Antimalarials',
-      'dosePerKg': 2.4, // 3.0 mg/kg if < 20 kg according to WHO/Ethiopia STG
+      'dosePerKg': 2.4,
       'dosePerKgMax': 3.0,
       'unit': 'mg/kg/dose (3.0 mg/kg if < 20 kg; 2.4 mg/kg if ≥ 20 kg)',
       'dividedDoses': 1,
@@ -228,7 +229,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'phenobarbital': {
       'name': 'Phenobarbital (IV / IM / Oral)',
       'category': 'Emergency & Neuro',
-      'dosePerKg': 20.0, // Loading dose
+      'dosePerKg': 20.0,
       'dosePerKgMax': 20.0,
       'unit': 'mg/kg loading dose (maintenance: 3–5 mg/kg/day)',
       'dividedDoses': 1,
@@ -391,6 +392,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final weightVal = double.tryParse(_weight.trim());
 
     final filteredMedKeys = medicationsData.keys.where((k) {
@@ -404,66 +406,49 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     final selectedMed = _selectedMedicationId != null ? medicationsData[_selectedMedicationId] : null;
 
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
         title: const Text('Pediatric Essential Dosing'),
-        elevation: 0,
+        adaptiveBrightness: true,
       ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.pediatricsColor.withValues(alpha: 0.1),
-                  AppTheme.secondaryColor.withValues(alpha: 0.1),
-                ],
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.pediatricsColor, Color(0xFF7C3AED)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.medication_liquid, color: Colors.white, size: 28),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Weight-Based Dosing & Liquid Suspension (mL) Calculator',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Nyala',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(AppTheme.spaceMd),
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer,
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                          ),
+                          child: Icon(Icons.medication_liquid, color: cs.primary, size: 28),
+                        ),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Text(
+                            'Weight-Based Dosing & Liquid Suspension (mL) Calculator',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -473,7 +458,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         Row(
                           children: [
                             Expanded(
@@ -488,7 +473,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                                 onChanged: (v) => setState(() => _weight = v),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppTheme.spaceMd),
                             Expanded(
                               flex: 2,
                               child: TextField(
@@ -503,7 +488,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppTheme.spaceMd),
                         TextField(
                           decoration: const InputDecoration(
                             labelText: 'Patient ID / MRN (optional)',
@@ -516,10 +501,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceLg),
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -529,24 +514,24 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         TextField(
                           decoration: InputDecoration(
                             hintText: 'Search by drug or disease (e.g. malaria, amox)...',
                             prefixIcon: const Icon(Icons.search),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceMd),
                           ),
                           onChanged: (v) => setState(() => _searchQuery = v),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: _categories.map((cat) {
                               final isSelected = _selectedCategory == cat;
                               return Padding(
-                                padding: const EdgeInsets.only(right: 8),
+                                padding: const EdgeInsets.only(right: AppTheme.spaceSm),
                                 child: ChoiceChip(
                                   label: Text(cat),
                                   selected: isSelected,
@@ -556,12 +541,12 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                             }).toList(),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppTheme.spaceMd),
                         Container(
                           constraints: const BoxConstraints(maxHeight: 220),
                           decoration: BoxDecoration(
-                            border: Border.all(color: AppTheme.borderColorLight),
-                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: cs.outlineVariant),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                           ),
                           child: ListView.separated(
                             shrinkWrap: true,
@@ -586,7 +571,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                                   med['indication'],
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 11),
+                                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                                 ),
                                 trailing: isSelected
                                     ? const Icon(Icons.check_circle, color: AppTheme.pediatricsColor, size: 18)
@@ -601,7 +586,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                   ),
                 ),
                 if (selectedMed != null) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppTheme.spaceLg),
                   _buildMedicationResultCard(context, selectedMed, weightVal),
                 ],
               ],
@@ -618,11 +603,11 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     double? weight,
   ) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final medName = med['name'];
     final indication = med['indication'];
     final frequency = med['frequency'];
 
-    // If weight-banded (like Coartem)
     if (med['isWeightBanded'] == true) {
       final bands = med['bands'] as List<Map<String, dynamic>>;
       String recommendedBand = 'Enter patient weight to see exact table band';
@@ -635,51 +620,44 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       }
 
       return Card(
-        elevation: 2,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-              colors: [
-                AppTheme.accentOrange.withValues(alpha: 0.12),
-                AppTheme.accentOrange.withValues(alpha: 0.03),
-              ],
-            ),
-          ),
-          padding: const EdgeInsets.all(20),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.wb_sunny_outlined, color: AppTheme.accentOrange, size: 26),
-                  const SizedBox(width: 10),
+                  Icon(Icons.wb_sunny_outlined, color: AppTheme.warningColor, size: 26),
+                  const SizedBox(width: AppTheme.spaceMd),
                   Expanded(
                     child: Text(
                       medName,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.accentOrange,
+                        color: AppTheme.warningColor,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text('Indication: $indication', style: const TextStyle(fontSize: 12.5)),
-              const Divider(height: 20),
-              const Text(
+              const SizedBox(height: AppTheme.spaceSm),
+              Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+              const Divider(height: AppTheme.spaceXl),
+              Text(
                 'Prescribed Regimen (Ethiopian Malaria Guideline):',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: theme.textTheme.titleSmall,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spaceXs),
               Text(
                 recommendedBand,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppTheme.accentOrange),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.warningColor,
+                ),
               ),
-              const SizedBox(height: 6),
-              Text('Schedule: $frequency', style: const TextStyle(fontSize: 12, height: 1.35)),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppTheme.spaceXs),
+              Text('Schedule: $frequency', style: TextStyle(fontSize: 12, height: 1.35, color: cs.onSurfaceVariant)),
+              const SizedBox(height: AppTheme.spaceMd),
               FilledButton.icon(
                 onPressed: () => _saveToHistory(medName, '$recommendedBand ($weight kg)'),
                 icon: const Icon(Icons.bookmark_add_outlined),
@@ -691,13 +669,11 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       );
     }
 
-    // If age-banded (like Vitamin A, Zinc, Albendazole)
     if (med['isAgeBanded'] == true) {
       final ageBands = med['ageBands'] as List<Map<String, dynamic>>;
       return Card(
-        elevation: 2,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -708,51 +684,50 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                   color: AppTheme.pediatricsColor,
                 ),
               ),
-              const SizedBox(height: 6),
-              Text('Indication: $indication', style: const TextStyle(fontSize: 12.5)),
-              const Divider(height: 20),
-              const Text(
+              const SizedBox(height: AppTheme.spaceXs),
+              Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+              const Divider(height: AppTheme.spaceXl),
+              Text(
                 'Age-Stratified Dosage (Ethiopian STG):',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: theme.textTheme.titleSmall,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppTheme.spaceSm),
               ...ageBands.map((band) {
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.check, size: 16, color: AppTheme.accentTeal),
-                      const SizedBox(width: 6),
+                      Icon(Icons.check, size: 16, color: AppTheme.successColor),
+                      const SizedBox(width: AppTheme.spaceXs),
                       Expanded(
                         child: Text(
                           '${band['label']}: ${band['dose']}',
-                          style: const TextStyle(fontSize: 13, height: 1.3),
+                          style: TextStyle(fontSize: 13, height: 1.3, color: cs.onSurface),
                         ),
                       ),
                     ],
                   ),
                 );
               }),
-              const SizedBox(height: 6),
-              Text('Administration: $frequency', style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              const SizedBox(height: AppTheme.spaceXs),
+              Text('Administration: $frequency', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
             ],
           ),
         ),
       );
     }
 
-    // Standard mg/kg weight-calculated medication
     if (weight == null || weight <= 0) {
       return Card(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Row(
             children: [
-              const Icon(Icons.info_outline, color: AppTheme.warningColor),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Text('Enter a valid patient weight above to calculate exact dose & volume in mL.'),
+              Icon(Icons.info_outline, color: AppTheme.warningColor),
+              const SizedBox(width: AppTheme.spaceMd),
+              Expanded(
+                child: Text('Enter a valid patient weight above to calculate exact dose & volume in mL.', style: TextStyle(color: cs.onSurface)),
               ),
             ],
           ),
@@ -765,13 +740,11 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     final maxSingle = (med['maxSingleDoseMg'] as num?)?.toDouble();
     final maxDaily = (med['maxDailyDoseMg'] as num?)?.toDouble();
 
-    // Total daily dose
     double calculatedTotalDailyMg = dosePerKg * weight;
     if (maxDaily != null && calculatedTotalDailyMg > maxDaily) {
       calculatedTotalDailyMg = maxDaily;
     }
 
-    // Single dose mg
     double calculatedSingleDoseMg = calculatedTotalDailyMg / dividedDoses;
     if (maxSingle != null && calculatedSingleDoseMg > maxSingle) {
       calculatedSingleDoseMg = maxSingle;
@@ -784,52 +757,42 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         '${calculatedSingleDoseMg.toStringAsFixed(1)} mg ($weight kg, divided ${dividedDoses}x/day)';
 
     return Card(
-      elevation: 2,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: [
-              AppTheme.pediatricsColor.withValues(alpha: 0.1),
-              AppTheme.pediatricsColor.withValues(alpha: 0.02),
-            ],
-          ),
-        ),
-        padding: const EdgeInsets.all(20),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(Icons.check_circle_outline, color: AppTheme.pediatricsColor, size: 26),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    medName,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.pediatricsColor,
-                    ),
+              Icon(Icons.check_circle_outline, color: AppTheme.pediatricsColor, size: 26),
+              const SizedBox(width: AppTheme.spaceMd),
+              Expanded(
+                child: Text(
+                  medName,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.pediatricsColor,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text('Indication: $indication', style: const TextStyle(fontSize: 12.5)),
-            const Divider(height: 24),
+              ),
+            ],
+          ),
+            const SizedBox(height: AppTheme.spaceSm),
+            Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+            const Divider(height: AppTheme.spaceXxl),
             Row(
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Dose per Administration:', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                      const SizedBox(height: 2),
+                      Text('Dose per Administration:', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         '${calculatedSingleDoseMg.toStringAsFixed(1)} mg',
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppTheme.pediatricsColor),
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppTheme.pediatricsColor),
                       ),
-                      Text('(${calculatedTotalDailyMg.toStringAsFixed(1)} mg/day total)', style: const TextStyle(fontSize: 11)),
+                      Text('(${calculatedTotalDailyMg.toStringAsFixed(1)} mg/day total)', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
                     ],
                   ),
                 ),
@@ -837,11 +800,11 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Frequency:', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                      const SizedBox(height: 2),
+                      Text('Frequency:', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         dividedDoses == 1 ? 'Once daily' : (dividedDoses == 2 ? 'Twice daily (q12h)' : (dividedDoses == 3 ? 'Three times daily (q8h)' : 'Four times daily (q6h)')),
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        style: theme.textTheme.titleSmall,
                       ),
                     ],
                   ),
@@ -849,32 +812,34 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
               ],
             ),
             if (suspensionOptions != null && suspensionOptions.isNotEmpty) ...[
-              const Divider(height: 24),
-              const Text(
+              const Divider(height: AppTheme.spaceXxl),
+              Text(
                 'Liquid Suspension Volume (mL to Prescribe):',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: AppTheme.accentTeal),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: AppTheme.successColor,
+                ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppTheme.spaceXs),
               ...suspensionOptions.map((opt) {
                 final strMg = (opt['strengthMg'] as num).toDouble();
                 final volMl = (opt['volumeMl'] as num).toDouble();
                 final mlPerDose = (calculatedSingleDoseMg * volMl) / strMg;
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceSm),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: theme.dividerColor),
+                      color: cs.surface,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                      border: Border.all(color: cs.outlineVariant),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(opt['label'], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                        Text(opt['label'], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: cs.onSurface)),
                         Text(
                           '${mlPerDose.toStringAsFixed(1)} mL per dose',
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppTheme.accentTeal),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppTheme.successColor),
                         ),
                       ],
                     ),
@@ -883,17 +848,17 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
               }),
             ],
             if (vialOptions != null && vialOptions.isNotEmpty) ...[
-              const Divider(height: 24),
-              const Text(
+              const Divider(height: AppTheme.spaceXxl),
+              Text(
                 'Available Injectable Vials (Ethiopian Public Supply):',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                style: theme.textTheme.titleSmall,
               ),
-              const SizedBox(height: 4),
-              ...vialOptions.map((v) => Text('• ${v['label']}', style: const TextStyle(fontSize: 12, height: 1.3))),
+              const SizedBox(height: AppTheme.spaceXs),
+              ...vialOptions.map((v) => Text('• ${v['label']}', style: TextStyle(fontSize: 12, height: 1.3, color: cs.onSurfaceVariant))),
             ],
-            const SizedBox(height: 12),
-            Text('Administration: $frequency', style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spaceMd),
+            Text('Administration: $frequency', style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: cs.onSurfaceVariant)),
+            const SizedBox(height: AppTheme.spaceLg),
             FilledButton.icon(
               onPressed: () => _saveToHistory(medName, summaryText),
               icon: const Icon(Icons.bookmark_add_outlined),

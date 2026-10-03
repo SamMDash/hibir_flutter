@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
 import '../../../services/growth_data_service.dart';
@@ -29,7 +30,7 @@ class _LHFACalculatorState extends State<LHFACalculator> {
     final years = int.tryParse(_yearsController.text) ?? 0;
     final months = int.tryParse(_monthsController.text) ?? 0;
     final days = int.tryParse(_daysController.text) ?? 0;
-    return years * 365 + months * 30 + days; // Approximate month as 30 days
+    return years * 365 + months * 30 + days;
   }
 
   String getInterpretation(double percentile) {
@@ -99,7 +100,7 @@ class _LHFACalculatorState extends State<LHFACalculator> {
           'interpretation': interpretation,
           'ageInDays': ageInDays,
           'lengthHeight': lengthHeight,
-          'ageUsed': lmsData.day, // The actual age from the data
+          'ageUsed': lmsData.day,
         };
         _isCalculating = false;
       });
@@ -140,155 +141,70 @@ class _LHFACalculatorState extends State<LHFACalculator> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Length/Height for Age'), elevation: 0),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppTheme.primaryColor.withValues(alpha: 0.03),
-              AppTheme.surfaceLight,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      appBar: GlassAppBar(
+        title: const Text('Length/Height for Age'),
+        adaptiveBrightness: true,
+      ),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
             child: Column(
               children: [
-                // Header section
-                Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 12),
-                      // Icon and title
-                      Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppTheme.primaryColor,
-                                  AppTheme.primaryColor.withValues(alpha: 0.8),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(
-                                    0xFF6366F1,
-                                  ).withValues(alpha: 0.3),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.height,
-                              size: 32,
-                              color: AppTheme.cardLight,
-                            ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(AppTheme.spaceMd),
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer,
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                           ),
-                          const SizedBox(height: 16),
-                          const Text(
+                          child: Icon(Icons.height, color: cs.primary, size: 28),
+                        ),
+                        const SizedBox(width: AppTheme.spaceMd),
+                        Expanded(
+                          child: Text(
                             'Length/Height for Age',
-                            style: TextStyle(
-                              fontSize: 24,
+                            style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
                             ),
-                            textAlign: TextAlign.center,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-
-                      // Note card - transparent background like ObGyn
-                      Container(
-                        decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                          color: Colors.transparent,
-                        ),
-                        child: _buildNoteCard(),
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // Input section - transparent background like ObGyn
-                      Container(
-                        decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                          color: Colors.transparent,
-                        ),
-                        child: _buildInputCard(),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Results Section - full width with rounded top corners
-                if (_results != null)
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(24),
-                        topRight: Radius.circular(24),
-                      ),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppTheme.cardLight,
-                          AppTheme.accentBlue,
-                          AppTheme.primaryLight,
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.accentBlue.withValues(alpha: 0.1),
-                          blurRadius: 8,
-                          offset: const Offset(0, -2),
                         ),
                       ],
                     ),
-                    child: _buildResultsCard(),
                   ),
-
-                // Info card
-                if (_results != null)
-                  Container(
-                    width: double.infinity,
-                    color: AppTheme.cardLight, // Continue white background
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: _buildInfoCard(),
-                    ),
-                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceLg),
+                _buildNoteCard(context, theme, cs),
+                const SizedBox(height: AppTheme.spaceLg),
+                _buildInputCard(context, theme, cs),
+                if (_results != null) ...[
+                  const SizedBox(height: AppTheme.spaceLg),
+                  _buildResultsCard(context, theme, cs),
+                  const SizedBox(height: AppTheme.spaceLg),
+                  _buildInfoCard(context, theme, cs),
+                ],
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildNoteCard() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppTheme.warningColor.withValues(alpha: 0.1),
-          border: Border.all(
-            color: AppTheme.warningColor.withValues(alpha: 0.25),
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(16),
-        ),
+  Widget _buildNoteCard(BuildContext context, ThemeData theme, ColorScheme cs) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -296,24 +212,25 @@ class _LHFACalculatorState extends State<LHFACalculator> {
               children: [
                 Icon(
                   Icons.info_outline,
-                  color: AppTheme.warningColor.withValues(alpha: 0.9),
+                  color: AppTheme.warningColor,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppTheme.spaceSm),
                 Text(
                   'Important Note',
-                  style: TextStyle(
-                    fontSize: 16,
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.warningColor.withValues(alpha: 0.9),
-                    fontFamily: 'Nyala',
+                    color: AppTheme.warningColor,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            const Text(
+            const SizedBox(height: AppTheme.spaceMd),
+            Text(
               '*If the child\'s age is less than the respective value, please leave the field empty or set it to zero. Length is measured lying down (< 2 years), height is measured standing (≥ 2 years).',
-              style: TextStyle(fontSize: 14, height: 1.4),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.4,
+              ),
             ),
           ],
         ),
@@ -321,280 +238,251 @@ class _LHFACalculatorState extends State<LHFACalculator> {
     );
   }
 
-  Widget _buildInputCard() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Title section
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+  Widget _buildInputCard(BuildContext context, ThemeData theme, ColorScheme cs) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppTheme.spaceSm),
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                  ),
+                  child: Icon(
+                    Icons.child_care,
+                    color: cs.primary,
+                    size: 20,
+                  ),
                 ),
-                child: Icon(
-                  Icons.child_care,
-                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
-                  size: 20,
+                const SizedBox(width: AppTheme.spaceMd),
+                Text(
+                  'Patient Information',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'Patient Information',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                  fontSize: 18,
-                  fontFamily: 'Nyala',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Enter child details to calculate length/height percentile',
-            style: TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              fontFamily: 'Nyala',
+              ],
             ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-
-          CalculatorInputField(
-            controller: _lengthHeightController,
-            label: 'Length/Height',
-            keyboardType: TextInputType.number,
-            suffixText: 'cm',
-          ),
-          const SizedBox(height: 16),
-
-          // Age input row
-          Row(
-            children: [
-              Expanded(
-                child: CalculatorInputField(
-                  controller: _yearsController,
-                  label: 'Years',
-                  keyboardType: TextInputType.number,
-                ),
+            const SizedBox(height: AppTheme.spaceSm),
+            Text(
+              'Enter child details to calculate length/height percentile',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: CalculatorInputField(
-                  controller: _monthsController,
-                  label: 'Months',
-                  keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppTheme.spaceXl),
+            CalculatorInputField(
+              controller: _lengthHeightController,
+              label: 'Length/Height',
+              keyboardType: TextInputType.number,
+              suffixText: 'cm',
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            Row(
+              children: [
+                Expanded(
+                  child: CalculatorInputField(
+                    controller: _yearsController,
+                    label: 'Years',
+                    keyboardType: TextInputType.number,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: CalculatorInputField(
-                  controller: _daysController,
-                  label: 'Days',
-                  keyboardType: TextInputType.number,
+                const SizedBox(width: AppTheme.spaceMd),
+                Expanded(
+                  child: CalculatorInputField(
+                    controller: _monthsController,
+                    label: 'Months',
+                    keyboardType: TextInputType.number,
+                  ),
                 ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-          CalculatorOptionButton(
-            selectedValue: _selectedSex,
-            placeholder: "Select Sex",
-            options: sexOptions,
-            onSelected: (value) => setState(() => _selectedSex = value),
-          ),
-          const SizedBox(height: 20),
-          CalculatorActionRow(
-            onCalculate: _calculate,
-            onReset: _clearAll,
-            isBusy: _isCalculating,
-          ),
-        ],
+                const SizedBox(width: AppTheme.spaceMd),
+                Expanded(
+                  child: CalculatorInputField(
+                    controller: _daysController,
+                    label: 'Days',
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            CalculatorOptionButton(
+              selectedValue: _selectedSex,
+              placeholder: "Select Sex",
+              options: sexOptions,
+              onSelected: (value) => setState(() => _selectedSex = value),
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            CalculatorActionRow(
+              onCalculate: _calculate,
+              onReset: _clearAll,
+              isBusy: _isCalculating,
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildResultsCard() {
+  Widget _buildResultsCard(BuildContext context, ThemeData theme, ColorScheme cs) {
     final results = _results!;
     final percentile = results['percentile'] as double;
+    final resultColor = getResultColor(percentile);
 
-    return Padding(
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header with icon and title - matching ObGyn style
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      getResultColor(percentile),
-                      getResultColor(percentile).withValues(alpha: 0.8),
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppTheme.spaceMd),
+                  decoration: BoxDecoration(
+                    color: resultColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                  ),
+                  child: Icon(
+                    Icons.assessment,
+                    color: resultColor,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: AppTheme.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Growth Assessment Results',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: resultColor,
+                        ),
+                      ),
+                      Text(
+                        'Length/Height for Age Analysis',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: getResultColor(percentile).withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.assessment,
-                  color: AppTheme.cardLight,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Growth Assessment Results',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: getResultColor(percentile),
-                        letterSpacing: -0.5,
-                        fontFamily: 'Nyala',
-                      ),
-                    ),
-                    Text(
-                      'Length/Height for Age Analysis',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppTheme.textSecondary,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: 'Nyala',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 28),
-
-          // Main Results
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: getResultColor(percentile).withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: getResultColor(percentile).withValues(alpha: 0.2),
-                width: 1,
-              ),
-            ),
-            child: Column(
-              children: [
-                _buildResultRow(
-                  'Z-Score',
-                  results['zScore'].toStringAsFixed(1),
-                  isHighlight: true,
-                ),
-                const Divider(),
-                _buildResultRow(
-                  'Percentile',
-                  '${percentile.toStringAsFixed(1)}%',
-                  isHighlight: true,
-                ),
-                const Divider(),
-                _buildResultRow(
-                  'Interpretation',
-                  results['interpretation'],
-                  isHighlight: true,
-                  textColor: getResultColor(percentile),
                 ),
               ],
             ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // Additional Details
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                _buildResultRow(
-                  'Length/Height',
-                  '${results['lengthHeight']} cm',
+            const SizedBox(height: AppTheme.spaceXl),
+            Container(
+              padding: const EdgeInsets.all(AppTheme.spaceLg),
+              decoration: BoxDecoration(
+                color: resultColor.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                border: Border.all(
+                  color: resultColor.withValues(alpha: 0.2),
+                  width: 1,
                 ),
-                _buildResultRow('Age (days)', '${results['ageInDays']} days'),
-                if (results['ageUsed'] != results['ageInDays'])
+              ),
+              child: Column(
+                children: [
                   _buildResultRow(
-                    'Data Age Used',
-                    '${results['ageUsed']} days',
-                    subtitle: 'Closest available reference data',
+                    'Z-Score',
+                    results['zScore'].toStringAsFixed(1),
+                    isHighlight: true,
+                    resultColor: resultColor,
                   ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // Growth Status Explanation
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppTheme.accentBlue.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppTheme.accentBlue.withValues(alpha: 0.25),
+                  const Divider(height: AppTheme.spaceXl),
+                  _buildResultRow(
+                    'Percentile',
+                    '${percentile.toStringAsFixed(1)}%',
+                    isHighlight: true,
+                    resultColor: resultColor,
+                  ),
+                  const Divider(height: AppTheme.spaceXl),
+                  _buildResultRow(
+                    'Interpretation',
+                    results['interpretation'],
+                    isHighlight: true,
+                    textColor: resultColor,
+                    resultColor: resultColor,
+                  ),
+                ],
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: AppTheme.accentBlue.withValues(alpha: 0.9),
+            const SizedBox(height: AppTheme.spaceLg),
+            Padding(
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              child: Column(
+                children: [
+                  _buildResultRow(
+                    'Length/Height',
+                    '${results['lengthHeight']} cm',
+                    resultColor: resultColor,
+                  ),
+                  _buildResultRow('Age (days)', '${results['ageInDays']} days', resultColor: resultColor),
+                  if (results['ageUsed'] != results['ageInDays'])
+                    _buildResultRow(
+                      'Data Age Used',
+                      '${results['ageUsed']} days',
+                      subtitle: 'Closest available reference data',
+                      resultColor: resultColor,
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Growth Status Categories:',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.accentBlue.withValues(alpha: 0.9),
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  '• < 2nd percentile: Stunted growth\n'
-                  '• 2nd - 98th percentile: Normal height\n'
-                  '• > 98th percentile: Tall stature',
-                  style: TextStyle(fontSize: 13),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: AppTheme.spaceLg),
+            Container(
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              decoration: BoxDecoration(
+                color: cs.primaryContainer.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                border: Border.all(
+                  color: cs.primary.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        color: cs.primary,
+                      ),
+                      const SizedBox(width: AppTheme.spaceSm),
+                      Text(
+                        'Growth Status Categories:',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: cs.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTheme.spaceSm),
+                  Text(
+                    '• < 2nd percentile: Stunted growth\n'
+                    '• 2nd - 98th percentile: Normal height\n'
+                    '• > 98th percentile: Tall stature',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -605,9 +493,13 @@ class _LHFACalculatorState extends State<LHFACalculator> {
     bool isHighlight = false,
     Color? textColor,
     String? subtitle,
+    required Color resultColor,
   }) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
       child: Column(
         children: [
           Row(
@@ -617,30 +509,18 @@ class _LHFACalculatorState extends State<LHFACalculator> {
                 flex: 2,
                 child: Text(
                   label,
-                  style: TextStyle(
-                    fontSize: isHighlight ? 15 : 14,
-                    fontWeight: isHighlight
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                    color:
-                        textColor ??
-                        (isHighlight
-                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
-                            : null),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
+                    color: textColor ?? (isHighlight ? cs.primary : cs.onSurfaceVariant),
                   ),
                 ),
               ),
               Expanded(
                 child: Text(
                   value,
-                  style: TextStyle(
-                    fontSize: isHighlight ? 15 : 14,
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color:
-                        textColor ??
-                        (isHighlight
-                            ? AppTheme.accentBlue.withValues(alpha: 0.9)
-                            : null),
+                    color: textColor ?? (isHighlight ? cs.primary : cs.onSurface),
                   ),
                   textAlign: TextAlign.right,
                 ),
@@ -648,16 +528,15 @@ class _LHFACalculatorState extends State<LHFACalculator> {
             ],
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppTheme.spaceXs),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Expanded(
                   child: Text(
                     subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
                       fontStyle: FontStyle.italic,
                     ),
                     textAlign: TextAlign.right,
@@ -671,44 +550,39 @@ class _LHFACalculatorState extends State<LHFACalculator> {
     );
   }
 
-  Widget _buildInfoCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.1),
-        border: Border.all(
-          color: AppTheme.primaryColor.withValues(alpha: 0.25),
-          width: 1,
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.medical_information,
-                color: AppTheme.primaryColor.withValues(alpha: 0.9),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Clinical Significance',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryColor.withValues(alpha: 0.9),
-                  fontFamily: 'Nyala',
+  Widget _buildInfoCard(BuildContext context, ThemeData theme, ColorScheme cs) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.medical_information,
+                  color: cs.primary,
                 ),
+                const SizedBox(width: AppTheme.spaceSm),
+                Text(
+                  'Clinical Significance',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: cs.primary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTheme.spaceMd),
+            Text(
+              'Height-for-age reflects cumulative linear growth and chronic nutritional status. Stunting indicates chronic malnutrition and may have long-term consequences for physical and cognitive development. Assessment is based on WHO Child Growth Standards.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.4,
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Height-for-age reflects cumulative linear growth and chronic nutritional status. Stunting indicates chronic malnutrition and may have long-term consequences for physical and cognitive development. Assessment is based on WHO Child Growth Standards.',
-            style: TextStyle(fontSize: 13, height: 1.4),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
