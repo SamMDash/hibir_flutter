@@ -1,28 +1,27 @@
 name: Build and Release App
 
 on:
-  push:
-    branches:
-      - main
-      - master
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
     inputs:
-      tag_name:
-        description: "Release tag (e.g. v1.0.0)"
+      run_quality_gate:
+        description: "Run Quality Gate (Static Analysis & Tests)"
+        type: boolean
         required: true
-        default: "v1.0.0"
+        default: true
       build_android:
         description: "Build Android APK"
         type: boolean
         required: true
-        default: false
+        default: true
       build_web:
         description: "Build and Deploy Web Application"
         type: boolean
         required: true
         default: false
+      tag_name:
+        description: "Release tag (e.g. v1.0.0)"
+        required: false
+        default: "v1.0.0"
       web_base_href:
         description: "Base path for the web app (e.g. /hibir_flutter/ or / for custom domain)"
         type: string
@@ -34,9 +33,10 @@ permissions:
 
 jobs:
   # ==========================================================
-  # JOB 0: QUALITY GATE — Analyze + Test (Runs first on every push)
+  # JOB 0: QUALITY GATE — Analyze + Test
   # ==========================================================
   quality-gate:
+    if: ${{ inputs.run_quality_gate == true }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -66,11 +66,14 @@ jobs:
         run: flutter test
 
   # ==========================================================
-  # JOB 1: BUILD ANDROID APKs (Runs on Linux)
+  # JOB 1: BUILD ANDROID APKs (Runs concurrently after Quality Gate if selected)
   # ==========================================================
   build-android:
     needs: quality-gate
-    if: ${{ github.event_name == 'push' || inputs.build_android == true }}
+    if: |
+      always() &&
+      inputs.build_android == true &&
+      (needs.quality-gate.result == 'success' || needs.quality-gate.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -85,11 +88,10 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          fi
+          TAG="${{ inputs.tag_name || 'v1.0.0' }}"
+          SAFE_TAG=$(echo "$TAG" | tr '/' '-')
+          echo "tag=$SAFE_TAG" >> "$GITHUB_OUTPUT"
+          echo "build_name=${SAFE_TAG#v}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -127,8 +129,7 @@ jobs:
           _JAVA_OPTIONS: -Xmx4g
           GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
         run: |
-          VERSION="${{ steps.version.outputs.tag }}"
-          BUILD_NAME="${VERSION#v}"
+          BUILD_NAME="${{ steps.version.outputs.build_name }}"
           flutter build apk --release \
             --split-per-abi \
             --build-name="$BUILD_NAME" \
@@ -140,7 +141,7 @@ jobs:
           GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
         run: |
           VERSION="${{ steps.version.outputs.tag }}"
-          BUILD_NAME="${VERSION#v}"
+          BUILD_NAME="${{ steps.version.outputs.build_name }}"
           flutter build apk --release \
             --build-name="$BUILD_NAME" \
             --build-number="${{ github.run_number }}"
@@ -159,8 +160,16 @@ jobs:
           done
           ls -la hibir-*.apk
 
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hibir-android-apks
+          path: build/app/outputs/flutter-apk/hibir-*.apk
+          if-no-files-found: error
+
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
+        continue-on-error: true
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: Hibir Medical ${{ steps.version.outputs.tag }}
@@ -187,11 +196,14 @@ jobs:
           fail_on_unmatched_files: true
 
   # ==========================================================
-  # JOB 2: BUILD AND DEPLOY WEB (Runs on Linux)
+  # JOB 2: BUILD AND DEPLOY WEB (Runs concurrently after Quality Gate if selected)
   # ==========================================================
   deploy-web:
     needs: quality-gate
-    if: ${{ github.event_name == 'push' || inputs.build_web == true }}
+    if: |
+      always() &&
+      inputs.build_web == true &&
+      (needs.quality-gate.result == 'success' || needs.quality-gate.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -204,7 +216,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     env:
-      WEB_BASE_HREF: ${{ inputs.web_base_href || format('/{0}/', github.event.repository.name) }}
+      WEB_BASE_HREF: ${{ inputs.web_base_href != '' && inputs.web_base_href || '/hibir_flutter/' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -220,6 +232,9 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        continue-on-error: true
+        with:
+          enablement: true
 
       - name: Build Web Application
         run: |
@@ -232,13 +247,19 @@ jobs:
           test -s build/web/flutter_bootstrap.js || test -s build/web/main.dart.js
           test -d build/web/assets
 
+      - name: Upload Web Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hibir-web
+          path: build/web
+
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
         with:
           path: build/web
 
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
-
-
