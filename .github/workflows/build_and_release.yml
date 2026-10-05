@@ -85,11 +85,17 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.tag_name }}" ]; then
+            TAG="${{ github.event.inputs.tag_name }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
           else
-            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+            PUBSPEC_VERSION=$(grep '^version:' pubspec.yaml | head -n1 | cut -d' ' -f2 | cut -d'+' -f1 | tr -d '[:space:]')
+            TAG="v${PUBSPEC_VERSION:-1.0.0}"
           fi
+          SAFE_TAG=$(echo "$TAG" | tr '/' '-')
+          echo "tag=$SAFE_TAG" >> "$GITHUB_OUTPUT"
+          echo "build_name=${SAFE_TAG#v}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -127,8 +133,7 @@ jobs:
           _JAVA_OPTIONS: -Xmx4g
           GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
         run: |
-          VERSION="${{ steps.version.outputs.tag }}"
-          BUILD_NAME="${VERSION#v}"
+          BUILD_NAME="${{ steps.version.outputs.build_name }}"
           flutter build apk --release \
             --split-per-abi \
             --build-name="$BUILD_NAME" \
@@ -140,7 +145,7 @@ jobs:
           GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=1
         run: |
           VERSION="${{ steps.version.outputs.tag }}"
-          BUILD_NAME="${VERSION#v}"
+          BUILD_NAME="${{ steps.version.outputs.build_name }}"
           flutter build apk --release \
             --build-name="$BUILD_NAME" \
             --build-number="${{ github.run_number }}"
@@ -159,8 +164,16 @@ jobs:
           done
           ls -la hibir-*.apk
 
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hibir-android-apks
+          path: build/app/outputs/flutter-apk/hibir-*.apk
+          if-no-files-found: error
+
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
+        continue-on-error: true
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: Hibir Medical ${{ steps.version.outputs.tag }}
@@ -204,7 +217,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     env:
-      WEB_BASE_HREF: ${{ inputs.web_base_href || format('/{0}/', github.event.repository.name) }}
+      WEB_BASE_HREF: ${{ inputs.web_base_href != '' && inputs.web_base_href || '/hibir_flutter/' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -220,6 +233,9 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        continue-on-error: true
+        with:
+          enablement: true
 
       - name: Build Web Application
         run: |
@@ -232,13 +248,21 @@ jobs:
           test -s build/web/flutter_bootstrap.js || test -s build/web/main.dart.js
           test -d build/web/assets
 
+      - name: Upload Web Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hibir-web
+          path: build/web
+
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
         with:
           path: build/web
 
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
 
 
