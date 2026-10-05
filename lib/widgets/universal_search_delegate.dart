@@ -15,15 +15,19 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
   late final Future<List<Drug>> _drugsFuture;
   late final Future<List<dynamic>> _combinedFuture;
 
-  UniversalSearchDelegate(BuildContext context)
+  UniversalSearchDelegate(BuildContext context, {ContentRepository? contentRepository})
       : super(
           searchFieldLabel: 'Search calculators, STG protocols, drugs…',
           searchFieldStyle: const TextStyle(fontSize: 15),
         ) {
-    try {
-      _contentRepository = Provider.of<ContentProvider>(context, listen: false).contentRepository;
-    } catch (_) {
-      _contentRepository = ContentRepository();
+    if (contentRepository != null) {
+      _contentRepository = contentRepository;
+    } else {
+      try {
+        _contentRepository = Provider.of<ContentProvider>(context, listen: false).contentRepository;
+      } catch (_) {
+        _contentRepository = ContentRepository();
+      }
     }
     _protocolsFuture = _contentRepository.getProtocols();
     _drugsFuture = _contentRepository.loadAllDrugs();

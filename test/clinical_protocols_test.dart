@@ -5,6 +5,13 @@ import 'package:hibir/models/protocol_model.dart';
 import 'package:hibir/screens/protocols/clinical_protocols_screen.dart';
 import 'package:hibir/screens/protocols/protocol_detail_screen.dart';
 
+import 'package:hibir/services/content_repository.dart';
+
+class _FakeContentRepository extends ContentRepository {
+  @override
+  Future<List<ClinicalProtocol>> getProtocols() async => ProtocolData.all;
+}
+
 void main() {
   group('Clinical Protocols Data & Model Tests', () {
     test('ProtocolData contains 26 high-priority conditions', () {
@@ -65,7 +72,7 @@ void main() {
     testWidgets('Renders ClinicalProtocolsScreen with search and filter chips',
         (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: ClinicalProtocolsScreen()),
+        MaterialApp(home: ClinicalProtocolsScreen(contentRepository: _FakeContentRepository())),
       );
       await tester.pumpAndSettle();
 
@@ -79,20 +86,14 @@ void main() {
 
     testWidgets('Search query filters protocols list', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: ClinicalProtocolsScreen()),
+        MaterialApp(home: ClinicalProtocolsScreen(contentRepository: _FakeContentRepository())),
       );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
 
       final searchBar = find.byType(SearchBar);
       await tester.enterText(searchBar, 'Appendicitis');
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
 
-      for (final el in find.byType(Text).evaluate()) {
-        final t = el.widget as Text;
-        print('FOUND PROTOCOL TEXT: ${t.data}');
-      }
       expect(find.text('Acute Appendicitis'), findsOneWidget);
       expect(find.text('Malaria'), findsNothing);
     });

@@ -173,6 +173,7 @@ void main() {
           home: Builder(
             builder: (context) {
               return GlassScaffold(
+                extendBody: false,
                 backgroundColor: Theme.of(context).colorScheme.surface,
                 appBar: GlassAppBar(
                   title: const Text('Action Row Test'),
@@ -193,7 +194,7 @@ void main() {
 
       final rowButtons = find.descendant(
         of: find.byType(CalculatorActionRow),
-        matching: find.byType(ButtonStyleButton),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
       );
       expect(rowButtons, findsNWidgets(2));
       expect(find.text('Calculate'), findsOneWidget);

@@ -14,12 +14,17 @@ class ContentRepository {
     await _syncService.syncContent();
   }
 
+  String? _cachedLocalPath;
+  bool _checkedLocalPath = false;
+
   Future<String?> get _localPath async {
+    if (_checkedLocalPath) return _cachedLocalPath;
+    _checkedLocalPath = true;
     try {
       final directory = await getApplicationDocumentsDirectory();
-      return directory.path;
+      return _cachedLocalPath = directory.path;
     } catch (_) {
-      return null;
+      return _cachedLocalPath = null;
     }
   }
 

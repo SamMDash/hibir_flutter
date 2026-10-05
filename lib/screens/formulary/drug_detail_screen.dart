@@ -111,10 +111,6 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
             _buildLasaCard(drug, theme, cs),
             const SizedBox(height: AppTheme.spaceMd),
           ],
-          ContentProvenancePanel(
-            metadata: ContentCatalog.forDrug(drug),
-          ),
-          const SizedBox(height: AppTheme.spaceMd),
           _buildFacilityCoverageCard(drug, theme, cs),
           const SizedBox(height: AppTheme.spaceMd),
           if (abInfo != null) ...[
@@ -729,6 +725,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
             const SizedBox(height: AppTheme.spaceMd),
           ],
           _buildPrescriptionChecklistCard(theme, cs),
+          const SizedBox(height: AppTheme.spaceMd),
+          ContentProvenancePanel(
+            metadata: ContentCatalog.forDrug(drug),
+          ),
         ],
       ),
     );

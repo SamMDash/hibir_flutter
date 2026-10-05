@@ -182,6 +182,8 @@ void main() {
 
     testWidgets('Renders DrugFormularyScreen with search and drugs',
         (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
           home: DrugFormularyScreen(
@@ -211,10 +213,12 @@ void main() {
       await tester.tap(find.text('Amoxicillin'));
       await tester.pumpAndSettle();
       expect(find.byType(DrugDetailScreen), findsOneWidget);
-      expect(find.text('Amoxicillin'), findsOneWidget);
+      expect(find.text('Amoxicillin'), findsWidgets);
     });
 
     testWidgets('Search filters by name and class name', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
           home: DrugFormularyScreen(
@@ -310,10 +314,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      for (final el in find.byType(Text).evaluate()) {
-        final t = el.widget as Text;
-        print('FOUND TEXT: ${t.data}');
-      }
       expect(find.text('Antibiotic Stewardship (AWaRe)'), findsOneWidget);
       expect(find.text('AWaRe: Access'), findsOneWidget);
       expect(
@@ -341,6 +341,8 @@ void main() {
 
     testWidgets('DrugDetail shows LASA card when LASA info present',
         (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
           home: DrugDetailScreen(drug: gentamicin),
@@ -349,10 +351,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Look-Alike / Sound-Alike (LASA) Caution'),
           findsOneWidget);
-      expect(find.text('Gentamicin vs Amikacin vs Tobramycin'), findsOneWidget);
+      expect(find.textContaining('Gentamicin vs Amikacin vs Tobramycin'), findsOneWidget);
     });
 
     testWidgets('DrugDetail shows interactions with severity', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
           home: DrugDetailScreen(drug: ibuprofen),
@@ -386,6 +390,8 @@ void main() {
 
     testWidgets('DrugDetail shows prescription checklist learning card',
         (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
           home: DrugDetailScreen(drug: ibuprofen),

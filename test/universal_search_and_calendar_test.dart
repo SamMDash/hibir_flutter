@@ -1,9 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hibir/data/protocol_data.dart';
+import 'package:hibir/models/drug_model.dart';
 import 'package:hibir/models/ethiopian_date.dart';
+import 'package:hibir/models/protocol_model.dart';
+import 'package:hibir/services/content_repository.dart';
 import 'package:hibir/widgets/universal_search_delegate.dart';
 import 'package:hibir/widgets/calendar_converter_sheet.dart';
 import 'package:hibir/screens/favorites_screen.dart';
+
+Map<String, dynamic> _baseDrug({
+  required String id,
+  required String name,
+  required String category,
+  required List<String> brands,
+  required String form,
+  required List<String> strengths,
+  required List<String> indications,
+  required String adultDose,
+  required String pedDose,
+  required List<String> facilityLevels,
+}) {
+  return {
+    'id': id,
+    'name': name,
+    'category': category,
+    'therapeuticClasses': [category],
+    'brandNames': brands,
+    'isHighAlert': false,
+    'isAntibiotic': false,
+    'dosageForms': [
+      {
+        'form': form,
+        'strengths': strengths,
+        'indications': indications,
+        'adultDose': adultDose,
+        'pediatricDose': pedDose,
+      }
+    ],
+    'facilityLevels': facilityLevels,
+    'pregnancyCategory': 'C',
+    'pregnancyRiskSummary': 'Use with caution.',
+    'lactationSafety': 'Compatible.',
+    'contraindications': ['Hypersensitivity'],
+    'adverseReactions': ['Headache'],
+    'clinicalPearls': ['Take with food.'],
+  };
+}
+
+class _FakeContentRepository extends ContentRepository {
+  @override
+  Future<List<ClinicalProtocol>> getProtocols() async => ProtocolData.all;
+
+  @override
+  Future<List<Drug>> loadAllDrugs() async => [
+        Drug.fromJson(_baseDrug(
+          id: 'coartem',
+          name: 'Artemether + Lumefantrine (Coartem)',
+          category: 'Antimalarial',
+          brands: ['Coartem'],
+          form: 'Tablet',
+          strengths: ['20/120 mg'],
+          indications: ['Malaria', 'Uncomplicated P. falciparum'],
+          adultDose: '4 tabs at 0, 8, 24, 36, 48, 60 hr',
+          pedDose: 'Weight-based 6-dose regimen',
+          facilityLevels: [
+            'healthCenter',
+            'primaryHospital',
+            'generalHospital',
+            'specializedHospital'
+          ],
+        )),
+      ];
+}
 
 void main() {
   group('Dual-Calendar Conversion Math & Model Tests', () {
@@ -67,6 +136,7 @@ void main() {
 
     testWidgets('Search query returns categorised calculators, protocols, and drugs',
         (tester) async {
+      final fakeRepo = _FakeContentRepository();
       await tester.pumpWidget(
         MaterialApp(
           home: Builder(
@@ -76,7 +146,10 @@ void main() {
                   onPressed: () {
                     showSearch(
                       context: context,
-                      delegate: UniversalSearchDelegate(context),
+                      delegate: UniversalSearchDelegate(
+                        context,
+                        contentRepository: fakeRepo,
+                      ),
                     );
                   },
                 ),
