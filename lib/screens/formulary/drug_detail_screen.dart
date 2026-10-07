@@ -40,25 +40,14 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
     }
   }
 
-  Color _awareBg(AWaReCategory a) {
+  Color _awareColor(AWaReCategory a) {
     switch (a) {
       case AWaReCategory.access:
-        return Colors.green.shade50;
+        return AppTheme.successColor;
       case AWaReCategory.watch:
-        return Colors.amber.shade50;
+        return AppTheme.warningColor;
       case AWaReCategory.reserve:
-        return Colors.red.shade50;
-    }
-  }
-
-  Color _awareFg(AWaReCategory a) {
-    switch (a) {
-      case AWaReCategory.access:
-        return Colors.green.shade800;
-      case AWaReCategory.watch:
-        return Colors.amber.shade800;
-      case AWaReCategory.reserve:
-        return Colors.red.shade800;
+        return AppTheme.errorColor;
     }
   }
 
@@ -583,7 +572,6 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
               title: 'Clinically Significant Interactions',
               icon: Icons.compare_arrows_outlined,
               color: AppTheme.errorColor,
-              initiallyCollapsed: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1228,180 +1216,181 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
 
   Widget _buildAntibioticStewardshipCard(
       AntibioticStewardshipInfo ab, ThemeData theme, ColorScheme cs) {
-    final bg = _awareBg(ab.awareCategory);
-    final fg = _awareFg(ab.awareCategory);
+    final color = _awareColor(ab.awareCategory);
     return _CollapsibleCard(
       title: 'Antibiotic Stewardship (AWaRe)',
       icon: Icons.science_outlined,
-      color: fg,
-      initiallyCollapsed: false,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppTheme.spaceXs),
-        padding: const EdgeInsets.all(AppTheme.spaceMd),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-          border: Border.all(color: fg.withAlpha(60)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      color: color,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceXs),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+              border: Border.all(color: color.withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceXs),
-                  decoration: BoxDecoration(
-                    color: fg.withAlpha(18),
-                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(_awareIcon(ab.awareCategory), size: 14, color: fg),
-                      const SizedBox(width: AppTheme.spaceXs),
-                      Text(
-                        'AWaRe: ${ab.awareCategory.label}',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: fg),
-                      ),
-                    ],
+                Icon(_awareIcon(ab.awareCategory), size: 16, color: color),
+                const SizedBox(width: AppTheme.spaceXs),
+                Text(
+                  'AWaRe: ${ab.awareCategory.label}',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: color,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppTheme.spaceSm),
-            Text(
-              ab.awareCategory.description,
-              style:
-                  theme.textTheme.bodySmall?.copyWith(height: 1.4, color: fg),
+          ),
+          const SizedBox(height: AppTheme.spaceSm),
+          Text(
+            ab.awareCategory.description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              height: 1.45,
+              color: cs.onSurface,
             ),
-            if (ab.restrictedIndications != null &&
-                ab.restrictedIndications!.isNotEmpty) ...[
-              const SizedBox(height: AppTheme.spaceMd),
-              const _StewardshipSub(
-                label: 'Restricted / Reserved Indications',
-                icon: Icons.lock_outline,
-              ),
-              const SizedBox(height: AppTheme.spaceXs),
-              ...ab.restrictedIndications!.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.chevron_right,
-                            size: 14, color: AppTheme.errorColor),
-                        Expanded(
-                          child: Text(
-                            r,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(height: 1.4),
+          ),
+          if (ab.restrictedIndications != null &&
+              ab.restrictedIndications!.isNotEmpty) ...[
+            const SizedBox(height: AppTheme.spaceMd),
+            const _StewardshipSub(
+              label: 'Restricted / Reserved Indications',
+              icon: Icons.lock_outline,
+            ),
+            const SizedBox(height: AppTheme.spaceXs),
+            ...ab.restrictedIndications!.map((r) => Padding(
+                  padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.chevron_right,
+                          size: 14, color: AppTheme.errorColor),
+                      const SizedBox(width: AppTheme.spaceXs),
+                      Expanded(
+                        child: Text(
+                          r,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            height: 1.4,
+                            color: cs.onSurface,
                           ),
                         ),
-                      ],
-                    ),
-                  )),
-            ],
-            if (ab.spectrumOfActivity != null &&
-                ab.spectrumOfActivity!.isNotEmpty) ...[
-              const SizedBox(height: AppTheme.spaceMd),
-              const _StewardshipSub(
-                label: 'Spectrum of Activity',
-                icon: Icons.bubble_chart_outlined,
-              ),
-              const SizedBox(height: AppTheme.spaceXs),
-              ...ab.spectrumOfActivity!.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.chevron_right,
-                            size: 14, color: AppTheme.infoColor),
-                        Expanded(
-                          child: Text(
-                            r,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(height: 1.4),
+                      ),
+                    ],
+                  ),
+                )),
+          ],
+          if (ab.spectrumOfActivity != null &&
+              ab.spectrumOfActivity!.isNotEmpty) ...[
+            const SizedBox(height: AppTheme.spaceMd),
+            const _StewardshipSub(
+              label: 'Spectrum of Activity',
+              icon: Icons.bubble_chart_outlined,
+            ),
+            const SizedBox(height: AppTheme.spaceXs),
+            ...ab.spectrumOfActivity!.map((r) => Padding(
+                  padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.chevron_right,
+                          size: 14, color: AppTheme.infoColor),
+                      const SizedBox(width: AppTheme.spaceXs),
+                      Expanded(
+                        child: Text(
+                          r,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            height: 1.4,
+                            color: cs.onSurface,
                           ),
                         ),
-                      ],
-                    ),
-                  )),
-            ],
-            if (ab.culturesToCollect != null &&
-                ab.culturesToCollect!.isNotEmpty) ...[
-              const SizedBox(height: AppTheme.spaceMd),
-              const _StewardshipSub(
-                label: 'Cultures & Diagnostics to Collect BEFORE First Dose',
-                icon: Icons.biotech_outlined,
-              ),
-              const SizedBox(height: AppTheme.spaceXs),
-              ...ab.culturesToCollect!.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.chevron_right,
-                            size: 14, color: AppTheme.successColor),
-                        Expanded(
-                          child: Text(
-                            r,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(height: 1.4),
+                      ),
+                    ],
+                  ),
+                )),
+          ],
+          if (ab.culturesToCollect != null &&
+              ab.culturesToCollect!.isNotEmpty) ...[
+            const SizedBox(height: AppTheme.spaceMd),
+            const _StewardshipSub(
+              label: 'Cultures & Diagnostics to Collect BEFORE First Dose',
+              icon: Icons.biotech_outlined,
+            ),
+            const SizedBox(height: AppTheme.spaceXs),
+            ...ab.culturesToCollect!.map((r) => Padding(
+                  padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.chevron_right,
+                          size: 14, color: AppTheme.successColor),
+                      const SizedBox(width: AppTheme.spaceXs),
+                      Expanded(
+                        child: Text(
+                          r,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            height: 1.4,
+                            color: cs.onSurface,
                           ),
                         ),
-                      ],
+                      ),
+                    ],
+                  ),
+                )),
+          ],
+          if (ab.defaultReviewStopDays != null) ...[
+            const SizedBox(height: AppTheme.spaceMd),
+            Row(
+              children: [
+                const Icon(Icons.calendar_today_outlined,
+                    size: 14, color: AppTheme.warningColor),
+                const SizedBox(width: AppTheme.spaceSm),
+                Expanded(
+                  child: Text(
+                    'Clinical review / automatic stop-date: ${ab.defaultReviewStopDays!}',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      height: 1.4,
+                      fontWeight: FontWeight.w700,
+                      color: cs.onSurface,
                     ),
-                  )),
-            ],
-            if (ab.defaultReviewStopDays != null) ...[
-              const SizedBox(height: AppTheme.spaceMd),
-              Row(
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (ab.stewardshipNotes != null) ...[
+            const SizedBox(height: AppTheme.spaceMd),
+            Container(
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                border: Border.all(color: cs.outlineVariant),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.calendar_today_outlined,
-                      size: 14, color: AppTheme.warningColor),
+                  const Icon(Icons.assignment_outlined,
+                      size: 15, color: AppTheme.infoColor),
                   const SizedBox(width: AppTheme.spaceSm),
                   Expanded(
                     child: Text(
-                      'Clinical review / automatic stop-date: ${ab.defaultReviewStopDays!}',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                          height: 1.4,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.brown.shade800),
+                      ab.stewardshipNotes!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        height: 1.45,
+                        color: cs.onSurface,
+                      ),
                     ),
                   ),
                 ],
               ),
-            ],
-            if (ab.stewardshipNotes != null) ...[
-              const SizedBox(height: AppTheme.spaceMd),
-              Container(
-                padding: const EdgeInsets.all(AppTheme.spaceMd),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                  border: Border.all(color: fg.withAlpha(40)),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.assignment_outlined,
-                        size: 15, color: AppTheme.infoColor),
-                    const SizedBox(width: AppTheme.spaceSm),
-                    Expanded(
-                      child: Text(
-                        ab.stewardshipNotes!,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(height: 1.45),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -1816,7 +1805,7 @@ class _CollapsibleCard extends StatefulWidget {
     required this.icon,
     required this.color,
     required this.child,
-    this.initiallyCollapsed = false,
+    this.initiallyCollapsed = true,
   });
 
   @override

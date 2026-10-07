@@ -621,17 +621,17 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
   }
 
   Widget _awareBadge(AWaReCategory a, ColorScheme cs) {
-    final (col, fg) = switch (a) {
-      AWaReCategory.access => (Colors.green.shade50, Colors.green.shade800),
-      AWaReCategory.watch => (Colors.amber.shade50, Colors.amber.shade800),
-      AWaReCategory.reserve => (Colors.red.shade50, Colors.red.shade800),
+    final fg = switch (a) {
+      AWaReCategory.access => AppTheme.successColor,
+      AWaReCategory.watch => AppTheme.warningColor,
+      AWaReCategory.reserve => AppTheme.errorColor,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
       decoration: BoxDecoration(
-        color: col,
+        color: fg.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(color: fg.withValues(alpha: 0.3)),
+        border: Border.all(color: fg.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

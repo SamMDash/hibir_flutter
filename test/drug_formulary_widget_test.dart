@@ -315,6 +315,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Antibiotic Stewardship (AWaRe)'), findsOneWidget);
+      await tester.tap(find.text('Antibiotic Stewardship (AWaRe)'));
+      await tester.pumpAndSettle();
       expect(find.text('AWaRe: Access'), findsOneWidget);
       expect(
           find.byWidgetPredicate((w) =>
@@ -364,6 +366,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Clinically Significant Interactions'), findsOneWidget);
+      await tester.tap(find.text('Clinically Significant Interactions'));
+      await tester.pumpAndSettle();
       expect(find.text('ACE inhibitors'), findsOneWidget);
       expect(find.text('MODERATE'), findsOneWidget);
     });
@@ -377,6 +381,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Facility Formulary Coverage'), findsOneWidget);
+      await tester.tap(find.text('Facility Formulary Coverage'));
+      await tester.pumpAndSettle();
       for (final l in const [
         'Health Post',
         'Health Centre',
