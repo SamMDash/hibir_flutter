@@ -95,6 +95,20 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
     return AppTheme.errorColor;
   }
 
+  void _onOptionSelected() {
+    if (_heartRate != null &&
+        _respiratoryEffort != null &&
+        _muscleTone != null &&
+        _reflex != null &&
+        _skinColor != null) {
+      _totalScore = int.parse(_heartRate!) +
+          int.parse(_respiratoryEffort!) +
+          int.parse(_muscleTone!) +
+          int.parse(_reflex!) +
+          int.parse(_skinColor!);
+    }
+  }
+
   void _clearAll() {
     setState(() {
       _heartRate = null;
@@ -311,7 +325,10 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             selectedValue: _heartRate,
             placeholder: "Select Heart Rate",
             options: heartRateOptions,
-            onSelected: (value) => setState(() => _heartRate = value),
+            onSelected: (value) => setState(() {
+              _heartRate = value;
+              _onOptionSelected();
+            }),
           ),
           const SizedBox(height: AppTheme.spaceLg),
 
@@ -319,7 +336,10 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             selectedValue: _respiratoryEffort,
             placeholder: "Select Respiratory Effort",
             options: respiratoryOptions,
-            onSelected: (value) => setState(() => _respiratoryEffort = value),
+            onSelected: (value) => setState(() {
+              _respiratoryEffort = value;
+              _onOptionSelected();
+            }),
           ),
           const SizedBox(height: AppTheme.spaceLg),
 
@@ -327,7 +347,10 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             selectedValue: _muscleTone,
             placeholder: "Select Muscle Tone",
             options: muscleToneOptions,
-            onSelected: (value) => setState(() => _muscleTone = value),
+            onSelected: (value) => setState(() {
+              _muscleTone = value;
+              _onOptionSelected();
+            }),
           ),
           const SizedBox(height: AppTheme.spaceLg),
 
@@ -335,7 +358,10 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             selectedValue: _reflex,
             placeholder: "Select Reflex Response",
             options: reflexOptions,
-            onSelected: (value) => setState(() => _reflex = value),
+            onSelected: (value) => setState(() {
+              _reflex = value;
+              _onOptionSelected();
+            }),
           ),
           const SizedBox(height: AppTheme.spaceLg),
 
@@ -343,7 +369,10 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
             selectedValue: _skinColor,
             placeholder: "Select Skin Color",
             options: skinColorOptions,
-            onSelected: (value) => setState(() => _skinColor = value),
+            onSelected: (value) => setState(() {
+              _skinColor = value;
+              _onOptionSelected();
+            }),
           ),
           const SizedBox(height: AppTheme.spaceLg),
           CalculatorActionRow(onCalculate: _calculate, onReset: _clearAll),

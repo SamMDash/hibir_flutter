@@ -12,14 +12,22 @@ class BishopScoreCalculator extends StatefulWidget {
 
 class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
   // 5 components of the modified Bishop Score
-  int dilatation = 0;
-  int effacement = 0;
-  int station = 0;
-  int consistency = 0;
-  int position = 0;
+  int? dilatation;
+  int? effacement;
+  int? station;
+  int? consistency;
+  int? position;
 
-  int calculateTotal() {
-    return dilatation + effacement + station + consistency + position;
+  bool get isComplete =>
+      dilatation != null &&
+      effacement != null &&
+      station != null &&
+      consistency != null &&
+      position != null;
+
+  int? calculateTotal() {
+    if (!isComplete) return null;
+    return dilatation! + effacement! + station! + consistency! + position!;
   }
 
   String getInterpretation(int score) {
@@ -40,11 +48,11 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
 
   void _reset() {
     setState(() {
-      dilatation = 0;
-      effacement = 0;
-      station = 0;
-      consistency = 0;
-      position = 0;
+      dilatation = null;
+      effacement = null;
+      station = null;
+      consistency = null;
+      position = null;
     });
   }
 
@@ -54,7 +62,8 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final totalScore = calculateTotal();
-    final scoreColor = getScoreColor(totalScore);
+    final scoreColor =
+        totalScore != null ? getScoreColor(totalScore) : cs.primary;
 
     return GlassScaffold(
       backgroundColor: cs.surface,
@@ -197,7 +206,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                     _buildSectionHeader('1. Cervical Dilatation'),
               CalculatorOptionButton(
                 placeholder: 'Dilatation',
-                selectedValue: dilatation.toString(),
+                selectedValue: dilatation?.toString(),
                 options: [
                   CalculatorOption(
                     label: 'Closed (0 points)',
@@ -225,7 +234,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
               ),
               CalculatorOptionButton(
                 placeholder: 'Effacement',
-                selectedValue: effacement.toString(),
+                selectedValue: effacement?.toString(),
                 options: [
                   CalculatorOption(
                     label: '0–30% / length > 3 cm (0 points)',
@@ -253,7 +262,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
               ),
               CalculatorOptionButton(
                 placeholder: 'Station',
-                selectedValue: station.toString(),
+                selectedValue: station?.toString(),
                 options: [
                   CalculatorOption(
                     label: '-3 (0 points)',
@@ -280,7 +289,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
               _buildSectionHeader('4. Cervical Consistency'),
               CalculatorOptionButton(
                 placeholder: 'Consistency',
-                selectedValue: consistency.toString(),
+                selectedValue: consistency?.toString(),
                 options: [
                   CalculatorOption(
                     label:
@@ -303,7 +312,7 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
               _buildSectionHeader('5. Cervical Position'),
               CalculatorOptionButton(
                 placeholder: 'Position',
-                selectedValue: position.toString(),
+                selectedValue: position?.toString(),
                 options: [
                   CalculatorOption(
                     label: 'Posterior (0 points)',
@@ -322,66 +331,68 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                     setState(() => position = int.parse(v)),
               ),
 
-              const SizedBox(height: AppTheme.spaceXl),
+              if (isComplete && totalScore != null) ...[
+                const SizedBox(height: AppTheme.spaceXl),
 
-              // ── Result & Recommendation (Flat) ────────────────────
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppTheme.spaceLg),
-                decoration: BoxDecoration(
-                  color: scoreColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(
-                    AppTheme.radiusLg,
-                  ),
-                  border: Border.all(
-                    color: scoreColor.withValues(alpha: 0.35),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.assignment_turned_in_rounded,
-                      color: scoreColor,
-                      size: 28,
+                // ── Result & Recommendation (Flat) ────────────────────
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppTheme.spaceLg),
+                  decoration: BoxDecoration(
+                    color: scoreColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(
+                      AppTheme.radiusLg,
                     ),
-                    const SizedBox(width: AppTheme.spaceMd),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Bishop Score: $totalScore / 13',
-                            style: theme.textTheme.titleLarge
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: scoreColor,
-                                  decoration: TextDecoration.none,
-                                ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            getInterpretation(totalScore),
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: scoreColor,
-                              decoration: TextDecoration.none,
-                            ),
-                          ),
-                        ],
+                    border: Border.all(
+                      color: scoreColor.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.assignment_turned_in_rounded,
+                        color: scoreColor,
+                        size: 28,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: AppTheme.spaceMd),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Bishop Score: $totalScore / 13',
+                              style: theme.textTheme.titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: scoreColor,
+                                    decoration: TextDecoration.none,
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              getInterpretation(totalScore),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: scoreColor,
+                                decoration: TextDecoration.none,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppTheme.spaceLg),
-              _buildInductionRecommendation(
-                context,
-                totalScore,
-                cs,
-                isDark,
-              ),
+                const SizedBox(height: AppTheme.spaceLg),
+                _buildInductionRecommendation(
+                  context,
+                  totalScore,
+                  cs,
+                  isDark,
+                ),
+              ],
             ]),
           ),
         ),

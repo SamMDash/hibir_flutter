@@ -66,9 +66,9 @@ void main() {
       expect(find.text('ACOG / WHO'), findsOneWidget);
       expect(find.text('Cervical Ripening & Induction Readiness'), findsOneWidget);
 
-      // Verify initial score is 0
-      expect(find.text('Bishop Score: 0 / 13'), findsOneWidget);
-      expect(find.textContaining('Unfavorable Cervix'), findsWidgets);
+      // Verify initial state: no result shown until all inputs are selected
+      expect(find.textContaining('Bishop Score:'), findsNothing);
+      expect(find.textContaining('Favorable Cervix'), findsNothing);
 
       // Select Dilatation: tap dropdown for dilatation and pick '≥ 5 cm (3 points)'
       final dropdowns = find.byType(DropdownButtonFormField<String>);
@@ -77,36 +77,47 @@ void main() {
       // Open dilatation dropdown (first one)
       await tester.tap(dropdowns.at(0));
       await tester.pumpAndSettle();
-
-      // Select '≥ 5 cm (3 points)'
       await tester.tap(find.text('≥ 5 cm (3 points)').last);
       await tester.pumpAndSettle();
 
-      // Score should now be 3
-      expect(find.text('Bishop Score: 3 / 13'), findsOneWidget);
+      // Still no result yet
+      expect(find.textContaining('Bishop Score:'), findsNothing);
 
       // Open effacement dropdown (second one)
       await tester.tap(dropdowns.at(1));
       await tester.pumpAndSettle();
-
-      // Select '≥ 80% / length < 1 cm (3 points)'
       await tester.tap(find.text('≥ 80% / length < 1 cm (3 points)').last);
       await tester.pumpAndSettle();
 
-      // Score should now be 6 -> Moderately Favorable
-      expect(find.text('Bishop Score: 6 / 13'), findsOneWidget);
-      expect(find.textContaining('Moderately Favorable Cervix'), findsWidgets);
+      // Still no result yet
+      expect(find.textContaining('Bishop Score:'), findsNothing);
 
       // Open station dropdown (third one)
       await tester.tap(dropdowns.at(2));
       await tester.pumpAndSettle();
-
-      // Select '+1, +2 or below (3 points)'
       await tester.tap(find.text('+1, +2 or below (3 points)').last);
       await tester.pumpAndSettle();
 
-      // Score should now be 9 -> Favorable Cervix
-      expect(find.text('Bishop Score: 9 / 13'), findsOneWidget);
+      // Still no result yet
+      expect(find.textContaining('Bishop Score:'), findsNothing);
+
+      // Open consistency dropdown (fourth one)
+      await tester.tap(dropdowns.at(3));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Soft (like lips) (2 points)').last);
+      await tester.pumpAndSettle();
+
+      // Still no result yet
+      expect(find.textContaining('Bishop Score:'), findsNothing);
+
+      // Open position dropdown (fifth one)
+      await tester.tap(dropdowns.at(4));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Anterior (2 points)').last);
+      await tester.pumpAndSettle();
+
+      // All 5 selected! Score should now be 13 / 13 -> Favorable Cervix
+      expect(find.text('Bishop Score: 13 / 13'), findsOneWidget);
       expect(find.textContaining('Favorable Cervix'), findsWidgets);
 
       // Verify no underline on any text

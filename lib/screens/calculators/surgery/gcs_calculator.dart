@@ -13,13 +13,17 @@ class GcsCalculator extends StatefulWidget {
 class _GcsCalculatorState extends State<GcsCalculator> {
   bool isPediatric = false;
 
-  int eyeScore = 4;
-  int verbalScore = 5;
-  int motorScore = 6;
+  int? eyeScore;
+  int? verbalScore;
+  int? motorScore;
   int pupilUnreactiveCount = 0;
 
-  int get totalGcs => eyeScore + verbalScore + motorScore;
-  int get gcsP => totalGcs - pupilUnreactiveCount;
+  bool get isComplete =>
+      eyeScore != null && verbalScore != null && motorScore != null;
+
+  int? get totalGcs =>
+      isComplete ? (eyeScore! + verbalScore! + motorScore!) : null;
+  int? get gcsP => totalGcs != null ? totalGcs! - pupilUnreactiveCount : null;
 
   String getSeverityInterpretation(int gcs) {
     if (gcs <= 8) return 'Severe Brain Injury (GCS ≤ 8) — Immediate Intubation Indicated';
@@ -35,9 +39,9 @@ class _GcsCalculatorState extends State<GcsCalculator> {
 
   void _reset() {
     setState(() {
-      eyeScore = 4;
-      verbalScore = 5;
-      motorScore = 6;
+      eyeScore = null;
+      verbalScore = null;
+      motorScore = null;
       pupilUnreactiveCount = 0;
     });
   }
@@ -47,7 +51,8 @@ class _GcsCalculatorState extends State<GcsCalculator> {
     final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final currentGcs = totalGcs;
-    final color = getSeverityColor(currentGcs);
+    final color =
+        currentGcs != null ? getSeverityColor(currentGcs) : cs.primary;
     final surgeryColor = AppTheme.surgeryColor;
 
     return GlassScaffold(
@@ -72,7 +77,7 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                   IconButton(
                     icon: const Icon(Icons.refresh),
                     onPressed: _reset,
-                    tooltip: 'Reset to normal (15)',
+                    tooltip: 'Reset GCS assessment',
                   ),
                 ],
                 flexibleSpace: FlexibleSpaceBar(
@@ -171,7 +176,7 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                           const SizedBox(height: AppTheme.spaceSm),
                           CalculatorOptionButton(
                             placeholder: 'Eye Response',
-                            selectedValue: eyeScore.toString(),
+                            selectedValue: eyeScore?.toString(),
                             options: [
                               CalculatorOption(label: 'Spontaneous (4 points)', value: '4'),
                               CalculatorOption(label: 'To verbal sound/speech (3 points)', value: '3'),
@@ -185,7 +190,7 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                           const SizedBox(height: AppTheme.spaceSm),
                           CalculatorOptionButton(
                             placeholder: 'Verbal Response',
-                            selectedValue: verbalScore.toString(),
+                            selectedValue: verbalScore?.toString(),
                             options: isPediatric
                                 ? [
                                     CalculatorOption(label: 'Smiles, coos, cries appropriately (5 points)', value: '5'),
@@ -208,7 +213,7 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                           const SizedBox(height: AppTheme.spaceSm),
                           CalculatorOptionButton(
                             placeholder: 'Motor Response',
-                            selectedValue: motorScore.toString(),
+                            selectedValue: motorScore?.toString(),
                             options: isPediatric
                                 ? [
                                     CalculatorOption(label: 'Normal spontaneous purposeful movements (6 points)', value: '6'),
@@ -244,56 +249,58 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppTheme.spaceLg),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(AppTheme.spaceLg),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                          color: color.withValues(alpha: 0.1),
-                          border: Border.all(
-                            color: color.withValues(alpha: 0.3),
+                      if (isComplete && currentGcs != null) ...[
+                        const SizedBox(height: AppTheme.spaceLg),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                            color: color.withValues(alpha: 0.1),
+                            border: Border.all(
+                              color: color.withValues(alpha: 0.3),
+                            ),
                           ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(Icons.monitor_heart, color: color, size: 26),
-                                const SizedBox(width: AppTheme.spaceMd),
-                                Expanded(
-                                  child: Text(
-                                    'GCS: $totalGcs / 15  (E$eyeScore V$verbalScore M$motorScore)',
-                                    style: theme.textTheme.titleLarge?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: color,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(Icons.monitor_heart, color: color, size: 26),
+                                  const SizedBox(width: AppTheme.spaceMd),
+                                  Expanded(
+                                    child: Text(
+                                      'GCS: $totalGcs / 15  (E$eyeScore V$verbalScore M$motorScore)',
+                                      style: theme.textTheme.titleLarge?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: color,
+                                      ),
                                     ),
                                   ),
+                                ],
+                              ),
+                              if (pupilUnreactiveCount > 0 && gcsP != null) ...[
+                                const SizedBox(height: AppTheme.spaceXs),
+                                Text(
+                                  'GCS-P: $gcsP (Pupil Reactivity Score = -$pupilUnreactiveCount)',
+                                  style: TextStyle(fontWeight: FontWeight.w600, color: color, fontSize: 14),
                                 ),
                               ],
-                            ),
-                            if (pupilUnreactiveCount > 0) ...[
-                              const SizedBox(height: AppTheme.spaceXs),
+                              const SizedBox(height: AppTheme.spaceSm),
                               Text(
-                                'GCS-P: $gcsP (Pupil Reactivity Score = -$pupilUnreactiveCount)',
-                                style: TextStyle(fontWeight: FontWeight.w600, color: color, fontSize: 14),
+                                getSeverityInterpretation(currentGcs),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
                               ),
+                              const Divider(height: AppTheme.spaceXl),
+                              _buildTbiRecommendations(context, currentGcs),
                             ],
-                            const SizedBox(height: AppTheme.spaceSm),
-                            Text(
-                              getSeverityInterpretation(currentGcs),
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: color,
-                              ),
-                            ),
-                            const Divider(height: AppTheme.spaceXl),
-                            _buildTbiRecommendations(context, currentGcs),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
             ),
           ),

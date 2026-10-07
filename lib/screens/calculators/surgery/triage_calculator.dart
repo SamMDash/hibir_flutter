@@ -11,52 +11,79 @@ class TriageCalculator extends StatefulWidget {
 }
 
 class _TriageCalculatorState extends State<TriageCalculator> {
-  int mobility = 0;
-  int rrScore = 0;
-  int hrScore = 0;
-  int sbpScore = 0;
-  int tempScore = 0;
-  int avpuScore = 0;
+  int? mobility;
+  int? rrScore;
+  int? hrScore;
+  int? sbpScore;
+  int? tempScore;
+  int? avpuScore;
   bool isTrauma = false;
 
   bool hasRedDiscriminator = false;
   bool hasOrangeDiscriminator = false;
 
-  int get tewsScore {
-    int score = mobility + rrScore + hrScore + sbpScore + tempScore + avpuScore;
+  bool get isTewsComplete =>
+      mobility != null &&
+      rrScore != null &&
+      hrScore != null &&
+      sbpScore != null &&
+      tempScore != null &&
+      avpuScore != null;
+
+  bool get hasAssessment =>
+      hasRedDiscriminator || hasOrangeDiscriminator || isTewsComplete;
+
+  int? get tewsScore {
+    if (!isTewsComplete) return null;
+    int score =
+        mobility! + rrScore! + hrScore! + sbpScore! + tempScore! + avpuScore!;
     if (isTrauma) score += 1;
     return score;
   }
 
   String get triageColorCategory {
-    if (hasRedDiscriminator || tewsScore >= 7) return 'RED (Immediate Priority)';
-    if (hasOrangeDiscriminator || tewsScore >= 5) return 'ORANGE (Very Urgent)';
-    if (tewsScore >= 3) return 'YELLOW (Urgent)';
+    if (hasRedDiscriminator || (tewsScore != null && tewsScore! >= 7)) {
+      return 'RED (Immediate Priority)';
+    }
+    if (hasOrangeDiscriminator || (tewsScore != null && tewsScore! >= 5)) {
+      return 'ORANGE (Very Urgent)';
+    }
+    if (tewsScore != null && tewsScore! >= 3) return 'YELLOW (Urgent)';
     return 'GREEN (Non-Urgent / Delayed)';
   }
 
-  Color getTriageColor(ColorScheme cs, int score) {
-    if (hasRedDiscriminator || score >= 7) return AppTheme.errorColor;
-    if (hasOrangeDiscriminator || score >= 5) return AppTheme.warningColor;
-    if (score >= 3) return cs.tertiary;
+  Color getTriageColor(ColorScheme cs, int? score) {
+    if (hasRedDiscriminator || (score != null && score >= 7)) {
+      return AppTheme.errorColor;
+    }
+    if (hasOrangeDiscriminator || (score != null && score >= 5)) {
+      return AppTheme.warningColor;
+    }
+    if (score != null && score >= 3) return cs.tertiary;
     return AppTheme.successColor;
   }
 
   String get targetWaitingTime {
-    if (hasRedDiscriminator || tewsScore >= 7) return 'IMMEDIATE (0 minutes) — Resuscitation Room';
-    if (hasOrangeDiscriminator || tewsScore >= 5) return 'Target: < 15 minutes — Procedure Room';
-    if (tewsScore >= 3) return 'Target: < 60 minutes — Waiting Area Monitoring';
+    if (hasRedDiscriminator || (tewsScore != null && tewsScore! >= 7)) {
+      return 'IMMEDIATE (0 minutes) — Resuscitation Room';
+    }
+    if (hasOrangeDiscriminator || (tewsScore != null && tewsScore! >= 5)) {
+      return 'Target: < 15 minutes — Procedure Room';
+    }
+    if (tewsScore != null && tewsScore! >= 3) {
+      return 'Target: < 60 minutes — Waiting Area Monitoring';
+    }
     return 'Target: < 240 minutes — Triage to Routine OPD';
   }
 
   void _reset() {
     setState(() {
-      mobility = 0;
-      rrScore = 0;
-      hrScore = 0;
-      sbpScore = 0;
-      tempScore = 0;
-      avpuScore = 0;
+      mobility = null;
+      rrScore = null;
+      hrScore = null;
+      sbpScore = null;
+      tempScore = null;
+      avpuScore = null;
       isTrauma = false;
       hasRedDiscriminator = false;
       hasOrangeDiscriminator = false;
@@ -220,7 +247,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                         const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Mobility',
-                          selectedValue: mobility.toString(),
+                          selectedValue: mobility?.toString(),
                           options: [
                             CalculatorOption(label: 'Walking (0 points)', value: '0'),
                             CalculatorOption(label: 'With help (1 point)', value: '1'),
@@ -233,7 +260,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                         const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Respiratory Rate',
-                          selectedValue: rrScore.toString(),
+                          selectedValue: rrScore?.toString(),
                           options: [
                             CalculatorOption(label: '9–14 /min (Normal) (0 points)', value: '0'),
                             CalculatorOption(label: '15–20 /min (Mild elevation) (1 point)', value: '1'),
@@ -247,7 +274,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                         const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Heart Rate',
-                          selectedValue: hrScore.toString(),
+                          selectedValue: hrScore?.toString(),
                           options: [
                             CalculatorOption(label: '51–100 bpm (Normal) (0 points)', value: '0'),
                             CalculatorOption(label: '41–50 bpm OR 101–110 bpm (1 point)', value: '1'),
@@ -261,7 +288,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                         const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Systolic BP',
-                          selectedValue: sbpScore.toString(),
+                          selectedValue: sbpScore?.toString(),
                           options: [
                             CalculatorOption(label: '101–199 mmHg (Normal) (0 points)', value: '0'),
                             CalculatorOption(label: '81–100 mmHg (1 point)', value: '1'),
@@ -275,7 +302,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                         const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'Temperature',
-                          selectedValue: tempScore.toString(),
+                          selectedValue: tempScore?.toString(),
                           options: [
                             CalculatorOption(label: '35.0°C – 38.4°C (Normal) (0 points)', value: '0'),
                             CalculatorOption(label: '< 35.0°C (Hypothermia) OR ≥ 38.5°C (High fever) (2 points)', value: '2'),
@@ -287,7 +314,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                         const SizedBox(height: AppTheme.spaceXs),
                         CalculatorOptionButton(
                           placeholder: 'AVPU',
-                          selectedValue: avpuScore.toString(),
+                          selectedValue: avpuScore?.toString(),
                           options: [
                             CalculatorOption(label: 'Alert (A) (0 points)', value: '0'),
                             CalculatorOption(label: 'Voice response (V) (1 point)', value: '1'),
@@ -306,91 +333,93 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppTheme.spaceLg),
-                    Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                        color: color.withValues(alpha: 0.1),
-                        border: Border.all(color: color.withValues(alpha: 0.35)),
-                      ),
-                      padding: const EdgeInsets.all(AppTheme.spaceLg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(AppTheme.spaceSm),
-                                decoration: BoxDecoration(
-                                  color: color,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(Icons.flash_on, color: Colors.white, size: 22),
-                              ),
-                              const SizedBox(width: AppTheme.spaceMd),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      categoryText,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                        color: color,
-                                      ),
-                                    ),
-                                    Text(
-                                      'TEWS Score: $score',
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppTheme.spaceMd),
-                          Container(
-                            padding: const EdgeInsets.all(AppTheme.spaceSm),
-                            decoration: BoxDecoration(
-                              color: cs.surface,
-                              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                              border: Border.all(color: cs.outlineVariant),
-                            ),
-                            child: Row(
+                    if (hasAssessment) ...[
+                      const SizedBox(height: AppTheme.spaceLg),
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                          color: color.withValues(alpha: 0.1),
+                          border: Border.all(color: color.withValues(alpha: 0.35)),
+                        ),
+                        padding: const EdgeInsets.all(AppTheme.spaceLg),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                const Icon(Icons.schedule, size: 18),
-                                const SizedBox(width: AppTheme.spaceSm),
+                                Container(
+                                  padding: const EdgeInsets.all(AppTheme.spaceSm),
+                                  decoration: BoxDecoration(
+                                    color: color,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.flash_on, color: Colors.white, size: 22),
+                                ),
+                                const SizedBox(width: AppTheme.spaceMd),
                                 Expanded(
-                                  child: Text(
-                                    targetWaitingTime,
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        categoryText,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                          color: color,
+                                        ),
+                                      ),
+                                      Text(
+                                        score != null ? 'TEWS Score: $score' : 'Discriminator Assessment',
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                          const Divider(height: AppTheme.spaceXl),
-                          const Text(
-                            'Ethiopian Hospital Protocol:',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                          ),
-                          const SizedBox(height: AppTheme.spaceXs),
-                          Text(
-                            hasRedDiscriminator || score >= 7
-                                ? '• Transfer immediately to Resuscitation Room.\n'
-                                  '• Call emergency physician / senior medical officer immediately.\n'
-                                  '• Establish airway, oxygen, 2 wide-bore IV lines, and monitor cardiac rhythm.\n'
-                                  '• Continuous nursing observation.'
-                                : (hasOrangeDiscriminator || score >= 5
-                                    ? '• Place patient in Major Treatment / Procedure area.\n'
-                                    : '• Re-triage patient every 30–60 minutes in waiting area. If physiological parameters deteriorate, upgrade triage tier immediately.'),
-                            style: const TextStyle(fontSize: 12.5, height: 1.4),
-                          ),
-                        ],
+                            const SizedBox(height: AppTheme.spaceMd),
+                            Container(
+                              padding: const EdgeInsets.all(AppTheme.spaceSm),
+                              decoration: BoxDecoration(
+                                color: cs.surface,
+                                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                                border: Border.all(color: cs.outlineVariant),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.schedule, size: 18),
+                                  const SizedBox(width: AppTheme.spaceSm),
+                                  Expanded(
+                                    child: Text(
+                                      targetWaitingTime,
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Divider(height: AppTheme.spaceXl),
+                            const Text(
+                              'Ethiopian Hospital Protocol:',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              hasRedDiscriminator || (score != null && score >= 7)
+                                  ? '• Transfer immediately to Resuscitation Room.\n'
+                                    '• Call emergency physician / senior medical officer immediately.\n'
+                                    '• Establish airway, oxygen, 2 wide-bore IV lines, and monitor cardiac rhythm.\n'
+                                    '• Continuous nursing observation.'
+                                  : (hasOrangeDiscriminator || (score != null && score >= 5)
+                                      ? '• Place patient in Major Treatment / Procedure area.\n'
+                                      : '• Re-triage patient every 30–60 minutes in waiting area. If physiological parameters deteriorate, upgrade triage tier immediately.'),
+                              style: const TextStyle(fontSize: 12.5, height: 1.4),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
               ],
             ),
           ),

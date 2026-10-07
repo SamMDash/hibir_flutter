@@ -19,6 +19,7 @@ class CalculatorOptionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
+      key: ValueKey('$placeholder-$selectedValue'),
       isExpanded: true,
       initialValue: selectedValue,
       items: options
