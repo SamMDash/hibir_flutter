@@ -76,353 +76,297 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
             decoration: TextDecoration.none,
             fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 840),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppTheme.spaceLg,
-                  AppTheme.spaceMd,
-                  AppTheme.spaceLg,
-                  AppTheme.spaceXxl,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.spaceLg,
+              AppTheme.spaceMd,
+              AppTheme.spaceLg,
+              AppTheme.spaceXxl,
+            ),
+            children: [
+              // ── Hero Header ──────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppTheme.spaceSm,
                 ),
-                children: [
-                  // ── Hero Header ──────────────────────────────────────
-                  Card(
-                    margin: EdgeInsets.zero,
-                    elevation: 0,
-                    color: isDark ? cs.surfaceContainer : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
-                      side: BorderSide(
-                        color: cs.outlineVariant.withValues(
-                          alpha: isDark ? 0.3 : 0.6,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppTheme.obgynColor.withValues(
+                          alpha: 0.12,
+                        ),
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusLg,
                         ),
                       ),
+                      child: const Icon(
+                        Icons.assignment_rounded,
+                        color: AppTheme.obgynColor,
+                        size: 26,
+                      ),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppTheme.spaceLg),
-                      child: Row(
+                    const SizedBox(width: AppTheme.spaceMd),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: AppTheme.obgynColor.withValues(
-                                alpha: 0.12,
-                              ),
-                              borderRadius: BorderRadius.circular(
-                                AppTheme.radiusLg,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.assignment_rounded,
-                              color: AppTheme.obgynColor,
-                              size: 28,
-                            ),
-                          ),
-                          const SizedBox(width: AppTheme.spaceMd),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        'Bishop Score',
-                                        style: theme.textTheme.titleMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: -0.2,
-                                              decoration: TextDecoration.none,
-                                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Bishop Score',
+                                  style: theme.textTheme.titleMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.2,
+                                        decoration: TextDecoration.none,
                                       ),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(
-                                          0xFF0284C7,
-                                        ).withValues(alpha: 0.15),
-                                        borderRadius: BorderRadius.circular(
-                                          AppTheme.radiusSm,
-                                        ),
-                                      ),
-                                      child: const Text(
-                                        'ACOG / WHO',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: Color(0xFF0284C7),
-                                          decoration: TextDecoration.none,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
                                 ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  'Cervical Ripening & Induction Readiness',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: cs.onSurfaceVariant,
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    0xFF0284C7,
+                                  ).withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(
+                                    AppTheme.radiusSm,
+                                  ),
+                                ),
+                                child: const Text(
+                                  'ACOG / WHO',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF0284C7),
                                     decoration: TextDecoration.none,
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: AppTheme.spaceLg),
-
-                  // ── Assessment Parameters Card ────────────────────────
-                  Card(
-                    margin: EdgeInsets.zero,
-                    elevation: 0,
-                    color: isDark ? cs.surfaceContainer : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
-                      side: BorderSide(
-                        color: cs.outlineVariant.withValues(
-                          alpha: isDark ? 0.3 : 0.6,
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppTheme.spaceLg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                          const SizedBox(height: 3),
                           Text(
-                            'Cervical Assessment Parameters',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+                            'Cervical Ripening & Induction Readiness',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
                               decoration: TextDecoration.none,
                             ),
                           ),
-                          const Divider(height: AppTheme.spaceXl),
-                          _buildSectionHeader('1. Cervical Dilatation'),
-                          CalculatorOptionButton(
-                            placeholder: 'Dilatation',
-                            selectedValue: dilatation.toString(),
-                            options: [
-                              CalculatorOption(
-                                label: 'Closed (0 points)',
-                                value: '0',
-                              ),
-                              CalculatorOption(
-                                label: '1–2 cm (1 point)',
-                                value: '1',
-                              ),
-                              CalculatorOption(
-                                label: '3–4 cm (2 points)',
-                                value: '2',
-                              ),
-                              CalculatorOption(
-                                label: '≥ 5 cm (3 points)',
-                                value: '3',
-                              ),
-                            ],
-                            onSelected: (v) =>
-                                setState(() => dilatation = int.parse(v)),
-                          ),
-                          const SizedBox(height: AppTheme.spaceLg),
-                          _buildSectionHeader(
-                            '2. Cervical Effacement (Length)',
-                          ),
-                          CalculatorOptionButton(
-                            placeholder: 'Effacement',
-                            selectedValue: effacement.toString(),
-                            options: [
-                              CalculatorOption(
-                                label: '0–30% / length > 3 cm (0 points)',
-                                value: '0',
-                              ),
-                              CalculatorOption(
-                                label: '40–50% / length 2–3 cm (1 point)',
-                                value: '1',
-                              ),
-                              CalculatorOption(
-                                label: '60–70% / length 1–2 cm (2 points)',
-                                value: '2',
-                              ),
-                              CalculatorOption(
-                                label: '≥ 80% / length < 1 cm (3 points)',
-                                value: '3',
-                              ),
-                            ],
-                            onSelected: (v) =>
-                                setState(() => effacement = int.parse(v)),
-                          ),
-                          const SizedBox(height: AppTheme.spaceLg),
-                          _buildSectionHeader(
-                            '3. Fetal Station (Relative to Ischial Spines)',
-                          ),
-                          CalculatorOptionButton(
-                            placeholder: 'Station',
-                            selectedValue: station.toString(),
-                            options: [
-                              CalculatorOption(
-                                label: '-3 (0 points)',
-                                value: '0',
-                              ),
-                              CalculatorOption(
-                                label: '-2 (1 point)',
-                                value: '1',
-                              ),
-                              CalculatorOption(
-                                label:
-                                    '-1 or 0 (engaged) (2 points)',
-                                value: '2',
-                              ),
-                              CalculatorOption(
-                                label: '+1, +2 or below (3 points)',
-                                value: '3',
-                              ),
-                            ],
-                            onSelected: (v) =>
-                                setState(() => station = int.parse(v)),
-                          ),
-                          const SizedBox(height: AppTheme.spaceLg),
-                          _buildSectionHeader('4. Cervical Consistency'),
-                          CalculatorOptionButton(
-                            placeholder: 'Consistency',
-                            selectedValue: consistency.toString(),
-                            options: [
-                              CalculatorOption(
-                                label:
-                                    'Firm (like tip of nose) (0 points)',
-                                value: '0',
-                              ),
-                              CalculatorOption(
-                                label: 'Medium (like chin) (1 point)',
-                                value: '1',
-                              ),
-                              CalculatorOption(
-                                label: 'Soft (like lips) (2 points)',
-                                value: '2',
-                              ),
-                            ],
-                            onSelected: (v) =>
-                                setState(() => consistency = int.parse(v)),
-                          ),
-                          const SizedBox(height: AppTheme.spaceLg),
-                          _buildSectionHeader('5. Cervical Position'),
-                          CalculatorOptionButton(
-                            placeholder: 'Position',
-                            selectedValue: position.toString(),
-                            options: [
-                              CalculatorOption(
-                                label: 'Posterior (0 points)',
-                                value: '0',
-                              ),
-                              CalculatorOption(
-                                label: 'Mid-position (1 point)',
-                                value: '1',
-                              ),
-                              CalculatorOption(
-                                label: 'Anterior (2 points)',
-                                value: '2',
-                              ),
-                            ],
-                            onSelected: (v) =>
-                                setState(() => position = int.parse(v)),
-                          ),
                         ],
                       ),
                     ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: AppTheme.spaceLg),
+
+              // ── Assessment Parameters ────────────────────────────
+              Text(
+                'Cervical Assessment Parameters',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                  decoration: TextDecoration.none,
+                ),
+              ),
+              const SizedBox(height: AppTheme.spaceMd),
+              _buildSectionHeader('1. Cervical Dilatation'),
+              CalculatorOptionButton(
+                placeholder: 'Dilatation',
+                selectedValue: dilatation.toString(),
+                options: [
+                  CalculatorOption(
+                    label: 'Closed (0 points)',
+                    value: '0',
                   ),
-
-                  const SizedBox(height: AppTheme.spaceLg),
-
-                  // ── Result & Recommendation Card ────────────────────
-                  Card(
-                    margin: EdgeInsets.zero,
-                    elevation: 0,
-                    color: isDark ? cs.surfaceContainer : Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
-                      side: BorderSide(
-                        color: cs.outlineVariant.withValues(
-                          alpha: isDark ? 0.3 : 0.6,
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppTheme.spaceLg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(AppTheme.spaceMd),
-                            decoration: BoxDecoration(
-                              color: scoreColor.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(
-                                AppTheme.radiusMd,
-                              ),
-                              border: Border.all(
-                                color: scoreColor.withValues(alpha: 0.4),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.assignment_turned_in_rounded,
-                                  color: scoreColor,
-                                  size: 28,
-                                ),
-                                const SizedBox(width: AppTheme.spaceMd),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Bishop Score: $totalScore / 13',
-                                        style: theme.textTheme.titleLarge
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w800,
-                                              color: scoreColor,
-                                              decoration: TextDecoration.none,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        getInterpretation(totalScore),
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          color: scoreColor,
-                                          decoration: TextDecoration.none,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: AppTheme.spaceLg),
-                          _buildInductionRecommendation(
-                            context,
-                            totalScore,
-                            cs,
-                            isDark,
-                          ),
-                        ],
-                      ),
-                    ),
+                  CalculatorOption(
+                    label: '1–2 cm (1 point)',
+                    value: '1',
+                  ),
+                  CalculatorOption(
+                    label: '3–4 cm (2 points)',
+                    value: '2',
+                  ),
+                  CalculatorOption(
+                    label: '≥ 5 cm (3 points)',
+                    value: '3',
                   ),
                 ],
+                onSelected: (v) =>
+                    setState(() => dilatation = int.parse(v)),
               ),
-            ),
+              const SizedBox(height: AppTheme.spaceLg),
+              _buildSectionHeader(
+                '2. Cervical Effacement (Length)',
+              ),
+              CalculatorOptionButton(
+                placeholder: 'Effacement',
+                selectedValue: effacement.toString(),
+                options: [
+                  CalculatorOption(
+                    label: '0–30% / length > 3 cm (0 points)',
+                    value: '0',
+                  ),
+                  CalculatorOption(
+                    label: '40–50% / length 2–3 cm (1 point)',
+                    value: '1',
+                  ),
+                  CalculatorOption(
+                    label: '60–70% / length 1–2 cm (2 points)',
+                    value: '2',
+                  ),
+                  CalculatorOption(
+                    label: '≥ 80% / length < 1 cm (3 points)',
+                    value: '3',
+                  ),
+                ],
+                onSelected: (v) =>
+                    setState(() => effacement = int.parse(v)),
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+              _buildSectionHeader(
+                '3. Fetal Station (Relative to Ischial Spines)',
+              ),
+              CalculatorOptionButton(
+                placeholder: 'Station',
+                selectedValue: station.toString(),
+                options: [
+                  CalculatorOption(
+                    label: '-3 (0 points)',
+                    value: '0',
+                  ),
+                  CalculatorOption(
+                    label: '-2 (1 point)',
+                    value: '1',
+                  ),
+                  CalculatorOption(
+                    label:
+                        '-1 or 0 (engaged) (2 points)',
+                    value: '2',
+                  ),
+                  CalculatorOption(
+                    label: '+1, +2 or below (3 points)',
+                    value: '3',
+                  ),
+                ],
+                onSelected: (v) =>
+                    setState(() => station = int.parse(v)),
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+              _buildSectionHeader('4. Cervical Consistency'),
+              CalculatorOptionButton(
+                placeholder: 'Consistency',
+                selectedValue: consistency.toString(),
+                options: [
+                  CalculatorOption(
+                    label:
+                        'Firm (like tip of nose) (0 points)',
+                    value: '0',
+                  ),
+                  CalculatorOption(
+                    label: 'Medium (like chin) (1 point)',
+                    value: '1',
+                  ),
+                  CalculatorOption(
+                    label: 'Soft (like lips) (2 points)',
+                    value: '2',
+                  ),
+                ],
+                onSelected: (v) =>
+                    setState(() => consistency = int.parse(v)),
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+              _buildSectionHeader('5. Cervical Position'),
+              CalculatorOptionButton(
+                placeholder: 'Position',
+                selectedValue: position.toString(),
+                options: [
+                  CalculatorOption(
+                    label: 'Posterior (0 points)',
+                    value: '0',
+                  ),
+                  CalculatorOption(
+                    label: 'Mid-position (1 point)',
+                    value: '1',
+                  ),
+                  CalculatorOption(
+                    label: 'Anterior (2 points)',
+                    value: '2',
+                  ),
+                ],
+                onSelected: (v) =>
+                    setState(() => position = int.parse(v)),
+              ),
+
+              const SizedBox(height: AppTheme.spaceXl),
+
+              // ── Result & Recommendation (Flat) ────────────────────
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                decoration: BoxDecoration(
+                  color: scoreColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(
+                    AppTheme.radiusLg,
+                  ),
+                  border: Border.all(
+                    color: scoreColor.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.assignment_turned_in_rounded,
+                      color: scoreColor,
+                      size: 28,
+                    ),
+                    const SizedBox(width: AppTheme.spaceMd),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Bishop Score: $totalScore / 13',
+                            style: theme.textTheme.titleLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: scoreColor,
+                                  decoration: TextDecoration.none,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            getInterpretation(totalScore),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: scoreColor,
+                              decoration: TextDecoration.none,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+              _buildInductionRecommendation(
+                context,
+                totalScore,
+                cs,
+                isDark,
+              ),
+            ],
           ),
         ),
       ),
@@ -481,10 +425,10 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
         Container(
           padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: isDark ? cs.surfaceContainerHigh : const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
             border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: isDark ? 0.3 : 0.6),
+              color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
             ),
           ),
           child: Column(
