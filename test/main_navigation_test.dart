@@ -6,7 +6,7 @@ import 'package:hibir/providers/theme_provider.dart';
 import 'package:hibir/providers/content_provider.dart';
 import 'package:provider/provider.dart';
 
-Widget createNavigationApp() {
+Widget createNavigationApp({Size size = const Size(390, 844)}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => ThemeProvider()),
@@ -14,7 +14,13 @@ Widget createNavigationApp() {
     ],
     child: MaterialApp(
       theme: AppTheme.lightTheme,
-      home: const MainNavigationScreen(),
+      home: MediaQuery(
+        data: MediaQueryData(
+          size: size,
+          padding: const EdgeInsets.only(top: 44, bottom: 34),
+        ),
+        child: const MainNavigationScreen(),
+      ),
     ),
   );
 }

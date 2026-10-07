@@ -173,7 +173,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     return GlassScaffold(
       backgroundColor: cs.surface,
       appBar: GlassAppBar(
@@ -186,52 +187,72 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceMd, AppTheme.spaceLg, AppTheme.spaceXxl),
-        children: [
-          _buildHeroHeader(context),
-          const SizedBox(height: AppTheme.spaceLg),
-
-          // ── Patient Info (Optional) ──────────────────────────────
-          _buildPatientInput(context),
-          const SizedBox(height: AppTheme.spaceLg),
-
-          // ── Method 1: LNMP Dating ────────────────────────────────
-          _buildLnmpSection(context),
-          const SizedBox(height: AppTheme.spaceLg),
-
-          // ── Method 2: Early Ultrasound Dating ───────────────────
-          _buildUltrasoundSection(context),
-          const SizedBox(height: AppTheme.spaceLg),
-
-          // ── Calculate Button ─────────────────────────────────────
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton.icon(
-              onPressed: _calculate,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.obgynColor,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 840),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceLg,
+                  AppTheme.spaceMd,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceXxl,
                 ),
-                elevation: 3,
-              ),
-              icon: const Icon(Icons.calculate_rounded, size: 22),
-              label: const Text(
-                'Calculate Gestational Age',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                children: [
+                  _buildHeroHeader(context),
+                  const SizedBox(height: AppTheme.spaceLg),
+
+                  // ── Patient Info (Optional) ──────────────────────────────
+                  _buildPatientInput(context),
+                  const SizedBox(height: AppTheme.spaceLg),
+
+                  // ── Method 1: LNMP Dating ────────────────────────────────
+                  _buildLnmpSection(context),
+                  const SizedBox(height: AppTheme.spaceLg),
+
+                  // ── Method 2: Early Ultrasound Dating ───────────────────
+                  _buildUltrasoundSection(context),
+                  const SizedBox(height: AppTheme.spaceLg),
+
+                  // ── Calculate Button ─────────────────────────────────────
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: _calculate,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.obgynColor,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                        ),
+                        elevation: 3,
+                      ),
+                      icon: const Icon(Icons.calculate_rounded, size: 22),
+                      label: const Text(
+                        'Calculate Gestational Age',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+
+                  // ── Results Display ──────────────────────────────────────
+                  if (_hasCalculated && _results != null) ...[
+                    const SizedBox(height: AppTheme.spaceXl),
+                    _buildResultsSection(context),
+                  ],
+                ],
               ),
             ),
           ),
-
-          // ── Results Display ──────────────────────────────────────
-          if (_hasCalculated && _results != null) ...[
-            const SizedBox(height: AppTheme.spaceXl),
-            _buildResultsSection(context),
-          ],
-        ],
+        ),
       ),
     );
   }

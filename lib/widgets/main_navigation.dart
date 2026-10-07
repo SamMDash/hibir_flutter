@@ -26,6 +26,7 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
   OverlayEntry? _overlayEntry;
+  Offset? _fabPosition;
 
   final List<Widget> _screens = const [
     FavoritesScreen(),
@@ -75,34 +76,83 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   Widget _buildMobileLayout(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final mediaQuery = MediaQuery.of(context);
+    final size = mediaQuery.size;
+    final padding = mediaQuery.padding;
+
+    // Default position: lower right, just above the bottom bar
+    final defaultX = size.width - 120.0;
+    final defaultY = size.height - 145.0 - padding.bottom;
+
+    final currentX = _fabPosition?.dx ?? defaultX;
+    final currentY = _fabPosition?.dy ?? defaultY;
+
+    // Keep clamped inside screen bounds
+    final clampedX = currentX.clamp(
+      12.0,
+      (size.width - 100.0).clamp(12.0, double.infinity),
+    );
+    final clampedY = currentY.clamp(
+      padding.top + 12.0,
+      (size.height - 120.0 - padding.bottom).clamp(
+        padding.top + 12.0,
+        double.infinity,
+      ),
+    );
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      body: IndexedStack(index: _currentIndex, children: _screens),
-      bottomBar: GlassTabBar.bottom(
-        tabs: _buildGlassTabs(),
-        selectedIndex: _currentIndex,
-        onTabSelected: _onPrimaryTabTapped,
-        extraButton: GlassTabBarExtraButton(
-          icon: const Icon(Icons.grid_view_rounded),
-          label: 'More',
-          iconColor: cs.onSurfaceVariant,
-          onTap: () => _openMoreSheet(context),
-          size: 58,
+      body: Stack(
+        children: [
+          IndexedStack(index: _currentIndex, children: _screens),
+          Positioned(
+            left: clampedX,
+            top: clampedY,
+            child: GestureDetector(
+              onPanUpdate: (details) {
+                setState(() {
+                  _fabPosition = Offset(
+                    clampedX + details.delta.dx,
+                    clampedY + details.delta.dy,
+                  );
+                });
+              },
+              child: FloatingActionButton.extended(
+                heroTag: 'main_navigation_more_fab',
+                onPressed: () => _openMoreSheet(context),
+                icon: const Icon(Icons.grid_view_rounded),
+                label: const Text('More'),
+                backgroundColor: cs.primaryContainer,
+                foregroundColor: cs.onPrimaryContainer,
+                elevation: 4,
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomBar: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: const TextStyle(decoration: TextDecoration.none),
+          child: GlassTabBar.bottom(
+            tabs: _buildGlassTabs(),
+            selectedIndex: _currentIndex,
+            onTabSelected: _onPrimaryTabTapped,
+            horizontalPadding: 12,
+            verticalPadding: 8,
+            spacing: 4,
+            barHeight: 60,
+            tabPadding: const EdgeInsets.symmetric(horizontal: 2),
+            iconLabelSpacing: 3,
+            labelFontSize: 11,
+            selectedIconColor: cs.primary,
+            unselectedIconColor: cs.onSurfaceVariant,
+            selectedLabelColor: cs.primary,
+            unselectedLabelColor: cs.onSurfaceVariant,
+            indicatorColor: cs.primaryContainer.withValues(alpha: 0.72),
+            adaptiveBrightness: true,
+          ),
         ),
-        horizontalPadding: 12,
-        verticalPadding: 8,
-        spacing: 4,
-        barHeight: 60,
-        tabPadding: const EdgeInsets.symmetric(horizontal: 2),
-        iconLabelSpacing: 3,
-        labelFontSize: 11,
-        selectedIconColor: cs.primary,
-        unselectedIconColor: cs.onSurfaceVariant,
-        selectedLabelColor: cs.primary,
-        unselectedLabelColor: cs.onSurfaceVariant,
-        indicatorColor: cs.primaryContainer.withValues(alpha: 0.72),
-        adaptiveBrightness: true,
       ),
       extendBody: true,
       contentAwareBrightness: true,

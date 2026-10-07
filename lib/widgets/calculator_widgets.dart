@@ -19,11 +19,17 @@ class CalculatorOptionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
+      isExpanded: true,
       initialValue: selectedValue,
       items: options
           .map(
-            (o) =>
-                DropdownMenuItem<String>(value: o.value, child: Text(o.label)),
+            (o) => DropdownMenuItem<String>(
+              value: o.value,
+              child: Text(
+                o.label,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           )
           .toList(),
       onChanged: (v) {
