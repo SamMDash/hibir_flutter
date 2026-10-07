@@ -309,44 +309,137 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
     return _drugInfo[_selectedDrug]!['unit'];
   }
 
+  void _reset() {
+    setState(() {
+      _weightController.clear();
+      _drugAmountController.clear();
+      _fluidVolumeController.clear();
+      _doseController.clear();
+      _results = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final color = AppTheme.medicineColor;
+
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text(
-          'Vasopressor Calculator',
-          style: TextStyle(fontWeight: FontWeight.w600, fontFamily: 'Nyala'),
-        ),
-      ),
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(
-            MediaQuery.of(context).size.width < 600 ? AppTheme.spaceLg : AppTheme.spaceLg,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeaderCard(context),
-              const SizedBox(height: AppTheme.spaceLg),
-              _buildCalculationTypeCard(),
-              const SizedBox(height: AppTheme.spaceLg),
-              _buildDrugSelectionCard(),
-              const SizedBox(height: AppTheme.spaceLg),
-              _buildInputCard(),
-              const SizedBox(height: AppTheme.spaceLg),
-              _buildCalculateButton(),
-              if (_results != null) ...[
-                const SizedBox(height: AppTheme.spaceLg),
-                _buildResultsCard(),
-              ],
-              const SizedBox(height: AppTheme.spaceLg),
-              _buildNotesCard(),
-              // Add extra padding at bottom for mobile keyboards
-              SizedBox(
-                height: MediaQuery.of(context).size.width < 600 ? 100 : AppTheme.spaceLg,
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _reset,
+                    tooltip: 'Reset form',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Vasopressor Calculator',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '🩺 Internal Medicine • Critical Care',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Calculate drip rates and doses for shock medications',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildCalculationTypeCard(),
+                        const SizedBox(height: AppTheme.spaceLg),
+                        _buildDrugSelectionCard(),
+                        const SizedBox(height: AppTheme.spaceLg),
+                        _buildInputCard(),
+                        const SizedBox(height: AppTheme.spaceLg),
+                        _buildCalculateButton(),
+                        if (_results != null) ...[
+                          const SizedBox(height: AppTheme.spaceLg),
+                          _buildResultsCard(),
+                        ],
+                        const SizedBox(height: AppTheme.spaceLg),
+                        _buildNotesCard(),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -355,51 +448,6 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
     );
   }
 
-  Widget _buildHeaderCard(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceXl),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppTheme.spaceLg),
-              decoration: BoxDecoration(
-                color: cs.primaryContainer,
-                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-              ),
-              child: Icon(
-                Icons.water_drop,
-                size: 48,
-                color: cs.primary,
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-            Text(
-              'Vasopressor & Inotrope\nCalculator',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: cs.primary,
-                fontFamily: 'Nyala',
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppTheme.spaceSm),
-            Text(
-              'Calculate drip rates and doses for shock medications',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppTheme.textSecondary,
-                fontFamily: 'Nyala',
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildCalculationTypeCard() {
     return Card(

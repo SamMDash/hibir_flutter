@@ -414,19 +414,114 @@ class _MaintenanceFluidCalculatorState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final color = AppTheme.pediatricsColor;
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Maintenance Fluid Calculator'),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          children: [
-            _buildInputCard(context, theme, cs),
-            if (_results != null) _buildSimpleResultsCard(context, theme, cs),
-          ],
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _clearAll,
+                    tooltip: 'Reset',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Maintenance Fluid',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '👶 Pediatrics • Fluids & Electrolytes',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Holliday-Segar 100/50/20 & Dextrose Mixing Calculator',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      _buildInputCard(context, theme, cs),
+                      if (_results != null) ...[
+                        const SizedBox(height: AppTheme.spaceLg),
+                        _buildSimpleResultsCard(context, theme, cs),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -434,33 +529,12 @@ class _MaintenanceFluidCalculatorState
 
   Widget _buildInputCard(BuildContext context, ThemeData theme, ColorScheme cs) {
     return Card(
+      color: cs.surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(AppTheme.spaceMd),
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                  ),
-                  child: Icon(Icons.water_drop_outlined, color: cs.primary, size: 28),
-                ),
-                const SizedBox(width: AppTheme.spaceMd),
-                Expanded(
-                  child: Text(
-                    'Holliday-Segar 100/50/20 & Dextrose Mixing Calculator',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
             Text(
               'Patient Information',
               style: theme.textTheme.titleMedium?.copyWith(
@@ -591,7 +665,7 @@ class _MaintenanceFluidCalculatorState
     final lowConc = double.tryParse(_lowConcController.text) ?? 0;
 
     return Card(
-      margin: const EdgeInsets.only(top: AppTheme.spaceLg),
+      color: cs.surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(

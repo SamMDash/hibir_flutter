@@ -43,11 +43,12 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return GlassScaffold(
-      backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Patient Chart (EHR)'),
-        centerTitle: true,
+    Widget buildSliverAppBar() {
+      return SliverAppBar(
+        expandedHeight: 140,
+        pinned: true,
+        backgroundColor: cs.surface,
+        foregroundColor: cs.onSurface,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
@@ -55,48 +56,160 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
             onPressed: _load,
           ),
         ],
-      ),
-      body: FutureBuilder<List<Patient>>(
-        future: _patientsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            return _ErrorView(
-              message: snapshot.error.toString(),
-              onRetry: _load,
-            );
-          }
-
-          final patients = snapshot.data ?? [];
-
-          if (patients.isEmpty) {
-            return _EmptyView(colorScheme: cs, theme: theme);
-          }
-
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
-            itemCount: patients.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: AppTheme.spaceMd),
-            itemBuilder: (context, index) {
-              return _PatientChartCard(
-                patient: patients[index],
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          PatientDetailScreen(patient: patients[index]),
+        flexibleSpace: FlexibleSpaceBar(
+          titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+          title: Text(
+            'Patient Chart',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          background: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppTheme.medicineColor.withAlpha(30),
+                  cs.surface,
+                ],
+              ),
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.spaceMd,
+                        vertical: AppTheme.spaceXs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.medicineColor.withAlpha(30),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      ),
+                      child: Text(
+                        '📋 Records • Electronic Health Record',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.medicineColor,
+                        ),
+                      ),
                     ),
-                  );
-                  _load();
-                },
+                    const SizedBox(height: AppTheme.spaceXs),
+                    Text(
+                      'Local SQLite Records & Task Tracking',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: FutureBuilder<List<Patient>>(
+            future: _patientsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return CustomScrollView(
+                  slivers: [
+                    buildSliverAppBar(),
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ],
+                );
+              }
+
+              if (snapshot.hasError) {
+                return CustomScrollView(
+                  slivers: [
+                    buildSliverAppBar(),
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _ErrorView(
+                        message: snapshot.error.toString(),
+                        onRetry: _load,
+                      ),
+                    ),
+                  ],
+                );
+              }
+
+              final patients = snapshot.data ?? [];
+
+              if (patients.isEmpty) {
+                return CustomScrollView(
+                  slivers: [
+                    buildSliverAppBar(),
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _EmptyView(colorScheme: cs, theme: theme),
+                    ),
+                  ],
+                );
+              }
+
+              return CustomScrollView(
+                slivers: [
+                  buildSliverAppBar(),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.spaceLg,
+                      AppTheme.spaceSm,
+                      AppTheme.spaceLg,
+                      AppTheme.spaceXxl,
+                    ),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: AppTheme.spaceMd),
+                            child: _PatientChartCard(
+                              patient: patients[index],
+                              onTap: () async {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        PatientDetailScreen(patient: patients[index]),
+                                  ),
+                                );
+                                _load();
+                              },
+                            ),
+                          );
+                        },
+                        childCount: patients.length,
+                      ),
+                    ),
+                  ),
+                ],
               );
             },
-          );
-        },
+          ),
+        ),
       ),
     );
   }
@@ -138,20 +251,13 @@ class _PatientChartCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(AppTheme.spaceLg),
             decoration: BoxDecoration(
-              color: cs.surface,
+              color: cs.surfaceContainerLow,
               borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               border: Border.all(
                 color: overdueCount > 0
                     ? AppTheme.errorColor.withValues(alpha: 0.4)
                     : cs.outlineVariant.withValues(alpha: 0.5),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: cs.shadow.withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

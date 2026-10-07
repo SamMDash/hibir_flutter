@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/theme.dart';
 import '../../data/content_catalog.dart';
 import '../../models/drug_model.dart';
 import '../../models/protocol_model.dart';
@@ -44,25 +46,105 @@ class _ContentCentreScreenState extends State<ContentCentreScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Content Centre'),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(icon: Icon(Icons.inventory_2_outlined), text: 'Installed'),
-            Tab(icon: Icon(Icons.update), text: 'Updates'),
-            Tab(icon: Icon(Icons.flag_outlined), text: 'Discrepancies'),
-          ],
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              SliverAppBar(
+                expandedHeight: 188,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, 48 + AppTheme.spaceSm),
+                  title: Text(
+                    'Content Centre',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppTheme.primaryColor.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 48),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppTheme.spaceMd,
+                                vertical: AppTheme.spaceXs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.primaryColor.withAlpha(30),
+                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '📦 Resources • Content Management',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.primaryColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Offline Bundles, Updates & Integrity Registry',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                bottom: TabBar(
+                  controller: _tabController,
+                  tabs: const [
+                    Tab(icon: Icon(Icons.inventory_2_outlined), text: 'Installed'),
+                    Tab(icon: Icon(Icons.update), text: 'Updates'),
+                    Tab(icon: Icon(Icons.flag_outlined), text: 'Discrepancies'),
+                  ],
+                ),
+              ),
+            ],
+            body: TabBarView(
+              controller: _tabController,
+              children: [
+                _InstalledTab(contentFuture: _contentFuture),
+                const _UpdatesTab(),
+                const _DiscrepanciesTab(),
+              ],
+            ),
+          ),
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _InstalledTab(contentFuture: _contentFuture),
-          const _UpdatesTab(),
-          const _DiscrepanciesTab(),
-        ],
       ),
     );
   }
@@ -96,7 +178,7 @@ class _InstalledTab extends StatelessWidget {
         final sampleDrug = drugs.isNotEmpty ? drugs.first : null;
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
           children: [
             // Safety notice banner
             _SafetyNotice(cs: cs, context: context),
@@ -353,7 +435,7 @@ class _UpdatesTabState extends State<_UpdatesTab> {
     final summary = _summary;
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
       children: [
         // Installed version chip
         Wrap(
@@ -666,7 +748,7 @@ class _DiscrepanciesTabState extends State<_DiscrepanciesTab> {
             ),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
                 itemCount: reports.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (context, i) {

@@ -25,105 +25,169 @@ class GADeliveryView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final color = AppTheme.pediatricsColor;
+
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('GA at Delivery'),
-      ),
-      body: SafeArea(
-        child: Consumer<GADeliveryProvider>(
-          builder: (context, provider, child) {
-            return ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppTheme.spaceLg),
-                child: Column(
-                  children: [
-                    Column(
-                      children: [
-                        Text(
-                          'GA at Delivery',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: cs.primary,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppTheme.spaceSm),
-                        Text(
-                          'Calculate gestational age at time of delivery\nbased on LNMP and delivery date',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: cs.onSurfaceVariant,
-                            height: 1.4,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: AppTheme.spaceXl),
-
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Card(
-                            color: cs.surfaceContainerLow,
-                            child: Padding(
-                              padding: const EdgeInsets.all(AppTheme.spaceLg),
-                              child: EthiopianCalendarPicker(
-                                buttonText: 'Select LNMP',
-                                showSelectedDate: true,
-                                initialDate: provider.lnmp ?? EthiopianDate.now(),
-                                onDateSelected: (date) {
-                                  provider.setLnmp(date);
-                                },
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(width: AppTheme.spaceLg),
-
-                        Expanded(
-                          child: Card(
-                            color: cs.surfaceContainerLow,
-                            child: Padding(
-                              padding: const EdgeInsets.all(AppTheme.spaceLg),
-                              child: EthiopianCalendarPicker(
-                                buttonText: 'Select DoD',
-                                showSelectedDate: true,
-                                initialDate: provider.dod ?? EthiopianDate.now(),
-                                onDateSelected: (date) {
-                                  provider.setDod(date);
-                                },
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    if (provider.results != null) ...[
-                      const SizedBox(height: AppTheme.spaceXl),
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: _buildResultsCard(context, provider.results!),
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: Consumer<GADeliveryProvider>(
+            builder: (context, provider, child) {
+              return CustomScrollView(
+                slivers: [
+                  // ── Collapsible SliverAppBar Header ───────────────────────
+                  SliverAppBar(
+                    expandedHeight: 140,
+                    pinned: true,
+                    backgroundColor: cs.surface,
+                    foregroundColor: cs.onSurface,
+                    actions: [
+                      IconButton(
+                        icon: const Icon(Icons.refresh),
+                        onPressed: () => provider.reset(),
+                        tooltip: 'Reset',
                       ),
                     ],
-                    const SizedBox(height: AppTheme.spaceLg),
-                    Card(
-                      color: cs.surfaceContainerLow,
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppTheme.spaceLg),
-                        child: _buildInfoCard(cs),
+                    flexibleSpace: FlexibleSpaceBar(
+                      titlePadding: const EdgeInsets.fromLTRB(
+                          60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                      title: Text(
+                        'GA at Delivery',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      background: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              color.withAlpha(30),
+                              cs.surface,
+                            ],
+                          ),
+                        ),
+                        child: SafeArea(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                                60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '👶 Pediatrics • Gestational Age',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Gestational age at delivery based on LNMP and DoD',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
-            );
-          },
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Card(
+                              color: cs.surfaceContainerLow,
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                                child: EthiopianCalendarPicker(
+                                  buttonText: 'Select LNMP',
+                                  showSelectedDate: true,
+                                  initialDate:
+                                      provider.lnmp ?? EthiopianDate.now(),
+                                  onDateSelected: (date) {
+                                    provider.setLnmp(date);
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppTheme.spaceLg),
+                          Expanded(
+                            child: Card(
+                              color: cs.surfaceContainerLow,
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                                child: EthiopianCalendarPicker(
+                                  buttonText: 'Select DoD',
+                                  showSelectedDate: true,
+                                  initialDate:
+                                      provider.dod ?? EthiopianDate.now(),
+                                  onDateSelected: (date) {
+                                    provider.setDod(date);
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (provider.results != null) ...[
+                        const SizedBox(height: AppTheme.spaceXl),
+                        Card(
+                          color: cs.surfaceContainerLow,
+                          child:
+                              _buildResultsCard(context, provider.results!),
+                        ),
+                      ],
+                      const SizedBox(height: AppTheme.spaceLg),
+                      Card(
+                        color: cs.surfaceContainerLow,
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          child: _buildInfoCard(cs),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
         ),
       ),
     );
@@ -696,5 +760,12 @@ class GADeliveryProvider extends ChangeNotifier {
     } catch (e) {
       notifyListeners();
     }
+  }
+
+  void reset() {
+    _lnmp = null;
+    _dod = null;
+    _results = null;
+    notifyListeners();
   }
 }

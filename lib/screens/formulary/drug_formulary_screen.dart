@@ -123,100 +123,186 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
     return GlassScaffold(
       backgroundColor: cs.surface,
       extendBody: false,
-      appBar: GlassAppBar(
-        title: const Text('Essential Drug Formulary'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: Icon(_showFilters ? Icons.filter_list_off : Icons.filter_list),
-            tooltip: _showFilters ? 'Hide Filters' : 'Show Filters',
-            onPressed: () => setState(() => _showFilters = !_showFilters),
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-          IconButton(
-            icon: const Icon(Icons.sync),
-            tooltip: 'Sync Content',
-            onPressed: () async {
-              await _contentRepository.syncContent();
-              setState(() {
-                _drugsFuture = _loadDrugs();
-              });
-            },
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize:
-              Size.fromHeight(_showFilters ? 320 : 108),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, 0, AppTheme.spaceLg, AppTheme.spaceSm),
-                child: SearchBar(
-                  controller: _searchController,
-                  hintText:
-                      'Search by name, generic, brand, indication, class, or stewardship...',
-                  leading: const Icon(Icons.search),
-                  trailing: [
-                    if (_query.isNotEmpty)
-                      IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
-                      ),
+          child: FutureBuilder<List<Drug>>(
+            future: _drugsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(child: Text('Error: ${snapshot.error}'));
+              }
+              if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return CustomScrollView(
+                  slivers: [
+                    _buildSliverAppBar(theme, cs),
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _buildEmpty(theme),
+                    ),
                   ],
-                  onChanged: (v) => setState(() => _query = v),
-                ),
-              ),
-              if (_showFilters) ...[
-                const SizedBox(height: AppTheme.spaceXs),
-                _buildFacilityChips(theme),
-                const SizedBox(height: AppTheme.spaceSm),
-                _buildSafetyCategoryChips(theme),
-                const SizedBox(height: AppTheme.spaceSm),
-                _buildCategoryChips(theme),
-              ] else
-                const SizedBox(height: AppTheme.spaceSm),
-            ],
+                );
+              }
+
+              final drugs = _filteredDrugs;
+
+              return CustomScrollView(
+                slivers: [
+                  _buildSliverAppBar(theme, cs),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceMd, AppTheme.spaceLg, AppTheme.spaceSm),
+                      child: Column(
+                        children: [
+                          SearchBar(
+                            controller: _searchController,
+                            hintText: 'Search by name, generic, brand, indication, class...',
+                            leading: const Icon(Icons.search),
+                            trailing: [
+                              if (_query.isNotEmpty)
+                                IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() => _query = '');
+                                  },
+                                ),
+                            ],
+                            onChanged: (v) => setState(() => _query = v),
+                          ),
+                          if (_showFilters) ...[
+                            const SizedBox(height: AppTheme.spaceSm),
+                            _buildFacilityChips(theme),
+                            const SizedBox(height: AppTheme.spaceSm),
+                            _buildSafetyCategoryChips(theme),
+                            const SizedBox(height: AppTheme.spaceSm),
+                            _buildCategoryChips(theme),
+                          ],
+                          const SizedBox(height: AppTheme.spaceSm),
+                          _buildResultsBanner(theme, drugs.length),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (drugs.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _buildEmptyFiltered(theme),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, 0, AppTheme.spaceLg, AppTheme.spaceXxl),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) {
+                            final drug = drugs[index];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+                              child: _buildDrugCard(drug, theme, cs),
+                            );
+                          },
+                          childCount: drugs.length,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),
-      body: FutureBuilder<List<Drug>>(
-        future: _drugsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          }
-          if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return _buildEmpty(theme);
-          }
+    );
+  }
 
-          final drugs = _filteredDrugs;
-
-          if (drugs.isEmpty) {
-            return _buildEmptyFiltered(theme);
-          }
-
-          return Column(
-            children: [
-              _buildResultsBanner(theme, drugs.length),
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXl),
-                  itemCount: drugs.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: AppTheme.spaceSm),
-                  itemBuilder: (context, i) {
-                    final drug = drugs[i];
-                    return _buildDrugCard(drug, theme, cs);
-                  },
-                ),
+  SliverAppBar _buildSliverAppBar(ThemeData theme, ColorScheme cs) {
+    return SliverAppBar(
+      expandedHeight: 140,
+      pinned: true,
+      backgroundColor: cs.surface,
+      foregroundColor: cs.onSurface,
+      actions: [
+        IconButton(
+          icon: Icon(_showFilters ? Icons.filter_list_off : Icons.filter_list),
+          tooltip: _showFilters ? 'Hide Filters' : 'Show Filters',
+          onPressed: () => setState(() => _showFilters = !_showFilters),
+        ),
+        IconButton(
+          icon: const Icon(Icons.sync),
+          tooltip: 'Sync Content',
+          onPressed: () async {
+            await _contentRepository.syncContent();
+            setState(() {
+              _drugsFuture = _loadDrugs();
+            });
+          },
+        ),
+      ],
+      flexibleSpace: FlexibleSpaceBar(
+        titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+        title: Text(
+          'Essential Drug Formulary',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        background: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppTheme.primaryColor.withAlpha(30),
+                cs.surface,
+              ],
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.spaceMd,
+                      vertical: AppTheme.spaceXs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor.withAlpha(30),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    ),
+                    child: Text(
+                      '💊 Pharmacology • Ethiopian EML',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spaceXs),
+                  Text(
+                    'National Essential Medicines List & Prescribing Guide',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -391,9 +477,10 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
         (drug.lookAlikeSoundAlike != null &&
             drug.lookAlikeSoundAlike!.isNotEmpty);
     return Card(
+      color: cs.surfaceContainerLow,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      elevation: drug.isHighAlert ? 2 : 1,
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         side: BorderSide(

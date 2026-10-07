@@ -142,70 +142,121 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final color = AppTheme.medicineColor;
+
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Weight for Age (SOFA)'),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(AppTheme.spaceXl),
-                child: Column(
-                  children: [
-                    const SizedBox(height: AppTheme.spaceLg),
-                    Card(
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _clearAll,
+                    tooltip: 'Reset',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Weight for Age (SOFA)',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
                       child: Padding(
-                        padding: const EdgeInsets.all(AppTheme.spaceLg),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(AppTheme.spaceMd),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
                               decoration: BoxDecoration(
-                                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
                               ),
-                              child: const Icon(
-                                Icons.monitor_weight,
-                                size: 28,
-                                color: AppTheme.primaryColor,
+                              child: Text(
+                                '🩺 Internal Medicine • Growth',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: AppTheme.spaceMd),
+                            const SizedBox(height: AppTheme.spaceXs),
                             Text(
-                              'Weight for Age',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.primaryColor,
-                                fontFamily: 'Nyala',
+                              'Weight for Age Percentiles & Z-Score Assessment',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
                               ),
-                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppTheme.spaceXxl),
-                    _buildNoteCard(),
-                    const SizedBox(height: AppTheme.spaceLg),
-                    _buildInputCard(),
-                  ],
+                  ),
                 ),
               ),
-              if (_results != null)
-                Card(
-                  margin: EdgeInsets.zero,
-                  child: _buildResultsCard(),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      _buildNoteCard(),
+                      const SizedBox(height: AppTheme.spaceLg),
+                      _buildInputCard(),
+                      if (_results != null) ...[
+                        const SizedBox(height: AppTheme.spaceLg),
+                        Card(
+                          margin: EdgeInsets.zero,
+                          child: _buildResultsCard(),
+                        ),
+                        const SizedBox(height: AppTheme.spaceLg),
+                        _buildInfoCard(),
+                      ],
+                    ],
+                  ),
                 ),
-              if (_results != null)
-                Padding(
-                  padding: const EdgeInsets.all(AppTheme.spaceLg),
-                  child: _buildInfoCard(),
-                ),
+              ),
             ],
           ),
         ),

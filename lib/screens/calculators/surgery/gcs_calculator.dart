@@ -48,60 +48,120 @@ class _GcsCalculatorState extends State<GcsCalculator> {
     final theme = Theme.of(context);
     final currentGcs = totalGcs;
     final color = getSeverityColor(currentGcs);
+    final surgeryColor = AppTheme.surgeryColor;
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Glasgow Coma Scale (GCS)'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _reset,
-            tooltip: 'Reset to normal (15)',
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-        ],
-      ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
-            child: Column(
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      children: [
-                        Row(
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _reset,
+                    tooltip: 'Reset to normal (15)',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Glasgow Coma Scale',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          surgeryColor.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.psychology, color: cs.primary, size: 28),
-                            const SizedBox(width: AppTheme.spaceMd),
-                            Expanded(
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: surgeryColor.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
                               child: Text(
-                                'Glasgow Coma Scale & GCS-Pupil (GCS-P) Assessment',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
+                                '🔪 Surgery • Trauma & Neuro',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: surgeryColor,
                                 ),
                               ),
                             ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'GCS & GCS-Pupil (GCS-P) Assessment',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ],
                         ),
-                        const SizedBox(height: AppTheme.spaceLg),
-                        SegmentedButton<bool>(
-                          segments: const [
-                            ButtonSegment(value: false, label: Text('Adult GCS'), icon: Icon(Icons.person, size: 16)),
-                            ButtonSegment(value: true, label: Text('Pediatric GCS (< 5 Yrs)'), icon: Icon(Icons.child_care, size: 16)),
-                          ],
-                          selected: {isPediatric},
-                          onSelectionChanged: (s) => setState(() => isPediatric = s.first),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
+              ),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Card(
+                        color: cs.surfaceContainerLow,
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          child: SegmentedButton<bool>(
+                            segments: const [
+                              ButtonSegment(value: false, label: Text('Adult GCS'), icon: Icon(Icons.person, size: 16)),
+                              ButtonSegment(value: true, label: Text('Pediatric GCS (< 5 Yrs)'), icon: Icon(Icons.child_care, size: 16)),
+                            ],
+                            selected: {isPediatric},
+                            onSelectionChanged: (s) => setState(() => isPediatric = s.first),
+                          ),
+                        ),
+                      ),
                 const SizedBox(height: AppTheme.spaceLg),
                 Card(
+                  color: cs.surfaceContainerLow,
                   child: Padding(
                     padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
@@ -195,6 +255,7 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                 ),
                 const SizedBox(height: AppTheme.spaceLg),
                 Card(
+                  color: cs.surfaceContainerLow,
                   child: Container(
                     padding: const EdgeInsets.all(AppTheme.spaceLg),
                     decoration: BoxDecoration(
@@ -244,10 +305,13 @@ class _GcsCalculatorState extends State<GcsCalculator> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  ),
+),
+);
+}
 
   Widget _buildTbiRecommendations(BuildContext context, int score) {
     final theme = Theme.of(context);

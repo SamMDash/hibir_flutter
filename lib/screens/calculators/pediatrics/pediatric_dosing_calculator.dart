@@ -389,10 +389,22 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     });
   }
 
+  void _clearAll() {
+    setState(() {
+      _selectedMedicationId = null;
+      _weight = '';
+      _ageYears = '';
+      _patientId = '';
+      _searchQuery = '';
+      _selectedCategory = 'All';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final color = AppTheme.pediatricsColor;
     final weightVal = double.tryParse(_weight.trim());
 
     final filteredMedKeys = medicationsData.keys.where((k) {
@@ -408,44 +420,101 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Pediatric Essential Dosing'),
-      ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
-            child: Column(
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(AppTheme.spaceMd),
-                          decoration: BoxDecoration(
-                            color: cs.primaryContainer,
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                          ),
-                          child: Icon(Icons.medication_liquid, color: cs.primary, size: 28),
-                        ),
-                        const SizedBox(width: AppTheme.spaceMd),
-                        Expanded(
-                          child: Text(
-                            'Weight-Based Dosing & Liquid Suspension (mL) Calculator',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _clearAll,
+                    tooltip: 'Reset',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Pediatric Dosing',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '👶 Pediatrics • Pharmacology',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Weight-Based Dosing & Liquid Suspension (mL) Calculator',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
+              ),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Card(
+                        color: cs.surfaceContainerLow,
                   child: Padding(
                     padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
@@ -502,6 +571,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                 ),
                 const SizedBox(height: AppTheme.spaceLg),
                 Card(
+                  color: cs.surfaceContainerLow,
                   child: Padding(
                     padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
@@ -591,10 +661,13 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  ),
+),
+);
+}
 
   Widget _buildMedicationResultCard(
     BuildContext context,
@@ -619,6 +692,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       }
 
       return Card(
+        color: cs.surfaceContainerLow,
         child: Padding(
           padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Column(
@@ -671,6 +745,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     if (med['isAgeBanded'] == true) {
       final ageBands = med['ageBands'] as List<Map<String, dynamic>>;
       return Card(
+        color: cs.surfaceContainerLow,
         child: Padding(
           padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Column(
@@ -719,6 +794,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     if (weight == null || weight <= 0) {
       return Card(
+        color: cs.surfaceContainerLow,
         child: Padding(
           padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Row(
@@ -756,6 +832,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         '${calculatedSingleDoseMg.toStringAsFixed(1)} mg ($weight kg, divided ${dividedDoses}x/day)';
 
     return Card(
+      color: cs.surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(

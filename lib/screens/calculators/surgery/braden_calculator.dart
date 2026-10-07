@@ -113,89 +113,135 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
     final score = calculateScore();
     final riskLevel = getRiskLevel(score);
     final theme = Theme.of(context);
+    final surgeryColor = AppTheme.surgeryColor;
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Braden Score Calculator'),
-      ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
-            child: Column(
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(AppTheme.spaceSm),
-                          decoration: BoxDecoration(
-                            color: cs.primaryContainer,
-                            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                          ),
-                          child: Icon(
-                            Icons.health_and_safety,
-                            size: 36,
-                            color: cs.onPrimaryContainer,
-                          ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceLg),
-                        Text(
-                          'Braden Score',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: cs.primary,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppTheme.spaceSm),
-                        Text(
-                          'Pressure Ulcer Risk Assessment',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _clearAll,
+                    tooltip: 'Reset checklist',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Braden Scale',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          surgeryColor.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(AppTheme.spaceSm),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
                               decoration: BoxDecoration(
-                                color: cs.primaryContainer,
-                                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                                color: surgeryColor.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
                               ),
-                              child: Icon(
-                                Icons.assessment,
-                                color: cs.onPrimaryContainer,
+                              child: Text(
+                                '🔪 Surgery • Wound Care',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: surgeryColor,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: AppTheme.spaceMd),
+                            const SizedBox(height: AppTheme.spaceXs),
                             Text(
-                              'Risk Factors Assessment',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
+                              'Pressure Ulcer Risk Assessment',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
                               ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Card(
+                        color: cs.surfaceContainerLow,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(AppTheme.spaceSm),
+                                    decoration: BoxDecoration(
+                                      color: cs.primaryContainer,
+                                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                                    ),
+                                    child: Icon(
+                                      Icons.assessment,
+                                      color: cs.onPrimaryContainer,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppTheme.spaceMd),
+                                  Text(
+                                    'Risk Factors Assessment',
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
                         const SizedBox(height: AppTheme.spaceLg),
                         CalculatorOptionButton(
                           selectedValue: sensoryPerception,
@@ -257,6 +303,7 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                 if (allFieldsSelected) ...[
                   const SizedBox(height: AppTheme.spaceLg),
                   Card(
+                    color: cs.surfaceContainerLow,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                     ),
@@ -347,14 +394,18 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  ),
+),
+);
+}
 
   Widget _buildInterpretationCard() {
     final cs = Theme.of(context).colorScheme;
     return Card(
+      color: cs.surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(

@@ -139,166 +139,283 @@ class _PatientListScreenState extends State<PatientListScreen> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
+    Widget buildSliverAppBar() {
+      return SliverAppBar(
+        expandedHeight: 140,
+        pinned: true,
+        backgroundColor: cs.surface,
+        foregroundColor: cs.onSurface,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _refreshPatientList,
+            tooltip: 'Refresh patient list',
+          ),
+        ],
+        flexibleSpace: FlexibleSpaceBar(
+          titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+          title: Text(
+            'Ward Round',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          background: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppTheme.primaryColor.withAlpha(30),
+                  cs.surface,
+                ],
+              ),
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.spaceMd,
+                        vertical: AppTheme.spaceXs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryColor.withAlpha(30),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      ),
+                      child: Text(
+                        '🏥 Inpatient • Ward Management',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.primaryColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceXs),
+                    Text(
+                      'Active Inpatient Census & Daily Tracking',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Ward Round'),
-        centerTitle: true,
-      ),
-      body: FutureBuilder<List<Patient>>(
-        future: _patients,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppTheme.spaceXxl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 56,
-                      color: cs.error,
-                    ),
-                    const SizedBox(height: AppTheme.spaceLg),
-                    Text(
-                      'Failed to load patients',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spaceSm),
-                    Text(
-                      snapshot.error.toString(),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spaceMd),
-                    FilledButton.icon(
-                      onPressed: _refreshPatientList,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Retry'),
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: FutureBuilder<List<Patient>>(
+            future: _patients,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return CustomScrollView(
+                  slivers: [
+                    buildSliverAppBar(),
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: CircularProgressIndicator()),
                     ),
                   ],
-                ),
-              ),
-            );
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppTheme.spaceXxl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.people_outline,
-                      size: 64,
-                      color: cs.outlineVariant,
-                    ),
-                    const SizedBox(height: AppTheme.spaceLg),
-                    Text(
-                      'No Patients Yet',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spaceSm),
-                    Text(
-                      'Tap + below to add your first patient for ward round tracking.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          final patients = snapshot.data!;
-          return ListView.separated(
-            padding: EdgeInsets.fromLTRB(
-              AppTheme.spaceLg,
-              AppTheme.spaceSm,
-              AppTheme.spaceLg,
-              AppTheme.spaceXxl,
-            ),
-            itemCount: patients.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: AppTheme.spaceSm),
-            itemBuilder: (context, index) {
-              final patient = patients[index];
-              return Card(
-                margin: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            PatientDetailScreen(patient: patient),
-                      ),
-                    );
-                    _refreshPatientList();
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceMd),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: cs.primaryContainer,
-                          child: Text(
-                            patient.name.isNotEmpty
-                                ? patient.name[0].toUpperCase()
-                                : '?',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: cs.primary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppTheme.spaceMd),
-                        Expanded(
+                );
+              } else if (snapshot.hasError) {
+                return CustomScrollView(
+                  slivers: [
+                    buildSliverAppBar(),
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTheme.spaceXxl),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
+                              Icon(
+                                Icons.error_outline,
+                                size: 56,
+                                color: cs.error,
+                              ),
+                              const SizedBox(height: AppTheme.spaceLg),
                               Text(
-                                patient.name,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
+                                'Failed to load patients',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(height: AppTheme.spaceXs),
+                              const SizedBox(height: AppTheme.spaceSm),
                               Text(
-                                'Age: ${patient.age} · ${patient.sex} · ${patient.location}',
-                                style: theme.textTheme.bodySmall?.copyWith(
+                                snapshot.error.toString(),
+                                style: theme.textTheme.bodyMedium?.copyWith(
                                   color: cs.onSurfaceVariant,
                                 ),
                               ),
-                              const SizedBox(height: AppTheme.spaceXs),
-                              Text(
-                                patient.diagnosis,
-                                style: theme.textTheme.bodyMedium,
+                              const SizedBox(height: AppTheme.spaceMd),
+                              FilledButton.icon(
+                                onPressed: _refreshPatientList,
+                                icon: const Icon(Icons.refresh),
+                                label: const Text('Retry'),
                               ),
                             ],
                           ),
                         ),
-                      ],
+                      ),
+                    ),
+                  ],
+                );
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return CustomScrollView(
+                  slivers: [
+                    buildSliverAppBar(),
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTheme.spaceXxl),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.people_outline,
+                                size: 64,
+                                color: cs.outlineVariant,
+                              ),
+                              const SizedBox(height: AppTheme.spaceLg),
+                              Text(
+                                'No Patients Yet',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: AppTheme.spaceSm),
+                              Text(
+                                'Tap + below to add your first patient for ward round tracking.',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }
+
+              final patients = snapshot.data!;
+              return CustomScrollView(
+                slivers: [
+                  buildSliverAppBar(),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.spaceLg,
+                      AppTheme.spaceSm,
+                      AppTheme.spaceLg,
+                      AppTheme.spaceXxl,
+                    ),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final patient = patients[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+                            child: Card(
+                              color: cs.surfaceContainerLow,
+                              elevation: 0,
+                              margin: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () async {
+                                  await Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          PatientDetailScreen(patient: patient),
+                                    ),
+                                  );
+                                  _refreshPatientList();
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.all(AppTheme.spaceMd),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      CircleAvatar(
+                                        backgroundColor: cs.primaryContainer,
+                                        child: Text(
+                                          patient.name.isNotEmpty
+                                              ? patient.name[0].toUpperCase()
+                                              : '?',
+                                          style: theme.textTheme.titleMedium?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                            color: cs.primary,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppTheme.spaceMd),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              patient.name,
+                                              style: theme.textTheme.titleSmall?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                            const SizedBox(height: AppTheme.spaceXs),
+                                            Text(
+                                              'Age: ${patient.age} · ${patient.sex} · ${patient.location}',
+                                              style: theme.textTheme.bodySmall?.copyWith(
+                                                color: cs.onSurfaceVariant,
+                                              ),
+                                            ),
+                                            const SizedBox(height: AppTheme.spaceXs),
+                                            Text(
+                                              patient.diagnosis,
+                                              style: theme.textTheme.bodyMedium,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        childCount: patients.length,
+                      ),
                     ),
                   ),
-                ),
+                ],
               );
             },
-          );
-        },
+          ),
+        ),
       ),
       bodyOverlays: [
         Positioned(

@@ -110,53 +110,131 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final color = AppTheme.pediatricsColor;
+
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('APGAR Score'),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          child: Column(
-            children: [
-              Column(
-                children: [
-                  Text(
-                    'APGAR Score',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: cs.primary,
-                    ),
-                    textAlign: TextAlign.center,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _clearAll,
+                    tooltip: 'Reset',
                   ),
                 ],
-              ),
-              const SizedBox(height: AppTheme.spaceXl),
-              Card(
-                color: cs.surfaceContainerLow,
-                child: _buildNoteCard(theme, cs),
-              ),
-              const SizedBox(height: AppTheme.spaceLg),
-              Card(
-                color: cs.surfaceContainerLow,
-                child: _buildInputCard(theme, cs),
-              ),
-              if (_totalScore != null) ...[
-                const SizedBox(height: AppTheme.spaceXl),
-                Card(
-                  color: cs.surfaceContainerLow,
-                  child: _buildResultsCard(theme, cs),
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  color: cs.surfaceContainerLow,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: _buildInfoCard(cs),
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'APGAR Score',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '👶 Pediatrics • Neonatology',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Newborn assessment at 1 and 5 minutes post-delivery',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ],
+              ),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Card(
+                        color: cs.surfaceContainerLow,
+                        child: _buildNoteCard(theme, cs),
+                      ),
+                      const SizedBox(height: AppTheme.spaceLg),
+                      Card(
+                        color: cs.surfaceContainerLow,
+                        child: _buildInputCard(theme, cs),
+                      ),
+                      if (_totalScore != null) ...[
+                        const SizedBox(height: AppTheme.spaceXl),
+                        Card(
+                          color: cs.surfaceContainerLow,
+                          child: _buildResultsCard(theme, cs),
+                        ),
+                        const SizedBox(height: AppTheme.spaceLg),
+                        Card(
+                          color: cs.surfaceContainerLow,
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppTheme.spaceLg),
+                            child: _buildInfoCard(cs),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),

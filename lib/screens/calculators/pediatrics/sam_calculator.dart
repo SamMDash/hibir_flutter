@@ -25,6 +25,17 @@ class _SAMCalculatorState extends State<SAMCalculator> {
     return edemaGrade == 3 || !passedAppetiteTest || hasMedicalComplications;
   }
 
+  void _clearAll() {
+    setState(() {
+      _weightController.clear();
+      _muacController.clear();
+      edemaGrade = 0;
+      passedAppetiteTest = true;
+      hasMedicalComplications = false;
+      feedSchedule = 8;
+    });
+  }
+
   @override
   void dispose() {
     _weightController.dispose();
@@ -36,68 +47,126 @@ class _SAMCalculatorState extends State<SAMCalculator> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final color = AppTheme.pediatricsColor;
     final currentWeight = weight;
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('SAM Protocol & Feeding'),
-      ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
-            child: Column(
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(AppTheme.spaceMd),
-                          decoration: BoxDecoration(
-                            color: AppTheme.pediatricsColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                          ),
-                          child: Icon(Icons.child_care, color: AppTheme.pediatricsColor, size: 28),
-                        ),
-                        const SizedBox(width: AppTheme.spaceMd),
-                        Expanded(
-                          child: Text(
-                            'Severe Acute Malnutrition (SAM) Inpatient & OTP Protocol',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _clearAll,
+                    tooltip: 'Reset',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'SAM Protocol',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '👶 Pediatrics • Nutrition',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Severe Acute Malnutrition Inpatient & OTP Protocol',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Triage & Clinical Criteria',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _weightController,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(
-                                  labelText: 'Weight (kg) *',
+              ),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Card(
+                        color: cs.surfaceContainerLow,
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Triage & Clinical Criteria',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: AppTheme.spaceMd),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _weightController,
+                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                      decoration: const InputDecoration(
+                                        labelText: 'Weight (kg) *',
                                   hintText: 'e.g., 7.5',
                                   prefixIcon: Icon(Icons.monitor_weight_outlined),
                                 ),
@@ -216,6 +285,7 @@ class _SAMCalculatorState extends State<SAMCalculator> {
                     _buildOTPCalculations(context, currentWeight),
                 ] else ...[
                   Card(
+                    color: cs.surfaceContainerLow,
                     child: Padding(
                       padding: const EdgeInsets.all(AppTheme.spaceLg),
                       child: Text(
@@ -228,10 +298,13 @@ class _SAMCalculatorState extends State<SAMCalculator> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  ),
+),
+);
+}
 
   Widget _buildInpatientCalculations(BuildContext context, double w) {
     final theme = Theme.of(context);
@@ -243,6 +316,7 @@ class _SAMCalculatorState extends State<SAMCalculator> {
     final resomal2HrTotal = 20 * w;
 
     return Card(
+      color: cs.surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
@@ -385,7 +459,10 @@ class _SAMCalculatorState extends State<SAMCalculator> {
       sachetsPerWeek = 35.0;
     }
 
+    final cs = Theme.of(context).colorScheme;
+
     return Card(
+      color: cs.surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(

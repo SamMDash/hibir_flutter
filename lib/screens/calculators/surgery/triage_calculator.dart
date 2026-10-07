@@ -73,49 +73,100 @@ class _TriageCalculatorState extends State<TriageCalculator> {
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Emergency Triage (EHMI)'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _reset,
-            tooltip: 'Reset triage assessment',
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-        ],
-      ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
-            child: Column(
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Row(
-                      children: [
-                        Icon(Icons.emergency, color: cs.primary, size: 28),
-                        const SizedBox(width: AppTheme.spaceMd),
-                        Expanded(
-                          child: Text(
-                            'Ethiopian Hospital Services Triage (EHMI / SATS) & TEWS',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+          child: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _reset,
+                    tooltip: 'Reset triage assessment',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Emergency Triage',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppTheme.surgeryColor.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppTheme.spaceMd,
+                                vertical: AppTheme.spaceXs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.surgeryColor.withAlpha(30),
+                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '🔪 Surgery • Emergency & Triage',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.surgeryColor,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'EHMI / SATS Ethiopian Triage & TEWS Score',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Card(
+                        color: cs.surfaceContainerLow,
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                         Text(
                           'Step 1: Emergency High-Risk Discriminators',
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -162,6 +213,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                 ),
                 const SizedBox(height: AppTheme.spaceLg),
                 Card(
+                  color: cs.surfaceContainerLow,
                   child: Padding(
                     padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
@@ -268,6 +320,7 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                 ),
                 const SizedBox(height: AppTheme.spaceLg),
                 Card(
+                  color: cs.surfaceContainerLow,
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppTheme.radiusLg),
@@ -360,8 +413,11 @@ class _TriageCalculatorState extends State<TriageCalculator> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  ),
+),
+);
+}
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../providers/history_provider.dart';
 import '../services/history_save_service.dart';
 import '../models/history_entry.dart';
@@ -30,154 +31,259 @@ class _HistoryScreenState extends State<HistoryScreen> {
     _provider.loadHistory();
   }
 
+  SliverAppBar _buildSliverAppBar(ThemeData theme, ColorScheme cs) {
+    return SliverAppBar(
+      expandedHeight: 140,
+      pinned: true,
+      backgroundColor: cs.surface,
+      foregroundColor: cs.onSurface,
+      actions: [
+        if (_provider.entries.isNotEmpty) ...[
+          IconButton(
+            icon: const Icon(Icons.download_outlined),
+            onPressed: () => _exportHistory(context),
+            tooltip: 'Export history',
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => _showClearDialog(context),
+            tooltip: 'Clear history',
+          ),
+        ],
+      ],
+      flexibleSpace: FlexibleSpaceBar(
+        titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+        title: Text(
+          '${widget.moduleName} History',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        background: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppTheme.primaryColor.withAlpha(30),
+                cs.surface,
+              ],
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.spaceMd,
+                      vertical: AppTheme.spaceXs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor.withAlpha(30),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    ),
+                    child: Text(
+                      '📜 Clinical History • ${widget.moduleName}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spaceXs),
+                  Text(
+                    'Calculation Audit Trail & Saved Records',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
     return PopScope(
       canPop: true,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text('${widget.moduleName} History'),
-          actions: [
-            ListenableBuilder(
+      child: GlassScaffold(
+        backgroundColor: cs.surface,
+        body: Material(
+          type: MaterialType.transparency,
+          child: DefaultTextStyle(
+            style: TextStyle(
+              color: cs.onSurface,
+              decoration: TextDecoration.none,
+              fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            ),
+            child: ListenableBuilder(
               listenable: _provider,
               builder: (context, _) {
-                if (_provider.entries.isEmpty) {
-                  return const SizedBox.shrink();
+                if (_provider.loading) {
+                  return CustomScrollView(
+                    slivers: [
+                      _buildSliverAppBar(theme, cs),
+                      const SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    ],
+                  );
                 }
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.download_outlined),
-                      onPressed: () => _exportHistory(context),
-                      tooltip: 'Export history',
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _showClearDialog(context),
-                      tooltip: 'Clear history',
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-        body: ListenableBuilder(
-          listenable: _provider,
-          builder: (context, _) {
-            if (_provider.loading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (_provider.entries.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.history, size: 48, color: AppTheme.greyMedium),
-                    const SizedBox(height: 16),
-                    Text('No history yet', style: theme.textTheme.bodyLarge),
-                  ],
-                ),
-              );
-            }
-            final filtered = _provider.entries.where((entry) {
-              if (_patientFilter.trim().isEmpty) return true;
-              final id = (entry.patientId ?? '').toLowerCase();
-              return id.contains(_patientFilter.trim().toLowerCase());
-            }).toList();
+                if (_provider.entries.isEmpty) {
+                  return CustomScrollView(
+                    slivers: [
+                      _buildSliverAppBar(theme, cs),
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.history, size: 48, color: AppTheme.greyMedium),
+                              const SizedBox(height: 16),
+                              Text('No history yet', style: theme.textTheme.bodyLarge),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                final filtered = _provider.entries.where((entry) {
+                  if (_patientFilter.trim().isEmpty) return true;
+                  final id = (entry.patientId ?? '').toLowerCase();
+                  return id.contains(_patientFilter.trim().toLowerCase());
+                }).toList();
 
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: 'Filter by patient name',
+                return CustomScrollView(
+                  slivers: [
+                    _buildSliverAppBar(theme, cs),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppTheme.spaceLg,
+                          AppTheme.spaceMd,
+                          AppTheme.spaceLg,
+                          AppTheme.spaceSm,
+                        ),
+                        child: TextField(
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(Icons.search),
+                            hintText: 'Filter by patient name',
+                          ),
+                          onChanged: (v) => setState(() => _patientFilter = v),
+                        ),
+                      ),
                     ),
-                    onChanged: (v) => setState(() => _patientFilter = v),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: filtered.isEmpty
-                      ? Center(
+                    if (filtered.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
                           child: Text(
                             'No matches',
                             style: theme.textTheme.bodyLarge,
                           ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(12),
-                          itemCount: filtered.length,
-                          itemBuilder: (context, index) {
-                            final entry = filtered[index];
-                            final time = entry.createdAt;
-                            final timeStr =
-                                '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')} '
-                                '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppTheme.spaceLg,
+                          0,
+                          AppTheme.spaceLg,
+                          AppTheme.spaceXxl,
+                        ),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final entry = filtered[index];
+                              final time = entry.createdAt;
+                              final timeStr =
+                                  '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')} '
+                                  '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
-                            return Card(
-                              margin: const EdgeInsets.symmetric(vertical: 6),
-                              child: ListTile(
-                                title: Text(entry.title),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const SizedBox(height: 4),
-                                    Text(entry.summary),
-                                    if ((entry.patientId ?? '').isNotEmpty)
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 4),
-                                        child: Text(
-                                          'Patient: ${entry.patientId}',
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+                                child: Card(
+                                  color: cs.surfaceContainerLow,
+                                  elevation: 0,
+                                  margin: EdgeInsets.zero,
+                                  child: ListTile(
+                                    title: Text(entry.title),
+                                    subtitle: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const SizedBox(height: 4),
+                                        Text(entry.summary),
+                                        if ((entry.patientId ?? '').isNotEmpty)
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 4),
+                                            child: Text(
+                                              'Patient: ${entry.patientId}',
+                                              style: theme.textTheme.bodySmall,
+                                            ),
+                                          ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          timeStr,
                                           style: theme.textTheme.bodySmall,
                                         ),
-                                      ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      timeStr,
-                                      style: theme.textTheme.bodySmall,
+                                      ],
                                     ),
-                                  ],
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.compare_arrows,
+                                            size: 18,
+                                          ),
+                                          onPressed: (entry.patientId ?? '').isEmpty
+                                              ? null
+                                              : () => _showCompareDialog(
+                                                  context,
+                                                  entry,
+                                                  filtered,
+                                                ),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.copy_outlined,
+                                            size: 18,
+                                          ),
+                                          onPressed: () =>
+                                              _copyEntry(context, entry),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.compare_arrows,
-                                        size: 18,
-                                      ),
-                                      onPressed: (entry.patientId ?? '').isEmpty
-                                          ? null
-                                          : () => _showCompareDialog(
-                                              context,
-                                              entry,
-                                              filtered,
-                                            ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.copy_outlined,
-                                        size: 18,
-                                      ),
-                                      onPressed: () =>
-                                          _copyEntry(context, entry),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                            childCount: filtered.length,
+                          ),
                         ),
-                ),
-              ],
-            );
-          },
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
         ),
       ),
     );

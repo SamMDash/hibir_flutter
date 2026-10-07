@@ -80,45 +80,168 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     }
   }
 
+  Color _getModuleColor(String module) {
+    switch (module.toLowerCase()) {
+      case 'obgyn':
+        return AppTheme.obgynColor;
+      case 'pediatrics':
+        return AppTheme.pediatricsColor;
+      case 'surgery':
+        return AppTheme.surgeryColor;
+      case 'internal_medicine':
+      case 'medicine':
+      default:
+        return AppTheme.medicineColor;
+    }
+  }
+
+  String _getModuleBadge(String module) {
+    switch (module.toLowerCase()) {
+      case 'obgyn':
+        return '🤰 ObGyn';
+      case 'pediatrics':
+        return '👶 Pediatrics';
+      case 'surgery':
+        return '🔪 Surgery';
+      case 'internal_medicine':
+      case 'medicine':
+      default:
+        return '🩺 Internal Medicine';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final color = _getModuleColor(widget.calculator.module);
+
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: Text(widget.calculator.name),
-      ),
       body: Material(
-        color: Colors.transparent,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          child: ClinicalSafetyShell(
-          metadata: ContentCatalog.forCalculator(widget.calculator),
-          warnings: widget.calculator.safetyWarnings,
-          isHighRisk: widget.calculator.isHighRisk,
-          showProvenance: true,
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ...widget.calculator.inputs.map((input) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: AppTheme.spaceLg),
-                    child: _buildInputWidget(input),
-                  );
-                }),
-                const SizedBox(height: AppTheme.spaceMd),
-                CalculatorActionRow(onCalculate: _calculate, onReset: _reset),
-                if (_output != null) ...[
-                  const SizedBox(height: AppTheme.spaceXl),
-                  _buildOutputWidget(_output!),
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh_rounded),
+                    tooltip: 'Reset',
+                    onPressed: _reset,
+                  ),
                 ],
-              ],
-            ),
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    widget.calculator.name,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                _getModuleBadge(widget.calculator.module),
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              widget.calculator.description,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: ClinicalSafetyShell(
+                    metadata: ContentCatalog.forCalculator(widget.calculator),
+                    warnings: widget.calculator.safetyWarnings,
+                    isHighRisk: widget.calculator.isHighRisk,
+                    showProvenance: true,
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...widget.calculator.inputs.map((input) {
+                            return Padding(
+                              padding: const EdgeInsets.only(
+                                  bottom: AppTheme.spaceLg),
+                              child: _buildInputWidget(input),
+                            );
+                          }),
+                          const SizedBox(height: AppTheme.spaceMd),
+                          CalculatorActionRow(
+                              onCalculate: _calculate, onReset: _reset),
+                          if (_output != null) ...[
+                            const SizedBox(height: AppTheme.spaceXl),
+                            _buildOutputWidget(_output!),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ),
       ),
     );
   }

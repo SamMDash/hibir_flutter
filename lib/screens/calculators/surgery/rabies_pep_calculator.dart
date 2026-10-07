@@ -21,6 +21,16 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
 
   double? get weight => double.tryParse(_weightController.text.trim());
 
+  void _clearAll() {
+    setState(() {
+      _weightController.clear();
+      exposureCategory = 2;
+      vaccineRegimen = 0;
+      rigType = 0;
+      biteDate = DateTime.now();
+    });
+  }
+
   @override
   void dispose() {
     _weightController.dispose();
@@ -31,6 +41,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
+    final surgeryColor = AppTheme.surgeryColor;
     final w = weight;
 
     final List<Map<String, dynamic>> schedule = [];
@@ -83,48 +94,112 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: const GlassAppBar(
-        title: Text('Rabies PEP (EPHI Protocol)'),
-      ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
-            child: Column(
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Row(
-                      children: [
-                        Icon(Icons.pets, color: cs.primary, size: 28),
-                        const SizedBox(width: AppTheme.spaceMd),
-                        Expanded(
-                          child: Text(
-                            'Rabies Post-Exposure Prophylaxis & Ethiopian Calendar Schedule',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: _clearAll,
+                    tooltip: 'Reset',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Rabies PEP',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          surgeryColor.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: surgeryColor.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '🔪 Surgery • Emergency & Trauma',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: surgeryColor,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Post-Exposure Prophylaxis & Ethiopian Calendar Schedule',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Step 1: Exposure Categorization',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+              ),
+
+              // ── Content ───────────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
+                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Card(
+                        color: cs.surfaceContainerLow,
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Step 1: Exposure Categorization',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                         const SizedBox(height: AppTheme.spaceSm),
                         SegmentedButton<int>(
                           segments: const [
@@ -179,6 +254,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                 ),
                 const SizedBox(height: AppTheme.spaceLg),
                 Card(
+                  color: cs.surfaceContainerLow,
                   child: Padding(
                     padding: const EdgeInsets.all(AppTheme.spaceLg),
                     child: Column(
@@ -212,6 +288,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                 const SizedBox(height: AppTheme.spaceLg),
                 if (exposureCategory == 2) ...[
                   Card(
+                    color: cs.surfaceContainerLow,
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
@@ -271,6 +348,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                 ],
                 if (exposureCategory >= 1) ...[
                   Card(
+                    color: cs.surfaceContainerLow,
                     child: Padding(
                       padding: const EdgeInsets.all(AppTheme.spaceLg),
                       child: Column(
@@ -343,8 +421,11 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  ),
+),
+);
+}
 }

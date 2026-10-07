@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../constants/theme.dart';
 import '../providers/theme_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -14,75 +15,153 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('About HIBIR'), centerTitle: true),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              theme.colorScheme.primary.withValues(alpha: 0.05),
-              theme.scaffoldBackgroundColor,
-            ],
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 20),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
+          child: CustomScrollView(
+            slivers: [
+              _buildSliverAppBar(theme, cs),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceLg,
+                  AppTheme.spaceSm,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceXxl,
+                ),
+                sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
+                      const SizedBox(height: AppTheme.spaceMd),
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppTheme.spaceLg),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(
-                            alpha: 0.1,
-                          ),
-                          borderRadius: BorderRadius.circular(16),
+                          color: cs.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                         ),
-                        child: Icon(
-                          Icons.medical_services,
-                          size: 48,
-                          color: theme.colorScheme.primary,
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(AppTheme.spaceLg),
+                              decoration: BoxDecoration(
+                                color: cs.primary.withAlpha(25),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.medical_services_rounded,
+                                size: 48,
+                                color: cs.primary,
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceMd),
+                            Text(
+                              'HIBIR Medical Calculator',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: cs.onSurface,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Clinical tools for healthcare professionals',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'HIBIR Medical Calculator',
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Clinical tools for healthcare professionals',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface.withValues(
-                            alpha: 0.6,
-                          ),
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
+                      const SizedBox(height: AppTheme.spaceLg),
+                      _buildThemeSwitcher(context),
+                      const SizedBox(height: AppTheme.spaceLg),
+                      _buildFeedbackSection(context),
+                      const SizedBox(height: AppTheme.spaceLg),
+                      _buildActionButtons(context),
+                      const SizedBox(height: AppTheme.spaceXl),
+                      _buildFooter(context),
                     ],
                   ),
                 ),
-                const SizedBox(height: 32),
-                _buildThemeSwitcher(context),
-                const SizedBox(height: 16),
-                _buildFeedbackSection(context),
-                const SizedBox(height: 16),
-                _buildActionButtons(context),
-                const SizedBox(height: 32),
-                _buildFooter(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  SliverAppBar _buildSliverAppBar(ThemeData theme, ColorScheme cs) {
+    return SliverAppBar(
+      expandedHeight: 140,
+      pinned: true,
+      backgroundColor: cs.surface,
+      foregroundColor: cs.onSurface,
+      flexibleSpace: FlexibleSpaceBar(
+        titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+        title: Text(
+          'About HIBIR',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        background: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppTheme.primaryColor.withAlpha(30),
+                cs.surface,
               ],
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.spaceMd,
+                      vertical: AppTheme.spaceXs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor.withAlpha(30),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    ),
+                    child: Text(
+                      'ℹ️ About • Application Info',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spaceXs),
+                  Text(
+                    'Clinical Guidance & Decision Support Systems',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -93,13 +172,14 @@ class AboutScreen extends StatelessWidget {
   Widget _buildThemeSwitcher(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
     return Card(
-      elevation: 4,
-      shadowColor: theme.colorScheme.primary.withValues(alpha: 0.2),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 0,
+      color: cs.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusLg)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -107,11 +187,12 @@ class AboutScreen extends StatelessWidget {
               'Theme',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
+                color: cs.onSurface,
               ),
             ),
-            const SizedBox(height: 12),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            const SizedBox(height: AppTheme.spaceMd),
+            SizedBox(
+              width: double.infinity,
               child: SegmentedButton<ThemeMode>(
                 segments: const [
                   ButtonSegment(
@@ -146,48 +227,38 @@ class AboutScreen extends StatelessWidget {
 
   Widget _buildFeedbackSection(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
     return Card(
-      elevation: 4,
-      shadowColor: theme.colorScheme.primary.withValues(alpha: 0.2),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: [
-              theme.colorScheme.primary.withValues(alpha: 0.05),
-              theme.colorScheme.secondary.withValues(alpha: 0.05),
-            ],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.feedback,
-                  color: theme.colorScheme.primary,
-                  size: 20,
-                ),
+      elevation: 0,
+      color: cs.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusLg)),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              decoration: BoxDecoration(
+                color: cs.primary.withAlpha(25),
+                shape: BoxShape.circle,
               ),
-              const SizedBox(width: 12),
-              Text(
-                'We Value Your Feedback',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurface,
-                ),
+              child: Icon(
+                Icons.feedback_outlined,
+                color: cs.primary,
+                size: 20,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: AppTheme.spaceMd),
+            Text(
+              'We Value Your Feedback',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: cs.onSurface,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -195,95 +266,75 @@ class AboutScreen extends StatelessWidget {
 
   Widget _buildActionButtons(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final actions = [
       {
-        'icon': Icons.email,
+        'icon': Icons.email_outlined,
         'label': 'Contact Us via Email',
-        'color': [
-          theme.colorScheme.primary.withValues(alpha: 0.6),
-          theme.colorScheme.primary,
-        ],
+        'color': cs.primary,
         'onPressed': () => _handleEmail(context),
       },
       {
-        'icon': Icons.telegram,
+        'icon': Icons.send_rounded,
         'label': 'Join us on Telegram',
-        'color': [
-          AppTheme.accentTeal,
-          AppTheme.accentTeal.withValues(alpha: 0.8),
-        ],
+        'color': AppTheme.accentTeal,
         'onPressed': () => _handleTelegram(context),
       },
       {
-        'icon': Icons.web,
+        'icon': Icons.language_rounded,
         'label': 'Visit Our Website',
-        'color': [
-          AppTheme.accentTeal,
-          AppTheme.accentTeal.withValues(alpha: 0.8),
-        ],
+        'color': AppTheme.accentTeal,
         'onPressed': () => _handleWebsite(context),
       },
     ];
 
     return Column(
       children: actions.asMap().entries.map((entry) {
-        final index = entry.key;
         final action = entry.value;
-        final colorPair = action['color'] as List<Color>;
+        final iconColor = action['color'] as Color;
 
-        return AnimatedContainer(
-          duration: Duration(milliseconds: 200 + (index * 100)),
-          margin: const EdgeInsets.symmetric(vertical: 6),
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
           child: Card(
-            elevation: 2,
-            shadowColor: theme.colorScheme.primary.withValues(alpha: 0.1),
+            elevation: 0,
+            color: cs.surfaceContainerLow,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               onTap: () {
                 (action['onPressed'] as VoidCallback)();
               },
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(AppTheme.spaceSm),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: colorPair,
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(
-                            color: colorPair[1].withValues(alpha: 0.2),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                        color: iconColor.withAlpha(30),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                       ),
                       child: Icon(
                         action['icon'] as IconData,
-                        color: theme.colorScheme.onPrimary,
+                        color: iconColor,
                         size: 22,
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: AppTheme.spaceLg),
                     Expanded(
                       child: Text(
                         action['label'] as String,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
+                          color: cs.onSurface,
                         ),
                       ),
                     ),
                     Icon(
-                      Icons.arrow_forward_ios,
-                      color: theme.colorScheme.primary.withValues(alpha: 0.5),
+                      Icons.arrow_forward_ios_rounded,
+                      color: cs.onSurfaceVariant,
                       size: 16,
                     ),
                   ],
@@ -298,21 +349,23 @@ class AboutScreen extends StatelessWidget {
 
   Widget _buildFooter(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.1),
+          color: cs.outlineVariant.withAlpha(80),
         ),
       ),
       child: Text(
         '© ${DateTime.now().year} Hibir Systems. All rights reserved.',
         style: theme.textTheme.bodySmall?.copyWith(
           fontWeight: FontWeight.w400,
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+          color: cs.onSurfaceVariant,
         ),
         textAlign: TextAlign.center,
       ),

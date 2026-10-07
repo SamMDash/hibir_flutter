@@ -94,19 +94,102 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
         (drug.lookAlikeSoundAlike != null &&
             drug.lookAlikeSoundAlike!.isNotEmpty);
 
+    final hasGeneric =
+        drug.genericName != null &&
+        drug.genericName!.toLowerCase() != drug.name.toLowerCase();
+    final subtitleText = hasGeneric
+        ? 'Generic: ${drug.genericName}'
+        : form.indications.isNotEmpty
+            ? form.indications.first
+            : 'Dosage Forms & Clinical Guidelines';
+
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: Text(drug.name),
-        centerTitle: true,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
-        children: [
-          if (drug.isHighAlert) _buildHighAlertBanner(theme),
-          if (drug.isHighAlert) const SizedBox(height: AppTheme.spaceMd),
-          _buildHeaderCard(drug, form, theme, cs),
-          const SizedBox(height: AppTheme.spaceMd),
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    drug.name,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppTheme.primaryColor.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppTheme.spaceMd,
+                                vertical: AppTheme.spaceXs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.primaryColor.withAlpha(30),
+                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '💊 Pharmacology • ${drug.category}',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.primaryColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              subtitleText,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (drug.isHighAlert) _buildHighAlertBanner(theme),
+                      if (drug.isHighAlert) const SizedBox(height: AppTheme.spaceMd),
+                      _buildHeaderCard(drug, form, theme, cs),
+                      const SizedBox(height: AppTheme.spaceMd),
           if (hasLasa) ...[
             _buildLasaCard(drug, theme, cs),
             const SizedBox(height: AppTheme.spaceMd),
@@ -730,9 +813,15 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
             metadata: ContentCatalog.forDrug(drug),
           ),
         ],
-      ),
-    );
-  }
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
   Widget _miniRowLabel(String text, Color color) {
     return Text(
@@ -866,6 +955,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
         drug.genericName != null &&
         drug.genericName!.toLowerCase() != drug.name.toLowerCase();
     return Card(
+      color: cs.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
@@ -1741,6 +1831,7 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
+      color: theme.colorScheme.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
