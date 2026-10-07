@@ -183,19 +183,16 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Clinical Features Checklist',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                        const SizedBox(height: AppTheme.spaceXs),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Clinical Features Checklist',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppTheme.spaceXs),
                         Text(
                           'Check all criteria that apply to the patient:',
                           style: theme.textTheme.bodySmall,
@@ -224,15 +221,10 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                             },
                           );
                         }),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  elevation: 2,
-                  child: Container(
-                    decoration: BoxDecoration(
+                        const SizedBox(height: AppTheme.spaceLg),
+                        Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                       gradient: LinearGradient(
                         colors: [
@@ -290,7 +282,6 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                       ],
                     ),
                   ),
-                ),
               ],
             ),
           ),

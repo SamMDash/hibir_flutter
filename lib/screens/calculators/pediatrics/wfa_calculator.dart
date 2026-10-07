@@ -246,10 +246,7 @@ class _WFACalculatorState extends State<WFACalculator> {
                       _buildInputCard(theme, cs),
                       if (_results != null) ...[
                         const SizedBox(height: AppTheme.spaceXl),
-                        Card(
-                          color: cs.surfaceContainerLow,
-                          child: _buildResultsCard(theme, cs),
-                        ),
+                        _buildResultsCard(theme, cs),
                         const SizedBox(height: AppTheme.spaceLg),
                         _buildInfoCard(theme, cs),
                       ],
@@ -266,6 +263,7 @@ class _WFACalculatorState extends State<WFACalculator> {
 
   Widget _buildNoteCard(ThemeData theme, ColorScheme cs) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
         color: AppTheme.warningColor.withValues(alpha: 0.1),
@@ -304,103 +302,106 @@ class _WFACalculatorState extends State<WFACalculator> {
   }
 
   Widget _buildInputCard(ThemeData theme, ColorScheme cs) {
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(AppTheme.spaceSm),
-                  decoration: BoxDecoration(
-                    color: AppTheme.successColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                  ),
-                  child: Icon(
-                    Icons.child_care,
-                    color: AppTheme.successColor.withValues(alpha: 0.9),
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: AppTheme.spaceMd),
-                Text(
-                  'Patient Information',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            Container(
+              padding: const EdgeInsets.all(AppTheme.spaceSm),
+              decoration: BoxDecoration(
+                color: AppTheme.successColor.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+              ),
+              child: Icon(
+                Icons.child_care,
+                color: AppTheme.successColor.withValues(alpha: 0.9),
+                size: 20,
+              ),
             ),
-            const SizedBox(height: AppTheme.spaceSm),
+            const SizedBox(width: AppTheme.spaceMd),
             Text(
-              'Enter child details to calculate weight percentile',
-              style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-            CalculatorInputField(
-              controller: _weightController,
-              label: 'Weight',
-              keyboardType: TextInputType.number,
-              suffixText: 'kg',
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            Row(
-              children: [
-                Expanded(
-                  child: CalculatorInputField(
-                    controller: _yearsController,
-                    label: 'Years',
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-                const SizedBox(width: AppTheme.spaceMd),
-                Expanded(
-                  child: CalculatorInputField(
-                    controller: _monthsController,
-                    label: 'Months',
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-                const SizedBox(width: AppTheme.spaceMd),
-                Expanded(
-                  child: CalculatorInputField(
-                    controller: _daysController,
-                    label: 'Days',
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            CalculatorOptionButton(
-              selectedValue: _selectedSex,
-              placeholder: "Select Sex",
-              options: sexOptions,
-              onSelected: (value) => setState(() => _selectedSex = value),
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-            CalculatorActionRow(
-              onCalculate: _calculate,
-              onReset: _clearAll,
-              isBusy: _isCalculating,
+              'Patient Information',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: AppTheme.spaceSm),
+        Text(
+          'Enter child details to calculate weight percentile',
+          style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppTheme.spaceLg),
+        CalculatorInputField(
+          controller: _weightController,
+          label: 'Weight',
+          keyboardType: TextInputType.number,
+          suffixText: 'kg',
+        ),
+        const SizedBox(height: AppTheme.spaceMd),
+        Row(
+          children: [
+            Expanded(
+              child: CalculatorInputField(
+                controller: _yearsController,
+                label: 'Years',
+                keyboardType: TextInputType.number,
+              ),
+            ),
+            const SizedBox(width: AppTheme.spaceMd),
+            Expanded(
+              child: CalculatorInputField(
+                controller: _monthsController,
+                label: 'Months',
+                keyboardType: TextInputType.number,
+              ),
+            ),
+            const SizedBox(width: AppTheme.spaceMd),
+            Expanded(
+              child: CalculatorInputField(
+                controller: _daysController,
+                label: 'Days',
+                keyboardType: TextInputType.number,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTheme.spaceMd),
+        CalculatorOptionButton(
+          selectedValue: _selectedSex,
+          placeholder: "Select Sex",
+          options: sexOptions,
+          onSelected: (value) => setState(() => _selectedSex = value),
+        ),
+        const SizedBox(height: AppTheme.spaceLg),
+        CalculatorActionRow(
+          onCalculate: _calculate,
+          onReset: _clearAll,
+          isBusy: _isCalculating,
+        ),
+      ],
     );
   }
 
   Widget _buildResultsCard(ThemeData theme, ColorScheme cs) {
     final results = _results!;
     final percentile = results['percentile'] as double;
+    final resColor = getResultColor(percentile);
 
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXl),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: resColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: resColor.withValues(alpha: 0.3),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -631,6 +632,7 @@ class _WFACalculatorState extends State<WFACalculator> {
 
   Widget _buildInfoCard(ThemeData theme, ColorScheme cs) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
         color: cs.primaryContainer.withValues(alpha: 0.2),

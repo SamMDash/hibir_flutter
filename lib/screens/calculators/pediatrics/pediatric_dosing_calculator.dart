@@ -513,152 +513,140 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        color: cs.surfaceContainerLow,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Step 1: Patient Weight & Details',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: TextField(
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(
-                                  labelText: 'Weight (kg) *',
-                                  hintText: 'e.g., 12.5',
-                                  prefixIcon: Icon(Icons.monitor_weight_outlined),
-                                ),
-                                onChanged: (v) => setState(() => _weight = v),
-                              ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Step 1: Patient Weight & Details',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
                             ),
-                            const SizedBox(width: AppTheme.spaceMd),
-                            Expanded(
-                              flex: 2,
-                              child: TextField(
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: 'Age (Yrs)',
-                                  hintText: 'e.g., 3',
-                                  prefixIcon: Icon(Icons.cake_outlined),
-                                ),
-                                onChanged: (v) => setState(() => _ageYears = v),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        TextField(
-                          decoration: const InputDecoration(
-                            labelText: 'Patient ID / MRN (optional)',
-                            hintText: 'e.g., P-1042',
-                            prefixIcon: Icon(Icons.badge_outlined),
                           ),
-                          onChanged: (v) => setState(() => _patientId = v),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  color: cs.surfaceContainerLow,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Step 2: Select Medication (Ethiopian NEML)',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        TextField(
-                          decoration: InputDecoration(
-                            hintText: 'Search by drug or disease (e.g. malaria, amox)...',
-                            prefixIcon: const Icon(Icons.search),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceMd),
-                          ),
-                          onChanged: (v) => setState(() => _searchQuery = v),
-                        ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: _categories.map((cat) {
-                              final isSelected = _selectedCategory == cat;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: AppTheme.spaceSm),
-                                child: ChoiceChip(
-                                  label: Text(cat),
-                                  selected: isSelected,
-                                  onSelected: (_) => setState(() => _selectedCategory = cat),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        Container(
-                          constraints: const BoxConstraints(maxHeight: 220),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: cs.outlineVariant),
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                          ),
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            itemCount: filteredMedKeys.length,
-                            separatorBuilder: (_, _) => const Divider(height: 1),
-                            itemBuilder: (context, index) {
-                              final key = filteredMedKeys[index];
-                              final med = medicationsData[key]!;
-                              final isSelected = _selectedMedicationId == key;
-                              return ListTile(
-                                dense: true,
-                                selected: isSelected,
-                                selectedTileColor: AppTheme.pediatricsColor.withValues(alpha: 0.1),
-                                title: Text(
-                                  med['name'],
-                                  style: TextStyle(
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                    color: isSelected ? AppTheme.pediatricsColor : null,
+                          const SizedBox(height: AppTheme.spaceMd),
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: TextField(
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  decoration: const InputDecoration(
+                                    labelText: 'Weight (kg) *',
+                                    hintText: 'e.g., 12.5',
+                                    prefixIcon: Icon(Icons.monitor_weight_outlined),
                                   ),
+                                  onChanged: (v) => setState(() => _weight = v),
                                 ),
-                                subtitle: Text(
-                                  med['indication'],
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                              ),
+                              const SizedBox(width: AppTheme.spaceMd),
+                              Expanded(
+                                flex: 2,
+                                child: TextField(
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Age (Yrs)',
+                                    hintText: 'e.g., 3',
+                                    prefixIcon: Icon(Icons.cake_outlined),
+                                  ),
+                                  onChanged: (v) => setState(() => _ageYears = v),
                                 ),
-                                trailing: isSelected
-                                    ? const Icon(Icons.check_circle, color: AppTheme.pediatricsColor, size: 18)
-                                    : null,
-                                onTap: () => setState(() => _selectedMedicationId = key),
-                              );
-                            },
+                              ),
+                            ],
                           ),
-                        ),
+                          const SizedBox(height: AppTheme.spaceMd),
+                          TextField(
+                            decoration: const InputDecoration(
+                              labelText: 'Patient ID / MRN (optional)',
+                              hintText: 'e.g., P-1042',
+                              prefixIcon: Icon(Icons.badge_outlined),
+                            ),
+                            onChanged: (v) => setState(() => _patientId = v),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppTheme.spaceLg),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Step 2: Select Medication (Ethiopian NEML)',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: AppTheme.spaceMd),
+                          TextField(
+                            decoration: InputDecoration(
+                              hintText: 'Search by drug or disease (e.g. malaria, amox)...',
+                              prefixIcon: const Icon(Icons.search),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceMd),
+                            ),
+                            onChanged: (v) => setState(() => _searchQuery = v),
+                          ),
+                          const SizedBox(height: AppTheme.spaceMd),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: _categories.map((cat) {
+                                final isSelected = _selectedCategory == cat;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: AppTheme.spaceSm),
+                                  child: ChoiceChip(
+                                    label: Text(cat),
+                                    selected: isSelected,
+                                    onSelected: (_) => setState(() => _selectedCategory = cat),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                          const SizedBox(height: AppTheme.spaceMd),
+                          Container(
+                            constraints: const BoxConstraints(maxHeight: 220),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: cs.outlineVariant),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                            ),
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              itemCount: filteredMedKeys.length,
+                              separatorBuilder: (_, _) => const Divider(height: 1),
+                              itemBuilder: (context, index) {
+                                final key = filteredMedKeys[index];
+                                final med = medicationsData[key]!;
+                                final isSelected = _selectedMedicationId == key;
+                                return ListTile(
+                                  dense: true,
+                                  selected: isSelected,
+                                  selectedTileColor: AppTheme.pediatricsColor.withValues(alpha: 0.1),
+                                  title: Text(
+                                    med['name'],
+                                    style: TextStyle(
+                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                      color: isSelected ? AppTheme.pediatricsColor : null,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    med['indication'],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                                  ),
+                                  trailing: isSelected
+                                      ? const Icon(Icons.check_circle, color: AppTheme.pediatricsColor, size: 18)
+                                      : null,
+                                  onTap: () => setState(() => _selectedMedicationId = key),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (selectedMed != null) ...[
+                        const SizedBox(height: AppTheme.spaceLg),
+                        _buildMedicationResultCard(context, selectedMed, weightVal),
                       ],
-                    ),
-                  ),
-                ),
-                if (selectedMed != null) ...[
-                  const SizedBox(height: AppTheme.spaceLg),
-                  _buildMedicationResultCard(context, selectedMed, weightVal),
-                ],
-              ],
+                    ],
             ),
           ),
         ),
@@ -691,121 +679,136 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         recommendedBand = match['tabs'];
       }
 
-      return Card(
-        color: cs.surfaceContainerLow,
-        child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.wb_sunny_outlined, color: AppTheme.warningColor, size: 26),
-                  const SizedBox(width: AppTheme.spaceMd),
-                  Expanded(
-                    child: Text(
-                      medName,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.warningColor,
-                      ),
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        decoration: BoxDecoration(
+          color: AppTheme.warningColor.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+          border: Border.all(
+            color: AppTheme.warningColor.withValues(alpha: 0.3),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.wb_sunny_outlined, color: AppTheme.warningColor, size: 26),
+                const SizedBox(width: AppTheme.spaceMd),
+                Expanded(
+                  child: Text(
+                    medName,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.warningColor,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: AppTheme.spaceSm),
-              Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
-              const Divider(height: AppTheme.spaceXl),
-              Text(
-                'Prescribed Regimen (Ethiopian Malaria Guideline):',
-                style: theme.textTheme.titleSmall,
-              ),
-              const SizedBox(height: AppTheme.spaceXs),
-              Text(
-                recommendedBand,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.warningColor,
                 ),
+              ],
+            ),
+            const SizedBox(height: AppTheme.spaceSm),
+            Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+            const Divider(height: AppTheme.spaceXl),
+            Text(
+              'Prescribed Regimen (Ethiopian Malaria Guideline):',
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppTheme.spaceXs),
+            Text(
+              recommendedBand,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.warningColor,
               ),
-              const SizedBox(height: AppTheme.spaceXs),
-              Text('Schedule: $frequency', style: TextStyle(fontSize: 12, height: 1.35, color: cs.onSurfaceVariant)),
-              const SizedBox(height: AppTheme.spaceMd),
-              FilledButton.icon(
-                onPressed: () => _saveToHistory(medName, '$recommendedBand ($weight kg)'),
-                icon: const Icon(Icons.bookmark_add_outlined),
-                label: const Text('Save to History'),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: AppTheme.spaceXs),
+            Text('Schedule: $frequency', style: TextStyle(fontSize: 12, height: 1.35, color: cs.onSurfaceVariant)),
+            const SizedBox(height: AppTheme.spaceMd),
+            FilledButton.icon(
+              onPressed: () => _saveToHistory(medName, '$recommendedBand ($weight kg)'),
+              icon: const Icon(Icons.bookmark_add_outlined),
+              label: const Text('Save to History'),
+            ),
+          ],
         ),
       );
     }
 
     if (med['isAgeBanded'] == true) {
       final ageBands = med['ageBands'] as List<Map<String, dynamic>>;
-      return Card(
-        color: cs.surfaceContainerLow,
-        child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                medName,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.pediatricsColor,
-                ),
-              ),
-              const SizedBox(height: AppTheme.spaceXs),
-              Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
-              const Divider(height: AppTheme.spaceXl),
-              Text(
-                'Age-Stratified Dosage (Ethiopian STG):',
-                style: theme.textTheme.titleSmall,
-              ),
-              const SizedBox(height: AppTheme.spaceSm),
-              ...ageBands.map((band) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.check, size: 16, color: AppTheme.successColor),
-                      const SizedBox(width: AppTheme.spaceXs),
-                      Expanded(
-                        child: Text(
-                          '${band['label']}: ${band['dose']}',
-                          style: TextStyle(fontSize: 13, height: 1.3, color: cs.onSurface),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-              const SizedBox(height: AppTheme.spaceXs),
-              Text('Administration: $frequency', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-            ],
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        decoration: BoxDecoration(
+          color: AppTheme.pediatricsColor.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+          border: Border.all(
+            color: AppTheme.pediatricsColor.withValues(alpha: 0.3),
           ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              medName,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.pediatricsColor,
+              ),
+            ),
+            const SizedBox(height: AppTheme.spaceXs),
+            Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+            const Divider(height: AppTheme.spaceXl),
+            Text(
+              'Age-Stratified Dosage (Ethiopian STG):',
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppTheme.spaceSm),
+            ...ageBands.map((band) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.check, size: 16, color: AppTheme.successColor),
+                    const SizedBox(width: AppTheme.spaceXs),
+                    Expanded(
+                      child: Text(
+                        '${band['label']}: ${band['dose']}',
+                        style: TextStyle(fontSize: 13, height: 1.3, color: cs.onSurface),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: AppTheme.spaceXs),
+            Text('Administration: $frequency', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+          ],
         ),
       );
     }
 
     if (weight == null || weight <= 0) {
-      return Card(
-        color: cs.surfaceContainerLow,
-        child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          child: Row(
-            children: [
-              Icon(Icons.info_outline, color: AppTheme.warningColor),
-              const SizedBox(width: AppTheme.spaceMd),
-              Expanded(
-                child: Text('Enter a valid patient weight above to calculate exact dose & volume in mL.', style: TextStyle(color: cs.onSurface)),
-              ),
-            ],
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        decoration: BoxDecoration(
+          color: cs.primaryContainer.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+          border: Border.all(
+            color: cs.primary.withValues(alpha: 0.25),
           ),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline, color: AppTheme.warningColor),
+            const SizedBox(width: AppTheme.spaceMd),
+            Expanded(
+              child: Text('Enter a valid patient weight above to calculate exact dose & volume in mL.', style: TextStyle(color: cs.onSurface)),
+            ),
+          ],
         ),
       );
     }
@@ -831,11 +834,17 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     final summaryText =
         '${calculatedSingleDoseMg.toStringAsFixed(1)} mg ($weight kg, divided ${dividedDoses}x/day)';
 
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: AppTheme.pediatricsColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: AppTheme.pediatricsColor.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -942,7 +951,6 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

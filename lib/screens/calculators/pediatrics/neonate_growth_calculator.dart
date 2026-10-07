@@ -428,13 +428,9 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
   }
 
   Widget _inputCard(ThemeData theme, ColorScheme cs) {
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
             Row(
               children: [
                 Container(
@@ -541,18 +537,22 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
               isBusy: _isCalculating,
             ),
           ],
-        ),
-      ),
-    );
+        );
   }
 
   Widget _resultsCard(ThemeData theme, ColorScheme cs) {
     if (_results == null) return const SizedBox();
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
@@ -599,8 +599,7 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                 .map((e) => _parameterCard(theme, cs, e.key, e.value)),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _bwgaSummary(ThemeData theme, ColorScheme cs, Map<String, dynamic> data) {

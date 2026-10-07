@@ -210,187 +210,176 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(AppTheme.spaceSm),
-                                    decoration: BoxDecoration(
-                                      color: cs.primaryContainer,
-                                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                                    ),
-                                    child: Icon(
-                                      Icons.assessment,
-                                      color: cs.onPrimaryContainer,
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppTheme.spaceMd),
-                                  Text(
-                                    'Risk Factors Assessment',
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                        const SizedBox(height: AppTheme.spaceLg),
-                        CalculatorOptionButton(
-                          selectedValue: sensoryPerception,
-                          placeholder: "Select Sensory Perception",
-                          options: sensoryOptions,
-                          onSelected: (value) =>
-                              setState(() => sensoryPerception = value),
-                        ),
-                        CalculatorOptionButton(
-                          selectedValue: moisture,
-                          placeholder: "Select Moisture",
-                          options: moistureOptions,
-                          onSelected: (value) =>
-                              setState(() => moisture = value),
-                        ),
-                        CalculatorOptionButton(
-                          selectedValue: activity,
-                          placeholder: "Select Activity",
-                          options: activityOptions,
-                          onSelected: (value) =>
-                              setState(() => activity = value),
-                        ),
-                        CalculatorOptionButton(
-                          selectedValue: mobility,
-                          placeholder: "Select Mobility",
-                          options: mobilityOptions,
-                          onSelected: (value) =>
-                              setState(() => mobility = value),
-                        ),
-                        CalculatorOptionButton(
-                          selectedValue: nutrition,
-                          placeholder: "Select Nutrition",
-                          options: nutritionOptions,
-                          onSelected: (value) =>
-                              setState(() => nutrition = value),
-                        ),
-                        CalculatorOptionButton(
-                          selectedValue: frictionShear,
-                          placeholder: "Select Friction & Shear",
-                          options: frictionShearOptions,
-                          onSelected: (value) =>
-                              setState(() => frictionShear = value),
-                        ),
-                        if (allFieldsSelected) ...[
-                          const SizedBox(height: AppTheme.spaceLg),
-                          OutlinedButton.icon(
-                            onPressed: _clearAll,
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Clear All'),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceMd),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                if (allFieldsSelected) ...[
-                  const SizedBox(height: AppTheme.spaceLg),
-                  Card(
-                    color: cs.surfaceContainerLow,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                    ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                        color: getRiskColor(score).withValues(alpha: 0.08),
-                      ),
-                      padding: const EdgeInsets.all(AppTheme.spaceLg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Row(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(AppTheme.spaceSm),
                                 decoration: BoxDecoration(
-                                  color: getRiskColor(score),
+                                  color: cs.primaryContainer,
                                   borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                                 ),
                                 child: Icon(
-                                  score <= 12
-                                      ? Icons.warning
-                                      : Icons.check_circle,
-                                  color: Colors.white,
-                                  size: 20,
+                                  Icons.assessment,
+                                  color: cs.onPrimaryContainer,
                                 ),
                               ),
                               const SizedBox(width: AppTheme.spaceMd),
                               Text(
-                                'Risk Assessment Results',
+                                'Risk Factors Assessment',
                                 style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: getRiskColor(score),
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: AppTheme.spaceLg),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                'Braden Score',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                '$score / 23',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: getRiskColor(score),
-                                ),
-                              ),
-                            ],
+                          CalculatorOptionButton(
+                            selectedValue: sensoryPerception,
+                            placeholder: "Select Sensory Perception",
+                            options: sensoryOptions,
+                            onSelected: (value) =>
+                                setState(() => sensoryPerception = value),
                           ),
-                          const Divider(height: AppTheme.spaceXl),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                'Risk Level',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              Text(
-                                riskLevel,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: getRiskColor(score),
-                                ),
-                              ),
-                            ],
+                          CalculatorOptionButton(
+                            selectedValue: moisture,
+                            placeholder: "Select Moisture",
+                            options: moistureOptions,
+                            onSelected: (value) =>
+                                setState(() => moisture = value),
                           ),
+                          CalculatorOptionButton(
+                            selectedValue: activity,
+                            placeholder: "Select Activity",
+                            options: activityOptions,
+                            onSelected: (value) =>
+                                setState(() => activity = value),
+                          ),
+                          CalculatorOptionButton(
+                            selectedValue: mobility,
+                            placeholder: "Select Mobility",
+                            options: mobilityOptions,
+                            onSelected: (value) =>
+                                setState(() => mobility = value),
+                          ),
+                          CalculatorOptionButton(
+                            selectedValue: nutrition,
+                            placeholder: "Select Nutrition",
+                            options: nutritionOptions,
+                            onSelected: (value) =>
+                                setState(() => nutrition = value),
+                          ),
+                          CalculatorOptionButton(
+                            selectedValue: frictionShear,
+                            placeholder: "Select Friction & Shear",
+                            options: frictionShearOptions,
+                            onSelected: (value) =>
+                                setState(() => frictionShear = value),
+                          ),
+                          if (allFieldsSelected) ...[
+                            const SizedBox(height: AppTheme.spaceLg),
+                            OutlinedButton.icon(
+                              onPressed: _clearAll,
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Clear All'),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceMd),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: AppTheme.spaceLg),
-                  _buildInterpretationCard(),
-                ],
+                      if (allFieldsSelected) ...[
+                        const SizedBox(height: AppTheme.spaceLg),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                            color: getRiskColor(score).withValues(alpha: 0.1),
+                            border: Border.all(
+                              color: getRiskColor(score).withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(AppTheme.spaceSm),
+                                    decoration: BoxDecoration(
+                                      color: getRiskColor(score),
+                                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                                    ),
+                                    child: Icon(
+                                      score <= 12
+                                          ? Icons.warning
+                                          : Icons.check_circle,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppTheme.spaceMd),
+                                  Text(
+                                    'Risk Assessment Results',
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: getRiskColor(score),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: AppTheme.spaceLg),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Braden Score',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    '$score / 23',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: getRiskColor(score),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Divider(height: AppTheme.spaceXl),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Risk Level',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  Text(
+                                    riskLevel,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: getRiskColor(score),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppTheme.spaceLg),
+                        _buildInterpretationCard(),
+                      ],
               ],
             ),
           ),
@@ -404,36 +393,41 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
 
   Widget _buildInterpretationCard() {
     final cs = Theme.of(context).colorScheme;
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Risk Level Interpretation:',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: cs.primary,
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            const Text('• ≤9: Very High Risk', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: AppTheme.spaceXs),
-            const Text('• 10-12: High Risk', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: AppTheme.spaceXs),
-            const Text(
-              '• 13-14: Moderate Risk',
-              style: TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: AppTheme.spaceXs),
-            const Text('• 15-18: Mild Risk', style: TextStyle(fontSize: 14)),
-            const SizedBox(height: AppTheme.spaceXs),
-            const Text('• 19-23: No Risk', style: TextStyle(fontSize: 14)),
-          ],
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
         ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Risk Level Interpretation:',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: cs.primary,
+            ),
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          const Text('• ≤9: Very High Risk', style: TextStyle(fontSize: 14)),
+          const SizedBox(height: AppTheme.spaceXs),
+          const Text('• 10-12: High Risk', style: TextStyle(fontSize: 14)),
+          const SizedBox(height: AppTheme.spaceXs),
+          const Text(
+            '• 13-14: Moderate Risk',
+            style: TextStyle(fontSize: 14),
+          ),
+          const SizedBox(height: AppTheme.spaceXs),
+          const Text('• 15-18: Mild Risk', style: TextStyle(fontSize: 14)),
+          const SizedBox(height: AppTheme.spaceXs),
+          const Text('• 19-23: No Risk', style: TextStyle(fontSize: 14)),
+        ],
       ),
     );
   }

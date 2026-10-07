@@ -252,13 +252,9 @@ class _WFHCalculatorState extends State<WFHCalculator> {
   }
 
   Widget _buildInputCard(BuildContext context, ThemeData theme, ColorScheme cs) {
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -320,44 +316,48 @@ class _WFHCalculatorState extends State<WFHCalculator> {
               isBusy: _isCalculating,
             ),
           ],
-        ),
-      ),
-    );
+        );
   }
 
   Widget _buildNoteCard(BuildContext context, ThemeData theme, ColorScheme cs) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: AppTheme.warningColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.warningColor.withValues(alpha: 0.25),
+        ),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: AppTheme.warningColor,
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'Important Note',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                   color: AppTheme.warningColor,
                 ),
-                const SizedBox(width: AppTheme.spaceSm),
-                Text(
-                  'Important Note',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.warningColor,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            Text(
-              'Weight-for-height is used to assess acute malnutrition or wasting. Height range is typically 45-120 cm for available WHO standards.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
-                height: 1.4,
               ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
+            'Weight-for-height is used to assess acute malnutrition or wasting. Height range is typically 45-120 cm for available WHO standards.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.4,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -366,12 +366,21 @@ class _WFHCalculatorState extends State<WFHCalculator> {
     final results = _results!;
     final percentile = results['percentile'] as double;
 
-    return Card(
-      color: cs.surfaceContainerLow,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
+    final resColor = percentile < 2
+        ? AppTheme.errorColor
+        : (percentile >= 85 ? AppTheme.warningColor : AppTheme.successColor);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: resColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: resColor.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -481,8 +490,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildResultRow(
@@ -528,80 +536,86 @@ class _WFHCalculatorState extends State<WFHCalculator> {
   }
 
   Widget _buildInfoCard(BuildContext context, ThemeData theme, ColorScheme cs) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer.withValues(alpha: 0.2),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+        ),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: cs.primary,
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'Weight for Height Reference',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                   color: cs.primary,
                 ),
-                const SizedBox(width: AppTheme.spaceSm),
-                Text(
-                  'Weight for Height Reference',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: cs.primary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            Text(
-              '• <2nd percentile: Underweight (Weight-for-height)',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurface,
-                height: 1.4,
               ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
+            '• <2nd percentile: Underweight (Weight-for-height)',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurface,
+              height: 1.4,
             ),
-            const SizedBox(height: AppTheme.spaceXs),
-            Text(
-              '• 2nd-98th percentile: Normal weight',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurface,
-                height: 1.4,
+          ),
+          const SizedBox(height: AppTheme.spaceXs),
+          Text(
+            '• 2nd-98th percentile: Normal weight',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurface,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: AppTheme.spaceXs),
+          Text(
+            '• ≥98th percentile: Overweight',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurface,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: AppTheme.spaceLg),
+          Row(
+            children: [
+              Icon(
+                Icons.medical_information,
+                color: AppTheme.warningColor,
+                size: 16,
               ),
-            ),
-            const SizedBox(height: AppTheme.spaceXs),
-            Text(
-              '• ≥98th percentile: Overweight',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurface,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-            Row(
-              children: [
-                Icon(
-                  Icons.medical_information,
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'Clinical Significance',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
                   color: AppTheme.warningColor,
-                  size: 16,
                 ),
-                const SizedBox(width: AppTheme.spaceSm),
-                Text(
-                  'Clinical Significance',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.warningColor,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceSm),
-            Text(
-              'Weight-for-height reflects current nutritional status and is used to identify acute malnutrition (wasting). More sensitive to short-term changes than weight-for-age. Based on WHO Child Growth Standards.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
-                height: 1.4,
               ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceSm),
+          Text(
+            'Weight-for-height reflects current nutritional status and is used to identify acute malnutrition (wasting). More sensitive to short-term changes than weight-for-age. Based on WHO Child Growth Standards.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.4,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -450,62 +450,51 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
 
 
   Widget _buildCalculationTypeCard() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Calculation Type',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-                fontFamily: 'Nyala',
-              ),
-            ),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment<String>(
-                    value: 'dose_to_rate',
-                    label: Text('Dose → Rate'),
-                    icon: Icon(Icons.trending_up, size: 18),
-                  ),
-                  ButtonSegment<String>(
-                    value: 'rate_to_dose',
-                    label: Text('Rate → Dose'),
-                    icon: Icon(Icons.speed, size: 18),
-                  ),
-                ],
-                selected: {_calculationType},
-                onSelectionChanged: (newSelection) {
-                  setState(() {
-                    _calculationType = newSelection.first;
-                    _results = null;
-                  });
-                },
-              ),
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Calculation Type',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.textPrimary,
+            fontFamily: 'Nyala',
+          ),
         ),
-      ),
+        const SizedBox(height: AppTheme.spaceSm),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<String>(
+            segments: const [
+              ButtonSegment<String>(
+                value: 'dose_to_rate',
+                label: Text('Dose → Rate'),
+                icon: Icon(Icons.trending_up, size: 18),
+              ),
+              ButtonSegment<String>(
+                value: 'rate_to_dose',
+                label: Text('Rate → Dose'),
+                icon: Icon(Icons.speed, size: 18),
+              ),
+            ],
+            selected: {_calculationType},
+            onSelectionChanged: (newSelection) {
+              setState(() {
+                _calculationType = newSelection.first;
+                _results = null;
+              });
+            },
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildDrugSelectionCard() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
             Text(
               'Select Medication',
               style: TextStyle(
@@ -588,20 +577,13 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               ),
             ),
           ],
-        ),
-      ),
-    );
+        );
   }
 
   Widget _buildInputCard() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
             Text(
               'Input Parameters',
               style: TextStyle(
@@ -663,9 +645,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                   : 'Current pump rate in ml/hr',
             ),
           ],
-        ),
-      ),
-    );
+        );
   }
 
   Widget _buildTextField({
@@ -722,32 +702,25 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
 
     // Show loading state
     if (_results!.containsKey('loading')) {
-      return Card(
-        elevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            gradient: LinearGradient(
-              colors: [
-                AppTheme.accentBlue.withValues(alpha: 0.1),
-                AppTheme.accentBlue.withValues(alpha: 0.15),
+      return Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+          color: AppTheme.accentBlue.withValues(alpha: 0.08),
+          border: Border.all(color: AppTheme.accentBlue.withValues(alpha: 0.3)),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.all(40),
+          child: Center(
+            child: Column(
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: AppTheme.spaceLg),
+                Text(
+                  'Calculating...',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
               ],
-            ),
-          ),
-          child: const Padding(
-            padding: EdgeInsets.all(40),
-            child: Center(
-              child: Column(
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: AppTheme.spaceLg),
-                  Text(
-                    'Calculating...',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
@@ -756,82 +729,69 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
 
     // Show error state
     if (_results!.containsKey('error') && _results!['error'] == true) {
-      return Card(
-        elevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            gradient: LinearGradient(
-              colors: [
-                AppTheme.errorColor.withValues(alpha: 0.1),
-                AppTheme.errorColor.withValues(alpha: 0.15),
-              ],
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppTheme.spaceSm),
-                      decoration: BoxDecoration(
-                        color: AppTheme.errorColor.withValues(alpha: 0.25),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.error_outline,
-                        color: AppTheme.errorColor.withValues(alpha: 0.9),
-                        size: 20,
-                      ),
+      return Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+          color: AppTheme.errorColor.withValues(alpha: 0.08),
+          border: Border.all(color: AppTheme.errorColor.withValues(alpha: 0.35)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppTheme.spaceSm),
+                    decoration: BoxDecoration(
+                      color: AppTheme.errorColor.withValues(alpha: 0.25),
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(width: AppTheme.spaceMd),
-                    Expanded(
-                      child: Text(
-                        'Input Error',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.errorColor.withValues(alpha: 0.9),
-                          fontFamily: 'Nyala',
-                        ),
-                      ),
+                    child: Icon(
+                      Icons.error_outline,
+                      color: AppTheme.errorColor.withValues(alpha: 0.9),
+                      size: 20,
                     ),
-                  ],
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Text(
-                  _results!['message'] ??
-                      'Please check your inputs and try again.',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppTheme.errorColor.withValues(alpha: 0.8),
-                    height: 1.4,
                   ),
+                  const SizedBox(width: AppTheme.spaceMd),
+                  Expanded(
+                    child: Text(
+                      'Input Error',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.errorColor.withValues(alpha: 0.9),
+                        fontFamily: 'Nyala',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+              Text(
+                _results!['message'] ??
+                    'Please check your inputs and try again.',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppTheme.errorColor.withValues(alpha: 0.8),
+                  height: 1.4,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       );
     }
 
-    return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-          gradient: LinearGradient(
-            colors: [
-              AppTheme.successColor.withValues(alpha: 0.1),
-              AppTheme.successColor.withValues(alpha: 0.15),
-            ],
-          ),
-        ),
-        child: Padding(
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        color: AppTheme.successColor.withValues(alpha: 0.08),
+        border: Border.all(color: AppTheme.successColor.withValues(alpha: 0.35)),
+      ),
+      child: Padding(
           padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -922,8 +882,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildResultRow(String label, String value) {
@@ -956,15 +915,14 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
   }
 
   Widget _buildNotesCard() {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-          color: AppTheme.warningColor.withValues(alpha: 0.1),
-        ),
-        child: Padding(
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        color: AppTheme.warningColor.withValues(alpha: 0.1),
+        border: Border.all(color: AppTheme.warningColor.withValues(alpha: 0.25)),
+      ),
+      child: Padding(
           padding: const EdgeInsets.all(AppTheme.spaceLg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1034,8 +992,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildNote(String text) {

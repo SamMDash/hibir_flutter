@@ -242,30 +242,15 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: _buildNoteCard(theme, cs),
-                      ),
+                      _buildNoteCard(theme, cs),
                       const SizedBox(height: AppTheme.spaceLg),
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: _buildInputCard(theme, cs),
-                      ),
+                      _buildInputCard(theme, cs),
                       if (_results != null) ...[
                         const SizedBox(height: AppTheme.spaceXl),
-                        Card(
-                          color: cs.surfaceContainerLow,
-                          child: _buildResultsCard(theme, cs),
-                        ),
+                        _buildResultsCard(theme, cs),
                       ],
                       const SizedBox(height: AppTheme.spaceLg),
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          child: _buildInfoCard(cs),
-                        ),
-                      ),
+                      _buildInfoCard(cs),
                     ],
                   ),
                 ),
@@ -278,54 +263,50 @@ class _HCFACalculatorState extends State<HCFACalculator> {
   }
 
   Widget _buildNoteCard(ThemeData theme, ColorScheme cs) {
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXl),
-      child: Container(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        decoration: BoxDecoration(
-          color: AppTheme.warningColor.withValues(alpha: 0.1),
-          border: Border.all(
-            color: AppTheme.warningColor.withValues(alpha: 0.25),
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: AppTheme.warningColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.warningColor.withValues(alpha: 0.25),
+          width: 1,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: AppTheme.warningColor.withValues(alpha: 0.9),
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'Brain Growth Assessment',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                   color: AppTheme.warningColor.withValues(alpha: 0.9),
                 ),
-                const SizedBox(width: AppTheme.spaceSm),
-                Text(
-                  'Brain Growth Assessment',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.warningColor.withValues(alpha: 0.9),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            Text(
-              'Assesses head circumference growth to screen for microcephaly (< 2nd percentile) or macrocephaly (≥ 98th percentile). Based on WHO Multicentre Growth Reference Study.',
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
+            'Assesses head circumference growth to screen for microcephaly (< 2nd percentile) or macrocephaly (≥ 98th percentile). Based on WHO Multicentre Growth Reference Study.',
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildInputCard(ThemeData theme, ColorScheme cs) {
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -419,20 +400,22 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             isBusy: _isCalculating,
           ),
         ],
-      ),
-    );
+      );
   }
 
   Widget _buildResultsCard(ThemeData theme, ColorScheme cs) {
     final r = _results!;
     final p = r['percentile'] as double;
     final c = getResultColor(p);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppTheme.spaceXl,
-        AppTheme.spaceXl,
-        AppTheme.spaceXl,
-        AppTheme.spaceXl,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: c.withValues(alpha: 0.3),
+        ),
       ),
       child: Column(
         children: [
@@ -564,6 +547,7 @@ class _HCFACalculatorState extends State<HCFACalculator> {
 
   Widget _buildInfoCard(ColorScheme cs) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
         color: cs.primary.withValues(alpha: 0.1),

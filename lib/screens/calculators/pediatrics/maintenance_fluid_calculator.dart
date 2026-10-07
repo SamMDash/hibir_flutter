@@ -528,13 +528,9 @@ class _MaintenanceFluidCalculatorState
   }
 
   Widget _buildInputCard(BuildContext context, ThemeData theme, ColorScheme cs) {
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
             Text(
               'Patient Information',
               style: theme.textTheme.titleMedium?.copyWith(
@@ -655,20 +651,24 @@ class _MaintenanceFluidCalculatorState
             const SizedBox(height: AppTheme.spaceLg),
             CalculatorActionRow(onCalculate: _calculate, onReset: _clearAll),
           ],
-        ),
-      ),
-    );
+        );
   }
 
   Widget _buildSimpleResultsCard(BuildContext context, ThemeData theme, ColorScheme cs) {
     final results = _results!;
     final lowConc = double.tryParse(_lowConcController.text) ?? 0;
 
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -749,8 +749,7 @@ class _MaintenanceFluidCalculatorState
             ],
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildFluidRow(

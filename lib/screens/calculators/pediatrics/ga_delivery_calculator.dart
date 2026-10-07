@@ -128,58 +128,36 @@ class GADeliveryView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Card(
-                              color: cs.surfaceContainerLow,
-                              child: Padding(
-                                padding: const EdgeInsets.all(AppTheme.spaceLg),
-                                child: EthiopianCalendarPicker(
-                                  buttonText: 'Select LNMP',
-                                  showSelectedDate: true,
-                                  initialDate:
-                                      provider.lnmp ?? EthiopianDate.now(),
-                                  onDateSelected: (date) {
-                                    provider.setLnmp(date);
-                                  },
-                                ),
-                              ),
+                            child: EthiopianCalendarPicker(
+                              buttonText: 'Select LNMP',
+                              showSelectedDate: true,
+                              initialDate:
+                                  provider.lnmp ?? EthiopianDate.now(),
+                              onDateSelected: (date) {
+                                provider.setLnmp(date);
+                              },
                             ),
                           ),
                           const SizedBox(width: AppTheme.spaceLg),
                           Expanded(
-                            child: Card(
-                              color: cs.surfaceContainerLow,
-                              child: Padding(
-                                padding: const EdgeInsets.all(AppTheme.spaceLg),
-                                child: EthiopianCalendarPicker(
-                                  buttonText: 'Select DoD',
-                                  showSelectedDate: true,
-                                  initialDate:
-                                      provider.dod ?? EthiopianDate.now(),
-                                  onDateSelected: (date) {
-                                    provider.setDod(date);
-                                  },
-                                ),
-                              ),
+                            child: EthiopianCalendarPicker(
+                              buttonText: 'Select DoD',
+                              showSelectedDate: true,
+                              initialDate:
+                                  provider.dod ?? EthiopianDate.now(),
+                              onDateSelected: (date) {
+                                provider.setDod(date);
+                              },
                             ),
                           ),
                         ],
                       ),
                       if (provider.results != null) ...[
                         const SizedBox(height: AppTheme.spaceXl),
-                        Card(
-                          color: cs.surfaceContainerLow,
-                          child:
-                              _buildResultsCard(context, provider.results!),
-                        ),
+                        _buildResultsCard(context, provider.results!),
                       ],
                       const SizedBox(height: AppTheme.spaceLg),
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          child: _buildInfoCard(cs),
-                        ),
-                      ),
+                      _buildInfoCard(cs),
                     ],
                   ),
                 ),
@@ -200,8 +178,16 @@ class GADeliveryView extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXxl),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+        ),
+      ),
       child: Column(
         children: [
           Row(
@@ -466,6 +452,7 @@ class GADeliveryView extends StatelessWidget {
 
   Widget _buildInfoCard(ColorScheme cs) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
         color: cs.primary.withValues(alpha: 0.1),

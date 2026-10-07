@@ -878,6 +878,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
 
   Widget _buildLasaCard(Drug drug, ThemeData theme, ColorScheme cs) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
       decoration: BoxDecoration(
         color: Colors.deepOrange.shade50,
@@ -954,12 +955,17 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
     final hasGeneric =
         drug.genericName != null &&
         drug.genericName!.toLowerCase() != drug.name.toLowerCase();
-    return Card(
-      color: cs.surfaceContainerLow,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -1126,8 +1132,7 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
             ],
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildFacilityCoverageCard(
@@ -1830,8 +1835,15 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      color: theme.colorScheme.surfaceContainerLow,
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: widget.color.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: widget.color.withValues(alpha: 0.25),
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1864,7 +1876,8 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
               ),
             ),
           ),
-          Divider(height: 1, color: widget.color.withAlpha(50)),
+          if (_expanded)
+            Divider(height: 1, color: widget.color.withValues(alpha: 0.2)),
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             child: _expanded

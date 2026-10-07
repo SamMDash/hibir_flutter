@@ -246,10 +246,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                       _buildInputCard(),
                       if (_results != null) ...[
                         const SizedBox(height: AppTheme.spaceLg),
-                        Card(
-                          margin: EdgeInsets.zero,
-                          child: _buildResultsCard(),
-                        ),
+                        _buildResultsCard(),
                         const SizedBox(height: AppTheme.spaceLg),
                         _buildInfoCard(),
                       ],
@@ -265,12 +262,10 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
   }
 
   Widget _buildNoteCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Container(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          decoration: BoxDecoration(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
             color: AppTheme.warningColor.withValues(alpha: 0.1),
             border: Border.all(
               color: AppTheme.warningColor.withValues(alpha: 0.25),
@@ -306,18 +301,13 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
               ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
 
   Widget _buildInputCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceXl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
             // Title section
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -410,17 +400,26 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
               isBusy: _isCalculating,
             ),
           ],
-        ),
-      ),
-    );
+        );
   }
 
   Widget _buildResultsCard() {
     final results = _results!;
     final percentile = results['percentile'] as double;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXl),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: getResultColor(percentile).withValues(alpha: 0.35),
+        ),
+      ),
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

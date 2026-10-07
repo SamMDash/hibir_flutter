@@ -261,53 +261,57 @@ class _LHFACalculatorState extends State<LHFACalculator> {
   }
 
   Widget _buildNoteCard(BuildContext context, ThemeData theme, ColorScheme cs) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: AppTheme.warningColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.warningColor.withValues(alpha: 0.25),
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: AppTheme.warningColor,
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'Important Note',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                   color: AppTheme.warningColor,
                 ),
-                const SizedBox(width: AppTheme.spaceSm),
-                Text(
-                  'Important Note',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.warningColor,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            Text(
-              '*If the child\'s age is less than the respective value, please leave the field empty or set it to zero. Length is measured lying down (< 2 years), height is measured standing (≥ 2 years).',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
-                height: 1.4,
               ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
+            '*If the child\'s age is less than the respective value, please leave the field empty or set it to zero. Length is measured lying down (< 2 years), height is measured standing (≥ 2 years).',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.4,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildInputCard(BuildContext context, ThemeData theme, ColorScheme cs) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
+            Container(
                   padding: const EdgeInsets.all(AppTheme.spaceSm),
                   decoration: BoxDecoration(
                     color: cs.primaryContainer,
@@ -386,9 +390,7 @@ class _LHFACalculatorState extends State<LHFACalculator> {
               isBusy: _isCalculating,
             ),
           ],
-        ),
-      ),
-    );
+        );
   }
 
   Widget _buildResultsCard(BuildContext context, ThemeData theme, ColorScheme cs) {
@@ -396,11 +398,17 @@ class _LHFACalculatorState extends State<LHFACalculator> {
     final percentile = results['percentile'] as double;
     final resultColor = getResultColor(percentile);
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: resultColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: resultColor.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -542,8 +550,7 @@ class _LHFACalculatorState extends State<LHFACalculator> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildResultRow(
@@ -610,38 +617,45 @@ class _LHFACalculatorState extends State<LHFACalculator> {
   }
 
   Widget _buildInfoCard(BuildContext context, ThemeData theme, ColorScheme cs) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.medical_information,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer.withValues(alpha: 0.2),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.medical_information,
+                color: cs.primary,
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'Clinical Significance',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                   color: cs.primary,
                 ),
-                const SizedBox(width: AppTheme.spaceSm),
-                Text(
-                  'Clinical Significance',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: cs.primary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            Text(
-              'Height-for-age reflects cumulative linear growth and chronic nutritional status. Stunting indicates chronic malnutrition and may have long-term consequences for physical and cognitive development. Assessment is based on WHO Child Growth Standards.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
-                height: 1.4,
               ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
+            'Height-for-age reflects cumulative linear growth and chronic nutritional status. Stunting indicates chronic malnutrition and may have long-term consequences for physical and cognitive development. Assessment is based on WHO Child Growth Standards.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.4,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

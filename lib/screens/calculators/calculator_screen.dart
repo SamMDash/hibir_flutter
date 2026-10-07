@@ -401,19 +401,20 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         (output.redFlags != null && output.redFlags!.isNotEmpty) ||
         output.emergencyEscalation != null;
 
-    return Card(
-      elevation: 1,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: isCritical
+            ? cs.errorContainer.withValues(alpha: 0.15)
+            : cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        side: BorderSide(
-          color: isCritical ? cs.error : cs.outlineVariant,
+        border: Border.all(
+          color: isCritical ? cs.error : cs.outlineVariant.withValues(alpha: 0.4),
           width: isCritical ? 2 : 1,
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -649,7 +650,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

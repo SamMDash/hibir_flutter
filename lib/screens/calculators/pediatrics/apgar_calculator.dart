@@ -207,29 +207,14 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: _buildNoteCard(theme, cs),
-                      ),
+                      _buildNoteCard(theme, cs),
                       const SizedBox(height: AppTheme.spaceLg),
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: _buildInputCard(theme, cs),
-                      ),
+                      _buildInputCard(theme, cs),
                       if (_totalScore != null) ...[
                         const SizedBox(height: AppTheme.spaceXl),
-                        Card(
-                          color: cs.surfaceContainerLow,
-                          child: _buildResultsCard(theme, cs),
-                        ),
+                        _buildResultsCard(theme, cs),
                         const SizedBox(height: AppTheme.spaceLg),
-                        Card(
-                          color: cs.surfaceContainerLow,
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppTheme.spaceLg),
-                            child: _buildInfoCard(cs),
-                          ),
-                        ),
+                        _buildInfoCard(cs),
                       ],
                     ],
                   ),
@@ -243,54 +228,50 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
   }
 
   Widget _buildNoteCard(ThemeData theme, ColorScheme cs) {
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXl),
-      child: Container(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        decoration: BoxDecoration(
-          color: AppTheme.warningColor.withValues(alpha: 0.1),
-          border: Border.all(
-            color: AppTheme.warningColor.withValues(alpha: 0.25),
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: AppTheme.warningColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.warningColor.withValues(alpha: 0.25),
+          width: 1,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: AppTheme.warningColor.withValues(alpha: 0.9),
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'Important Note',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                   color: AppTheme.warningColor.withValues(alpha: 0.9),
                 ),
-                const SizedBox(width: AppTheme.spaceSm),
-                Text(
-                  'Important Note',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.warningColor.withValues(alpha: 0.9),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            Text(
-              'APGAR score is typically assessed at 1 and 5 minutes after birth. Each parameter is scored from 0-2 points. Total score ranges from 0-10. This assessment is critical for immediate newborn care decisions.',
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
+            'APGAR score is typically assessed at 1 and 5 minutes after birth. Each parameter is scored from 0-2 points. Total score ranges from 0-10. This assessment is critical for immediate newborn care decisions.',
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildInputCard(ThemeData theme, ColorScheme cs) {
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -367,17 +348,25 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
           const SizedBox(height: AppTheme.spaceLg),
           CalculatorActionRow(onCalculate: _calculate, onReset: _clearAll),
         ],
-      ),
-    );
+      );
   }
 
   Widget _buildResultsCard(ThemeData theme, ColorScheme cs) {
     final score = _totalScore!;
     final interpretation = _getApgarInterpretation(score);
     final detailedInterpretation = _getDetailedInterpretation(score);
+    final resultColor = _getResultColor(score);
 
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXxl),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: resultColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: resultColor.withValues(alpha: 0.3),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -609,6 +598,7 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
 
   Widget _buildInfoCard(ColorScheme cs) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
         color: cs.primary.withValues(alpha: 0.1),

@@ -113,6 +113,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final color = AppTheme.medicineColor;
+    final isDark = theme.brightness == Brightness.dark;
 
     return GlassScaffold(
       backgroundColor: cs.surface,
@@ -209,19 +210,16 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
                           'Patient Parameters',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: AppTheme.spaceMd),
+                      ),
+                      const SizedBox(height: AppTheme.spaceMd),
                         Row(
                           children: [
                             const Text('Biological Sex: ', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -297,25 +295,24 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (egfr != null) ...[
-                  const SizedBox(height: AppTheme.spaceLg),
-                  Card(
-                    elevation: 2,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                        gradient: LinearGradient(
-                          colors: [
-                            getStageColor(egfr!).withValues(alpha: 0.12),
-                            getStageColor(egfr!).withValues(alpha: 0.04),
-                          ],
+                        if (egfr != null) ...[
+                          const SizedBox(height: AppTheme.spaceLg),
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                          border: Border.all(
+                            color: getStageColor(egfr!).withValues(alpha: 0.35),
+                          ),
+                          gradient: LinearGradient(
+                            colors: [
+                              getStageColor(egfr!).withValues(alpha: 0.12),
+                              getStageColor(egfr!).withValues(alpha: 0.04),
+                            ],
+                          ),
                         ),
-                      ),
-                      padding: const EdgeInsets.all(AppTheme.spaceLg),
+                        padding: const EdgeInsets.all(AppTheme.spaceLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -396,8 +393,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                         ],
                       ),
                     ),
-                  ),
-                ],
+                  ],
               ],
             ),
           ),

@@ -160,67 +160,57 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                        Text(
-                          'Step 1: Emergency High-Risk Discriminators',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Step 1: Emergency High-Risk Discriminators',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceXs),
-                        Text(
-                          'Select any primary clinical danger signs present:',
-                          style: theme.textTheme.bodySmall,
-                        ),
-                        const Divider(height: AppTheme.spaceLg),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            'RED Flag Sign Present (Immediate Life Threat)',
-                            style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.errorColor),
+                          const SizedBox(height: AppTheme.spaceXs),
+                          Text(
+                            'Select any primary clinical danger signs present:',
+                            style: theme.textTheme.bodySmall,
                           ),
-                          subtitle: const Text(
-                            'Obstructed airway/stridor, severe respiratory failure, ongoing convulsion, unresponsive (P or U on AVPU), cardiac arrest, severe burn ≥ 20%, massive hemorrhage',
-                            style: TextStyle(fontSize: 11.5),
+                          const Divider(height: AppTheme.spaceLg),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              'RED Flag Sign Present (Immediate Life Threat)',
+                              style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.errorColor),
+                            ),
+                            subtitle: const Text(
+                              'Obstructed airway/stridor, severe respiratory failure, ongoing convulsion, unresponsive (P or U on AVPU), cardiac arrest, severe burn ≥ 20%, massive hemorrhage',
+                              style: TextStyle(fontSize: 11.5),
+                            ),
+                            value: hasRedDiscriminator,
+                            activeThumbColor: AppTheme.errorColor,
+                            onChanged: (v) => setState(() => hasRedDiscriminator = v),
                           ),
-                          value: hasRedDiscriminator,
-                          activeThumbColor: AppTheme.errorColor,
-                          onChanged: (v) => setState(() => hasRedDiscriminator = v),
-                        ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            'ORANGE Flag Sign Present (High Urgency)',
-                            style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.warningColor),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              'ORANGE Flag Sign Present (High Urgency)',
+                              style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.warningColor),
+                            ),
+                            subtitle: const Text(
+                              'Severe acute pain (score ≥ 7/10), acute poison ingestion, eye trauma, moderate burns, uncontrolled bleeding, fever with neutropenia',
+                              style: TextStyle(fontSize: 11.5),
+                            ),
+                            value: hasOrangeDiscriminator,
+                            activeThumbColor: AppTheme.warningColor,
+                            onChanged: (v) => setState(() => hasOrangeDiscriminator = v),
                           ),
-                          subtitle: const Text(
-                            'Severe acute pain (score ≥ 7/10), acute poison ingestion, eye trauma, moderate burns, uncontrolled bleeding, fever with neutropenia',
-                            style: TextStyle(fontSize: 11.5),
-                          ),
-                          value: hasOrangeDiscriminator,
-                          activeThumbColor: AppTheme.warningColor,
-                          onChanged: (v) => setState(() => hasOrangeDiscriminator = v),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  color: cs.surfaceContainerLow,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Step 2: Triage Early Warning Score (TEWS)',
+                        ],
+                      ),
+                      const SizedBox(height: AppTheme.spaceXl),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Step 2: Triage Early Warning Score (TEWS)',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -316,100 +306,91 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  color: cs.surfaceContainerLow,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                      gradient: LinearGradient(
-                        colors: [
-                          color.withValues(alpha: 0.15),
-                          color.withValues(alpha: 0.04),
-                        ],
+                    const SizedBox(height: AppTheme.spaceLg),
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                        color: color.withValues(alpha: 0.1),
+                        border: Border.all(color: color.withValues(alpha: 0.35)),
                       ),
-                      border: Border.all(color: color, width: 2),
-                    ),
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(AppTheme.spaceSm),
-                              decoration: BoxDecoration(
-                                color: color,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.flash_on, color: Colors.white, size: 22),
-                            ),
-                            const SizedBox(width: AppTheme.spaceMd),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    categoryText,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      color: color,
-                                    ),
-                                  ),
-                                  Text(
-                                    'TEWS Score: $score',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        Container(
-                          padding: const EdgeInsets.all(AppTheme.spaceSm),
-                          decoration: BoxDecoration(
-                            color: cs.surface,
-                            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                            border: Border.all(color: cs.outlineVariant),
-                          ),
-                          child: Row(
+                      padding: const EdgeInsets.all(AppTheme.spaceLg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              const Icon(Icons.schedule, size: 18),
-                              const SizedBox(width: AppTheme.spaceSm),
+                              Container(
+                                padding: const EdgeInsets.all(AppTheme.spaceSm),
+                                decoration: BoxDecoration(
+                                  color: color,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.flash_on, color: Colors.white, size: 22),
+                              ),
+                              const SizedBox(width: AppTheme.spaceMd),
                               Expanded(
-                                child: Text(
-                                  targetWaitingTime,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      categoryText,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                        color: color,
+                                      ),
+                                    ),
+                                    Text(
+                                      'TEWS Score: $score',
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                        const Divider(height: AppTheme.spaceXl),
-                        const Text(
-                          'Ethiopian Hospital Protocol:',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                        ),
-                        const SizedBox(height: AppTheme.spaceXs),
-                        Text(
-                          hasRedDiscriminator || score >= 7
-                              ? '• Transfer immediately to Resuscitation Room.\n'
-                                '• Call emergency physician / senior medical officer immediately.\n'
-                                '• Establish airway, oxygen, 2 wide-bore IV lines, and monitor cardiac rhythm.\n'
-                                '• Continuous nursing observation.'
-                              : (hasOrangeDiscriminator || score >= 5
-                                  ? '• Place patient in Major Treatment / Procedure area.\n'
-                                  : '• Re-triage patient every 30–60 minutes in waiting area. If physiological parameters deteriorate, upgrade triage tier immediately.'),
-                          style: const TextStyle(fontSize: 12.5, height: 1.4),
-                        ),
-                      ],
+                          const SizedBox(height: AppTheme.spaceMd),
+                          Container(
+                            padding: const EdgeInsets.all(AppTheme.spaceSm),
+                            decoration: BoxDecoration(
+                              color: cs.surface,
+                              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                              border: Border.all(color: cs.outlineVariant),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.schedule, size: 18),
+                                const SizedBox(width: AppTheme.spaceSm),
+                                Expanded(
+                                  child: Text(
+                                    targetWaitingTime,
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Divider(height: AppTheme.spaceXl),
+                          const Text(
+                            'Ethiopian Hospital Protocol:',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                          ),
+                          const SizedBox(height: AppTheme.spaceXs),
+                          Text(
+                            hasRedDiscriminator || score >= 7
+                                ? '• Transfer immediately to Resuscitation Room.\n'
+                                  '• Call emergency physician / senior medical officer immediately.\n'
+                                  '• Establish airway, oxygen, 2 wide-bore IV lines, and monitor cardiac rhythm.\n'
+                                  '• Continuous nursing observation.'
+                                : (hasOrangeDiscriminator || score >= 5
+                                    ? '• Place patient in Major Treatment / Procedure area.\n'
+                                    : '• Re-triage patient every 30–60 minutes in waiting area. If physiological parameters deteriorate, upgrade triage tier immediately.'),
+                            style: const TextStyle(fontSize: 12.5, height: 1.4),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
               ],
             ),
           ),

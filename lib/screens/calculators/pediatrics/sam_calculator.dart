@@ -145,13 +145,9 @@ class _SAMCalculatorState extends State<SAMCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                               Text(
                                 'Triage & Clinical Criteria',
                                 style: theme.textTheme.titleMedium?.copyWith(
@@ -225,76 +221,75 @@ class _SAMCalculatorState extends State<SAMCalculator> {
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  child: Container(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    decoration: BoxDecoration(
-                      color: isInpatientCandidate
-                          ? AppTheme.errorColor.withValues(alpha: 0.08)
-                          : AppTheme.successColor.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                      border: Border.all(
-                        color: isInpatientCandidate ? AppTheme.errorColor : AppTheme.successColor,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          isInpatientCandidate ? Icons.hotel : Icons.home_outlined,
-                          color: isInpatientCandidate ? AppTheme.errorColor : AppTheme.successColor,
-                          size: 28,
-                        ),
-                        const SizedBox(width: AppTheme.spaceMd),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                isInpatientCandidate
-                                    ? 'MANAGEMENT: INPATIENT STABILIZATION (SC / TFU)'
-                                    : 'MANAGEMENT: OUTPATIENT THERAPEUTIC PROGRAM (OTP)',
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: isInpatientCandidate ? AppTheme.errorColor : AppTheme.successColor,
-                                ),
-                              ),
-                              const SizedBox(height: AppTheme.spaceXs),
-                              Text(
-                                isInpatientCandidate
-                                    ? 'Criteria: Severe edema (+++), failed appetite test, or medical complications require admission for Phase 1 F-75 stabilization.'
-                                    : 'Criteria: Good appetite, no severe complications, and mild/no edema allow safe community OTP management with RUTF.',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  height: 1.3,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                if (currentWeight != null && currentWeight > 0) ...[
-                  if (isInpatientCandidate)
-                    _buildInpatientCalculations(context, currentWeight)
-                  else
-                    _buildOTPCalculations(context, currentWeight),
-                ] else ...[
-                  Card(
-                    color: cs.surfaceContainerLow,
-                    child: Padding(
+                    const SizedBox(height: AppTheme.spaceLg),
+                    Container(
+                      width: double.infinity,
                       padding: const EdgeInsets.all(AppTheme.spaceLg),
-                      child: Text(
-                        'Enter patient weight above to view exact feeding and fluid volumes.',
-                        style: theme.textTheme.bodyMedium,
+                      decoration: BoxDecoration(
+                        color: isInpatientCandidate
+                            ? AppTheme.errorColor.withValues(alpha: 0.08)
+                            : AppTheme.successColor.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                        border: Border.all(
+                          color: isInpatientCandidate ? AppTheme.errorColor : AppTheme.successColor,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isInpatientCandidate ? Icons.hotel : Icons.home_outlined,
+                            color: isInpatientCandidate ? AppTheme.errorColor : AppTheme.successColor,
+                            size: 28,
+                          ),
+                          const SizedBox(width: AppTheme.spaceMd),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isInpatientCandidate
+                                      ? 'MANAGEMENT: INPATIENT STABILIZATION (SC / TFU)'
+                                      : 'MANAGEMENT: OUTPATIENT THERAPEUTIC PROGRAM (OTP)',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: isInpatientCandidate ? AppTheme.errorColor : AppTheme.successColor,
+                                  ),
+                                ),
+                                const SizedBox(height: AppTheme.spaceXs),
+                                Text(
+                                  isInpatientCandidate
+                                      ? 'Criteria: Severe edema (+++), failed appetite test, or medical complications require admission for Phase 1 F-75 stabilization.'
+                                      : 'Criteria: Good appetite, no severe complications, and mild/no edema allow safe community OTP management with RUTF.',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppTheme.spaceLg),
+                    if (currentWeight != null && currentWeight > 0) ...[
+                      if (isInpatientCandidate)
+                        _buildInpatientCalculations(context, currentWeight)
+                      else
+                        _buildOTPCalculations(context, currentWeight),
+                    ] else ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppTheme.spaceLg),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                        ),
+                        child: Text(
+                          'Enter patient weight above to view exact feeding and fluid volumes.',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
               ],
             ),
           ),
@@ -315,11 +310,15 @@ class _SAMCalculatorState extends State<SAMCalculator> {
     final resomalPerDose = 5 * w;
     final resomal2HrTotal = 20 * w;
 
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(color: cs.primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -427,8 +426,7 @@ class _SAMCalculatorState extends State<SAMCalculator> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildOTPCalculations(BuildContext context, double w) {
@@ -459,16 +457,18 @@ class _SAMCalculatorState extends State<SAMCalculator> {
       sachetsPerWeek = 35.0;
     }
 
-    final cs = Theme.of(context).colorScheme;
-
-    return Card(
-      color: cs.surfaceContainerLow,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: AppTheme.successColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(color: AppTheme.successColor.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
               children: [
                 Icon(Icons.home_work_outlined, color: AppTheme.successColor, size: 24),
                 const SizedBox(width: AppTheme.spaceSm),
@@ -540,7 +540,6 @@ class _SAMCalculatorState extends State<SAMCalculator> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

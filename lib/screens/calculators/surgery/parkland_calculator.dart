@@ -163,82 +163,78 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Patient Information',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        TextField(
-                          controller: _weightController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: 'Patient Weight (kg)',
-                            hintText: 'e.g., 65',
-                            prefixIcon: Icon(Icons.monitor_weight_outlined),
-                          ),
-                          onChanged: (_) => calculateFluidResuscitation(),
-                        ),
-                        const SizedBox(height: AppTheme.spaceLg),
-                        TextField(
-                          controller: _burnAreaController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: InputDecoration(
-                            labelText:
-                                'Burn Area % TBSA (2nd & 3rd degree only)',
-                            hintText: 'e.g., 25',
-                            prefixIcon: const Icon(Icons.percent),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _showRuleOfNines
-                                    ? Icons.visibility_off
-                                    : Icons.help_outline,
-                              ),
-                              tooltip: 'Rule of Nines Reference',
-                              onPressed: () {
-                                setState(() {
-                                  _showRuleOfNines = !_showRuleOfNines;
-                                });
-                              },
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Patient Information',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                          onChanged: (_) => calculateFluidResuscitation(),
-                        ),
-                        if (_showRuleOfNines) ...[
                           const SizedBox(height: AppTheme.spaceMd),
-                          _buildRuleOfNinesGuide(context),
+                          TextField(
+                            controller: _weightController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: const InputDecoration(
+                              labelText: 'Patient Weight (kg)',
+                              hintText: 'e.g., 65',
+                              prefixIcon: Icon(Icons.monitor_weight_outlined),
+                            ),
+                            onChanged: (_) => calculateFluidResuscitation(),
+                          ),
+                          const SizedBox(height: AppTheme.spaceLg),
+                          TextField(
+                            controller: _burnAreaController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: InputDecoration(
+                              labelText:
+                                  'Burn Area % TBSA (2nd & 3rd degree only)',
+                              hintText: 'e.g., 25',
+                              prefixIcon: const Icon(Icons.percent),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _showRuleOfNines
+                                      ? Icons.visibility_off
+                                      : Icons.help_outline,
+                                ),
+                                tooltip: 'Rule of Nines Reference',
+                                onPressed: () {
+                                  setState(() {
+                                    _showRuleOfNines = !_showRuleOfNines;
+                                  });
+                                },
+                              ),
+                            ),
+                            onChanged: (_) => calculateFluidResuscitation(),
+                          ),
+                          if (_showRuleOfNines) ...[
+                            const SizedBox(height: AppTheme.spaceMd),
+                            _buildRuleOfNinesGuide(context),
+                          ],
+                          const SizedBox(height: AppTheme.spaceLg),
+                          CalculatorActionRow(
+                            onCalculate: calculateFluidResuscitation,
+                            onReset: _clearAll,
+                          ),
                         ],
-                        const SizedBox(height: AppTheme.spaceLg),
-                        CalculatorActionRow(
-                          onCalculate: calculateFluidResuscitation,
-                          onReset: _clearAll,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                      ),
                 if (totalCrystalloid != null) ...[
                   const SizedBox(height: AppTheme.spaceLg),
-                  Card(
-                    color: cs.surfaceContainerLow,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                        color: cs.primary.withValues(alpha: 0.06),
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                      color: cs.primary.withValues(alpha: 0.08),
+                      border: Border.all(
+                        color: cs.primary.withValues(alpha: 0.25),
                       ),
-                      padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    ),
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -344,7 +340,6 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
                         ],
                       ),
                     ),
-                  ),
                 ],
               ],
             ),

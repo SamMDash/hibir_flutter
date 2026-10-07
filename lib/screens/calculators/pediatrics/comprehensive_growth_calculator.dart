@@ -433,30 +433,15 @@ class _ComprehensiveGrowthCalculatorState
                     opacity: _fadeAnimation,
                     child: Column(
                       children: [
-                        Card(
-                          color: cs.surfaceContainerLow,
-                          child: _buildInputCard(theme, cs),
-                        ),
+                        _buildInputCard(theme, cs),
                         const SizedBox(height: AppTheme.spaceLg),
-                        Card(
-                          color: cs.surfaceContainerLow,
-                          child: _buildNoteCard(theme, cs),
-                        ),
+                        _buildNoteCard(theme, cs),
                         if (_results != null) ...[
                           const SizedBox(height: AppTheme.spaceXl),
-                          Card(
-                            color: cs.surfaceContainerLow,
-                            child: _buildResultsCard(theme, cs),
-                          ),
+                          _buildResultsCard(theme, cs),
                         ],
                         const SizedBox(height: AppTheme.spaceLg),
-                        Card(
-                          color: cs.surfaceContainerLow,
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppTheme.spaceLg),
-                            child: _buildInfoCard(cs),
-                          ),
-                        ),
+                        _buildInfoCard(cs),
                       ],
                     ),
                   ),
@@ -470,11 +455,9 @@ class _ComprehensiveGrowthCalculatorState
   }
 
   Widget _buildInputCard(ThemeData theme, ColorScheme cs) {
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -592,49 +575,46 @@ class _ComprehensiveGrowthCalculatorState
             isBusy: _isCalculating,
           ),
         ],
-      ),
-    );
+      );
   }
 
   Widget _buildNoteCard(ThemeData theme, ColorScheme cs) {
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.spaceXl),
-      child: Container(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        decoration: BoxDecoration(
-          color: AppTheme.warningColor.withValues(alpha: 0.1),
-          border: Border.all(
-            color: AppTheme.warningColor.withValues(alpha: 0.25),
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: AppTheme.warningColor.withValues(alpha: 0.1),
+        border: Border.all(
+          color: AppTheme.warningColor.withValues(alpha: 0.25),
+          width: 1,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: AppTheme.warningColor.withValues(alpha: 0.9),
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                'Comprehensive Assessment',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                   color: AppTheme.warningColor.withValues(alpha: 0.9),
                 ),
-                const SizedBox(width: AppTheme.spaceSm),
-                Text(
-                  'Comprehensive Assessment',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.warningColor.withValues(alpha: 0.9),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            Text(
-              'This calculator provides a complete growth assessment including weight-for-age, height-for-age, weight-for-height, and head circumference-for-age percentiles according to WHO standards.',
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
+            'This calculator provides a complete growth assessment including weight-for-age, height-for-age, weight-for-height, and head circumference-for-age percentiles according to WHO standards.',
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
       ),
     );
   }
@@ -642,12 +622,15 @@ class _ComprehensiveGrowthCalculatorState
   Widget _buildResultsCard(ThemeData theme, ColorScheme cs) {
     if (_results == null || _results!.isEmpty) return const SizedBox();
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppTheme.spaceXl,
-        AppTheme.spaceXl,
-        AppTheme.spaceXl,
-        AppTheme.spaceXl,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: cs.primary.withValues(alpha: 0.25),
+        ),
       ),
       child: Column(
         children: [
@@ -864,6 +847,7 @@ class _ComprehensiveGrowthCalculatorState
 
   Widget _buildInfoCard(ColorScheme cs) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
         color: cs.primary.withValues(alpha: 0.1),

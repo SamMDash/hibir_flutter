@@ -162,143 +162,138 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Card(
-                        color: cs.surfaceContainerLow,
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Symptoms',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                        const Divider(height: AppTheme.spaceLg),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Migration of pain to Right Lower Quadrant (RLQ) (+1)'),
-                          value: migration,
-                          activeColor: AppTheme.surgeryColor,
-                          onChanged: (v) => setState(() => migration = v ?? false),
-                        ),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Anorexia or acetone in urine (+1)'),
-                          value: anorexia,
-                          activeColor: AppTheme.surgeryColor,
-                          onChanged: (v) => setState(() => anorexia = v ?? false),
-                        ),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Nausea or Vomiting (+1)'),
-                          value: nauseaVomiting,
-                          activeColor: AppTheme.surgeryColor,
-                          onChanged: (v) => setState(() => nauseaVomiting = v ?? false),
-                        ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        Text(
-                          'Physical Signs',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Symptoms',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Divider(height: AppTheme.spaceLg),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Migration of pain to Right Lower Quadrant (RLQ) (+1)'),
+                            value: migration,
+                            activeColor: AppTheme.surgeryColor,
+                            onChanged: (v) => setState(() => migration = v ?? false),
+                          ),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Anorexia or acetone in urine (+1)'),
+                            value: anorexia,
+                            activeColor: AppTheme.surgeryColor,
+                            onChanged: (v) => setState(() => anorexia = v ?? false),
+                          ),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Nausea or Vomiting (+1)'),
+                            value: nauseaVomiting,
+                            activeColor: AppTheme.surgeryColor,
+                            onChanged: (v) => setState(() => nauseaVomiting = v ?? false),
+                          ),
+                          const SizedBox(height: AppTheme.spaceMd),
+                          Text(
+                            'Physical Signs',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Divider(height: AppTheme.spaceLg),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              'Tenderness in Right Lower Quadrant (RLQ) (+2)',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            value: rlqTenderness,
+                            activeColor: AppTheme.surgeryColor,
+                            onChanged: (v) => setState(() => rlqTenderness = v ?? false),
+                          ),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Rebound tenderness in RLQ (+1)'),
+                            value: reboundTenderness,
+                            activeColor: AppTheme.surgeryColor,
+                            onChanged: (v) => setState(() => reboundTenderness = v ?? false),
+                          ),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Elevated temperature (≥ 37.3°C / 99.1°F) (+1)'),
+                            value: elevatedTemp,
+                            activeColor: AppTheme.surgeryColor,
+                            onChanged: (v) => setState(() => elevatedTemp = v ?? false),
+                          ),
+                          const SizedBox(height: AppTheme.spaceMd),
+                          Text(
+                            'Laboratory Findings',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Divider(height: AppTheme.spaceLg),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              'Leukocytosis (WBC > 10,000 /µL) (+2)',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            value: leukocytosis,
+                            activeColor: AppTheme.surgeryColor,
+                            onChanged: (v) => setState(() => leukocytosis = v ?? false),
+                          ),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Shift of neutrophils to left (> 75%) (+1)'),
+                            value: shiftToLeft,
+                            activeColor: AppTheme.surgeryColor,
+                            onChanged: (v) => setState(() => shiftToLeft = v ?? false),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppTheme.spaceLg),
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                          color: color.withValues(alpha: 0.1),
+                          border: Border.all(
+                            color: color.withValues(alpha: 0.3),
                           ),
                         ),
-                        const Divider(height: AppTheme.spaceLg),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Tenderness in Right Lower Quadrant (RLQ) (+2)',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          value: rlqTenderness,
-                          activeColor: AppTheme.surgeryColor,
-                          onChanged: (v) => setState(() => rlqTenderness = v ?? false),
-                        ),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Rebound tenderness in RLQ (+1)'),
-                          value: reboundTenderness,
-                          activeColor: AppTheme.surgeryColor,
-                          onChanged: (v) => setState(() => reboundTenderness = v ?? false),
-                        ),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Elevated temperature (≥ 37.3°C / 99.1°F) (+1)'),
-                          value: elevatedTemp,
-                          activeColor: AppTheme.surgeryColor,
-                          onChanged: (v) => setState(() => elevatedTemp = v ?? false),
-                        ),
-                        const SizedBox(height: AppTheme.spaceMd),
-                        Text(
-                          'Laboratory Findings',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const Divider(height: AppTheme.spaceLg),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Leukocytosis (WBC > 10,000 /µL) (+2)',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          value: leukocytosis,
-                          activeColor: AppTheme.surgeryColor,
-                          onChanged: (v) => setState(() => leukocytosis = v ?? false),
-                        ),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Shift of neutrophils to left (> 75%) (+1)'),
-                          value: shiftToLeft,
-                          activeColor: AppTheme.surgeryColor,
-                          onChanged: (v) => setState(() => shiftToLeft = v ?? false),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spaceLg),
-                Card(
-                  color: cs.surfaceContainerLow,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                      color: color.withValues(alpha: 0.08),
-                    ),
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+                        padding: const EdgeInsets.all(AppTheme.spaceLg),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.assessment, color: color, size: 26),
-                            const SizedBox(width: AppTheme.spaceMd),
+                            Row(
+                              children: [
+                                Icon(Icons.assessment, color: color, size: 26),
+                                const SizedBox(width: AppTheme.spaceMd),
+                                Text(
+                                  'Alvarado Score: $total / 10',
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: color,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppTheme.spaceSm),
                             Text(
-                              'Alvarado Score: $total / 10',
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
+                              getRiskLevel(total),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
                                 color: color,
                               ),
                             ),
+                            const Divider(height: AppTheme.spaceXl),
+                            _buildSurgicalGuidance(context, total),
                           ],
                         ),
-                        const SizedBox(height: AppTheme.spaceSm),
-                        Text(
-                          getRiskLevel(total),
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: color,
-                          ),
-                        ),
-                        const Divider(height: AppTheme.spaceXl),
-                        _buildSurgicalGuidance(context, total),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                      ),
+                    ],
             ),
           ),
         ),
