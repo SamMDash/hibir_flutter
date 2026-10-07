@@ -17,6 +17,10 @@ class GestationalAgeCalculator extends StatefulWidget {
 }
 
 class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
+  // Dimmer, refined rose-red / muted cranberry palette for GA & EDD
+  static const Color _primaryAccent = Color(0xFFBE123C); // Dimmer Rose-700
+  static const Color _gradientEnd = Color(0xFF881337);   // Deep wine-rose (Rose-900)
+
   String _patientName = '';
   EthiopianDate? _lnmp;
   EthiopianDate? _usDate;
@@ -175,7 +179,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    const color = AppTheme.obgynColor;
+    const color = _primaryAccent;
 
     return GlassScaffold(
       backgroundColor: cs.surface,
@@ -294,7 +298,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       child: FilledButton.icon(
                         onPressed: _calculate,
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppTheme.obgynColor,
+                          backgroundColor: _primaryAccent,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppTheme.radiusMd),
@@ -385,7 +389,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         border: Border.all(
           color: _lnmp != null
-              ? AppTheme.obgynColor.withValues(alpha: 0.35)
+              ? _primaryAccent.withValues(alpha: 0.35)
               : cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
           width: 1.0,
         ),
@@ -399,11 +403,11 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               Container(
                 padding: const EdgeInsets.all(AppTheme.spaceSm),
                 decoration: BoxDecoration(
-                  color: AppTheme.obgynColor.withValues(alpha: 0.12),
+                  color: _primaryAccent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 ),
                 child: const Icon(Icons.calendar_month_rounded,
-                    color: AppTheme.obgynColor, size: 20),
+                    color: _primaryAccent, size: 20),
               ),
               const SizedBox(width: AppTheme.spaceMd),
               Expanded(
@@ -456,16 +460,16 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
               decoration: BoxDecoration(
-                color: AppTheme.obgynColor.withValues(alpha: isDark ? 0.15 : 0.08),
+                color: _primaryAccent.withValues(alpha: isDark ? 0.15 : 0.08),
                 borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                 border: Border.all(
-                  color: AppTheme.obgynColor.withValues(alpha: 0.3),
+                  color: _primaryAccent.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.check_circle_rounded,
-                      color: AppTheme.obgynColor, size: 22),
+                      color: _primaryAccent, size: 22),
                   const SizedBox(width: AppTheme.spaceMd),
                   Expanded(
                     child: Column(
@@ -476,7 +480,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.obgynColor,
+                            color: _primaryAccent,
                           ),
                         ),
                         Text(
@@ -781,7 +785,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   return ListTile(
                     title: Text('$w weeks'),
                     trailing: isSel
-                        ? const Icon(Icons.check, color: AppTheme.obgynColor)
+                        ? const Icon(Icons.check, color: _primaryAccent)
                         : null,
                     selected: isSel,
                     onTap: () {
@@ -819,7 +823,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 ListTile(
                   title: Text('$d days'),
                   trailing: d == _usDays
-                      ? const Icon(Icons.check, color: AppTheme.obgynColor)
+                      ? const Icon(Icons.check, color: _primaryAccent)
                       : null,
                   selected: d == _usDays,
                   onTap: () {
@@ -865,8 +869,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                AppTheme.obgynColor,
-                Color(0xFFBE185D),
+                _primaryAccent,
+                _gradientEnd,
               ],
             ),
           ),
@@ -905,7 +909,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     child: Text(
                       stage,
                       style: const TextStyle(
-                        color: AppTheme.obgynColor,
+                        color: _primaryAccent,
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1116,7 +1120,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   title: 'LNMP Method',
                   ga: res['lnmp_currentGA'] ?? 'N/A',
                   edd: res['lnmp_edd'] ?? 'N/A',
-                  color: AppTheme.obgynColor,
+                  color: _primaryAccent,
                 ),
                 if (_usDate != null) const Divider(height: AppTheme.spaceLg),
               ],
@@ -1140,8 +1144,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
           child: OutlinedButton.icon(
             onPressed: _saveHistory,
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.obgynColor,
-              side: const BorderSide(color: AppTheme.obgynColor, width: 1.5),
+              foregroundColor: _primaryAccent,
+              side: const BorderSide(color: _primaryAccent, width: 1.5),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               ),
