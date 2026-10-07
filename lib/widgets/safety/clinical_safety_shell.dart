@@ -183,9 +183,16 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return Card(
+    return Container(
+      width: double.infinity,
       margin: const EdgeInsets.only(bottom: AppTheme.spaceLg),
-      color: cs.errorContainer,
+      decoration: BoxDecoration(
+        color: cs.errorContainer.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: cs.error.withValues(alpha: 0.25),
+        ),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(

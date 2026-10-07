@@ -17,10 +17,17 @@ class ContentProvenancePanel extends StatelessWidget {
     final cs = theme.colorScheme;
     final warning = metadata.reviewStatus == ContentReviewStatus.reviewRequired;
     final statusColor = warning ? cs.error : AppTheme.successColor;
+    final isDark = theme.brightness == Brightness.dark;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
+        ),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceMd),
         child: Column(

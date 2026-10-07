@@ -74,7 +74,15 @@ class ProtocolDetailScreen extends StatelessWidget {
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      body: CustomScrollView(
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
         slivers: [
           // ── SliverAppBar header ──────────────────────────────────────────
           SliverAppBar(
@@ -226,6 +234,8 @@ class ProtocolDetailScreen extends StatelessWidget {
           ),
         ],
       ),
+        ),
+      ),
     );
   }
 }
@@ -255,59 +265,71 @@ class _SectionCardState extends State<_SectionCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header (tappable to collapse)
-          InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
-              child: Row(
-                children: [
-                  Text(widget.emoji,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                          fontSize: 18)),
-                  const SizedBox(width: AppTheme.spaceSm),
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: widget.color,
+    final isDark = theme.brightness == Brightness.dark;
+    final cs = theme.colorScheme;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(
+          color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Header (tappable to collapse)
+            InkWell(
+              onTap: () => setState(() => _expanded = !_expanded),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
+                child: Row(
+                  children: [
+                    Text(widget.emoji,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                            fontSize: 18)),
+                    const SizedBox(width: AppTheme.spaceSm),
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: widget.color,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(
-                    _expanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                    color: theme.colorScheme.outlineVariant,
-                  ),
-                ],
+                    Icon(
+                      _expanded
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      color: cs.outlineVariant,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Divider(height: 1, color: widget.color.withAlpha(60)),
-          // Collapsible content
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            child: _expanded
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        AppTheme.spaceLg,
-                        AppTheme.spaceLg,
-                        AppTheme.spaceLg,
-                        AppTheme.spaceLg),
-                    child: widget.child,
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.35),
+            ),
+            // Collapsible content
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              child: _expanded
+                  ? Padding(
+                      padding: const EdgeInsets.all(AppTheme.spaceLg),
+                      child: widget.child,
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
       ),
     );
   }
