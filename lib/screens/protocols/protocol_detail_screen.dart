@@ -260,7 +260,7 @@ class _SectionCard extends StatefulWidget {
 }
 
 class _SectionCardState extends State<_SectionCard> {
-  bool _expanded = true;
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -313,18 +313,25 @@ class _SectionCardState extends State<_SectionCard> {
                 ),
               ),
             ),
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.35),
-            ),
-            // Collapsible content
+            // Collapsible content (includes divider so collapsed card is clean)
             AnimatedSize(
               duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
               child: _expanded
-                  ? Padding(
-                      padding: const EdgeInsets.all(AppTheme.spaceLg),
-                      child: widget.child,
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: cs.outlineVariant
+                              .withValues(alpha: isDark ? 0.2 : 0.35),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(AppTheme.spaceLg),
+                          child: widget.child,
+                        ),
+                      ],
                     )
                   : const SizedBox.shrink(),
             ),

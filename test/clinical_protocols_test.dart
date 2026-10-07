@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hibir/data/protocol_data.dart';
 import 'package:hibir/models/protocol_model.dart';
@@ -114,6 +115,26 @@ void main() {
       expect(find.text('Management (Mx)'), findsOneWidget);
       expect(find.text('Treatment (Tx)'), findsOneWidget);
       expect(find.text('Referral Criteria'), findsOneWidget);
+    });
+
+    testWidgets('ProtocolDetailScreen sections are collapsed by default and expand on tap', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final sample = ProtocolData.all.first;
+      await tester.pumpWidget(
+        MaterialApp(home: ProtocolDetailScreen(protocol: sample)),
+      );
+      await tester.pumpAndSettle();
+
+      // Contents are initially collapsed
+      expect(find.byType(MarkdownBody), findsNothing);
+
+      // Tapping on Clinical Presentation expands it
+      await tester.tap(find.text('Clinical Presentation'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MarkdownBody), findsOneWidget);
     });
   });
 }
