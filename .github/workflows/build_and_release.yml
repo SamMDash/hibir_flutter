@@ -160,7 +160,7 @@ jobs:
           cd build/app/outputs/flutter-apk
           for apk in app-*-release.apk; do
             if [ -f "$apk" ]; then
-              abi=$(echo "$apk" \vert{} sed -e 's/^app-//' -e 's/-release\.apk$//')
+              abi=$(echo "$apk" | sed -e 's/^app-//' -e 's/-release\.apk$//')
               mv "$apk" "hibir-${VERSION}-${abi}.apk"
             fi
           done
