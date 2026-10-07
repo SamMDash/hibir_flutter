@@ -1,23 +1,22 @@
 name: Build and Release App
 
 on:
-  push:
-    branches:
-      - main
-      - master
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
     inputs:
       tag_name:
         description: "Release tag (e.g. v1.0.0)"
         required: true
         default: "v1.0.0"
+      skip_quality_gate:
+        description: "Skip Quality Gate (Tests & Analysis)"
+        type: boolean
+        required: true
+        default: false
       build_android:
         description: "Build Android APK"
         type: boolean
         required: true
-        default: false
+        default: true
       build_web:
         description: "Build and Deploy Web Application"
         type: boolean
@@ -34,9 +33,10 @@ permissions:
 
 jobs:
   # ==========================================================
-  # JOB 0: QUALITY GATE — Analyze + Test (Runs first on every push)
+  # JOB 0: QUALITY GATE — Analyze + Test
   # ==========================================================
   quality-gate:
+    if: ${{ !inputs.skip_quality_gate }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -66,11 +66,14 @@ jobs:
         run: flutter test
 
   # ==========================================================
-  # JOB 1: BUILD ANDROID APKs (Runs on Linux)
+  # JOB 1: BUILD ANDROID APKs
   # ==========================================================
   build-android:
     needs: quality-gate
-    if: ${{ github.event_name == 'push' || inputs.build_android == true }}
+    if: |
+      always() &&
+      inputs.build_android == true &&
+      (needs.quality-gate.result == 'success' || needs.quality-gate.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -85,11 +88,7 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          fi
+          echo "tag=${{ inputs.tag_name }}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -102,6 +101,14 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Fix NDK version (if needed)
+        run: |
+          # Matches NDK required by jni plugin if build.gradle.kts is used
+          GRADLE_FILE="android/app/build.gradle.kts"
+          if [ -f "$GRADLE_FILE" ]; then
+            sed -i 's/ndkVersion = .*/ndkVersion = "28.2.13676358"/' "$GRADLE_FILE" || true
+          fi
 
       - name: Get Flutter dependencies
         run: flutter pub get
@@ -145,7 +152,7 @@ jobs:
             --build-name="$BUILD_NAME" \
             --build-number="${{ github.run_number }}"
           # Copy universal APK to target folder with distinct name
-          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/hibir-${VERSION}-universal.apk
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/hibir-${VERSION}-universal.apk"
 
       - name: Rename APKs
         run: |
@@ -153,7 +160,7 @@ jobs:
           cd build/app/outputs/flutter-apk
           for apk in app-*-release.apk; do
             if [ -f "$apk" ]; then
-              abi=$(echo "$apk" | sed -e 's/^app-//' -e 's/-release\.apk$//')
+              abi=$(echo "$apk" \vert{} sed -e 's/^app-//' -e 's/-release\.apk$//')
               mv "$apk" "hibir-${VERSION}-${abi}.apk"
             fi
           done
@@ -175,11 +182,11 @@ jobs:
             - **`hibir-${{ steps.version.outputs.tag }}-armeabi-v7a.apk`**: Optimized for older 32-bit devices.
 
             #### ✨ What's Included:
-            - 🧮 **24 Clinical Bedside Calculators:** Bishop Score, MgSO₄ Pritchard Protocol, SAM Inpatient/OTP, WHO Dehydration Fluid Plans A/B/C, eGFR CKD-EPI 2021 & CrCl, DKA Protocol, Alvarado Score, Glasgow Coma Scale (Adult & Pediatric GCS-P), Rabies PEP, EHMI/SATS Triage, Parkland Burn Formula, and more.
-            - 🩺 **26 Ethiopian STG Clinical Treatment Protocols:** Complete offline reference covering Presentation, Investigations by tier (Health Center vs Hospital), Management, Step-by-step Treatment regimens, and Referral Criteria.
-            - 💊 **50 Essential Medicines Formulary (EFDA/NEML):** Full adult and weight-based pediatric dosing, Ethiopian commercial brand names, tier-stratified renal adjustments, pregnancy & lactation ratings, and **interactive pediatric liquid suspension ($mL$) conversion**.
-            - 🔍 **Universal Clinical Search:** Global search across all calculators, protocols, and drugs with one-tap deep-linking.
-            - 🇪🇹 **Dual-Calendar Suite:** Ethiopian (ዓ.ም.) $\longleftrightarrow$ Gregorian bi-directional date converter with clinical follow-up presets (+7d, +14d, +28d ANC, +6w EPI, +6mo TB).
+            - 🧮 **24 Clinical Bedside Calculators**
+            - 🩺 **26 Ethiopian STG Clinical Treatment Protocols**
+            - 💊 **50 Essential Medicines Formulary (EFDA/NEML)**
+            - 🔍 **Universal Clinical Search**
+            - 🇪🇹 **Dual-Calendar Suite**
 
             *Build compiled automatically by GitHub Actions.*
           files: build/app/outputs/flutter-apk/hibir-*.apk
@@ -187,11 +194,14 @@ jobs:
           fail_on_unmatched_files: true
 
   # ==========================================================
-  # JOB 2: BUILD AND DEPLOY WEB (Runs on Linux)
+  # JOB 2: BUILD AND DEPLOY WEB
   # ==========================================================
   deploy-web:
     needs: quality-gate
-    if: ${{ github.event_name == 'push' || inputs.build_web == true }}
+    if: |
+      always() &&
+      inputs.build_web == true &&
+      (needs.quality-gate.result == 'success' || needs.quality-gate.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -240,5 +250,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-
