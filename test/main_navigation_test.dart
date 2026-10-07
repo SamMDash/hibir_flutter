@@ -1,0 +1,140 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hibir/widgets/main_navigation.dart';
+import 'package:hibir/constants/theme.dart';
+import 'package:hibir/providers/theme_provider.dart';
+import 'package:hibir/providers/content_provider.dart';
+import 'package:provider/provider.dart';
+
+Widget createNavigationApp() {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      ChangeNotifierProvider(create: (_) => ContentProvider()),
+    ],
+    child: MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: const MainNavigationScreen(),
+    ),
+  );
+}
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+  });
+
+  group('MainNavigationScreen FAB & Navigation Tabs Tests', () {
+    testWidgets('Renders 4 navigation tabs and floating action button for More', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(createNavigationApp());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Verify the 4 primary tabs are present (GlassTabBar renders layered base and indicator)
+      expect(find.text('Favorites'), findsWidgets);
+      expect(find.text('ObGyn'), findsWidgets);
+      expect(find.text('Pediatrics'), findsWidgets);
+      expect(find.text('Protocols'), findsWidgets);
+
+      // Verify the FAB is rendered with 'More' label and grid icon
+      expect(find.byType(FloatingActionButton), findsOneWidget);
+      expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(FloatingActionButton),
+          matching: find.text('More'),
+        ),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('Tab labels do not have double underline decoration', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(createNavigationApp());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Inspect Text widgets for tab labels across both base and indicator layers
+      final tabLabels = ['Favorites', 'ObGyn', 'Pediatrics', 'Protocols'];
+      for (final label in tabLabels) {
+        final textFinder = find.text(label);
+        expect(textFinder, findsWidgets);
+        final Iterable<Text> textWidgets = tester.widgetList<Text>(textFinder);
+        for (final textWidget in textWidgets) {
+          if (textWidget.style != null && textWidget.style!.decoration != null) {
+            expect(textWidget.style!.decoration, isNot(TextDecoration.underline));
+            expect(textWidget.style!.decoration, equals(TextDecoration.none));
+          }
+        }
+      }
+    });
+
+    testWidgets('Tapping the More FAB opens All Modules sheet', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(createNavigationApp());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // Tap the More FAB
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Verify the All Modules sheet is shown
+      expect(find.text('All Modules'), findsOneWidget);
+      expect(find.text('Internal Medicine'), findsOneWidget);
+      expect(find.text('Surgery'), findsOneWidget);
+      expect(find.text('Essential Drug Formulary'), findsOneWidget);
+
+      // Close the sheet
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('All Modules'), findsNothing);
+    });
+
+    testWidgets('Dragging the More FAB moves its position on the screen', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(createNavigationApp());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final fabFinder = find.byType(FloatingActionButton);
+      expect(fabFinder, findsOneWidget);
+
+      final initialTopLeft = tester.getTopLeft(fabFinder);
+
+      // Drag FAB up and left
+      await tester.drag(fabFinder, const Offset(-100, -150));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      final newTopLeft = tester.getTopLeft(fabFinder);
+      expect(newTopLeft.dx, lessThan(initialTopLeft.dx));
+      expect(newTopLeft.dy, lessThan(initialTopLeft.dy));
+
+      // Drag it back down and right
+      await tester.drag(fabFinder, const Offset(80, 100));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      final finalTopLeft = tester.getTopLeft(fabFinder);
+      expect(finalTopLeft.dx, greaterThan(newTopLeft.dx));
+      expect(finalTopLeft.dy, greaterThan(newTopLeft.dy));
+    });
+  });
+}
