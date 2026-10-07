@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import '../data/drug_data.dart';
 import '../data/protocol_data.dart';
 import '../models/drug_model.dart';
 import '../models/protocol_model.dart';
@@ -81,12 +82,22 @@ class ContentRepository {
   Future<List<Drug>> loadAllDrugs() async {
     final List<Drug> drugs = [];
     try {
-      final manifestContent = await rootBundle.loadString('AssetManifest.json');
-      final Map<String, dynamic> manifestMap = json.decode(manifestContent);
-
-      final drugAssetPaths = manifestMap.keys
-          .where((String key) => key.startsWith('assets/data/drugs/'))
-          .toList();
+      List<String> drugAssetPaths = [];
+      try {
+        final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+        drugAssetPaths = manifest
+            .listAssets()
+            .where((String key) => key.startsWith('assets/data/drugs/'))
+            .toList();
+      } catch (_) {
+        try {
+          final manifestContent = await rootBundle.loadString('AssetManifest.json');
+          final Map<String, dynamic> manifestMap = json.decode(manifestContent);
+          drugAssetPaths = manifestMap.keys
+              .where((String key) => key.startsWith('assets/data/drugs/'))
+              .toList();
+        } catch (_) {}
+      }
 
       for (final assetPath in drugAssetPaths) {
         final fileName = assetPath.split('/').last;
@@ -111,6 +122,14 @@ class ContentRepository {
     } catch (_) {
       // In test environments or when AssetManifest is not generated, fallback gracefully
     }
+
+    final existingIds = drugs.map((d) => d.id).toSet();
+    for (final d in DrugData.all) {
+      if (!existingIds.contains(d.id)) {
+        drugs.add(d);
+      }
+    }
+
     return drugs;
   }
 }
