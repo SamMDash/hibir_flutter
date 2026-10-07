@@ -28,11 +28,10 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    const headerColor = Color(0xFFDC2626);
+
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('MgSO₄ Protocol (Eclampsia)'),
-      ),
       body: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
@@ -41,111 +40,127 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
             decoration: TextDecoration.none,
             fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppTheme.spaceLg,
-              AppTheme.spaceMd,
-              AppTheme.spaceLg,
-              AppTheme.spaceXxl,
-            ),
-            children: [
-              // ── Hero Header ──────────────────────────────────────
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppTheme.spaceSm,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: const Color(
-                          0xFFDC2626,
-                        ).withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(
-                          AppTheme.radiusLg,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.medical_services_rounded,
-                        color: Color(0xFFDC2626),
-                        size: 26,
-                      ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'MgSO₄ Protocol',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                      decoration: TextDecoration.none,
                     ),
-                    const SizedBox(width: AppTheme.spaceMd),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            crossAxisAlignment:
-                                WrapCrossAlignment.center,
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                'MgSO₄ Protocol',
-                                style: theme.textTheme.titleMedium
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: -0.2,
-                                      decoration: TextDecoration.none,
-                                    ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(
-                                    0xFFDC2626,
-                                  ).withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(
-                                    AppTheme.radiusSm,
-                                  ),
-                                ),
-                                child: const Text(
-                                  'High Alert',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFFDC2626),
-                                    decoration: TextDecoration.none,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'Severe Pre-eclampsia & Eclampsia Seizure Prophylaxis',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                              decoration: TextDecoration.none,
-                            ),
-                          ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          headerColor.withAlpha(30),
+                          cs.surface,
                         ],
                       ),
                     ),
-                  ],
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppTheme.spaceMd,
+                                    vertical: AppTheme.spaceXs,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: headerColor.withAlpha(30),
+                                    borderRadius:
+                                        BorderRadius.circular(AppTheme.radiusMd),
+                                  ),
+                                  child: Text(
+                                    '🚨 ObGyn',
+                                    style: theme.textTheme.labelMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: headerColor,
+                                      decoration: TextDecoration.none,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: AppTheme.spaceSm),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: headerColor.withAlpha(30),
+                                    borderRadius:
+                                        BorderRadius.circular(AppTheme.radiusSm),
+                                  ),
+                                  child: const Text(
+                                    'High Alert',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: headerColor,
+                                      decoration: TextDecoration.none,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Severe Pre-eclampsia & Eclampsia Seizure Prophylaxis',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                decoration: TextDecoration.none,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
 
-              const SizedBox(height: AppTheme.spaceMd),
-
-              // ── Regimen Selection ────────────────────────────────
-              Text(
-                'Select Regimen Protocol',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurfaceVariant,
-                  letterSpacing: 0.3,
-                  decoration: TextDecoration.none,
+              // ── Main Content ──────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceLg,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceXxl,
                 ),
-              ),
-              const SizedBox(height: AppTheme.spaceSm),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    Text(
+                      'Select Regimen Protocol',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurfaceVariant,
+                        letterSpacing: 0.3,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceSm),
               SizedBox(
                 width: double.infinity,
                 child: SegmentedButton<int>(
@@ -506,11 +521,14 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                   ],
                 ),
               ),
-            ],
+            ]),
           ),
         ),
-      ),
-    );
+      ],
+    ),
+  ),
+),
+);
   }
 
   Widget _buildPritchardDetails(

@@ -58,16 +58,6 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
 
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('Bishop Score (Induction)'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _reset,
-            tooltip: 'Reset to 0',
-          ),
-        ],
-      ),
       body: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
@@ -76,109 +66,135 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
             decoration: TextDecoration.none,
             fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppTheme.spaceLg,
-              AppTheme.spaceMd,
-              AppTheme.spaceLg,
-              AppTheme.spaceXxl,
-            ),
-            children: [
-              // ── Hero Header ──────────────────────────────────────
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppTheme.spaceSm,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: AppTheme.obgynColor.withValues(
-                          alpha: 0.12,
-                        ),
-                        borderRadius: BorderRadius.circular(
-                          AppTheme.radiusLg,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.assignment_rounded,
-                        color: AppTheme.obgynColor,
-                        size: 26,
-                      ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh_rounded),
+                    onPressed: _reset,
+                    tooltip: 'Reset to 0',
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Bishop Score',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                      decoration: TextDecoration.none,
                     ),
-                    const SizedBox(width: AppTheme.spaceMd),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  'Bishop Score',
-                                  style: theme.textTheme.titleMedium
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: -0.2,
-                                        decoration: TextDecoration.none,
-                                      ),
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(
-                                    0xFF0284C7,
-                                  ).withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(
-                                    AppTheme.radiusSm,
-                                  ),
-                                ),
-                                child: const Text(
-                                  'ACOG / WHO',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF0284C7),
-                                    decoration: TextDecoration.none,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'Cervical Ripening & Induction Readiness',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                              decoration: TextDecoration.none,
-                            ),
-                          ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppTheme.obgynColor.withAlpha(30),
+                          cs.surface,
                         ],
                       ),
                     ),
-                  ],
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppTheme.spaceMd,
+                                    vertical: AppTheme.spaceXs,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.obgynColor.withAlpha(30),
+                                    borderRadius:
+                                        BorderRadius.circular(AppTheme.radiusMd),
+                                  ),
+                                  child: Text(
+                                    '🤰 ObGyn',
+                                    style: theme.textTheme.labelMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.obgynColor,
+                                      decoration: TextDecoration.none,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: AppTheme.spaceSm),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF0284C7)
+                                        .withValues(alpha: 0.15),
+                                    borderRadius:
+                                        BorderRadius.circular(AppTheme.radiusSm),
+                                  ),
+                                  child: const Text(
+                                    'ACOG / WHO',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF0284C7),
+                                      decoration: TextDecoration.none,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Cervical Ripening & Induction Readiness',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                decoration: TextDecoration.none,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
 
-              const SizedBox(height: AppTheme.spaceLg),
-
-              // ── Assessment Parameters ────────────────────────────
-              Text(
-                'Cervical Assessment Parameters',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                  decoration: TextDecoration.none,
+              // ── Main Content ──────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceLg,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceXxl,
                 ),
-              ),
-              const SizedBox(height: AppTheme.spaceMd),
-              _buildSectionHeader('1. Cervical Dilatation'),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    Text(
+                      'Cervical Assessment Parameters',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceMd),
+                    _buildSectionHeader('1. Cervical Dilatation'),
               CalculatorOptionButton(
                 placeholder: 'Dilatation',
                 selectedValue: dilatation.toString(),
@@ -366,11 +382,14 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                 cs,
                 isDark,
               ),
-            ],
+            ]),
           ),
         ),
-      ),
-    );
+      ],
+    ),
+  ),
+),
+);
   }
 
   Widget _buildSectionHeader(String title) {

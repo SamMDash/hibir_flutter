@@ -175,18 +175,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    const color = AppTheme.obgynColor;
+
     return GlassScaffold(
       backgroundColor: cs.surface,
-      appBar: GlassAppBar(
-        title: const Text('GA & EDD Calculator'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Reset',
-            onPressed: _reset,
-          ),
-        ],
-      ),
       body: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
@@ -195,106 +187,140 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
             decoration: TextDecoration.none,
             fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppTheme.spaceLg,
-              AppTheme.spaceMd,
-              AppTheme.spaceLg,
-              AppTheme.spaceXxl,
-            ),
-            children: [
-              _buildHeroHeader(context),
-              const SizedBox(height: AppTheme.spaceMd),
-
-              // ── Patient Info (Optional) ──────────────────────────────
-              _buildPatientInput(context),
-              const SizedBox(height: AppTheme.spaceLg),
-
-              // ── Method 1: LNMP Dating ────────────────────────────────
-              _buildLnmpSection(context),
-              const SizedBox(height: AppTheme.spaceLg),
-
-              // ── Method 2: Early Ultrasound Dating ───────────────────
-              _buildUltrasoundSection(context),
-              const SizedBox(height: AppTheme.spaceLg),
-
-              // ── Calculate Button ─────────────────────────────────────
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: FilledButton.icon(
-                  onPressed: _calculate,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.obgynColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                    ),
-                    elevation: 0,
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.refresh_rounded),
+                    tooltip: 'Reset',
+                    onPressed: _reset,
                   ),
-                  icon: const Icon(Icons.calculate_rounded, size: 22),
-                  label: const Text(
-                    'Calculate Gestational Age',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  title: Text(
+                    'Gestational Age & EDD',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTheme.spaceMd,
+                                  vertical: AppTheme.spaceXs),
+                              decoration: BoxDecoration(
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '🤰 ObGyn • Ethiopian Calendar',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Ethiopian Calendar (ዓ.ም.) & early scan correlation',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
 
-              // ── Results Display ──────────────────────────────────────
-              if (_hasCalculated && _results != null) ...[
-                const SizedBox(height: AppTheme.spaceXl),
-                _buildResultsSection(context),
-              ],
+              // ── Main Content ──────────────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceLg,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceXxl,
+                ),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    // ── Patient Info (Optional) ──────────────────────────────
+                    _buildPatientInput(context),
+                    const SizedBox(height: AppTheme.spaceLg),
+
+                    // ── Method 1: LNMP Dating ────────────────────────────────
+                    _buildLnmpSection(context),
+                    const SizedBox(height: AppTheme.spaceLg),
+
+                    // ── Method 2: Early Ultrasound Dating ───────────────────
+                    _buildUltrasoundSection(context),
+                    const SizedBox(height: AppTheme.spaceLg),
+
+                    // ── Calculate Button ─────────────────────────────────────
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: FilledButton.icon(
+                        onPressed: _calculate,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppTheme.obgynColor,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                          ),
+                          elevation: 0,
+                        ),
+                        icon: const Icon(Icons.calculate_rounded, size: 22),
+                        label: const Text(
+                          'Calculate Gestational Age',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+
+                    // ── Results Display ──────────────────────────────────────
+                    if (_hasCalculated && _results != null) ...[
+                      const SizedBox(height: AppTheme.spaceXl),
+                      _buildResultsSection(context),
+                    ],
+                  ]),
+                ),
+              ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeroHeader(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceSm),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppTheme.spaceMd),
-            decoration: BoxDecoration(
-              color: AppTheme.obgynColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-            ),
-            child: const Icon(
-              Icons.pregnant_woman_rounded,
-              color: AppTheme.obgynColor,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: AppTheme.spaceMd),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Gestational Age & EDD',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Ethiopian Calendar (ዓ.ም.) & early scan correlation',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

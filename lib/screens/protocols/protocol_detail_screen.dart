@@ -78,13 +78,13 @@ class ProtocolDetailScreen extends StatelessWidget {
         slivers: [
           // ── SliverAppBar header ──────────────────────────────────────────
           SliverAppBar(
-            expandedHeight: 130,
+            expandedHeight: 140,
             pinned: true,
             backgroundColor: cs.surface,
             foregroundColor: cs.onSurface,
             flexibleSpace: FlexibleSpaceBar(
               titlePadding: const EdgeInsets.fromLTRB(
-                  AppTheme.spaceXxl, 0, AppTheme.spaceLg, AppTheme.spaceMd),
+                  60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
               title: Text(
                 protocol.title,
                 style: theme.textTheme.titleLarge?.copyWith(
@@ -107,7 +107,7 @@ class ProtocolDetailScreen extends StatelessWidget {
                 child: SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
-                        AppTheme.spaceLg, AppTheme.spaceXl, AppTheme.spaceLg, 0),
+                        60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
