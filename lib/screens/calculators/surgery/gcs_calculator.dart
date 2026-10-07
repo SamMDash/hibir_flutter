@@ -356,7 +356,6 @@ class _GcsCalculatorState extends State<GcsCalculator> {
         Container(
           padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: cs.surface,
             borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             border: Border.all(color: cs.outlineVariant),
           ),

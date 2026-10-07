@@ -357,7 +357,6 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
     return Container(
       padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: cs.outlineVariant),
       ),

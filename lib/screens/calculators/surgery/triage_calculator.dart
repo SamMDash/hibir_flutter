@@ -382,7 +382,6 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                             Container(
                               padding: const EdgeInsets.all(AppTheme.spaceSm),
                               decoration: BoxDecoration(
-                                color: cs.surface,
                                 borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                                 border: Border.all(color: cs.outlineVariant),
                               ),

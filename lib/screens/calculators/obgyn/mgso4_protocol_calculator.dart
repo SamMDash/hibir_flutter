@@ -234,13 +234,10 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
               ),
               const SizedBox(height: AppTheme.spaceMd),
 
-              // Safety Status Banner (Flat, 0 elevation)
+              // Safety Status Banner (Flat, transparent background)
               Container(
                 padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
-                  color: isSafeToAdminister
-                      ? AppTheme.successColor.withValues(alpha: 0.1)
-                      : AppTheme.errorColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(
                     AppTheme.radiusLg,
                   ),
@@ -248,7 +245,8 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                     color: (isSafeToAdminister
                             ? AppTheme.successColor
                             : AppTheme.errorColor)
-                        .withValues(alpha: 0.4),
+                        .withValues(alpha: 0.6),
+                    width: 1.5,
                   ),
                 ),
                 child: Row(
@@ -408,13 +406,12 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
               Container(
                 padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
-                  color: AppTheme.errorColor.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(
                     AppTheme.radiusLg,
                   ),
                   border: Border.all(
                     color: AppTheme.errorColor.withValues(
-                      alpha: 0.25,
+                      alpha: 0.35,
                     ),
                   ),
                 ),
@@ -483,15 +480,12 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
               Container(
                 padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
-                  color: AppTheme.accentBlue.withValues(
-                    alpha: 0.06,
-                  ),
                   borderRadius: BorderRadius.circular(
                     AppTheme.radiusLg,
                   ),
                   border: Border.all(
                     color: AppTheme.accentBlue.withValues(
-                      alpha: 0.25,
+                      alpha: 0.35,
                     ),
                   ),
                 ),
@@ -592,7 +586,6 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
         Container(
           padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppTheme.radiusLg),
             border: Border.all(
               color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
@@ -658,7 +651,6 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
         Container(
           padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppTheme.radiusLg),
             border: Border.all(
               color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
@@ -740,7 +732,6 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
         Container(
           padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppTheme.radiusLg),
             border: Border.all(
               color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
@@ -769,7 +760,6 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
         Container(
           padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppTheme.radiusLg),
             border: Border.all(
               color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),

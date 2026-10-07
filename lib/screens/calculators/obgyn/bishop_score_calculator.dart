@@ -455,7 +455,6 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
         Container(
           padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppTheme.radiusLg),
             border: Border.all(
               color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
