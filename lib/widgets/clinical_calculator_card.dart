@@ -34,6 +34,12 @@ class ClinicalCalculatorCard extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
         child: Card(
+          elevation: 0,
+          color: cs.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            side: BorderSide(color: cs.outlineVariant.withAlpha(80)),
+          ),
           clipBehavior: Clip.antiAlias,
           margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
           child: InkWell(

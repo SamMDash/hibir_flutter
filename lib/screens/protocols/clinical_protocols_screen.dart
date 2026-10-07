@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import '../../providers/content_provider.dart';
 import '../../constants/theme.dart';
@@ -25,11 +26,7 @@ class ClinicalProtocolsScreen extends StatefulWidget {
       _ClinicalProtocolsScreenState();
 }
 
-class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animController;
-  late Animation<double> _fadeAnim;
-
+class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   ProtocolCategory? _selectedCategory; // null = All
@@ -51,21 +48,10 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
       _contentRepository = widget.contentRepository ?? ContentRepository();
     }
     _protocolsFuture = _contentRepository.getProtocols();
-
-    _animController = AnimationController(
-      duration: const Duration(milliseconds: 250),
-      vsync: this,
-    );
-    _fadeAnim = Tween<double>(
-      begin: 0,
-      end: 1,
-    ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeIn));
-    _animController.forward();
   }
 
   @override
   void dispose() {
-    _animController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -111,183 +97,304 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen>
       case ProtocolCategory.infectious:
         return Icons.coronavirus_outlined;
       case ProtocolCategory.obgyn:
-        return Icons.pregnant_woman;
+        return Icons.pregnant_woman_outlined;
       case ProtocolCategory.pediatrics:
-        return Icons.child_care;
+        return Icons.child_care_outlined;
       case ProtocolCategory.medicine:
-        return Icons.local_hospital;
+        return Icons.medical_services_outlined;
       case ProtocolCategory.surgery:
-        return Icons.cut;
+        return Icons.healing_outlined;
     }
   }
-
-  // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final primaryColor = AppTheme.primaryColor;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Clinical Protocols'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.verified_user_outlined),
-            tooltip: "Content Centre",
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ContentCentreScreen()),
-            ),
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
           ),
-          IconButton(
-            icon: const Icon(Icons.search),
-            tooltip: 'Universal Clinical Search',
-            onPressed: () => showSearch(
-              context: context,
-              delegate: UniversalSearchDelegate(context),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.calendar_month_outlined),
-            tooltip: 'Dual Calendar Converter',
-            onPressed: () => CalendarConverterSheet.show(context),
-          ),
-          IconButton(
-            icon: const Icon(Icons.medication_outlined),
-            tooltip: 'Drug Formulary (EFDA/NEML)',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const DrugFormularyScreen()),
-            ),
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(108),
-          child: Column(
-            children: [
-              // ── Search Bar ──────────────────────────────────────────────
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: SearchBar(
-                  controller: _searchController,
-                  hintText: 'Search protocols, drugs, conditions…',
-                  leading: const Icon(Icons.search),
-                  trailing: [
-                    if (_query.isNotEmpty)
-                      IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _query = '');
-                        },
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.verified_user_outlined),
+                    tooltip: "Content Centre",
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ContentCentreScreen(),
                       ),
-                  ],
-                  onChanged: (v) => setState(() => _query = v),
-                  elevation: const WidgetStatePropertyAll(1),
-                  padding: const WidgetStatePropertyAll(
-                    EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.search),
+                    tooltip: 'Universal Clinical Search',
+                    onPressed: () => showSearch(
+                      context: context,
+                      delegate: UniversalSearchDelegate(context),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    tooltip: 'Dual Calendar Converter',
+                    onPressed: () => CalendarConverterSheet.show(context),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.medication_outlined),
+                    tooltip: 'Drug Formulary (EFDA/NEML)',
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DrugFormularyScreen(),
+                      ),
+                    ),
+                  ),
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                    60,
+                    0,
+                    AppTheme.spaceLg,
+                    AppTheme.spaceMd,
+                  ),
+                  title: Text(
+                    'Clinical Protocols',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          primaryColor.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          60,
+                          AppTheme.spaceSm,
+                          AppTheme.spaceLg,
+                          0,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppTheme.spaceMd,
+                                vertical: AppTheme.spaceXs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: primaryColor.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '📚 Reference Hub • Ethiopian STG Guidelines',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: primaryColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Evidence-based clinical guidelines & management protocols',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-              // ── Category Filter Chips ───────────────────────────────────
-              SizedBox(
-                height: 44,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _FilterChip(
-                      label: 'All',
-                      selected: _selectedCategory == null,
-                      color: cs.primary,
-                      onTap: () => setState(() => _selectedCategory = null),
-                    ),
-                    ...ProtocolCategory.values.map(
-                      (cat) => _FilterChip(
-                        label: cat.label,
-                        emoji: cat.emoji,
-                        selected: _selectedCategory == cat,
-                        color: _categoryColor(cat),
-                        onTap: () => setState(() => _selectedCategory = cat),
+
+              // ── Search & Filter Controls ──────────────────────────────
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.spaceLg,
+                    AppTheme.spaceMd,
+                    AppTheme.spaceLg,
+                    AppTheme.spaceSm,
+                  ),
+                  child: Column(
+                    children: [
+                      SearchBar(
+                        controller: _searchController,
+                        hintText: 'Search protocols, drugs, conditions…',
+                        leading: const Icon(Icons.search),
+                        trailing: [
+                          if (_query.isNotEmpty)
+                            IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _query = '');
+                              },
+                            ),
+                        ],
+                        onChanged: (v) => setState(() => _query = v),
+                        elevation: const WidgetStatePropertyAll(0),
+                        backgroundColor:
+                            WidgetStatePropertyAll(cs.surfaceContainerHighest.withAlpha(120)),
+                        padding: const WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(horizontal: 12),
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: AppTheme.spaceSm),
+                      SizedBox(
+                        height: 44,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            _FilterChip(
+                              label: 'All',
+                              selected: _selectedCategory == null,
+                              color: cs.primary,
+                              onTap: () => setState(() => _selectedCategory = null),
+                            ),
+                            ...ProtocolCategory.values.map(
+                              (cat) => _FilterChip(
+                                label: cat.label,
+                                emoji: cat.emoji,
+                                selected: _selectedCategory == cat,
+                                color: _categoryColor(cat),
+                                onTap: () => setState(() => _selectedCategory = cat),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
+
+              // ── Protocols Content ─────────────────────────────────────
+              FutureBuilder<List<ClinicalProtocol>>(
+                future: _protocolsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  } else if (snapshot.hasError) {
+                    return SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.error_outline,
+                                size: 64,
+                                color: AppTheme.errorColor,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Error Loading Protocols',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Could not load clinical content. Please check your connection and try again.',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                    return SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _buildEmpty(theme, isError: true),
+                    );
+                  }
+
+                  final filteredProtocols = _filterProtocols(snapshot.data!);
+
+                  if (filteredProtocols.isEmpty) {
+                    return SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _buildEmpty(theme),
+                    );
+                  }
+
+                  return SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.spaceLg,
+                      AppTheme.spaceSm,
+                      AppTheme.spaceLg,
+                      AppTheme.spaceXxl,
+                    ),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, i) {
+                          final protocol = filteredProtocols[i];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+                            child: _ProtocolCard(
+                              protocol: protocol,
+                              categoryColor: _categoryColor(protocol.category),
+                              categoryIcon: _categoryIcon(protocol.category),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      ProtocolDetailScreen(protocol: protocol),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        childCount: filteredProtocols.length,
+                      ),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         ),
-      ),
-      body: FutureBuilder<List<ClinicalProtocol>>(
-        future: _protocolsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 64,
-                      color: AppTheme.errorColor,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Error Loading Protocols',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Could not load clinical content. Please check your connection and try again.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            );
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return _buildEmpty(theme, isError: true);
-          }
-
-          final filteredProtocols = _filterProtocols(snapshot.data!);
-
-          return FadeTransition(
-            opacity: _fadeAnim,
-            child: filteredProtocols.isEmpty
-                ? _buildEmpty(theme)
-                : ListView.builder(
-                    padding: const EdgeInsets.only(top: 12, bottom: 24),
-                    itemCount: filteredProtocols.length,
-                    itemBuilder: (context, i) {
-                      final protocol = filteredProtocols[i];
-                      return _ProtocolCard(
-                        protocol: protocol,
-                        categoryColor: _categoryColor(protocol.category),
-                        categoryIcon: _categoryIcon(protocol.category),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                ProtocolDetailScreen(protocol: protocol),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          );
-        },
       ),
     );
   }

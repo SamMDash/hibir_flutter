@@ -167,7 +167,8 @@ class CalculatorResultCard extends StatelessWidget {
     final accent = isCritical ? cs.error : cs.primary;
 
     return Card(
-      elevation: 1,
+      elevation: 0,
+      color: isCritical ? cs.errorContainer.withAlpha(35) : cs.surfaceContainerLow,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),

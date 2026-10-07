@@ -61,7 +61,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
     return Scaffold(
       backgroundColor: cs.primary,
-      body: Container(
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: const TextStyle(
+            decoration: TextDecoration.none,
+          ),
+          child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [cs.primary, cs.primaryContainer],
@@ -154,6 +160,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

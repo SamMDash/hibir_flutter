@@ -89,101 +89,112 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
     final gregStr = _formatGregDate(_selectedGregDate);
     final amharicDay = _getAmharicWeekday(_selectedGregDate);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHigh,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppTheme.radiusLg)),
-      ),
-      padding: EdgeInsets.only(
-        top: AppTheme.spaceLg,
-        left: AppTheme.spaceLg,
-        right: AppTheme.spaceLg,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppTheme.spaceXl,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Drag handle ────────────────────────────────────────────────
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: cs.outlineVariant,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-
-            // ── Header & Mode Switch ───────────────────────────────────────
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Material(
+      type: MaterialType.transparency,
+      child: DefaultTextStyle(
+        style: TextStyle(
+          color: cs.onSurface,
+          decoration: TextDecoration.none,
+          fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerHigh,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppTheme.radiusLg)),
+          ),
+          padding: EdgeInsets.only(
+            top: AppTheme.spaceLg,
+            left: AppTheme.spaceLg,
+            right: AppTheme.spaceLg,
+            bottom: MediaQuery.of(context).viewInsets.bottom + AppTheme.spaceXl,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // ── Drag handle ────────────────────────────────────────────────
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: cs.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceMd),
+
+                // ── Header & Mode Switch ───────────────────────────────────────
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Icon(Icons.calendar_month, color: AppTheme.primaryColor),
-                    const SizedBox(width: AppTheme.spaceSm),
-                    Text(
-                      'Dual-Calendar Suite',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Row(
+                      children: [
+                        const Icon(Icons.calendar_month, color: AppTheme.primaryColor),
+                        const SizedBox(width: AppTheme.spaceSm),
+                        Text(
+                          'Dual-Calendar Suite',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ],
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
+                const SizedBox(height: AppTheme.spaceMd),
 
-            // Segmented toggle
-            Center(
-              child: SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(
-                    value: true,
-                    label: Text('🇪🇹 Ethiopian → 🌐 Greg'),
-                    icon: Icon(Icons.swap_horiz),
+                // Segmented toggle
+                Center(
+                  child: SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(
+                        value: true,
+                        label: Text('🇪🇹 Ethiopian → 🌐 Greg'),
+                        icon: Icon(Icons.swap_horiz),
+                      ),
+                      ButtonSegment(
+                        value: false,
+                        label: Text('🌐 Greg → 🇪🇹 Ethiopian'),
+                        icon: Icon(Icons.swap_horiz),
+                      ),
+                    ],
+                    selected: {_isEthiopianToGregorian},
+                    onSelectionChanged: (set) {
+                      setState(() => _isEthiopianToGregorian = set.first);
+                    },
                   ),
-                  ButtonSegment(
-                    value: false,
-                    label: Text('🌐 Greg → 🇪🇹 Ethiopian'),
-                    icon: Icon(Icons.swap_horiz),
-                  ),
-                ],
-                selected: {_isEthiopianToGregorian},
-                onSelectionChanged: (set) {
-                  setState(() => _isEthiopianToGregorian = set.first);
-                },
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-
-            // ── Input Controls ─────────────────────────────────────────────
-            if (_isEthiopianToGregorian)
-              _buildEthiopianInputSection(theme, cs)
-            else
-              _buildGregorianInputSection(theme, cs),
-
-            const SizedBox(height: 16),
-
-            // ── Result Display Card ────────────────────────────────────────
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(AppTheme.spaceLg),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                  color: cs.surfaceContainerHighest.withAlpha(50),
                 ),
+                const SizedBox(height: AppTheme.spaceLg),
+
+                // ── Input Controls ─────────────────────────────────────────────
+                if (_isEthiopianToGregorian)
+                  _buildEthiopianInputSection(theme, cs)
+                else
+                  _buildGregorianInputSection(theme, cs),
+
+                const SizedBox(height: 16),
+
+                // ── Result Display Card ────────────────────────────────────────
+                Card(
+                  elevation: 0,
+                  color: cs.surfaceContainerLow,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    side: BorderSide(color: cs.outlineVariant.withAlpha(80)),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      color: cs.surfaceContainerHighest.withAlpha(50),
+                    ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -338,7 +349,9 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 
   // ── Ethiopian Date Input Pickers ──────────────────────────────────────────

@@ -405,10 +405,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(title)),
-          body: screen,
-        ),
+        builder: (_) => screen,
       ),
     );
   }
@@ -655,10 +652,7 @@ class _MoreFeaturesSheet extends StatelessWidget {
     Navigator.of(context).pop();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(title)),
-          body: screen,
-        ),
+        builder: (_) => screen,
       ),
     );
   }

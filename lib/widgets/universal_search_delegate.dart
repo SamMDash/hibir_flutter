@@ -57,15 +57,38 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
 
   @override
   Widget buildResults(BuildContext context) {
-    return _buildSearchResults(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Material(
+      type: MaterialType.transparency,
+      child: DefaultTextStyle(
+        style: TextStyle(
+          color: cs.onSurface,
+          decoration: TextDecoration.none,
+          fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+        ),
+        child: _buildSearchResults(context),
+      ),
+    );
   }
 
   @override
   Widget buildSuggestions(BuildContext context) {
-    if (query.trim().isEmpty) {
-      return _buildPopularSuggestions(context);
-    }
-    return _buildSearchResults(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Material(
+      type: MaterialType.transparency,
+      child: DefaultTextStyle(
+        style: TextStyle(
+          color: cs.onSurface,
+          decoration: TextDecoration.none,
+          fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+        ),
+        child: query.trim().isEmpty
+            ? _buildPopularSuggestions(context)
+            : _buildSearchResults(context),
+      ),
+    );
   }
 
   Widget _buildSearchResults(BuildContext context) {
@@ -404,6 +427,12 @@ class _SearchResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
+      elevation: 0,
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        side: BorderSide(color: theme.colorScheme.outlineVariant.withAlpha(80)),
+      ),
       margin: const EdgeInsets.only(bottom: AppTheme.spaceSm),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

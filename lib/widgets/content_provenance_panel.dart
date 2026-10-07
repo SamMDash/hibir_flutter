@@ -19,19 +19,25 @@ class ContentProvenancePanel extends StatelessWidget {
     final statusColor = warning ? cs.error : AppTheme.successColor;
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
-        ),
+    return DefaultTextStyle(
+      style: TextStyle(
+        color: cs.onSurface,
+        decoration: TextDecoration.none,
+        fontFamily: theme.textTheme.bodyMedium?.fontFamily,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+          border: Border.all(
+            color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.spaceMd),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header row
             Row(
@@ -153,8 +159,9 @@ class ContentProvenancePanel extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildReviewerRow(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -194,6 +201,7 @@ class ContentProvenancePanel extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
+        elevation: 0,
         title: const Text('Report a content discrepancy'),
         content: Column(
           mainAxisSize: MainAxisSize.min,

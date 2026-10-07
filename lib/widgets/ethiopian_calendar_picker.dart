@@ -50,27 +50,25 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
 
     return Column(
       children: [
-        ElevatedButton(
+        FilledButton.tonalIcon(
           onPressed: () => _showCalendarDialog(),
-          style: ElevatedButton.styleFrom(
+          icon: const Icon(Icons.calendar_month_outlined),
+          style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(
               horizontal: AppTheme.spaceXl,
               vertical: AppTheme.spaceMd,
             ),
-            backgroundColor: cs.primary,
-            foregroundColor: cs.onPrimary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
-            elevation: 2,
-            shadowColor: cs.primary.withValues(alpha: 0.3),
           ),
-          child: Text(
+          label: Text(
             widget.buttonText,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
               fontFamily: 'Nyala',
+              decoration: TextDecoration.none,
             ),
           ),
         ),
@@ -81,7 +79,12 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
           const SizedBox(height: 10),
           Text(
             selectedDate!.toString(),
-            style: const TextStyle(fontSize: 16, fontFamily: 'Nyala'),
+            style: TextStyle(
+              fontSize: 16,
+              fontFamily: 'Nyala',
+              color: cs.onSurface,
+              decoration: TextDecoration.none,
+            ),
           ),
         ],
       ],
@@ -202,6 +205,7 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
     final cs = Theme.of(context).colorScheme;
 
     return Dialog(
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.radiusXl),
       ),

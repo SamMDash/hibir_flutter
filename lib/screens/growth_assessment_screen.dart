@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../constants/theme.dart';
 import 'calculators/pediatrics/hcfa_calculator.dart';
 import 'calculators/pediatrics/lhfa_calculator.dart';
@@ -14,12 +15,7 @@ class GrowthAssessmentScreen extends StatefulWidget {
   State<GrowthAssessmentScreen> createState() => _GrowthAssessmentScreenState();
 }
 
-class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  bool _isLoading = true;
-
+class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
   final List<Map<String, dynamic>> calculators = [
     {
       'name': 'Complete Growth Assessment',
@@ -65,84 +61,127 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen>
   ];
 
   @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
-    );
-
-    // Simulate loading
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-        _animationController.forward();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final color = AppTheme.pediatricsColor;
 
-    if (_isLoading) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('WHO Growth Assessment')),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(color: theme.colorScheme.primary),
-              const SizedBox(height: 16),
-              const Text('Loading WHO Growth Calculators...'),
+    return GlassScaffold(
+      backgroundColor: cs.surface,
+      body: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(
+          style: TextStyle(
+            color: cs.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              // ── Collapsible SliverAppBar Header ───────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                pinned: true,
+                backgroundColor: cs.surface,
+                foregroundColor: cs.onSurface,
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.fromLTRB(
+                    60,
+                    0,
+                    AppTheme.spaceLg,
+                    AppTheme.spaceMd,
+                  ),
+                  title: Text(
+                    'WHO Growth Assessment',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withAlpha(30),
+                          cs.surface,
+                        ],
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          60,
+                          AppTheme.spaceSm,
+                          AppTheme.spaceLg,
+                          0,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppTheme.spaceMd,
+                                vertical: AppTheme.spaceXs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: color.withAlpha(30),
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusMd),
+                              ),
+                              child: Text(
+                                '📊 Growth Standards • WHO & CDC Anthropometrics',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Nutritional classification, Z-scores & growth charts',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Calculators Content ───────────────────────────────────
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceLg,
+                  AppTheme.spaceSm,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceXxl,
+                ),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    ...calculators.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final calc = entry.value;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+                        child: calc['featured'] == true
+                            ? _buildFeaturedCard(context, calc)
+                            : _buildCalculatorCard(context, calc, index),
+                      );
+                    }),
+                  ]),
+                ),
+              ),
             ],
           ),
         ),
-      );
-    }
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('WHO Growth Assessment')),
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _buildHeaderCard(context),
-            const SizedBox(height: 12),
-            ...calculators.asMap().entries.map((entry) {
-              final index = entry.key;
-              final calc = entry.value;
-              return AnimatedContainer(
-                duration: Duration(milliseconds: 200 + (index * 100)),
-                child: calc['featured'] == true
-                    ? _buildFeaturedCard(context, calc)
-                    : _buildCalculatorCard(context, calc, index),
-              );
-            }),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderCard(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.child_care),
-        title: const Text('WHO Growth Standards'),
-        subtitle: const Text('Accurate nutritional assessment and monitoring'),
       ),
     );
   }

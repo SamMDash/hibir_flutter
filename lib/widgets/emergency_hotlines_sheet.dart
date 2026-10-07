@@ -29,7 +29,13 @@ class EmergencyHotlinesSheet extends StatelessWidget {
       maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollController) {
-        return Column(
+        return DefaultTextStyle(
+          style: TextStyle(
+            color: colorScheme.onSurface,
+            decoration: TextDecoration.none,
+            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          ),
+          child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.only(top: AppTheme.spaceMd, bottom: AppTheme.spaceSm),
@@ -180,9 +186,10 @@ class EmergencyHotlinesSheet extends StatelessWidget {
               ),
             ),
           ],
-        );
-      },
-    );
+        ),
+      );
+    },
+  );
   }
 }
 
@@ -252,10 +259,10 @@ class _HotlineTile extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(AppTheme.spaceMd),
           decoration: BoxDecoration(
-            color: colorScheme.surface,
+            color: colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppTheme.radiusLg),
             border: Border.all(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+              color: colorScheme.outlineVariant.withValues(alpha: 0.3),
             ),
           ),
           child: Row(
