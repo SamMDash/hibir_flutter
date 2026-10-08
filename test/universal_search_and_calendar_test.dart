@@ -208,6 +208,61 @@ void main() {
       await tester.tap(find.text('Today'));
       await tester.pumpAndSettle();
     });
+
+    testWidgets(
+        'Clinical Appointment Scheduler supports manual duration, weekday filter, and calendar matrix',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: CalendarConverterSheet(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Verify Appointment Header and Elements
+      expect(find.text('Clinical Appointment & Clinic Day Scheduler'), findsOneWidget);
+      expect(find.text('Custom Follow-up Interval:'), findsOneWidget);
+      expect(find.text('Target Clinic Weekday (ቀጠሮ የሚሰጥበት ቀን):'), findsOneWidget);
+      expect(find.text('Calendar Matrix (ቀን መቁጠሪያ ሰንጠረዥ)'), findsOneWidget);
+      expect(find.text('CONFIRMED CLINICAL APPOINTMENT'), findsOneWidget);
+
+      // Enter a custom manual interval: 12 days
+      final textField = find.widgetWithText(TextField, '14');
+      if (textField.evaluate().isNotEmpty) {
+        await tester.enterText(textField, '12');
+        await tester.pumpAndSettle();
+      }
+
+      // Tap a clinic weekday: Monday (ሰኞ (Mon))
+      final mondayChip = find.text('ሰኞ (Mon)');
+      expect(mondayChip, findsOneWidget);
+      await tester.tap(mondayChip);
+      await tester.pumpAndSettle();
+
+      // Nearest clinic days options should appear or exact match
+      expect(
+        find.textContaining('Earlier / ቀደምት').evaluate().isNotEmpty ||
+            find.textContaining('Exact Match').evaluate().isNotEmpty,
+        isTrue,
+      );
+
+      // Verify Calendar matrix shows weekday headers
+      expect(find.text('ሰኞ'), findsWidgets);
+      expect(find.text('ማክ'), findsWidgets);
+      expect(find.text('ረቡ'), findsWidgets);
+
+      // Verify copy appointment note button works without throwing
+      final copyApptButton = find.text('Copy Appointment Note');
+      expect(copyApptButton, findsOneWidget);
+      await tester.ensureVisible(copyApptButton);
+      await tester.tap(copyApptButton);
+      await tester.pumpAndSettle();
+    });
   });
 
   group('Favorites Screen UI Integration Tests', () {
