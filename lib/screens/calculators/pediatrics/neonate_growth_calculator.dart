@@ -541,111 +541,268 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
   }
 
   Widget _resultsCard(ThemeData theme, ColorScheme cs) {
-    if (_results == null) return const SizedBox();
+    if (_results == null || _results!.isEmpty) return const SizedBox();
+
+    final orderedKeys = ['BWGA', 'WFA', 'LHFA', 'HCFA', 'WFH'];
+    final presentKeys = orderedKeys.where((k) => _results!.containsKey(k)).toList();
+    for (final k in _results!.keys) {
+      if (!presentKeys.contains(k)) presentKeys.add(k);
+    }
+
+    final rows = presentKeys.map((key) {
+      final data = _results![key]!;
+      final isValid = data['valid'] == true;
+      final icon = _neonateParamIcon(key);
+      final title = _neonateParamTitle(key);
+      final sub = _neonateParamSub(key);
+
+      if (!isValid) {
+        return DataRow(
+          cells: [
+            DataCell(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18, color: cs.onSurfaceVariant),
+                  const SizedBox(width: AppTheme.spaceSm),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                      Text(sub, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const DataCell(Text('-', style: TextStyle(fontSize: 13))),
+            const DataCell(Text('-', style: TextStyle(fontSize: 13))),
+            const DataCell(Text('-', style: TextStyle(fontSize: 13))),
+            DataCell(Text(data['error'] ?? 'N/A', style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant))),
+          ],
+        );
+      }
+
+      final percentile = (data['percentile'] as num).toDouble();
+      final Color color;
+      final String zScoreStr;
+      final String interpretation;
+
+      if (key == 'BWGA') {
+        color = percentile < 10 || percentile > 90 ? AppTheme.errorColor : AppTheme.successColor;
+        zScoreStr = '-';
+        interpretation = (data['classification'] as String?) ?? 'AGA';
+      } else {
+        color = percentile < 3 || percentile > 97
+            ? AppTheme.errorColor
+            : percentile < 10 || percentile > 90
+                ? AppTheme.warningColor
+                : AppTheme.successColor;
+        final zScoreVal = data['zScore'] as double?;
+        zScoreStr = zScoreVal != null ? '${zScoreVal >= 0 ? '+' : ''}${zScoreVal.toStringAsFixed(2)}' : '-';
+        interpretation = (data['interpretation'] as String?) ?? 'Normal';
+      }
+
+      final measured = '${data['value']} ${data['unit']}';
+      final percentileStr = '${percentile.toStringAsFixed(1)}%';
+
+      return DataRow(
+        cells: [
+          DataCell(
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: color),
+                const SizedBox(width: AppTheme.spaceSm),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    Text(sub, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          DataCell(
+            Text(measured, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          ),
+          DataCell(
+            Text(zScoreStr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: color)),
+          ),
+          DataCell(
+            Text(percentileStr, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          ),
+          DataCell(
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: 4),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                border: Border.all(color: color.withValues(alpha: 0.4)),
+              ),
+              child: Text(
+                interpretation,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11.5,
+                  color: color,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }).toList();
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
-        color: cs.primary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         border: Border.all(
-          color: cs.primary.withValues(alpha: 0.25),
+          color: cs.outlineVariant,
         ),
       ),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(AppTheme.spaceSm),
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                  ),
-                  child: Icon(
-                    Icons.analytics,
-                    color: cs.primary,
-                    size: 20,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppTheme.spaceSm),
+                decoration: BoxDecoration(
+                  color: AppTheme.pediatricsColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                ),
+                child: const Icon(
+                  Icons.analytics_outlined,
+                  color: AppTheme.pediatricsColor,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: AppTheme.spaceMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Neonatal Growth Assessment Results',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      _ageUsedLabel(),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceLg),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: cs.outlineVariant),
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 540),
+                  child: DataTable(
+                    headingRowColor: WidgetStatePropertyAll(
+                      cs.surfaceContainerHighest.withValues(alpha: 0.35),
+                    ),
+                    headingRowHeight: 44,
+                    dataRowMinHeight: 52,
+                    dataRowMaxHeight: 64,
+                    horizontalMargin: AppTheme.spaceMd,
+                    columnSpacing: AppTheme.spaceLg,
+                    columns: const [
+                      DataColumn(label: Text('Parameter', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('Measured', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('Z-Score', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('Percentile', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('Classification', style: TextStyle(fontWeight: FontWeight.bold))),
+                    ],
+                    rows: rows,
                   ),
                 ),
-                const SizedBox(width: AppTheme.spaceMd),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          _buildNeonateLegend(theme, cs),
+          const SizedBox(height: AppTheme.spaceMd),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
+            decoration: BoxDecoration(
+              color: cs.primary.withValues(alpha: 0.08),
+              border: Border.all(
+                color: cs.primary.withValues(alpha: 0.25),
+                width: 1,
+              ),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  color: cs.primary,
+                  size: 18,
+                ),
+                const SizedBox(width: AppTheme.spaceSm),
                 Expanded(
                   child: Text(
-                    'Growth Assessment Results',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    'Neonatal metrics evaluated using Fenton Preterm (for birthweight) and WHO Child Growth Standards. Continue tracking weekly growth velocity.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      height: 1.4,
+                      color: cs.onSurface,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppTheme.spaceLg),
-            Text(
-              _ageUsedLabel(),
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: cs.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            if (_results!.containsKey('BWGA') &&
-                _results!['BWGA']?['valid'] == true) ...[
-              _bwgaSummary(theme, cs, _results!['BWGA'] as Map<String, dynamic>),
-              const SizedBox(height: AppTheme.spaceLg),
-            ],
-            ..._results!.entries
-                .where((e) => e.key != 'BWGA')
-                .map((e) => _parameterCard(theme, cs, e.key, e.value)),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
   }
 
-  Widget _bwgaSummary(ThemeData theme, ColorScheme cs, Map<String, dynamic> data) {
-    final percentile = (data['percentile'] as double);
-    final classification = (data['classification'] as String?) ?? '';
-    Color color = percentile < 10 || percentile > 90
-        ? AppTheme.errorColor
-        : AppTheme.successColor;
-
+  Widget _buildNeonateLegend(ThemeData theme, ColorScheme cs) {
     return Container(
       padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-        border: Border.all(color: color),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Birthweight for GA',
-                style: TextStyle(fontWeight: FontWeight.w700, color: color),
-              ),
-              Text(
-                classification,
-                style: TextStyle(fontWeight: FontWeight.bold, color: color),
-              ),
-            ],
+          Text(
+            'Clinical Reference Legend:',
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: AppTheme.spaceXs),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: AppTheme.spaceLg,
+            runSpacing: AppTheme.spaceXs,
             children: [
-              Text('Birthweight', style: TextStyle(color: cs.onSurfaceVariant)),
-              Text('${data['value']} ${data['unit']}', style: const TextStyle(fontWeight: FontWeight.w500)),
-            ],
-          ),
-          const SizedBox(height: AppTheme.spaceXs),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Percentile', style: TextStyle(color: cs.onSurfaceVariant)),
-              Text('${percentile.toStringAsFixed(1)}%', style: const TextStyle(fontWeight: FontWeight.w500)),
+              _legendDot(AppTheme.successColor, 'Normal (10th–90th %ile / AGA)'),
+              _legendDot(AppTheme.warningColor, 'Borderline (3rd–10th or 90th–97th %ile)'),
+              _legendDot(AppTheme.errorColor, 'Alert (<3rd or >97th %ile / SGA / LGA)'),
             ],
           ),
         ],
@@ -653,68 +810,75 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
     );
   }
 
-  Widget _parameterCard(ThemeData theme, ColorScheme cs, String parameter, Map<String, dynamic> data) {
-    if (data['valid'] != true) {
-      return Container(
-        margin: const EdgeInsets.only(bottom: AppTheme.spaceSm),
-        padding: const EdgeInsets.all(AppTheme.spaceMd),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+  Widget _legendDot(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
         ),
-        child: Text(data['error'] ?? 'Data not available', style: TextStyle(color: cs.onSurfaceVariant)),
-      );
-    }
-
-    final percentile = (data['percentile'] as double);
-    Color color = percentile < 3 || percentile > 97
-        ? AppTheme.errorColor
-        : percentile < 10 || percentile > 90
-        ? AppTheme.warningColor
-        : AppTheme.successColor;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppTheme.spaceSm),
-      padding: const EdgeInsets.all(AppTheme.spaceMd),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            parameter,
-            style: TextStyle(fontWeight: FontWeight.w700, color: color),
-          ),
-          const SizedBox(height: AppTheme.spaceXs),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [Text('Value', style: TextStyle(color: cs.onSurfaceVariant)), Text('${data['value']} ${data['unit']}', style: const TextStyle(fontWeight: FontWeight.w500))],
-          ),
-          const SizedBox(height: AppTheme.spaceXs),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Z-score', style: TextStyle(color: cs.onSurfaceVariant)),
-              Text((data['zScore'] as double).toStringAsFixed(2), style: const TextStyle(fontWeight: FontWeight.w500)),
-            ],
-          ),
-          const SizedBox(height: AppTheme.spaceXs),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Percentile', style: TextStyle(color: cs.onSurfaceVariant)),
-              Text('${(data['percentile'] as double).toStringAsFixed(1)}%', style: const TextStyle(fontWeight: FontWeight.w500)),
-            ],
-          ),
-          const SizedBox(height: AppTheme.spaceXs),
-          Text(
-            'Interpretation: ${data['interpretation']}',
-            style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
-          ),
-        ],
-      ),
+        const SizedBox(width: AppTheme.spaceXs),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+        ),
+      ],
     );
+  }
+
+  String _neonateParamTitle(String key) {
+    switch (key) {
+      case 'BWGA':
+        return 'Birthweight for GA';
+      case 'WFA':
+        return 'Weight for Age';
+      case 'LHFA':
+        return 'Length for Age';
+      case 'HCFA':
+        return 'Head Circumference';
+      case 'WFH':
+        return 'Weight for Length';
+      default:
+        return key;
+    }
+  }
+
+  String _neonateParamSub(String key) {
+    switch (key) {
+      case 'BWGA':
+        return 'Fenton Reference';
+      case 'WFA':
+        return 'WFA (WHO)';
+      case 'LHFA':
+        return 'LFA (WHO)';
+      case 'HCFA':
+        return 'HCFA (WHO)';
+      case 'WFH':
+        return 'WFL (WHO)';
+      default:
+        return key;
+    }
+  }
+
+  IconData _neonateParamIcon(String key) {
+    switch (key) {
+      case 'BWGA':
+        return Icons.child_care;
+      case 'WFA':
+        return Icons.monitor_weight_outlined;
+      case 'LHFA':
+        return Icons.height;
+      case 'HCFA':
+        return Icons.psychology_outlined;
+      case 'WFH':
+        return Icons.balance;
+      default:
+        return Icons.straighten;
+    }
   }
 }

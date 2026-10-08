@@ -284,6 +284,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
               const SizedBox(height: AppTheme.spaceMd),
 
               SwitchListTile(
+                tileColor: Colors.transparent,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 4,
                 ),
@@ -310,6 +311,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
               ),
               const Divider(height: 1),
               SwitchListTile(
+                tileColor: Colors.transparent,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 4,
                 ),
@@ -336,6 +338,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
               ),
               const Divider(height: 1),
               SwitchListTile(
+                tileColor: Colors.transparent,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 4,
                 ),
