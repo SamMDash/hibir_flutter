@@ -6,6 +6,7 @@ import '../../data/drug_data.dart';
 import '../../models/drug_model.dart';
 import '../../providers/content_provider.dart';
 import '../../services/content_repository.dart';
+import '../../widgets/specialty_header_banner.dart';
 import 'drug_detail_screen.dart';
 
 class DrugFormularyScreen extends StatefulWidget {
@@ -164,6 +165,14 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
                 slivers: [
                   _buildSliverAppBar(theme, cs),
                   SliverToBoxAdapter(
+                    child: SpecialtyHeaderBanner(
+                      badge: '💊 Pharmacology • Ethiopian EML',
+                      subtitle:
+                          'National Essential Medicines List & Prescribing Guide',
+                      color: AppTheme.primaryColor,
+                    ),
+                  ),
+                  SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceMd, AppTheme.spaceLg, AppTheme.spaceSm),
                       child: Column(
@@ -230,10 +239,17 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
   SliverAppBar _buildSliverAppBar(ThemeData theme, ColorScheme cs) {
     return SliverAppBar(
-      expandedHeight: 140,
       pinned: true,
       backgroundColor: cs.surface,
       foregroundColor: cs.onSurface,
+      elevation: 0,
+      scrolledUnderElevation: 1,
+      title: Text(
+        'Essential Drug Formulary',
+        style: theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
       actions: [
         IconButton(
           icon: Icon(_showFilters ? Icons.filter_list_off : Icons.filter_list),
@@ -251,65 +267,6 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
           },
         ),
       ],
-      flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
-        title: Text(
-          'Essential Drug Formulary',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppTheme.primaryColor.withAlpha(30),
-                cs.surface,
-              ],
-            ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.spaceMd,
-                      vertical: AppTheme.spaceXs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withAlpha(30),
-                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                    ),
-                    child: Text(
-                      '💊 Pharmacology • Ethiopian EML',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppTheme.spaceXs),
-                  Text(
-                    'National Essential Medicines List & Prescribing Guide',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 

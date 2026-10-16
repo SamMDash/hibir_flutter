@@ -8,6 +8,7 @@ import 'calculators/obgyn/mgso4_protocol_calculator.dart';
 import '../widgets/universal_search_delegate.dart';
 import '../widgets/calendar_converter_sheet.dart';
 import '../widgets/clinical_calculator_card.dart';
+import '../widgets/specialty_header_banner.dart';
 
 class ObGynScreen extends StatelessWidget {
   const ObGynScreen({super.key});
@@ -30,12 +31,19 @@ class ObGynScreen extends StatelessWidget {
           ),
           child: CustomScrollView(
             slivers: [
-              // ── Collapsible SliverAppBar Header ───────────────────────
+              // ── Pinned SliverAppBar Header ─────────────────────────────
               SliverAppBar(
-                expandedHeight: 140,
                 pinned: true,
                 backgroundColor: cs.surface,
                 foregroundColor: cs.onSurface,
+                elevation: 0,
+                scrolledUnderElevation: 1,
+                title: Text(
+                  'ObGyn Toolkit',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.search_rounded),
@@ -64,74 +72,15 @@ class ObGynScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-                flexibleSpace: FlexibleSpaceBar(
-                  titlePadding: const EdgeInsets.fromLTRB(
-                    60,
-                    0,
-                    AppTheme.spaceLg,
-                    AppTheme.spaceMd,
-                  ),
-                  title: Text(
-                    'ObGyn Toolkit',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          color.withAlpha(30),
-                          cs.surface,
-                        ],
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          60,
-                          AppTheme.spaceSm,
-                          AppTheme.spaceLg,
-                          0,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppTheme.spaceMd,
-                                vertical: AppTheme.spaceXs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: color.withAlpha(30),
-                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                              ),
-                              child: Text(
-                                '🤰 Specialty Hub • Obstetrics & Gynecology',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: color,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppTheme.spaceXs),
-                            Text(
-                              'Clinical Calculators, Protocols & Ethiopian Calendar Dating',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+              ),
+
+              // ── Specialty Hub Banner ───────────────────────────────────
+              SliverToBoxAdapter(
+                child: SpecialtyHeaderBanner(
+                  badge: '🤰 Specialty Hub • Obstetrics & Gynecology',
+                  subtitle:
+                      'Clinical Calculators, Protocols & Ethiopian Calendar Dating',
+                  color: color,
                 ),
               ),
 

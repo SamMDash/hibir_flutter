@@ -3,6 +3,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/theme.dart';
+import '../widgets/specialty_header_banner.dart';
 import '../providers/theme_provider.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -30,6 +31,13 @@ class AboutScreen extends StatelessWidget {
           child: CustomScrollView(
             slivers: [
               _buildSliverAppBar(theme, cs),
+              const SliverToBoxAdapter(
+                child: SpecialtyHeaderBanner(
+                  badge: 'ℹ️ About • Application Info',
+                  subtitle: 'Clinical Guidance & Decision Support Systems',
+                  color: AppTheme.primaryColor,
+                ),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
                   AppTheme.spaceLg,
@@ -103,67 +111,15 @@ class AboutScreen extends StatelessWidget {
 
   SliverAppBar _buildSliverAppBar(ThemeData theme, ColorScheme cs) {
     return SliverAppBar(
-      expandedHeight: 140,
       pinned: true,
       backgroundColor: cs.surface,
       foregroundColor: cs.onSurface,
-      flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
-        title: Text(
-          'About HIBIR',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppTheme.primaryColor.withAlpha(30),
-                cs.surface,
-              ],
-            ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.spaceMd,
-                      vertical: AppTheme.spaceXs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withAlpha(30),
-                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                    ),
-                    child: Text(
-                      'ℹ️ About • Application Info',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppTheme.spaceXs),
-                  Text(
-                    'Clinical Guidance & Decision Support Systems',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ),
+      elevation: 0,
+      scrolledUnderElevation: 1,
+      title: Text(
+        'About HIBIR',
+        style: theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

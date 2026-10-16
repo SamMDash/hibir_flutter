@@ -7,6 +7,7 @@ import '../../models/clinical_task.dart';
 import '../../models/patient.dart';
 import '../../services/database_service.dart';
 import '../ward_round/patient_detail_screen.dart';
+import '../../widgets/specialty_header_banner.dart';
 
 /// EHR-style patient chart screen backed by local SQLite database.
 ///
@@ -45,10 +46,19 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
 
     Widget buildSliverAppBar() {
       return SliverAppBar(
-        expandedHeight: 140,
         pinned: true,
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        title: Text(
+          'Patient Chart',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
@@ -56,64 +66,15 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
             onPressed: _load,
           ),
         ],
-        flexibleSpace: FlexibleSpaceBar(
-          titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
-          title: Text(
-            'Patient Chart',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          background: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.medicineColor.withAlpha(30),
-                  cs.surface,
-                ],
-              ),
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppTheme.spaceMd,
-                        vertical: AppTheme.spaceXs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.medicineColor.withAlpha(30),
-                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                      ),
-                      child: Text(
-                        '📋 Records • Electronic Health Record',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.medicineColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spaceXs),
-                    Text(
-                      'Local SQLite Records & Task Tracking',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+      );
+    }
+
+    Widget buildHeaderBanner() {
+      return const SliverToBoxAdapter(
+        child: SpecialtyHeaderBanner(
+          badge: '📋 Records • Electronic Health Record',
+          subtitle: 'Local SQLite Records & Task Tracking',
+          color: AppTheme.medicineColor,
         ),
       );
     }
@@ -135,6 +96,7 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
                 return CustomScrollView(
                   slivers: [
                     buildSliverAppBar(),
+                    buildHeaderBanner(),
                     const SliverFillRemaining(
                       hasScrollBody: false,
                       child: Center(child: CircularProgressIndicator()),
@@ -147,6 +109,7 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
                 return CustomScrollView(
                   slivers: [
                     buildSliverAppBar(),
+                    buildHeaderBanner(),
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: _ErrorView(
@@ -164,6 +127,7 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
                 return CustomScrollView(
                   slivers: [
                     buildSliverAppBar(),
+                    buildHeaderBanner(),
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: _EmptyView(colorScheme: cs, theme: theme),
@@ -175,6 +139,7 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
               return CustomScrollView(
                 slivers: [
                   buildSliverAppBar(),
+                  buildHeaderBanner(),
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
                       AppTheme.spaceLg,

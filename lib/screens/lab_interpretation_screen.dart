@@ -4,6 +4,7 @@ import '../constants/theme.dart';
 import '../services/history_database.dart';
 import '../models/history_entry.dart';
 import '../data/calculator_registry.dart';
+import '../widgets/specialty_header_banner.dart';
 
 class LabInterpretationScreen extends StatefulWidget {
   const LabInterpretationScreen({super.key});
@@ -95,67 +96,15 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
           child: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
               SliverAppBar(
-                expandedHeight: 188,
                 pinned: true,
                 backgroundColor: cs.surface,
                 foregroundColor: cs.onSurface,
-                flexibleSpace: FlexibleSpaceBar(
-                  titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, 48 + AppTheme.spaceSm),
-                  title: Text(
-                    'Lab Interpretation',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppTheme.medicineColor.withAlpha(30),
-                          cs.surface,
-                        ],
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 48),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppTheme.spaceMd,
-                                vertical: AppTheme.spaceXs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.medicineColor.withAlpha(30),
-                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                              ),
-                              child: Text(
-                                '🧪 Diagnostics • Reference & Labs',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.medicineColor,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppTheme.spaceXs),
-                            Text(
-                              'Clinical Chemistry, Hematology & Calculators',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                elevation: 0,
+                scrolledUnderElevation: 1,
+                title: Text(
+                  'Lab Interpretation',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 bottom: TabBar(
@@ -164,6 +113,13 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
                     Tab(text: 'Reference'),
                     Tab(text: 'Calculators'),
                   ],
+                ),
+              ),
+              const SliverToBoxAdapter(
+                child: SpecialtyHeaderBanner(
+                  badge: '🧪 Diagnostics • Reference & Labs',
+                  subtitle: 'Clinical Chemistry, Hematology & Calculators',
+                  color: AppTheme.medicineColor,
                 ),
               ),
             ],

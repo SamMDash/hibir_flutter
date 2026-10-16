@@ -10,6 +10,7 @@ import '../../providers/content_provider.dart';
 import '../../services/content_repository.dart';
 import '../../services/content_sync_service.dart';
 import '../../widgets/content_provenance_panel.dart';
+import '../../widgets/specialty_header_banner.dart';
 
 class ContentCentreScreen extends StatefulWidget {
   const ContentCentreScreen({super.key});
@@ -62,67 +63,15 @@ class _ContentCentreScreenState extends State<ContentCentreScreen>
           child: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
               SliverAppBar(
-                expandedHeight: 188,
                 pinned: true,
                 backgroundColor: cs.surface,
                 foregroundColor: cs.onSurface,
-                flexibleSpace: FlexibleSpaceBar(
-                  titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, 48 + AppTheme.spaceSm),
-                  title: Text(
-                    'Content Centre',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppTheme.primaryColor.withAlpha(30),
-                          cs.surface,
-                        ],
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 48),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppTheme.spaceMd,
-                                vertical: AppTheme.spaceXs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.primaryColor.withAlpha(30),
-                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                              ),
-                              child: Text(
-                                '📦 Resources • Content Management',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.primaryColor,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppTheme.spaceXs),
-                            Text(
-                              'Offline Bundles, Updates & Integrity Registry',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                elevation: 0,
+                scrolledUnderElevation: 1,
+                title: Text(
+                  'Content Centre',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 bottom: TabBar(
@@ -132,6 +81,13 @@ class _ContentCentreScreenState extends State<ContentCentreScreen>
                     Tab(icon: Icon(Icons.update), text: 'Updates'),
                     Tab(icon: Icon(Icons.flag_outlined), text: 'Discrepancies'),
                   ],
+                ),
+              ),
+              const SliverToBoxAdapter(
+                child: SpecialtyHeaderBanner(
+                  badge: '📦 Resources • Content Management',
+                  subtitle: 'Offline Bundles, Updates & Integrity Registry',
+                  color: AppTheme.primaryColor,
                 ),
               ),
             ],

@@ -5,6 +5,7 @@ import 'package:hibir/models/calculator_model.dart';
 import 'package:hibir/data/content_catalog.dart';
 import 'package:hibir/widgets/safety/clinical_safety_shell.dart';
 import 'package:hibir/widgets/calculator_widgets.dart';
+import 'package:hibir/widgets/specialty_header_banner.dart';
 
 class CalculatorScreen extends StatefulWidget {
   final ClinicalCalculator calculator;
@@ -130,10 +131,19 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             slivers: [
               // ── Collapsible SliverAppBar Header ───────────────────────
               SliverAppBar(
-                expandedHeight: 140,
                 pinned: true,
                 backgroundColor: cs.surface,
                 foregroundColor: cs.onSurface,
+                elevation: 0,
+                scrolledUnderElevation: 1,
+                title: Text(
+                  widget.calculator.name,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.refresh_rounded),
@@ -141,66 +151,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     onPressed: _reset,
                   ),
                 ],
-                flexibleSpace: FlexibleSpaceBar(
-                  titlePadding: const EdgeInsets.fromLTRB(
-                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
-                  title: Text(
-                    widget.calculator.name,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          color.withAlpha(30),
-                          cs.surface,
-                        ],
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: AppTheme.spaceMd,
-                                  vertical: AppTheme.spaceXs),
-                              decoration: BoxDecoration(
-                                color: color.withAlpha(30),
-                                borderRadius:
-                                    BorderRadius.circular(AppTheme.radiusMd),
-                              ),
-                              child: Text(
-                                _getModuleBadge(widget.calculator.module),
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: color,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppTheme.spaceXs),
-                            Text(
-                              widget.calculator.description,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+              ),
+              SliverToBoxAdapter(
+                child: SpecialtyHeaderBanner(
+                  badge: _getModuleBadge(widget.calculator.module),
+                  subtitle: widget.calculator.description,
+                  color: color,
                 ),
               ),
 

@@ -5,6 +5,7 @@ import '../providers/history_provider.dart';
 import '../services/history_save_service.dart';
 import '../models/history_entry.dart';
 import '../constants/theme.dart';
+import '../widgets/specialty_header_banner.dart';
 
 class HistoryScreen extends StatefulWidget {
   final String module;
@@ -33,10 +34,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   SliverAppBar _buildSliverAppBar(ThemeData theme, ColorScheme cs) {
     return SliverAppBar(
-      expandedHeight: 140,
       pinned: true,
       backgroundColor: cs.surface,
       foregroundColor: cs.onSurface,
+      elevation: 0,
+      scrolledUnderElevation: 1,
+      title: Text(
+        '${widget.moduleName} History',
+        style: theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
       actions: [
         if (_provider.entries.isNotEmpty) ...[
           IconButton(
@@ -51,65 +59,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ],
       ],
-      flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
-        title: Text(
-          '${widget.moduleName} History',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppTheme.primaryColor.withAlpha(30),
-                cs.surface,
-              ],
-            ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.spaceMd,
-                      vertical: AppTheme.spaceXs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withAlpha(30),
-                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                    ),
-                    child: Text(
-                      '📜 Clinical History • ${widget.moduleName}',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppTheme.spaceXs),
-                  Text(
-                    'Calculation Audit Trail & Saved Records',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -173,6 +122,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 return CustomScrollView(
                   slivers: [
                     _buildSliverAppBar(theme, cs),
+                    SliverToBoxAdapter(
+                      child: SpecialtyHeaderBanner(
+                        badge: '📜 Clinical History • ${widget.moduleName}',
+                        subtitle: 'Calculation audit trail & saved clinical logs',
+                        color: AppTheme.primaryColor,
+                      ),
+                    ),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(

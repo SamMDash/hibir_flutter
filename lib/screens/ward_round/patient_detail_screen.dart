@@ -8,6 +8,7 @@ import '../../constants/theme.dart';
 import '../../models/clinical_task.dart';
 import '../../models/patient.dart';
 import '../../services/database_service.dart';
+import '../../widgets/specialty_header_banner.dart';
 
 class PatientDetailScreen extends StatefulWidget {
   final Patient patient;
@@ -262,10 +263,19 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
           child: CustomScrollView(
             slivers: [
               SliverAppBar(
-                expandedHeight: 140,
                 pinned: true,
                 backgroundColor: cs.surface,
                 foregroundColor: cs.onSurface,
+                elevation: 0,
+                scrolledUnderElevation: 1,
+                title: Text(
+                  widget.patient.name,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.add_task_rounded),
@@ -273,64 +283,12 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                     onPressed: _showAddTaskSheet,
                   ),
                 ],
-                flexibleSpace: FlexibleSpaceBar(
-                  titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
-                  title: Text(
-                    widget.patient.name,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppTheme.primaryColor.withAlpha(30),
-                          cs.surface,
-                        ],
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppTheme.spaceMd,
-                                vertical: AppTheme.spaceXs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.primaryColor.withAlpha(30),
-                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                              ),
-                              child: Text(
-                                '🏥 Ward Round • ${widget.patient.location}',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.primaryColor,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppTheme.spaceXs),
-                            Text(
-                              'Age: ${widget.patient.age} · ${widget.patient.sex} · ${widget.patient.diagnosis}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+              ),
+              SliverToBoxAdapter(
+                child: SpecialtyHeaderBanner(
+                  badge: '🏥 Ward Round • ${widget.patient.location}',
+                  subtitle: 'Age: ${widget.patient.age} · ${widget.patient.sex} · ${widget.patient.diagnosis}',
+                  color: AppTheme.primaryColor,
                 ),
               ),
               // ── Patient header card ──────────────────────────────────────────

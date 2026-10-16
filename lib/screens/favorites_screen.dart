@@ -6,6 +6,7 @@ import '../constants/theme.dart';
 import '../widgets/universal_search_delegate.dart';
 import '../widgets/calendar_converter_sheet.dart';
 import '../widgets/clinical_calculator_card.dart';
+import '../widgets/specialty_header_banner.dart';
 import 'formulary/drug_formulary_screen.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -34,12 +35,19 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           ),
           child: CustomScrollView(
             slivers: [
-              // ── Collapsible SliverAppBar Header ───────────────────────
+              // ── Pinned SliverAppBar Header ─────────────────────────────
               SliverAppBar(
-                expandedHeight: 140,
                 pinned: true,
                 backgroundColor: cs.surface,
                 foregroundColor: cs.onSurface,
+                elevation: 0,
+                scrolledUnderElevation: 1,
+                title: Text(
+                  'HIBIR Medical',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.search),
@@ -57,75 +65,15 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     onPressed: () => CalendarConverterSheet.show(context),
                   ),
                 ],
-                flexibleSpace: FlexibleSpaceBar(
-                  titlePadding: const EdgeInsets.fromLTRB(
-                    60,
-                    0,
-                    AppTheme.spaceLg,
-                    AppTheme.spaceMd,
-                  ),
-                  title: Text(
-                    'HIBIR Medical',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          primaryColor.withAlpha(30),
-                          cs.surface,
-                        ],
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          60,
-                          AppTheme.spaceSm,
-                          AppTheme.spaceLg,
-                          0,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppTheme.spaceMd,
-                                vertical: AppTheme.spaceXs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: primaryColor.withAlpha(30),
-                                borderRadius:
-                                    BorderRadius.circular(AppTheme.radiusMd),
-                              ),
-                              child: Text(
-                                '⭐ Bedside Hub • Favorites & Quick Tools',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: primaryColor,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppTheme.spaceXs),
-                            Text(
-                              'Fast access to clinical calculators, formulary & protocols',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+              ),
+
+              // ── Bedside Hub Banner ─────────────────────────────────────
+              SliverToBoxAdapter(
+                child: SpecialtyHeaderBanner(
+                  badge: '⭐ Bedside Hub • Favorites & Quick Tools',
+                  subtitle:
+                      'Fast access to clinical calculators, formulary & protocols',
+                  color: primaryColor,
                 ),
               ),
 

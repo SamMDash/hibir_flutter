@@ -5,6 +5,7 @@ import '../../constants/theme.dart';
 import '../../models/protocol_model.dart';
 import '../../data/content_catalog.dart';
 import '../../widgets/safety/clinical_safety_shell.dart';
+import '../../widgets/specialty_header_banner.dart';
 
 /// Detail view for a single clinical protocol.
 /// Renders all 5 sections: Presentation, Investigations, Management,
@@ -86,69 +87,25 @@ class ProtocolDetailScreen extends StatelessWidget {
         slivers: [
           // ── SliverAppBar header ──────────────────────────────────────────
           SliverAppBar(
-            expandedHeight: 140,
             pinned: true,
             backgroundColor: cs.surface,
             foregroundColor: cs.onSurface,
-            flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.fromLTRB(
-                  60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
-              title: Text(
-                protocol.title,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+            elevation: 0,
+            scrolledUnderElevation: 1,
+            title: Text(
+              protocol.title,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      color.withAlpha(30),
-                      cs.surface,
-                    ],
-                  ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: AppTheme.spaceMd,
-                              vertical: AppTheme.spaceXs),
-                          decoration: BoxDecoration(
-                            color: color.withAlpha(30),
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                          ),
-                          child: Text(
-                            '${protocol.category.emoji} ${protocol.category.label}',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: color,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceXs),
-                        Text(
-                          protocol.subtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SpecialtyHeaderBanner(
+              badge: '${protocol.category.emoji} ${protocol.category.label}',
+              subtitle: protocol.subtitle,
+              color: color,
             ),
           ),
 

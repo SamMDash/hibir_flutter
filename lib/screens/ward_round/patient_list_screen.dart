@@ -6,6 +6,7 @@ import '../../constants/theme.dart';
 import '../../models/patient.dart';
 import '../../services/database_service.dart';
 import 'patient_detail_screen.dart';
+import '../../widgets/specialty_header_banner.dart';
 
 class PatientListScreen extends StatefulWidget {
   const PatientListScreen({super.key});
@@ -141,10 +142,17 @@ class _PatientListScreenState extends State<PatientListScreen> {
 
     Widget buildSliverAppBar() {
       return SliverAppBar(
-        expandedHeight: 140,
         pinned: true,
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        title: Text(
+          'Ward Round',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -152,65 +160,6 @@ class _PatientListScreenState extends State<PatientListScreen> {
             tooltip: 'Refresh patient list',
           ),
         ],
-        flexibleSpace: FlexibleSpaceBar(
-          titlePadding: const EdgeInsets.fromLTRB(60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
-          title: Text(
-            'Ward Round',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          background: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.primaryColor.withAlpha(30),
-                  cs.surface,
-                ],
-              ),
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppTheme.spaceMd,
-                        vertical: AppTheme.spaceXs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withAlpha(30),
-                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                      ),
-                      child: Text(
-                        '🏥 Inpatient • Ward Management',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spaceXs),
-                    Text(
-                      'Active Inpatient Census & Daily Tracking',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
       );
     }
 
@@ -326,6 +275,13 @@ class _PatientListScreenState extends State<PatientListScreen> {
               return CustomScrollView(
                 slivers: [
                   buildSliverAppBar(),
+                  SliverToBoxAdapter(
+                    child: SpecialtyHeaderBanner(
+                      badge: '🏥 Inpatient • Ward Management',
+                      subtitle: 'Active Inpatient Census & Daily Tracking',
+                      color: AppTheme.primaryColor,
+                    ),
+                  ),
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
                       AppTheme.spaceLg,
