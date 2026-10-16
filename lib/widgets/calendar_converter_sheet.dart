@@ -4,9 +4,7 @@ import '../models/ethiopian_date.dart';
 import '../constants/theme.dart';
 
 /// Modal bottom sheet for bi-directional Ethiopian ↔ Gregorian date conversion
-/// and clinical appointment scheduling (e.g. presets + manual interval,
-/// target clinic weekday alignment with previous/next nearest clinic days,
-/// interactive dual-calendar table matrix, and 1-tap clinical note copy).
+/// and streamlined clinical appointment scheduling.
 class CalendarConverterSheet extends StatefulWidget {
   const CalendarConverterSheet({super.key});
 
@@ -16,6 +14,9 @@ class CalendarConverterSheet extends StatefulWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.92,
+      ),
       builder: (_) => const CalendarConverterSheet(),
     );
   }
@@ -45,7 +46,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   // Calendar week offset (0 = centered on appointment window, -1 = prev week, +1 = next week)
   int _calendarWeekOffset = 0;
 
-  // Short labels for Amharic & English
   static const List<String> _weekdaysShortAmharic = [
     'ሰኞ',
     'ማክ',
@@ -161,12 +161,10 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   // ── Calculation Properties ────────────────────────────────────────────────
-
   DateTime get _baseDate => _selectedGregDate;
 
   DateTime get _exactTargetDate => _baseDate.add(Duration(days: _intervalDays));
 
-  /// Previous nearest matching weekday on or before target date
   DateTime? get _prevNearestWeekday {
     if (_targetWeekday == null) return null;
     final target = _exactTargetDate;
@@ -175,7 +173,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
     return target.subtract(Duration(days: daysBack));
   }
 
-  /// Next nearest matching weekday on or after target date
   DateTime? get _nextNearestWeekday {
     if (_targetWeekday == null) return null;
     final target = _exactTargetDate;
@@ -191,7 +188,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
     final next = _nextNearestWeekday!;
     final diffPrev = _exactTargetDate.difference(prev).inDays.abs();
     final diffNext = next.difference(_exactTargetDate).inDays.abs();
-    // Default to the one mathematically closer; if equidistant, default to earlier
     return diffNext < diffPrev ? next : prev;
   }
 
@@ -199,7 +195,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
       _customSelectedAppointment ?? _defaultAppointmentDate;
 
   // ── Date Formatting Helpers ───────────────────────────────────────────────
-
   String _formatEthDate(EthiopianDate eth) {
     final monthName = EthiopianDate.monthsAmharic[eth.month - 1];
     return '$monthName ${eth.day}, ${eth.year} ዓ.ም.';
@@ -225,7 +220,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   String _getAmharicWeekday(DateTime greg) {
-    final index = greg.weekday % 7; // DateTime: 1=Mon..7=Sun -> 7%7=0=Sun
+    final index = greg.weekday % 7;
     return EthiopianDate.weekdaysAmharic[index];
   }
 
@@ -269,7 +264,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(AppTheme.radiusLg)),
           ),
           padding: EdgeInsets.only(
-            top: AppTheme.spaceLg,
+            top: AppTheme.spaceMd,
             left: AppTheme.spaceLg,
             right: AppTheme.spaceLg,
             bottom: MediaQuery.of(context).viewInsets.bottom + AppTheme.spaceXl,
@@ -282,10 +277,10 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                 // ── Drag handle ────────────────────────────────────────────────
                 Center(
                   child: Container(
-                    width: 40,
+                    width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: cs.outlineVariant,
+                      color: cs.outlineVariant.withAlpha(160),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -298,18 +293,38 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.calendar_month, color: AppTheme.primaryColor),
-                        const SizedBox(width: AppTheme.spaceSm),
-                        Text(
-                          'Dual-Calendar Suite',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                        Container(
+                          padding: const EdgeInsets.all(AppTheme.spaceSm),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryColor.withAlpha(25),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                           ),
+                          child: const Icon(Icons.calendar_month, color: AppTheme.primaryColor, size: 20),
+                        ),
+                        const SizedBox(width: AppTheme.spaceSm),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Dual-Calendar Suite',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              'Ethiopian ↔ Gregorian & Appointment Tools',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(Icons.close_rounded),
+                      tooltip: 'Close',
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -323,12 +338,12 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                       ButtonSegment(
                         value: true,
                         label: Text('🇪🇹 Ethiopian → 🌐 Greg'),
-                        icon: Icon(Icons.swap_horiz),
+                        icon: Icon(Icons.swap_horiz, size: 16),
                       ),
                       ButtonSegment(
                         value: false,
                         label: Text('🌐 Greg → 🇪🇹 Ethiopian'),
-                        icon: Icon(Icons.swap_horiz),
+                        icon: Icon(Icons.swap_horiz, size: 16),
                       ),
                     ],
                     selected: {_isEthiopianToGregorian},
@@ -337,7 +352,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                     },
                   ),
                 ),
-                const SizedBox(height: AppTheme.spaceLg),
+                const SizedBox(height: AppTheme.spaceMd),
 
                 // ── Base Date Input Controls ───────────────────────────────────
                 if (_isEthiopianToGregorian)
@@ -345,7 +360,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                 else
                   _buildGregorianInputSection(theme, cs),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceMd),
 
                 // ── Result Display Card ────────────────────────────────────────
                 Card(
@@ -356,10 +371,10 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                     side: BorderSide(color: cs.outlineVariant.withAlpha(80)),
                   ),
                   child: Container(
-                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    padding: const EdgeInsets.all(AppTheme.spaceMd),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                      color: cs.surfaceContainerHighest.withAlpha(50),
+                      color: cs.surfaceContainerHighest.withAlpha(40),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,12 +385,13 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                             Text(
                               'CONVERTED CLINICAL DATE',
                               style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 letterSpacing: 0.5,
                                 color: cs.primary,
                               ),
                             ),
                             InkWell(
+                              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                               onTap: () {
                                 final textToCopy = '$amharicDay $ethStr ($gregStr)';
                                 Clipboard.setData(ClipboardData(text: textToCopy));
@@ -386,23 +402,26 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                                   ),
                                 );
                               },
-                              child: Row(
-                                children: [
-                                  Icon(Icons.copy, size: 14, color: cs.primary),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'Copy',
-                                    style: theme.textTheme.labelMedium?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: cs.primary,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.copy_rounded, size: 14, color: cs.primary),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Copy',
+                                      style: theme.textTheme.labelMedium?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: cs.primary,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppTheme.spaceMd),
+                        const SizedBox(height: AppTheme.spaceSm),
                         // Ethiopian formatted date
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -416,7 +435,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                                     '$amharicDay, $ethStr',
                                     style: theme.textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.w800,
-                                      fontFamily: 'Nyala',
                                     ),
                                   ),
                                   Text(
@@ -430,7 +448,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                             ),
                           ],
                         ),
-                        const Divider(height: AppTheme.spaceLg),
+                        const Divider(height: AppTheme.spaceMd),
                         // Gregorian formatted date
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -461,7 +479,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppTheme.spaceLg),
 
                 // ─────────────────────────────────────────────────────────────
                 // ── SECTION 2: APPOINTMENT & CLINIC DAYS PLANNER ─────────────
@@ -469,11 +487,12 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                 _buildAppointmentSectionHeader(theme, cs),
                 const SizedBox(height: AppTheme.spaceMd),
 
-                // Preset Chips (Keeps exact compatibility with tests & fast clicks)
+                // Preset Chips
                 Text(
                   'Clinical Follow-Up Presets (Calculate Future Date):',
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
+                    fontSize: 13,
                   ),
                 ),
                 const SizedBox(height: AppTheme.spaceSm),
@@ -522,25 +541,25 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceMd),
 
                 // ── Manual Interval Input ─────────────────────────────────────
                 _buildManualIntervalRow(theme, cs),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceMd),
 
                 // ── Target Clinic Weekday Selector ────────────────────────────
                 _buildWeekdaySelector(theme, cs),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceMd),
 
                 // ── Nearest Clinic Weekdays Comparison (if weekday selected) ──
                 if (_targetWeekday != null) ...[
                   _buildNearestWeekdaysComparison(theme, cs),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppTheme.spaceMd),
                 ],
 
                 // ── Visual Dual-Calendar Matrix ───────────────────────────────
                 _buildCalendarMatrix(theme, cs),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTheme.spaceMd),
 
                 // ── Confirmed Appointment Summary Card ────────────────────────
                 _buildConfirmedAppointmentCard(theme, cs),
@@ -553,7 +572,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   // ── Appointment Section Header ─────────────────────────────────────────────
-
   Widget _buildAppointmentSectionHeader(ThemeData theme, ColorScheme cs) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -579,12 +597,11 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   // ── Manual Interval Input Row ──────────────────────────────────────────────
-
   Widget _buildManualIntervalRow(ThemeData theme, ColorScheme cs) {
     return Container(
       padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withAlpha(50),
+        color: cs.surfaceContainerHighest.withAlpha(40),
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: cs.outlineVariant.withAlpha(80)),
       ),
@@ -683,7 +700,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   // ── Target Clinic Weekday Selector ─────────────────────────────────────────
-
   Widget _buildWeekdaySelector(ThemeData theme, ColorScheme cs) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -720,7 +736,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              // Any Day chip
               Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: ChoiceChip(
@@ -736,7 +751,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                   },
                 ),
               ),
-              // 7 Weekdays: 1 = Monday to 7 = Sunday
               for (int w = 1; w <= 7; w++) ...[
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
@@ -760,7 +774,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   // ── Nearest Weekdays Comparison ────────────────────────────────────────────
-
   Widget _buildNearestWeekdaysComparison(ThemeData theme, ColorScheme cs) {
     final prev = _prevNearestWeekday!;
     final next = _nextNearestWeekday!;
@@ -824,9 +837,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
             // Earlier Clinic Day Option Card
             Expanded(
               child: InkWell(
-                onTap: () {
-                  setState(() => _customSelectedAppointment = prev);
-                },
+                onTap: () => setState(() => _customSelectedAppointment = prev),
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 child: Container(
                   padding: const EdgeInsets.all(AppTheme.spaceMd),
@@ -893,9 +904,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
             // Later Clinic Day Option Card
             Expanded(
               child: InkWell(
-                onTap: () {
-                  setState(() => _customSelectedAppointment = next);
-                },
+                onTap: () => setState(() => _customSelectedAppointment = next),
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 child: Container(
                   padding: const EdgeInsets.all(AppTheme.spaceMd),
@@ -965,7 +974,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   // ── Visual Dual-Calendar Matrix Table ──────────────────────────────────────
-
   Widget _buildCalendarMatrix(ThemeData theme, ColorScheme cs) {
     final weeks = _generateCalendarWeeks();
     final now = DateTime.now();
@@ -1013,7 +1021,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                   InkWell(
                     onTap: () => setState(() => _calendarWeekOffset = 0),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                       child: Text(
                         _calendarWeekOffset == 0 ? 'Target' : 'Reset',
                         style: TextStyle(
@@ -1156,12 +1164,10 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
     return Padding(
       padding: const EdgeInsets.all(1.5),
       child: InkWell(
-        onTap: () {
-          setState(() => _customSelectedAppointment = day);
-        },
+        onTap: () => setState(() => _customSelectedAppointment = day),
         borderRadius: BorderRadius.circular(6),
         child: Container(
-          height: 64,
+          height: 60,
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
           decoration: BoxDecoration(
             color: bg,
@@ -1193,7 +1199,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  fontFamily: 'Nyala',
                   color: isSelected ? Colors.white : cs.onSurface,
                 ),
               ),
@@ -1237,7 +1242,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   // ── Confirmed Appointment Summary Card ─────────────────────────────────────
-
   Widget _buildConfirmedAppointmentCard(ThemeData theme, ColorScheme cs) {
     final apptDate = _effectiveAppointmentDate;
     final apptEth = EthiopianDate.fromGregorian(apptDate);
@@ -1265,7 +1269,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
         side: BorderSide(color: cs.primary.withAlpha(120), width: 1.2),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        padding: const EdgeInsets.all(AppTheme.spaceMd),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1318,7 +1322,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                         ethFormatted,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
-                          fontFamily: 'Nyala',
                           color: cs.onSurface,
                         ),
                       ),
@@ -1396,7 +1399,6 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   // ── Ethiopian Date Input Pickers ──────────────────────────────────────────
-
   Widget _buildEthiopianInputSection(ThemeData theme, ColorScheme cs) {
     final currentYear = _selectedEthDate.year;
     final currentMonth = _selectedEthDate.month;
@@ -1409,7 +1411,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
     return Container(
       padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withAlpha(60),
+        color: cs.surfaceContainerHighest.withAlpha(40),
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: cs.outlineVariant.withAlpha(80)),
       ),
@@ -1423,7 +1425,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
               color: cs.onSurface,
             ),
           ),
-          const SizedBox(height: AppTheme.spaceMd),
+          const SizedBox(height: AppTheme.spaceSm),
           Row(
             children: [
               // Month Dropdown
@@ -1433,7 +1435,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                   decoration: const InputDecoration(
                     labelText: 'Month',
                     contentPadding:
-                        EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceSm),
+                        EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                     border: OutlineInputBorder(),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -1470,7 +1472,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                   decoration: const InputDecoration(
                     labelText: 'Day',
                     contentPadding:
-                        EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceSm),
+                        EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                     border: OutlineInputBorder(),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -1505,7 +1507,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                   decoration: const InputDecoration(
                     labelText: 'Year',
                     contentPadding:
-                        EdgeInsets.symmetric(horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceSm),
+                        EdgeInsets.symmetric(horizontal: AppTheme.spaceSm, vertical: AppTheme.spaceXs),
                     border: OutlineInputBorder(),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -1514,7 +1516,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                       isExpanded: true,
                       isDense: true,
                       items: List.generate(15, (i) {
-                        final y = 2010 + i; // 2010 to 2024 E.C.
+                        final y = 2010 + i;
                         return DropdownMenuItem(
                           value: y,
                           child:
@@ -1538,12 +1540,11 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   }
 
   // ── Gregorian Date Input Section ──────────────────────────────────────────
-
   Widget _buildGregorianInputSection(ThemeData theme, ColorScheme cs) {
     return Container(
       padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withAlpha(60),
+        color: cs.surfaceContainerHighest.withAlpha(40),
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         border: Border.all(color: cs.outlineVariant.withAlpha(80)),
       ),
@@ -1557,8 +1558,9 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
               color: cs.onSurface,
             ),
           ),
-          const SizedBox(height: AppTheme.spaceMd),
+          const SizedBox(height: AppTheme.spaceSm),
           InkWell(
+            borderRadius: BorderRadius.circular(8),
             onTap: () async {
               final picked = await showDatePicker(
                 context: context,
@@ -1573,7 +1575,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                border: Border.all(color: cs.outline),
+                border: Border.all(color: cs.outlineVariant),
                 borderRadius: BorderRadius.circular(8),
                 color: cs.surface,
               ),
@@ -1582,7 +1584,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.event, size: 20),
+                      Icon(Icons.event, size: 20, color: cs.primary),
                       const SizedBox(width: 10),
                       Text(
                         _formatGregDate(_selectedGregDate),

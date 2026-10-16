@@ -100,7 +100,7 @@ void main() {
       expect(find.text('All Modules'), findsOneWidget);
       expect(find.text('Internal Medicine'), findsOneWidget);
       expect(find.text('Surgery'), findsOneWidget);
-      expect(find.text('Essential Drug Formulary'), findsOneWidget);
+      expect(find.text('History & Calculations Log'), findsOneWidget);
 
       // Close the sheet
       await tester.tap(find.byTooltip('Close'));

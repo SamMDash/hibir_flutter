@@ -8,12 +8,12 @@ import '../screens/pediatrics_screen.dart';
 import '../screens/protocols/clinical_protocols_screen.dart';
 import '../screens/about_screen.dart';
 import '../screens/favorites_screen.dart';
-import '../screens/ehr/patient_chart_screen.dart';
-import '../screens/formulary/drug_formulary_screen.dart';
-import '../screens/growth_assessment_screen.dart';
-import '../screens/lab_interpretation_screen.dart';
+// import '../screens/ehr/patient_chart_screen.dart';
+// import '../screens/formulary/drug_formulary_screen.dart';
+// import '../screens/growth_assessment_screen.dart';
+// import '../screens/lab_interpretation_screen.dart';
 import '../screens/history_screen.dart';
-import '../screens/ward_round/patient_list_screen.dart';
+// import '../screens/ward_round/patient_list_screen.dart';
 import 'emergency_hotlines_sheet.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -521,6 +521,7 @@ class _MoreFeaturesSheet extends StatelessWidget {
                             title: 'Surgery',
                           ),
                         ),
+                        /*
                         const SizedBox(height: 10),
                         _FeatureCard(
                           icon: Icons.medication_outlined,
@@ -534,6 +535,8 @@ class _MoreFeaturesSheet extends StatelessWidget {
                             title: 'Drug Formulary',
                           ),
                         ),
+                        */
+                        /*
                         const SizedBox(height: 26),
                         _SectionHeading(label: 'Children & Growth'),
                         const SizedBox(height: 8),
@@ -549,6 +552,8 @@ class _MoreFeaturesSheet extends StatelessWidget {
                             title: 'Growth Assessment',
                           ),
                         ),
+                        */
+                        /*
                         const SizedBox(height: 26),
                         _SectionHeading(label: 'Investigations'),
                         const SizedBox(height: 8),
@@ -563,9 +568,11 @@ class _MoreFeaturesSheet extends StatelessWidget {
                             title: 'Lab Interpretation',
                           ),
                         ),
+                        */
                         const SizedBox(height: 26),
                         _SectionHeading(label: 'Records & Activity'),
                         const SizedBox(height: 8),
+                        /*
                         _FeatureCard(
                           icon: Icons.people_rounded,
                           title: 'Ward Round',
@@ -590,6 +597,7 @@ class _MoreFeaturesSheet extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
+                        */
                         _FeatureCard(
                           icon: Icons.history_rounded,
                           title: 'History & Calculations Log',
