@@ -5,6 +5,7 @@ import '../services/history_database.dart';
 import '../models/history_entry.dart';
 import '../data/calculator_registry.dart';
 import '../widgets/specialty_header_banner.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class LabInterpretationScreen extends StatefulWidget {
   const LabInterpretationScreen({super.key});
@@ -97,10 +98,27 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
               SliverAppBar(
                 pinned: true,
-                backgroundColor: cs.surface,
+                backgroundColor: Colors.transparent,
+
+                surfaceTintColor: Colors.transparent,
+
                 foregroundColor: cs.onSurface,
+
                 elevation: 0,
-                scrolledUnderElevation: 1,
+
+                scrolledUnderElevation: 0,
+
+                flexibleSpace: const HibirGlassSurface(
+
+                  padding: EdgeInsets.zero,
+
+                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+
+                  radius: AppTheme.radiusXl,
+
+                  child: SizedBox.expand(),
+
+                ),
                 title: Text(
                   'Lab Interpretation',
                   style: theme.textTheme.titleLarge?.copyWith(
