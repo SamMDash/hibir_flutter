@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hibir/screens/about_screen.dart';
 import 'package:hibir/screens/favorites_screen.dart';
 import 'package:hibir/screens/medicine_screen.dart';
 import 'package:hibir/screens/obgyn_screen.dart';
@@ -7,6 +8,9 @@ import 'package:hibir/screens/pediatrics_screen.dart';
 import 'package:hibir/screens/surgery_screen.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:hibir/widgets/clinical_calculator_card.dart';
+import 'package:hibir/providers/theme_provider.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   final specialtyScreens = <String, Widget>{
@@ -38,7 +42,27 @@ void main() {
     await tester.pump();
 
     expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
-    expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
+  });
+
+
+  testWidgets('About screen uses glass preference, feedback and link surfaces',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final themeProvider = ThemeProvider();
+    addTearDown(themeProvider.dispose);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: themeProvider,
+        child: const MaterialApp(home: AboutScreen()),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Theme'), findsOneWidget);
+    expect(find.byType(HibirGlassSurface), findsNWidgets(4));
+    expect(find.byType(HibirGlassActionButton), findsNWidgets(3));
+    expect(find.text('We Value Your Feedback'), findsOneWidget);
   });
 
 }
