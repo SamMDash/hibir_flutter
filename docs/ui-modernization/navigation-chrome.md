@@ -145,7 +145,7 @@ This completes the Phase 3 implementation inventory. Runtime widget tests, analy
 
 ## Phase 4 — primary screen pass (in progress)
 
-- Favorites and the four specialty landing pages (Medicine, ObGyn, Pediatrics and Surgery) retain their glass app-bar and specialty/bedside banner treatment. Their calculator cards and clinical summaries remain solid; favorite affordances are standalone glass actions.
+- Favorites and the four specialty landing pages (Medicine, ObGyn, Pediatrics and Surgery) retain their glass app-bar and specialty/bedside banner treatment. The Favorites hub's universal search banner is now a full-width glass action alongside the Dual Calendar and Drug Formulary shortcuts. Calculator cards and clinical summaries remain solid; favorite affordances are standalone glass actions.
 - The specialty app-bar search, calendar and history icons intentionally remain Material controls placed within the app bar's glass background. Replacing them with refractive controls inside that glass surface would create nested optical layers.
 - About screen identity panel, theme preferences and feedback information now use glass surfaces; its email, Telegram and website actions use standalone Liquid Glass buttons.
 - History entries now expose standalone glass Compare and Copy actions, and the patient-name filter uses a glass input surface. Patient/result summaries remain solid, and destructive history actions continue through the existing glass confirmation dialog with conventional readable dialog actions.
