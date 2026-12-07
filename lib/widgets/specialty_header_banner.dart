@@ -36,7 +36,6 @@ class SpecialtyHeaderBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
 
     return Padding(
       padding: padding,
