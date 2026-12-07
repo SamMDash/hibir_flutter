@@ -274,7 +274,10 @@ class _HCFACalculatorState extends State<HCFACalculator> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppTheme.spaceSm,
+            runSpacing: AppTheme.spaceXs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Icon(
                 Icons.info_outline,
@@ -349,31 +352,24 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             ),
           ),
           const SizedBox(height: AppTheme.spaceSm),
-          Wrap(
-            spacing: AppTheme.spaceMd,
-            runSpacing: AppTheme.spaceMd,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                width: 100,
-                child: CalculatorInputField(
+              CalculatorInputField(
                   controller: _yearsController,
                   label: 'Years',
                   keyboardType: TextInputType.number,
                 ),
               ),
-              const SizedBox(width: AppTheme.spaceMd),
-              SizedBox(
-                width: 100,
-                child: CalculatorInputField(
+              const SizedBox(height: AppTheme.spaceSm),
+              CalculatorInputField(
                   controller: _monthsController,
                   label: 'Months',
                   keyboardType: TextInputType.number,
                 ),
               ),
-              const SizedBox(width: AppTheme.spaceMd),
-              SizedBox(
-                width: 100,
-                child: CalculatorInputField(
+              const SizedBox(height: AppTheme.spaceSm),
+              CalculatorInputField(
                   controller: _daysController,
                   label: 'Days',
                   keyboardType: TextInputType.number,
