@@ -55,7 +55,7 @@ class SpecialtyHeaderBanner extends StatelessWidget {
                 vertical: AppTheme.spaceXs,
               ),
               decoration: BoxDecoration(
-                color: color.withAlpha(isDark ? 50 : 28),
+                color: color.withAlpha(theme.brightness == Brightness.dark ? 50 : 28),
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               ),
               child: Text(
