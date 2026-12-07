@@ -459,30 +459,33 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
           ),
         ),
         const SizedBox(height: AppTheme.spaceSm),
-        SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<String>(
-            segments: const [
-              ButtonSegment<String>(
-                value: 'dose_to_rate',
-                label: Text('Dose → Rate'),
-                icon: Icon(Icons.trending_up, size: 18),
-              ),
-              ButtonSegment<String>(
-                value: 'rate_to_dose',
-                label: Text('Rate → Dose'),
-                icon: Icon(Icons.speed, size: 18),
-              ),
-            ],
-            selected: {_calculationType},
-            onSelectionChanged: (newSelection) {
-              setState(() {
-                _calculationType = newSelection.first;
-                _results = null;
-              });
-            },
-             ),
-           ),
+        HibirGlassSurface(
+          padding: const EdgeInsets.all(4),
+          radius: 20,
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
+              segments: const [
+                ButtonSegment<String>(
+                  value: 'dose_to_rate',
+                  label: Text('Dose → Rate'),
+                  icon: Icon(Icons.trending_up, size: 18),
+                ),
+                ButtonSegment<String>(
+                  value: 'rate_to_dose',
+                  label: Text('Rate → Dose'),
+                  icon: Icon(Icons.speed, size: 18),
+                ),
+              ],
+              selected: {_calculationType},
+              onSelectionChanged: (newSelection) {
+                setState(() {
+                  _calculationType = newSelection.first;
+                  _results = null;
+                });
+              },
+            ),
+          ),
         ),
       ],
     );
