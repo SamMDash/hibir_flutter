@@ -49,7 +49,7 @@ void main() {
       expect(find.text('Patient Name / Card No. (optional)'), findsOneWidget);
       expect(find.text('Last Normal Menstrual Period (LNMP)'), findsOneWidget);
       expect(find.text('Early Ultrasound Dating (Scan)'), findsOneWidget);
-      expect(find.byTooltip('Calculate Gestational Age'), findsOneWidget);
+      expect(find.bySemanticsLabel('Calculate Gestational Age'), findsOneWidget);
 
       // Verify no yellow/red double underline decoration across any text
       assertNoUnderlineText(tester);
