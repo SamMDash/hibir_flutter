@@ -159,3 +159,12 @@ This completes the Phase 3 implementation inventory. Runtime widget tests, analy
 - Clinical Protocols search is now hosted on a glass surface. Category filters use standalone Liquid Glass actions with a visible selected check state, semantic filter labels and 48-point minimum touch targets.
 - Protocol search results and protocol content remain opaque. Existing search/filter behavior and category selection are preserved.
 - Added focused responsive-layout tests for phone, tablet and wide desktop widths, plus specialty-catalog and protocol-filter regression assertions.
+
+### Primary-screen content width and tablet behavior
+
+- About content is centered and capped at 960 px; its identity, theme and feedback panels no longer stretch across ultra-wide displays.
+- Lab reference and calculator tabs are centered within a 1040 px content column.
+- Content Centre tabs are centered within a 1080 px content column while retaining their existing installed/updates/discrepancies state handling.
+- History entries are centered within a 1040 px maximum width; its patient filter remains a standalone glass input surface.
+- Clinical protocol result cards retain their 760 px readable card width, while the search/filter region remains horizontally scrollable.
+- Long-form clinical reference values, patient/result data, and forms remain opaque and readable; the responsive treatment changes layout width, not clinical content presentation.
