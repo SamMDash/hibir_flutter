@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
@@ -341,8 +342,11 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               SliverAppBar(
                 expandedHeight: 140,
                 pinned: true,
-                backgroundColor: cs.surface,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
                 foregroundColor: cs.onSurface,
+                elevation: 0,
+                scrolledUnderElevation: 0,
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.refresh),
@@ -361,17 +365,9 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          color.withAlpha(30),
-                          cs.surface,
-                        ],
-                      ),
-                    ),
+                  background: HibirGlassSurface(
+                    padding: EdgeInsets.zero,
+                    radius: AppTheme.radiusXl,
                     child: SafeArea(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
