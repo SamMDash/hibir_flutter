@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hibir/widgets/responsive_sliver_padding.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../widgets/calculator_widgets.dart';
@@ -501,7 +502,7 @@ class _MaintenanceFluidCalculatorState
               ),
 
               // ── Content ───────────────────────────────────────────────
-              SliverPadding(
+              ResponsiveSliverPadding(
                 padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
                     AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
                 sliver: SliverToBoxAdapter(
