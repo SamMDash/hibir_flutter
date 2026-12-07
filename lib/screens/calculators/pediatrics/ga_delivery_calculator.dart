@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import 'package:provider/provider.dart';
@@ -65,18 +66,10 @@ class GADeliveryView extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      background: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              color.withAlpha(30),
-                              cs.surface,
-                            ],
-                          ),
-                        ),
-                        child: SafeArea(
+                      background: HibirGlassSurface(
+                    padding: EdgeInsets.zero,
+                    radius: AppTheme.radiusXl,
+                    child: SafeArea(
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(
                                 60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
