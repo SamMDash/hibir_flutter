@@ -74,7 +74,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
+    expect(find.byType(HibirGlassActionButton), findsNWidgets(3));
   });
 
 
