@@ -385,7 +385,7 @@ class AboutScreen extends StatelessWidget {
   void _showErrorDialog(BuildContext context, String message) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => HibirGlassDialog(
         title: const Text('Error'),
         content: Text(message),
         actions: [
