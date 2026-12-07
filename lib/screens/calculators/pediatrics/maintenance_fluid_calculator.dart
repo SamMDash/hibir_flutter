@@ -599,9 +599,12 @@ class _MaintenanceFluidCalculatorState
               ),
             ),
             const SizedBox(height: AppTheme.spaceMd),
-            Row(
+            Wrap(
+              spacing: AppTheme.spaceMd,
+              runSpacing: AppTheme.spaceMd,
               children: [
-                Expanded(
+                SizedBox(
+                  width: 145,
                   child: TextField(
                     controller: _highConcController,
                     keyboardType: TextInputType.number,
@@ -614,7 +617,8 @@ class _MaintenanceFluidCalculatorState
                   ),
                 ),
                 const SizedBox(width: AppTheme.spaceMd),
-                Expanded(
+                SizedBox(
+                  width: 145,
                   child: TextField(
                     controller: _lowConcController,
                     keyboardType: TextInputType.number,
