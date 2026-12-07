@@ -367,8 +367,9 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen> {
 
   Widget _buildEmpty(ThemeData theme, {bool isError = false}) {
     return Center(
-      child: Padding(
+      child: HibirGlassSurface(
         padding: const EdgeInsets.all(32),
+        radius: 20,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
