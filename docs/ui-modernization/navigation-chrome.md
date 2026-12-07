@@ -113,3 +113,10 @@ Regression coverage:
 - Ward Round patient detail uses Liquid Glass for the app-bar Add Task action and the floating Add Task control. Task forms, patient identifiers, diagnoses, task status and due dates remain readable on conventional surfaces.
 - Content provenance source/report actions use standalone Liquid Glass controls. Source metadata, review status, safety notices and discrepancy text remain opaque.
 - The action controls retain explicit semantic labels/tooltips and the shared 48-point minimum target.
+
+## Content management and Ward Round quick actions
+
+- Content Centre update checks, per-item defer/undefer actions, rollback and discrepancy cleanup now use standalone Liquid Glass action controls.
+- Update progress and disabled states are preserved; destructive rollback/clear operations still require the existing confirmation dialogs.
+- Ward Round patient-detail shortcuts (eGFR, DKA Protocol, Observations and Formulary) now use individual Liquid Glass controls rather than conventional bordered tiles.
+- Patient and clinical content remains on solid surfaces; the migration is limited to the interactive chrome.
