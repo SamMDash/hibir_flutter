@@ -37,3 +37,10 @@ The app shell now uses the existing `liquid_glass_widgets` renderer consistently
 
 - `test/universal_search_and_calendar_test.dart` asserts the dual-calendar sheet and Ethiopian date picker use the shared glass surface while retaining their existing conversion, appointment scheduling and search behavior tests.
 - Flutter tests and analyzer have not been executed in this environment; the new tests are committed as coverage but are not reported as passing.
+
+## Specialty and bedside hubs
+
+- Favorites, ObGyn, Pediatrics, Internal Medicine and Surgery now use a floating liquid-glass SliverAppBar background with transparent Material chrome.
+- Their specialty/bedside hub banners use the shared glass surface, retaining specialty-colored labels and semantic text.
+- Calculator cards and clinical content remain solid for contrast and fast scanning.
+- `test/specialty_glass_chrome_test.dart` checks that each of the five hubs renders both glass chrome surfaces.
