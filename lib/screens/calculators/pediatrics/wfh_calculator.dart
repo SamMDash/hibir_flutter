@@ -596,7 +596,10 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             ),
           ),
           const SizedBox(height: AppTheme.spaceLg),
-          Row(
+          Wrap(
+            spacing: AppTheme.spaceSm,
+            runSpacing: AppTheme.spaceXs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Icon(
                 Icons.medical_information,
