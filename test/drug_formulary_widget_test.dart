@@ -5,6 +5,7 @@ import 'package:hibir/models/protocol_model.dart';
 import 'package:hibir/screens/formulary/drug_detail_screen.dart';
 import 'package:hibir/screens/formulary/drug_formulary_screen.dart';
 import 'package:hibir/services/content_repository.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class FakeContentRepository implements ContentRepository {
   final List<Drug> _drugs;
@@ -304,6 +305,29 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('HIGH-ALERT'), findsOneWidget);
+    });
+
+    testWidgets('Drug detail collapsible panels expose Liquid Glass controls', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        MaterialApp(home: DrugDetailScreen(drug: amoxicillin)),
+      );
+      await tester.pumpAndSettle();
+
+      final disclosure = find.byType(HibirGlassActionButton).first;
+      expect(disclosure, findsOneWidget);
+      await tester.tap(disclosure);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: disclosure,
+          matching: find.byIcon(Icons.keyboard_arrow_up_rounded),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('DrugDetail shows stewardship card for antibiotics',
