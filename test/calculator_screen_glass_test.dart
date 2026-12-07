@@ -5,6 +5,7 @@ import 'package:hibir/data/calculators/curb65_calculator_def.dart';
 import 'package:hibir/data/calculators/dka_protocol_calculator_def.dart';
 import 'package:hibir/screens/calculators/calculator_screen.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('shared calculator screen uses glass header and module banner',
@@ -29,10 +30,13 @@ void main() {
   for (final entry in additionalCalculators.entries) {
     testWidgets('${entry.key} route uses the shared glass calculator shell',
         (tester) async {
+      if (entry.key == 'DKA Protocol') {
+        SharedPreferences.setMockInitialValues({});
+      }
       await tester.pumpWidget(
         MaterialApp(home: CalculatorScreen(calculator: entry.value)),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
       if (entry.key == 'DKA Protocol') {
