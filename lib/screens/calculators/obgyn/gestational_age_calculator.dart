@@ -293,7 +293,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                        label: 'Calculate gestational age',
                        tooltip: 'Calculate Gestational Age',
                        onPressed: _calculate,
-                       width: double.infinity,
+                       width: MediaQuery.sizeOf(context).width < 600 ? 320 : 520,
                        height: 56,
                        icon: const Row(
                          mainAxisSize: MainAxisSize.min,
