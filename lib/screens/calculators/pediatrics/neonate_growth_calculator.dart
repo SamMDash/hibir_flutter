@@ -428,7 +428,10 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-            Row(
+            Wrap(
+              spacing: AppTheme.spaceMd,
+              runSpacing: AppTheme.spaceSm,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Container(
                   padding: const EdgeInsets.all(AppTheme.spaceSm),
