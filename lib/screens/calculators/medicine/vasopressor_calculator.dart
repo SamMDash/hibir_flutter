@@ -680,20 +680,26 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
   }
 
   Widget _buildCalculateButton() {
-    return ElevatedButton(
+    return HibirGlassActionButton(
+      label: 'Calculate vasopressor dose and rate',
+      tooltip: 'Calculate',
       onPressed: _calculate,
-      style: ElevatedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceLg),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-        elevation: 2,
-      ),
-      child: Text(
-        'Calculate',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          fontFamily: 'Nyala',
-        ),
+      width: double.infinity,
+      height: 56,
+      icon: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.calculate_rounded),
+          SizedBox(width: AppTheme.spaceSm),
+          Text(
+            'Calculate',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Nyala',
+            ),
+          ),
+        ],
       ),
     );
   }
