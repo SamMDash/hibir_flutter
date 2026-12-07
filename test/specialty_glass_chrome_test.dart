@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hibir/screens/about_screen.dart';
 import 'package:hibir/screens/favorites_screen.dart';
 import 'package:hibir/screens/growth_assessment_screen.dart';
+import 'package:hibir/screens/lab_interpretation_screen.dart';
 import 'package:hibir/screens/medicine_screen.dart';
 import 'package:hibir/screens/obgyn_screen.dart';
 import 'package:hibir/screens/pediatrics_screen.dart';
@@ -22,6 +23,7 @@ void main() {
     'Medicine': const MedicineScreen(),
     'Surgery': const SurgeryScreen(),
     'Growth Assessment': const GrowthAssessmentScreen(),
+    'Lab Interpretation': const LabInterpretationScreen(),
   };
 
   for (final entry in specialtyScreens.entries) {
@@ -38,7 +40,7 @@ void main() {
     });
   }
 
-  for (final entry in specialtyScreens.entries.where((e) => e.key != 'Favorites')) {
+  for (final entry in specialtyScreens.entries.where((e) => !{'Favorites', 'Lab Interpretation'}.contains(e.key))) {
     testWidgets('${entry.key} uses the responsive calculator catalog',
         (tester) async {
       await tester.binding.setSurfaceSize(const Size(1000, 900));
@@ -50,6 +52,20 @@ void main() {
       expect(find.byType(ResponsiveCardGrid), findsAtLeastNWidgets(1));
     });
   }
+
+
+  testWidgets('Lab Interpretation uses glass app bar and reference banner',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: LabInterpretationScreen()),
+    );
+    await tester.pump();
+
+    expect(find.byType(HibirGlassSurface), findsNWidgets(2));
+    expect(find.text('Lab Interpretation'), findsOneWidget);
+    expect(find.text('Reference'), findsOneWidget);
+    expect(find.text('Calculators'), findsOneWidget);
+  });
 
   testWidgets('Favorites quick tools use standalone Liquid Glass actions',
       (tester) async {
