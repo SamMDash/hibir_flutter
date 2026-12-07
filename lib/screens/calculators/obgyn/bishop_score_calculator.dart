@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
 import '../../../widgets/calculator_widgets.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class BishopScoreCalculator extends StatefulWidget {
   const BishopScoreCalculator({super.key});
@@ -81,8 +82,11 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
               SliverAppBar(
                 expandedHeight: 140,
                 pinned: true,
-                backgroundColor: cs.surface,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
                 foregroundColor: cs.onSurface,
+                elevation: 0,
+                scrolledUnderElevation: 0,
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.refresh_rounded),
@@ -103,17 +107,9 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppTheme.obgynColor.withAlpha(30),
-                          cs.surface,
-                        ],
-                      ),
-                    ),
+                  background: HibirGlassSurface(
+                    padding: EdgeInsets.zero,
+                    radius: AppTheme.radiusXl,
                     child: SafeArea(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
