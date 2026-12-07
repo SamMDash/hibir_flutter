@@ -27,7 +27,8 @@ class ResponsiveCardGrid extends StatelessWidget {
         final availableWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
-        final contentWidth = availableWidth.clamp(0.0, maxContentWidth);
+        final contentWidth =
+            availableWidth.clamp(0.0, maxContentWidth).toDouble();
         final columns = contentWidth >= twoColumnBreakpoint ? 2 : 1;
         final cardWidth = columns == 1
             ? contentWidth
