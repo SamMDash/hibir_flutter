@@ -119,7 +119,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             child: const Text('OK'),
           ),
         ],
-      ),,
+      ),
     );
   }
 
