@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/ethiopian_date.dart';
 import '../constants/theme.dart';
+import 'hibir_glass_components.dart';
 
 class EthiopianCalendarPicker extends StatefulWidget {
   final EthiopianDate? initialDate;
@@ -206,15 +207,17 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
 
     return Dialog(
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
-      ),
-      backgroundColor: cs.surfaceContainerHighest,
-      child: Container(
-        height: 400,
-        width: 280,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      child: HibirGlassSurface(
         padding: const EdgeInsets.all(AppTheme.spaceXl),
-        child: Column(
+        radius: AppTheme.radiusXl,
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          height: 400,
+          width: 280,
+          child: Column(
           children: [
             const SizedBox(height: 20),
             Expanded(
@@ -394,7 +397,8 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                 ),
               ],
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
