@@ -94,15 +94,10 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
                 scrolledUnderElevation: 0,
 
                 flexibleSpace: const HibirGlassSurface(
-
                   padding: EdgeInsets.zero,
-
                   margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-
                   radius: AppTheme.radiusXl,
-
                   child: SizedBox.expand(),
-
                 ),
                 title: Text(
                   'WHO Growth Assessment',
