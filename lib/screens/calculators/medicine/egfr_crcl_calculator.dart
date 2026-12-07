@@ -217,7 +217,10 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                         ),
                       ),
                       const SizedBox(height: AppTheme.spaceMd),
-                        Row(
+                        Wrap(
+                          spacing: AppTheme.spaceSm,
+                          runSpacing: AppTheme.spaceSm,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             const Text('Biological Sex: ', style: TextStyle(fontWeight: FontWeight.w600)),
                             const SizedBox(width: AppTheme.spaceSm),
