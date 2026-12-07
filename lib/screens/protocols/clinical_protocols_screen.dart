@@ -12,6 +12,7 @@ import '../../widgets/calendar_converter_sheet.dart';
 import '../../widgets/clinical_calculator_card.dart';
 import '../../widgets/specialty_header_banner.dart';
 import "../content/content_centre_screen.dart";
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 /// Phase 3 — Ethiopian STG Clinical Protocols Screen.
 ///
@@ -129,10 +130,17 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen> {
               // ── Pinned SliverAppBar Header ─────────────────────────────
               SliverAppBar(
                 pinned: true,
-                backgroundColor: cs.surface,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
                 foregroundColor: cs.onSurface,
                 elevation: 0,
-                scrolledUnderElevation: 1,
+                scrolledUnderElevation: 0,
+                flexibleSpace: const HibirGlassSurface(
+                  padding: EdgeInsets.zero,
+                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  radius: AppTheme.radiusXl,
+                  child: SizedBox.expand(),
+                ),
                 title: Text(
                   'Clinical Protocols',
                   style: theme.textTheme.titleLarge?.copyWith(
