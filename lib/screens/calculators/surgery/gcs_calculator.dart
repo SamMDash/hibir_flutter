@@ -247,16 +247,20 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                           const SizedBox(height: AppTheme.spaceXs),
                           Text('Light reflex in both pupils:', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                           const SizedBox(height: AppTheme.spaceSm),
-                          SegmentedButton<int>(
-                            segments: const [
-                              ButtonSegment(value: 0, label: Text('Both React (0)')),
-                              ButtonSegment(value: 1, label: Text('One Reacts (-1)')),
-                              ButtonSegment(value: 2, label: Text('Neither Reacts (-2)')),
-                            ],
-                            selected: {pupilUnreactiveCount},
-                            onSelectionChanged: (s) => setState(() => pupilUnreactiveCount = s.first),
-                             ),
-                           ),
+                          HibirGlassSurface(
+                            padding: const EdgeInsets.all(4),
+                            radius: 20,
+                            child: SegmentedButton<int>(
+                              segments: const [
+                                ButtonSegment(value: 0, label: Text('Both React (0)')),
+                                ButtonSegment(value: 1, label: Text('One Reacts (-1)')),
+                                ButtonSegment(value: 2, label: Text('Neither Reacts (-2)')),
+                              ],
+                              selected: {pupilUnreactiveCount},
+                              onSelectionChanged: (s) =>
+                                  setState(() => pupilUnreactiveCount = s.first),
+                            ),
+                          ),
                         ],
                       ),
                       if (isComplete && currentGcs != null) ...[
