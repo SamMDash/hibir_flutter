@@ -80,10 +80,15 @@ void main() {
 
       expect(find.text('Clinical Protocols'), findsOneWidget);
       expect(find.byType(SearchBar), findsOneWidget);
-      expect(find.widgetWithText(FilterChip, 'All'), findsOneWidget);
-      expect(
-          find.widgetWithText(FilterChip, '🦠 Infectious Disease'), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(3));
+      expect(find.byType(HibirGlassActionButton), findsNWidgets(6));
+      expect(find.text('All'), findsOneWidget);
+      expect(find.text('🦠 Infectious Disease'), findsOneWidget);
       expect(find.text('Malaria'), findsWidgets);
+
+      await tester.tap(find.text('Pediatrics').first);
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Pediatrics selected'), findsWidgets);
     });
 
     testWidgets('Search query filters protocols list', (tester) async {
