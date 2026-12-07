@@ -654,10 +654,13 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               ),
             ),
             const SizedBox(height: AppTheme.spaceSm),
-            Row(
+            Wrap(
+              spacing: AppTheme.spaceMd,
+              runSpacing: AppTheme.spaceMd,
               children: [
                 // Weeks selector
-                Expanded(
+                SizedBox(
+                  width: 145,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                     onTap: () => _pickWeeksDialog(context),
@@ -700,7 +703,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 const SizedBox(width: AppTheme.spaceMd),
 
                 // Days selector
-                Expanded(
+                SizedBox(
+                  width: 145,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppTheme.radiusLg),
                     onTap: () => _pickDaysDialog(context),
