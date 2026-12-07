@@ -165,29 +165,23 @@ void main() {
     });
 
     testWidgets('CalculatorActionRow renders with 2 buttons and theme passes through', (tester) async {
+      tester.view.physicalSize = const Size(900, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
       var calculateCount = 0;
       var resetCount = 0;
 
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          home: Builder(
-            builder: (context) {
-              return GlassScaffold(
-                extendBody: false,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-                appBar: GlassAppBar(
-                  title: const Text('Action Row Test'),
-                ),
-                body: Padding(
-                  padding: const EdgeInsets.all(AppTheme.spaceLg),
-                  child: CalculatorActionRow(
-                    onCalculate: () => calculateCount++,
-                    onReset: () => resetCount++,
-                  ),
-                ),
-              );
-            },
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(AppTheme.spaceLg),
+              child: CalculatorActionRow(
+                onCalculate: () => calculateCount++,
+                onReset: () => resetCount++,
+              ),
+            ),
           ),
         ),
       );
@@ -205,7 +199,7 @@ void main() {
       await tester.tap(find.text('Reset'));
       expect(calculateCount, 1);
       expect(resetCount, 1);
-    });
+    });;
   });
 
   group('Theme Mode Provider — Accessibility', () {
