@@ -138,7 +138,7 @@ void main() {
       expect(find.text('Pre-eclampsia & Eclampsia'), findsOneWidget);
       expect(find.text('Bishop Score'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byType(HibirGlassActionButton).first);
       await tester.pumpAndSettle();
       expect(find.text('High-Yield Clinical Searches'), findsNothing);
     });
@@ -308,7 +308,7 @@ void main() {
       expect(find.text('Dual-Calendar Suite'), findsOneWidget);
       expect(find.byType(HibirGlassSurface), findsOneWidget);
 
-      await tester.pageBack();
+      await tester.tap(find.byIcon(Icons.close_rounded).last);
       await tester.pumpAndSettle();
       expect(find.text('Dual-Calendar Suite'), findsNothing);
     });
