@@ -493,7 +493,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     onPressed: () {
                       showDialog(
                         context: context,
-                        builder: (ctx) => AlertDialog(
+                        builder: (ctx) => HibirGlassDialog(
                           title: const Text('Change LNMP Date'),
                           content: EthiopianCalendarPicker(
                             buttonText: 'Pick New Date',
@@ -624,7 +624,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     onPressed: () {
                       showDialog(
                         context: context,
-                        builder: (ctx) => AlertDialog(
+                        builder: (ctx) => HibirGlassDialog(
                           title: const Text('Change Scan Date'),
                           content: EthiopianCalendarPicker(
                             buttonText: 'Pick New Date',
