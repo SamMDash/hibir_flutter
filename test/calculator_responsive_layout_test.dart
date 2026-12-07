@@ -79,11 +79,20 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
 
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: '${entry.key} should not throw at ${viewport.width}x${viewport.height}',
-        );
+        final exception = tester.takeException();
+        if (exception != null) {
+          var details = exception.toString();
+          try {
+            final diagnostics =
+                (exception as dynamic).diagnostics as List<dynamic>;
+            details = diagnostics.map((node) => node.toString()).join('\\n');
+          } catch (_) {
+            // Keep the original exception text if detailed diagnostics are unavailable.
+          }
+          fail(
+            '${entry.key} overflowed at ${viewport.width}x${viewport.height}:\\n$details',
+          );
+        }
       }
     });
   }
