@@ -48,16 +48,19 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 - `test/calculator_screen_glass_test.dart` covers the CHA2DS2-VASc, CURB-65 and DKA routes through the shared glass shell; `test/calculator_widgets_test.dart` covers action-row states.
 - `test/calculator_glass_controls_test.dart` covers eGFR, vasopressor, SAM, GCS and Rabies PEP segmented/chip glass surfaces.
 - `test/calculator_remaining_glass_headers_test.dart` smoke-tests the glass headers on SOFA, Wells, Gestational Age, Comprehensive Growth, Dehydration Fluid, Gestational Age at Delivery, HCFA, LHFA, Maintenance Fluid, Neonate Growth, WFA, WFH, Braden, Parkland and Triage.
+- `test/calculator_responsive_layout_test.dart` checks all 25 custom calculator routes at phone and desktop widths; the latest Actions run reports no layout exceptions or overflow.
 - `test/triage_calculator_state_test.dart` verifies RED and ORANGE discriminator escalation, waiting-time guidance and RED reset behavior.
 - `test/pediatric_calculator_glass_dialog_test.dart` verifies missing-sex validation for WFH, WFA and HCFA is presented in the shared glass dialog.
 - `test/obgyn_calculators_widget_test.dart` covers Gestational Age and MgSO4 behavior and glass controls; `test/calculator_glass_headers_test.dart` covers Bishop, APGAR and Alvarado headers.
 
-## Remaining Phase 5 exit work
+## Phase 5 exit record
 
-1. Finish focused glass-control regression assertions for custom calculators with newly migrated selectors or actions.
-2. Complete the per-screen review of loading, empty, validation, calculation, error and critical-result states; triage RED/ORANGE state coverage is now added.
-3. Verify no refractive glass control is nested inside another glass surface.
-4. Run analyzer, all calculator widget/logic tests and responsive visual checks when a Flutter validation environment is available.
+- Focused glass-control regression coverage exists for the generic selector, eGFR, vasopressor, MgSO4, SAM, GCS and Rabies PEP controls; Braden Clear All and Pediatric Dosing save actions are also exercised.
+- High-value state coverage includes DKA's first-open high-risk review gate, Triage RED/ORANGE escalation and reset, and WFH/WFA/HCFA missing-sex validation dialogs. Existing calculator model tests cover the generic calculator vectors and key CURB-65/DKA/CHA2DS2-VASc safety boundaries.
+- All 28 calculator routes have route/header smoke coverage across the shared-shell and custom-screen test files. All 25 custom routes have phone/desktop responsive layout checks.
+- A source audit of the calculator inventory found no `HibirGlassActionButton` nested inside a `HibirGlassSurface`. Material segmented/chip controls hosted on a glass surface are intentional; they are not refractive glass-on-glass nesting.
+- GitHub Actions run **47880809270** (7 December 2026): dependency resolution succeeded, `flutter analyze` passed, and `flutter test --reporter expanded` passed all **188 tests**.
+- Physical-device screenshots, platform-specific glass fallback inspection, large-text/assistive-technology checks and shader/performance profiling are deferred to Phase 7. They are not claimed as passed.
 
 ## Intentional Material controls and glass-layer rules
 
