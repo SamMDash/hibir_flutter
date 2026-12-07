@@ -139,8 +139,18 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
             body: TabBarView(
               controller: _tabController,
               children: [
-                _buildReferenceTab(context),
-                _buildCalculatorTab(context),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1040),
+                    child: _buildReferenceTab(context),
+                  ),
+                ),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1040),
+                    child: _buildCalculatorTab(context),
+                  ),
+                ),
               ],
             ),
           ),
