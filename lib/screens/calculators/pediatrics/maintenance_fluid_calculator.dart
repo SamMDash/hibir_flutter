@@ -552,7 +552,7 @@ class _MaintenanceFluidCalculatorState
                   ),
                 ),
                 SizedBox(
-                  width: 90,
+                  width: 130,
                   child: DropdownButtonFormField<String>(
                     initialValue: _selectedWeightUnit,
                     decoration: const InputDecoration(
