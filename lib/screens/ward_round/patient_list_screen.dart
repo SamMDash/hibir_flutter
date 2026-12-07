@@ -44,7 +44,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
+            return HibirGlassDialog(
               title: const Text('Add Patient'),
               content: SingleChildScrollView(
                 child: Form(
