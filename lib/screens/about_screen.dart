@@ -256,52 +256,47 @@ class AboutScreen extends StatelessWidget {
         final action = entry.value;
         final iconColor = action['color'] as Color;
 
+        final label = action['label'] as String;
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Card(
-            elevation: 0,
-            color: cs.surfaceContainerLow,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-              onTap: () {
-                (action['onPressed'] as VoidCallback)();
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(AppTheme.spaceLg),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppTheme.spaceSm),
-                      decoration: BoxDecoration(
-                        color: iconColor.withAlpha(30),
-                        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                      ),
-                      child: Icon(
-                        action['icon'] as IconData,
-                        color: iconColor,
-                        size: 22,
-                      ),
+          child: HibirGlassActionButton(
+            label: label,
+            tooltip: label,
+            onPressed: action['onPressed'] as VoidCallback,
+            width: double.infinity,
+            height: 68,
+            icon: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppTheme.spaceSm),
+                    decoration: BoxDecoration(
+                      color: iconColor.withAlpha(30),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     ),
-                    const SizedBox(width: AppTheme.spaceLg),
-                    Expanded(
-                      child: Text(
-                        action['label'] as String,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface,
-                        ),
+                    child: Icon(
+                      action['icon'] as IconData,
+                      color: iconColor,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.spaceLg),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface,
                       ),
                     ),
-                    Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: cs.onSurfaceVariant,
-                      size: 16,
-                    ),
-                  ],
-                ),
+                  ),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: cs.onSurfaceVariant,
+                    size: 16,
+                  ),
+                ],
               ),
             ),
           ),
