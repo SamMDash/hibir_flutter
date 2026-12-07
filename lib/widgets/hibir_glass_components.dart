@@ -36,7 +36,7 @@ class HibirGlassSurface extends StatelessWidget {
     return GlassContainer(
       useOwnLayer: true,
       shape: LiquidRoundedSuperellipse(
-        borderRadius: radius ?? glass.controlRadius,
+        borderRadius: radius ?? glass.chromeRadius,
       ),
       padding: padding,
       margin: margin,
