@@ -127,7 +127,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
             child: const Text('OK'),
           ),
         ],
-      ),,
+      ),
     );
   }
 
