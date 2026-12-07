@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/theme.dart';
+import 'hibir_glass_components.dart';
 
 class ClinicalCalculatorCard extends StatelessWidget {
   final IconData icon;
@@ -172,20 +173,18 @@ class _CardActions extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (onFavoriteToggle != null)
-          IconButton(
+          HibirGlassActionButton(
+            label: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+            tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
             icon: Icon(
-              isFavorite ? Icons.star : Icons.star_outline,
+              isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
               color: isFavorite
                   ? AppTheme.warningColor
-                  : colorScheme.outlineVariant,
-              size: 22,
+                  : colorScheme.onSurfaceVariant,
             ),
-            tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
-            constraints: const BoxConstraints(
-              minWidth: AppTheme.minTapTarget,
-              minHeight: AppTheme.minTapTarget,
-            ),
-            padding: EdgeInsets.zero,
+            width: 48,
+            height: 48,
+            iconSize: 22,
             onPressed: onFavoriteToggle,
           ),
         Icon(Icons.chevron_right, color: colorScheme.outlineVariant),
