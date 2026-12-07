@@ -1,0 +1,27 @@
+# Navigation chrome — implementation notes
+
+The app shell now uses the existing `liquid_glass_widgets` renderer consistently across its primary navigation surfaces.
+
+## Mobile
+
+- Keep `GlassTabBar.bottom` as the floating iOS-style bottom bar.
+- Preserve the package's liquid indicator and blend behavior; do not supply a flat primary-container fill through `indicatorColor`.
+- Keep labels and selected/unselected icon colors semantic and readable in both brightness modes.
+- The draggable More action now uses `HibirGlassActionButton` / `GlassButton.custom`, retaining the existing movable placement while replacing the opaque Material FAB.
+- Pointer tracking uses a non-gesture `Listener` around the glass control so the package's own press/drag physics are not competing with a parent pan recognizer.
+
+## Wide layout
+
+- The desktop navigation rail is placed on a standalone `GlassContainer` surface.
+- Navigation rows remain ordinary accessible Material interactions inside the rail; they are not nested glass controls inside a glass surface.
+- The old opaque white/dark sidebar panel and hard vertical divider are removed.
+
+## All Modules sheet
+
+- The existing draggable sheet and its scroll controller are retained.
+- Its opaque white/dark decorated panel is replaced by the package's standalone `GlassContainer` surface.
+- Module cards and clinical content remain solid and readable.
+
+## Regression coverage
+
+`test/main_navigation_test.dart` now covers the More glass action, the liquid tab indicator configuration (no custom flat indicator fill), the glass desktop rail, and the glass module sheet. Existing tab labels, open/close behavior and drag behavior remain covered.
