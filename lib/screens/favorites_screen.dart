@@ -96,29 +96,20 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     // ── Universal Search Banner ───────────────────────────
-                    InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () {
-                        showSearch(
-                          context: context,
-                          delegate: UniversalSearchDelegate(context),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: cs.surfaceContainerHighest.withAlpha(90),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: cs.outlineVariant.withAlpha(90),
-                          ),
-                        ),
+                    HibirGlassActionButton(
+                      label: 'Search calculators, protocols and medicines',
+                      tooltip: 'Universal clinical search',
+                      onPressed: () => showSearch(
+                        context: context,
+                        delegate: UniversalSearchDelegate(context),
+                      ),
+                      width: double.infinity,
+                      height: 56,
+                      icon: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(
                           children: [
-                            Icon(Icons.search, color: cs.primary),
+                            Icon(Icons.search_rounded, color: cs.primary),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
