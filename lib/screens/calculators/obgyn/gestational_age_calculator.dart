@@ -288,26 +288,27 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     const SizedBox(height: AppTheme.spaceLg),
 
                     // ── Calculate Button ─────────────────────────────────────
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: FilledButton.icon(
-                        onPressed: _calculate,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _primaryAccent,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                          ),
-                          elevation: 0,
-                        ),
-                        icon: const Icon(Icons.calculate_rounded, size: 22),
-                        label: const Text(
-                          'Calculate Gestational Age',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w700),
-                        ),
-                      ),
+                     HibirGlassActionButton(
+                       label: 'Calculate gestational age',
+                       tooltip: 'Calculate Gestational Age',
+                       onPressed: _calculate,
+                       width: double.infinity,
+                       height: 56,
+                       icon: const Row(
+                         mainAxisSize: MainAxisSize.min,
+                         children: [
+                           Icon(Icons.calculate_rounded, size: 22),
+                           SizedBox(width: AppTheme.spaceSm),
+                           Text(
+                             'Calculate Gestational Age',
+                             style: TextStyle(
+                               fontSize: 16,
+                               fontWeight: FontWeight.w700,
+                             ),
+                           ),
+                         ],
+                       ),
+                     ),
                     ),
 
                     // ── Results Display ──────────────────────────────────────
@@ -1149,18 +1150,24 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
         const SizedBox(height: AppTheme.spaceLg),
 
         // ── Save History Button ────────────────────────────────────
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: OutlinedButton.icon(
-            onPressed: _saveHistory,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: _primaryAccent,
-              side: const BorderSide(color: _primaryAccent, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-              ),
-            ),
+         HibirGlassActionButton(
+           label: 'Save gestational age result to patient history',
+           tooltip: 'Save to Patient History',
+           onPressed: _saveHistory,
+           width: double.infinity,
+           height: 52,
+           icon: const Row(
+             mainAxisSize: MainAxisSize.min,
+             children: [
+               Icon(Icons.bookmark_add_outlined, size: 20),
+               SizedBox(width: AppTheme.spaceSm),
+               Text(
+                 'Save to Patient History',
+                 style: TextStyle(fontWeight: FontWeight.w700),
+               ),
+             ],
+           ),
+         ),
             icon: const Icon(Icons.bookmark_add_outlined, size: 20),
             label: const Text(
               'Save to Patient History',
