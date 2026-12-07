@@ -149,10 +149,34 @@ class _InstalledTab extends StatelessWidget {
       future: contentFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: HibirGlassSurface(
+              padding: EdgeInsets.all(24),
+              child: CircularProgressIndicator(),
+            ),
+          );
         }
         if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
+          return Center(
+            child: HibirGlassSurface(
+              radius: 20,
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.error_outline_rounded, color: cs.error, size: 40),
+                  const SizedBox(height: 12),
+                  const Text('Installed content could not be loaded.'),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${snapshot.error}',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          );
         }
 
         final protocols = (snapshot.data?[0] as List<ClinicalProtocol>?) ?? [];
@@ -708,13 +732,41 @@ class _DiscrepanciesTabState extends State<_DiscrepanciesTab> {
       future: _reportsFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: HibirGlassSurface(
+              padding: EdgeInsets.all(24),
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+        if (snapshot.hasError) {
+          return Center(
+            child: HibirGlassSurface(
+              radius: 20,
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline_rounded, size: 40),
+                  const SizedBox(height: 12),
+                  const Text('Discrepancy reports could not be loaded.'),
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    onPressed: _refresh,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Try again'),
+                  ),
+                ],
+              ),
+            ),
+          );
         }
         final reports = snapshot.data ?? [];
 
         if (reports.isEmpty) {
           return const Center(
-            child: Padding(
+            child: HibirGlassSurface(
+              radius: 20,
               padding: EdgeInsets.all(32),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
