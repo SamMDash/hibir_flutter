@@ -31,6 +31,9 @@ void main() {
         ),
         findsOneWidget,
       );
+      if (entry.key == 'Vasopressor') {
+        expect(find.byType(HibirGlassActionButton), findsOneWidget);
+      }
     });
   }
 
