@@ -171,6 +171,25 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                           lastDate: DateTime.now().add(
                             const Duration(days: 365),
                           ),
+                          builder: (dateContext, child) {
+                            final dateTheme = Theme.of(dateContext);
+                            return Theme(
+                              data: dateTheme.copyWith(
+                                dialogTheme: dateTheme.dialogTheme.copyWith(
+                                  backgroundColor: Colors.transparent,
+                                  surfaceTintColor: Colors.transparent,
+                                  elevation: 0,
+                                ),
+                              ),
+                              child: HibirGlassSurface(
+                                padding: EdgeInsets.zero,
+                                margin: const EdgeInsets.all(8),
+                                radius: AppTheme.radiusXl,
+                                clipBehavior: Clip.antiAlias,
+                                child: child ?? const SizedBox.shrink(),
+                              ),
+                            );
+                          },
                         );
                         if (picked != null) {
                           setSheetState(() => selectedDate = picked);
