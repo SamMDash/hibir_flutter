@@ -151,3 +151,11 @@ This completes the Phase 3 implementation inventory. Runtime widget tests, analy
 - History entries now expose standalone glass Compare and Copy actions. Patient/result summaries remain solid, and destructive history actions continue through the existing glass confirmation dialog with conventional readable dialog actions.
 - Widget coverage now includes the About screen's four glass surfaces and three glass link actions; the specialty hub test's duplicate assertion was removed.
 - Growth Assessment and Lab Interpretation already use glass app-bar/banner chrome. Lab tabs remain Material tabs inside the app-bar glass surface; lab reference values and calculator output remain solid.
+
+### Responsive specialty catalogs and protocol discovery
+
+- Added `ResponsiveCardGrid`: specialty catalogs use a centered maximum content width, one column on phone widths and two columns at tablet/desktop widths. The underlying calculator cards remain opaque, preserving readable clinical titles, descriptions and status badges.
+- Medicine, Pediatrics and Surgery retain the Favorites section and all-calculators section; both now use the responsive grid. ObGyn's three calculator cards use the same responsive layout.
+- Clinical Protocols search is now hosted on a glass surface. Category filters use standalone Liquid Glass actions with a visible selected check state, semantic filter labels and 48-point minimum touch targets.
+- Protocol search results and protocol content remain opaque. Existing search/filter behavior and category selection are preserved.
+- Added focused responsive-layout tests for phone, tablet and wide desktop widths, plus specialty-catalog and protocol-filter regression assertions.
