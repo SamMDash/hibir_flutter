@@ -168,3 +168,10 @@ This completes the Phase 3 implementation inventory. Runtime widget tests, analy
 - History entries are centered within a 1040 px maximum width; its patient filter remains a standalone glass input surface.
 - Clinical protocol result cards retain their 760 px readable card width, while the search/filter region remains horizontally scrollable.
 - Long-form clinical reference values, patient/result data, and forms remain opaque and readable; the responsive treatment changes layout width, not clinical content presentation.
+
+### Primary-screen empty and error states
+
+- Favorites' no-favorites state and History's no-history state now use restrained glass panels; clinical record details remain solid.
+- Clinical Protocols empty-search, no-content and load-error panels use glass surfaces without changing the search/filter or error semantics.
+- Content Centre loading indicators, installed-content errors, discrepancy-report errors and the no-reports state use glass status panels. The retry control remains a conventional Material action inside its glass panel.
+- Safety-critical warnings and deprecation gates remain high-contrast, opaque surfaces and are not restyled as translucent glass.
