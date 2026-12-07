@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/theme.dart';
+import 'hibir_glass_components.dart';
 
 /// A modern, responsive header card for main specialty and reference pages.
 ///
@@ -39,20 +40,12 @@ class SpecialtyHeaderBanner extends StatelessWidget {
 
     return Padding(
       padding: padding,
-      child: Container(
-        width: double.infinity,
+      child: HibirGlassSurface(
         padding: const EdgeInsets.symmetric(
           horizontal: AppTheme.spaceMd,
           vertical: AppTheme.spaceMd,
         ),
-        decoration: BoxDecoration(
-          color: isDark ? color.withAlpha(25) : color.withAlpha(16),
-          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-          border: Border.all(
-            color: color.withAlpha(isDark ? 55 : 35),
-            width: 1,
-          ),
-        ),
+        radius: AppTheme.radiusLg,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
