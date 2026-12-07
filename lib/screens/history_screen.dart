@@ -302,7 +302,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => HibirGlassDialog(
         title: const Text('Previous Results'),
         content: previous.isEmpty
             ? const Text('No previous results for this patient.')
