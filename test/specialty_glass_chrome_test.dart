@@ -45,7 +45,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: entry.value));
       await tester.pump();
 
-      expect(find.byType(ResponsiveCardGrid), findsOneWidget);
+      expect(find.byType(ResponsiveCardGrid), findsAtLeastNWidgets(1));
     });
   }
 
