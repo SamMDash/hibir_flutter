@@ -193,16 +193,20 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                             ),
                           ),
                           const SizedBox(height: AppTheme.spaceSm),
-                          SegmentedButton<int>(
-                            segments: const [
-                              ButtonSegment(value: 0, label: Text('Category I')),
-                              ButtonSegment(value: 1, label: Text('Category II')),
-                              ButtonSegment(value: 2, label: Text('Category III')),
-                            ],
-                            selected: {exposureCategory},
-                            onSelectionChanged: (s) => setState(() => exposureCategory = s.first),
-                             ),
-                           ),
+                          HibirGlassSurface(
+                            padding: const EdgeInsets.all(4),
+                            radius: 20,
+                            child: SegmentedButton<int>(
+                              segments: const [
+                                ButtonSegment(value: 0, label: Text('Category I')),
+                                ButtonSegment(value: 1, label: Text('Category II')),
+                                ButtonSegment(value: 2, label: Text('Category III')),
+                              ],
+                              selected: {exposureCategory},
+                              onSelectionChanged: (s) =>
+                                  setState(() => exposureCategory = s.first),
+                            ),
+                          ),
                           const SizedBox(height: AppTheme.spaceMd),
                           Text(
                             exposureCategory == 0
@@ -233,15 +237,19 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                           const SizedBox(height: AppTheme.spaceLg),
                           const Text('Vaccine Regimen:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                           const SizedBox(height: AppTheme.spaceSm),
-                          SegmentedButton<int>(
-                            segments: const [
-                              ButtonSegment(value: 0, label: Text('Essen (5-Dose IM)')),
-                              ButtonSegment(value: 1, label: Text('Zagreb (2-1-1 IM)')),
-                            ],
-                            selected: {vaccineRegimen},
-                            onSelectionChanged: (s) => setState(() => vaccineRegimen = s.first),
-                             ),
-                           ),
+                          HibirGlassSurface(
+                            padding: const EdgeInsets.all(4),
+                            radius: 20,
+                            child: SegmentedButton<int>(
+                              segments: const [
+                                ButtonSegment(value: 0, label: Text('Essen (5-Dose IM)')),
+                                ButtonSegment(value: 1, label: Text('Zagreb (2-1-1 IM)')),
+                              ],
+                              selected: {vaccineRegimen},
+                              onSelectionChanged: (s) =>
+                                  setState(() => vaccineRegimen = s.first),
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: AppTheme.spaceLg),
