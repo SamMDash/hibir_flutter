@@ -702,48 +702,30 @@ class _QuickActionsRow extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: AppTheme.spaceMd),
         itemBuilder: (context, index) {
           final a = actions[index];
-          return GestureDetector(
-            onTap: a.onTap,
-            child: Container(
-              width: 82,
-              decoration: BoxDecoration(
-                color: cs.surface,
-                borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                border: Border.all(
-                  color: cs.outlineVariant.withValues(alpha: 0.5),
+          return HibirGlassActionButton(
+            label: a.label,
+            tooltip: a.label,
+            onPressed: a.onTap,
+            width: 88,
+            height: 82,
+            iconSize: 20,
+            icon: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(a.icon, color: a.color),
+                const SizedBox(height: AppTheme.spaceSm),
+                Text(
+                  a.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: cs.shadow.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(AppTheme.spaceSm),
-                    decoration: BoxDecoration(
-                      color: a.color.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(a.icon, size: 20, color: a.color),
-                  ),
-                  const SizedBox(height: AppTheme.spaceSm),
-                  Text(
-                    a.label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface,
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           );
         },
