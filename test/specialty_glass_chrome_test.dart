@@ -8,6 +8,7 @@ import 'package:hibir/screens/pediatrics_screen.dart';
 import 'package:hibir/screens/surgery_screen.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:hibir/widgets/clinical_calculator_card.dart';
+import 'package:hibir/widgets/responsive_card_grid.dart';
 import 'package:hibir/providers/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +35,20 @@ void main() {
       expect(find.byType(HibirGlassSurface), findsNWidgets(2));
     });
   }
+
+  for (final entry in specialtyScreens.entries.where((e) => e.key != 'Favorites')) {
+    testWidgets('${entry.key} uses the responsive calculator catalog',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(MaterialApp(home: entry.value));
+      await tester.pump();
+
+      expect(find.byType(ResponsiveCardGrid), findsOneWidget);
+    });
+  }
+
   testWidgets('Favorites quick tools use standalone Liquid Glass actions',
       (tester) async {
     await tester.pumpWidget(
