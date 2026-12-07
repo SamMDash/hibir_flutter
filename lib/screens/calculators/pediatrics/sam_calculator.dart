@@ -338,7 +338,10 @@ class _SAMCalculatorState extends State<SAMCalculator> {
               ],
             ),
             const SizedBox(height: AppTheme.spaceMd),
-            Row(
+            Wrap(
+              spacing: AppTheme.spaceSm,
+              runSpacing: AppTheme.spaceSm,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text('Schedule: ', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                 HibirGlassSurface(
