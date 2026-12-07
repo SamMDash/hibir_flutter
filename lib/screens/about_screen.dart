@@ -50,13 +50,9 @@ class AboutScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       const SizedBox(height: AppTheme.spaceMd),
-                      Container(
-                        width: double.infinity,
+                      HibirGlassSurface(
+                        radius: AppTheme.radiusLg,
                         padding: const EdgeInsets.all(AppTheme.spaceLg),
-                        decoration: BoxDecoration(
-                          color: cs.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                        ),
                         child: Column(
                           children: [
                             Container(
