@@ -8,6 +8,7 @@ import 'calculators/pediatrics/wfh_calculator.dart';
 import 'calculators/pediatrics/comprehensive_growth_calculator.dart';
 import '../widgets/clinical_calculator_card.dart';
 import '../widgets/specialty_header_banner.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class GrowthAssessmentScreen extends StatefulWidget {
   const GrowthAssessmentScreen({super.key});
@@ -82,10 +83,27 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
               // ── Pinned SliverAppBar Header ─────────────────────────────
               SliverAppBar(
                 pinned: true,
-                backgroundColor: cs.surface,
+                backgroundColor: Colors.transparent,
+
+                surfaceTintColor: Colors.transparent,
+
                 foregroundColor: cs.onSurface,
+
                 elevation: 0,
-                scrolledUnderElevation: 1,
+
+                scrolledUnderElevation: 0,
+
+                flexibleSpace: const HibirGlassSurface(
+
+                  padding: EdgeInsets.zero,
+
+                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+
+                  radius: AppTheme.radiusXl,
+
+                  child: SizedBox.expand(),
+
+                ),
                 title: Text(
                   'WHO Growth Assessment',
                   style: theme.textTheme.titleLarge?.copyWith(
