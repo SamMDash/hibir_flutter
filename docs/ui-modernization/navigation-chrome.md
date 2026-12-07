@@ -175,3 +175,25 @@ This completes the Phase 3 implementation inventory. Runtime widget tests, analy
 - Clinical Protocols empty-search, no-content and load-error panels use glass surfaces without changing the search/filter or error semantics.
 - Content Centre loading indicators, installed-content errors, discrepancy-report errors and the no-reports state use glass status panels. The retry control remains a conventional Material action inside its glass panel.
 - Safety-critical warnings and deprecation gates remain high-contrast, opaque surfaces and are not restyled as translucent glass.
+
+## Phase 5 — calculator family migration (in progress)
+
+### Shared calculator shell
+
+- Generic `CalculatorScreen` content is centered and capped at 960 px for desktop/tablet readability.
+- Generic toggle inputs now sit on a glass surface; number/text fields and dropdowns remain conventional Material inputs for clear focus, validation and keyboard behavior.
+- The shared Calculate/Reset row uses standalone Liquid Glass actions with a disabled/progress state. Result values, red flags, contraindications, monitoring and emergency escalation remain opaque/high contrast.
+
+### Custom calculator controls migrated so far
+
+- eGFR/CrCl: biological-sex segmented selector and creatinine-unit choice.
+- Vasopressor: dose-to-rate / rate-to-dose selector.
+- Magnesium sulfate: Pritchard / Zuspan regimen selector.
+- SAM: edema-grade selector and feeding-schedule choices.
+- GCS: adult/pediatric mode and pupil-reactivity selector.
+- Rabies PEP: exposure category and vaccine regimen selectors.
+- Gestational Age: Calculate and Save to Patient History actions.
+- Pediatric Dosing: Save to History actions.
+- Braden: Clear All action.
+
+Selection controls use a glass surface around their existing accessible Material segmented/chip control; input fields, safety checklists and clinical result panels remain conventional/high contrast. The remaining custom calculator screens still require their own pass for responsive width, action states, dialogs, and regression coverage.
