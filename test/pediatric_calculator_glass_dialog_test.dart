@@ -17,10 +17,10 @@ void main() {
         (tester) async {
       await tester.pumpWidget(MaterialApp(home: entry.value));
 
-      final calculate = find.byType(HibirGlassActionButton).first;
+      final calculate = find.byTooltip('Calculate');
       await tester.ensureVisible(calculate);
       await tester.tap(calculate);
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.byType(HibirGlassDialog), findsOneWidget);
       expect(find.text('Error'), findsOneWidget);
