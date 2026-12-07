@@ -202,4 +202,4 @@ Selection controls use a glass surface around their existing accessible Material
 
 - Added `ResponsiveSliverPadding` to all 25 custom calculator screens that use their own sliver content layout. It preserves each screen's existing vertical/mobile padding and adds balanced side gutters on wide viewports, capping the readable content column at 960 px.
 - The generic `CalculatorScreen` uses the same 960 px content cap.
-- Added focused widget tests for phone insets and wide-screen centering/capping. The 27 individual calculator routes are now covered by either the shared generic shell or the custom responsive sliver layout.
+- Added focused widget tests for phone insets and wide-screen centering/capping. All 28 calculator routes are now covered by either the shared generic shell or the custom responsive sliver layout.
