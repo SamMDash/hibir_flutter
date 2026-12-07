@@ -19,5 +19,10 @@ void main() {
 
     await tester.tap(find.byType(HibirGlassActionButton));
     expect(completed, isTrue);
+
+    // Complete the screen's existing auto-dismiss timer to leave no pending
+    // asynchronous work at the end of the widget test.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
   });
 }
