@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hibir/widgets/main_navigation.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:hibir/constants/theme.dart';
 import 'package:hibir/providers/theme_provider.dart';
 import 'package:hibir/providers/content_provider.dart';
@@ -47,11 +48,11 @@ void main() {
       expect(find.text('Protocols'), findsWidgets);
 
       // Verify the FAB is rendered with 'More' label and grid icon
-      expect(find.byType(FloatingActionButton), findsOneWidget);
+      expect(find.byType(HibirGlassActionButton), findsOneWidget);
       expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byType(FloatingActionButton),
+          of: find.byType(HibirGlassActionButton),
           matching: find.text('More'),
         ),
         findsWidgets,
@@ -92,7 +93,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // Tap the More FAB
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byType(HibirGlassActionButton));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -119,7 +120,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      final fabFinder = find.byType(FloatingActionButton);
+      final fabFinder = find.byType(HibirGlassActionButton);
       expect(fabFinder, findsOneWidget);
 
       final initialTopLeft = tester.getTopLeft(fabFinder);
