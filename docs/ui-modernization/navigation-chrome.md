@@ -107,3 +107,9 @@ Regression coverage:
 - Ward Round refresh and Add Patient actions use native glass controls; patient identity, demographics and diagnosis remain on solid cards.
 - Regression coverage checks the specialty hub surfaces, favorite action behavior and Favorites quick-action controls.
 
+## Patient chart, bedside task and provenance actions
+
+- Patient Chart refresh is a standalone Liquid Glass action in the floating app bar; patient records remain solid and high contrast.
+- Ward Round patient detail uses Liquid Glass for the app-bar Add Task action and the floating Add Task control. Task forms, patient identifiers, diagnoses, task status and due dates remain readable on conventional surfaces.
+- Content provenance source/report actions use standalone Liquid Glass controls. Source metadata, review status, safety notices and discrepancy text remain opaque.
+- The action controls retain explicit semantic labels/tooltips and the shared 48-point minimum target.
