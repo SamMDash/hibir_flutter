@@ -93,12 +93,12 @@ class HibirGlassTheme extends ThemeExtension<HibirGlassTheme> {
       edgeHighlight: Color.lerp(edgeHighlight, other.edgeHighlight, t)!,
       innerHighlight: Color.lerp(innerHighlight, other.innerHighlight, t)!,
       shadow: Color.lerp(shadow, other.shadow, t)!,
-      blurSigma: lerpDouble(blurSigma, other.blurSigma, t)!,
-      strongBlurSigma: lerpDouble(strongBlurSigma, other.strongBlurSigma, t)!,
-      chromeRadius: lerpDouble(chromeRadius, other.chromeRadius, t)!,
-      controlRadius: lerpDouble(controlRadius, other.controlRadius, t)!,
+      blurSigma: _lerp(blurSigma, other.blurSigma, t),
+      strongBlurSigma: _lerp(strongBlurSigma, other.strongBlurSigma, t),
+      chromeRadius: _lerp(chromeRadius, other.chromeRadius, t),
+      controlRadius: _lerp(controlRadius, other.controlRadius, t),
       minimumTapTarget:
-          lerpDouble(minimumTapTarget, other.minimumTapTarget, t)!,
+          _lerp(minimumTapTarget, other.minimumTapTarget, t),
       motionDuration: Duration(
         milliseconds: (motionDuration.inMilliseconds +
                 (other.motionDuration.inMilliseconds -
@@ -109,3 +109,6 @@ class HibirGlassTheme extends ThemeExtension<HibirGlassTheme> {
     );
   }
 }
+
+
+double _lerp(double a, double b, double t) => a + (b - a) * t;
