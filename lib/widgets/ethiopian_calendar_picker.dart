@@ -62,13 +62,17 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
             children: [
               const Icon(Icons.calendar_month_outlined),
               const SizedBox(width: AppTheme.spaceSm),
-              Text(
-                widget.buttonText,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'Nyala',
-                  decoration: TextDecoration.none,
+              Flexible(
+                child: Text(
+                  widget.buttonText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: 'Nyala',
+                    decoration: TextDecoration.none,
+                  ),
                 ),
               ),
             ],
