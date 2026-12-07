@@ -137,6 +137,10 @@ void main() {
       expect(find.text('Instant Search Index'), findsOneWidget);
       expect(find.text('Pre-eclampsia & Eclampsia'), findsOneWidget);
       expect(find.text('Bishop Score'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('High-Yield Clinical Searches'), findsNothing);
     });
 
     testWidgets('Search query returns categorised calculators, protocols, and drugs',
@@ -283,6 +287,33 @@ void main() {
     });
   });
 
+  group('Calendar Converter Sheet UI Tests', () {
+    testWidgets('modal calendar converter dismisses with system back',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => CalendarConverterSheet.show(context),
+                child: const Text('Open calendar converter'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open calendar converter'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dual-Calendar Suite'), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Dual-Calendar Suite'), findsNothing);
+    });
+  });
+
   group('Emergency Directory Glass UI', () {
     testWidgets('opens the emergency directory on a glass sheet',
         (tester) async {
@@ -305,6 +336,10 @@ void main() {
       expect(find.byType(HibirGlassSurface), findsOneWidget);
       expect(find.text('Ethiopian Emergency Directory'), findsOneWidget);
       expect(find.text('991'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ethiopian Emergency Directory'), findsNothing);
     });
   });
 
