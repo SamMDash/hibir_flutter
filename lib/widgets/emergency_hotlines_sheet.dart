@@ -91,9 +91,13 @@ class EmergencyHotlinesSheet extends StatelessWidget {
                       ],
                     ),
                   ),
-                  IconButton(
+                  HibirGlassActionButton(
+                    label: 'Close emergency directory',
+                    tooltip: 'Close',
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.of(context).pop(),
+                    width: 48,
+                    height: 48,
                   ),
                 ],
               ),
