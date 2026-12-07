@@ -77,6 +77,7 @@ class HibirGlassActionButton extends StatelessWidget {
         (Theme.of(context).brightness == Brightness.dark
             ? HibirGlassTheme.dark
             : HibirGlassTheme.light);
+    final cs = Theme.of(context).colorScheme;
 
     return Semantics(
       button: true,
