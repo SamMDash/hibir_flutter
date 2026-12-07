@@ -73,10 +73,16 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh',
-            onPressed: _load,
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: HibirGlassActionButton(
+              label: 'Refresh patient records',
+              tooltip: 'Refresh',
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: _load,
+              width: 48,
+              height: 48,
+            ),
           ),
         ],
       );
