@@ -83,7 +83,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final padding = mediaQuery.padding;
 
     // Default position: lower right, just above the bottom bar
-    final defaultX = size.width - 120.0;
+    final defaultX = size.width - 124.0;
     final defaultY = size.height - 145.0 - padding.bottom;
 
     final currentX = _fabPosition?.dx ?? defaultX;
@@ -92,7 +92,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     // Keep clamped inside screen bounds
     final clampedX = currentX.clamp(
       12.0,
-      (size.width - 100.0).clamp(12.0, double.infinity),
+      (size.width - 124.0).clamp(12.0, double.infinity),
     );
     final clampedY = currentY.clamp(
       padding.top + 12.0,
