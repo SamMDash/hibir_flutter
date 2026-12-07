@@ -315,10 +315,16 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 actions: [
-                  IconButton(
-                    icon: const Icon(Icons.add_task_rounded),
-                    tooltip: 'Add task',
-                    onPressed: _showAddTaskSheet,
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: HibirGlassActionButton(
+                      label: 'Add clinical task',
+                      tooltip: 'Add task',
+                      icon: const Icon(Icons.add_task_rounded),
+                      onPressed: _showAddTaskSheet,
+                      width: 48,
+                      height: 48,
+                    ),
                   ),
                 ],
               ),
@@ -440,10 +446,20 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
         Positioned(
           bottom: 24,
           right: 24,
-          child: FloatingActionButton.extended(
+          child: HibirGlassActionButton(
+            label: 'Add clinical task',
+            tooltip: 'Add Task',
+            icon: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.add_task_rounded),
+                SizedBox(width: 8),
+                Text('Add Task'),
+              ],
+            ),
             onPressed: _showAddTaskSheet,
-            icon: const Icon(Icons.add_task_rounded),
-            label: const Text('Add Task'),
+            width: 132,
+            height: 56,
           ),
         ),
       ],
