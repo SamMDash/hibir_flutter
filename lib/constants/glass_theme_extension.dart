@@ -33,12 +33,12 @@ class HibirGlassTheme extends ThemeExtension<HibirGlassTheme> {
   final Duration motionDuration;
 
   static const light = HibirGlassTheme(
-    surfaceTint: Color(0xD9FFFFFF),
+    surfaceTint: Color(0x1FFFFFFF),
     edgeHighlight: Color(0xB3FFFFFF),
     innerHighlight: Color(0x66FFFFFF),
     shadow: Color(0x26000000),
-    blurSigma: 18,
-    strongBlurSigma: 24,
+    blurSigma: 5,
+    strongBlurSigma: 7,
     chromeRadius: 30,
     controlRadius: 22,
     minimumTapTarget: 48,
@@ -46,12 +46,12 @@ class HibirGlassTheme extends ThemeExtension<HibirGlassTheme> {
   );
 
   static const dark = HibirGlassTheme(
-    surfaceTint: Color(0xA61B2430),
+    surfaceTint: Color(0x14FFFFFF),
     edgeHighlight: Color(0x4DFFFFFF),
     innerHighlight: Color(0x26FFFFFF),
     shadow: Color(0x52000000),
-    blurSigma: 20,
-    strongBlurSigma: 26,
+    blurSigma: 4,
+    strongBlurSigma: 6,
     chromeRadius: 30,
     controlRadius: 22,
     minimumTapTarget: 48,
