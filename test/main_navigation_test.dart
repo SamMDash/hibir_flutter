@@ -118,6 +118,7 @@ void main() {
       expect(find.text('Internal Medicine'), findsOneWidget);
       expect(find.text('Surgery'), findsOneWidget);
       expect(find.text('History & Calculations Log'), findsOneWidget);
+      expect(find.byType(GlassContainer), findsOneWidget);
 
       // Close the sheet
       await tester.tap(find.byTooltip('Close'));
