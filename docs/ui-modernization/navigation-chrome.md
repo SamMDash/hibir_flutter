@@ -74,3 +74,9 @@ The app shell now uses the existing `liquid_glass_widgets` renderer consistently
 - Ward Round patient creation uses the shared glass dialog shell; the add-task sheet and due-date picker use glass surfaces.
 - Gestational-age LNMP/scan date dialogs and biometric week/day selector sheets use the shared glass treatment.
 - Patient names, diagnoses, medication details, dose information, observations, and editable clinical form controls remain high-contrast and are not translucent.
+
+## EHR, growth, laboratory and support screens
+
+- Patient Chart, WHO Growth Assessment, Lab Interpretation, History and About screens now use the shared floating Liquid Glass header.
+- History clear/compare dialogs and About error dialogs use `HibirGlassDialog`.
+- The EHR and ward-round data surfaces remain opaque and high-contrast; glass is limited to navigation chrome and modal frames.
