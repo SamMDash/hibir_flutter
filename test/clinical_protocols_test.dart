@@ -86,9 +86,9 @@ void main() {
       expect(find.text('🦠 Infectious Disease'), findsOneWidget);
       expect(find.text('Malaria'), findsWidgets);
 
-      await tester.tap(find.byTooltip('Show Pediatrics protocols'));
+      await tester.tap(find.bySemanticsLabel('Show Pediatrics protocols'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Pediatrics selected'), findsOneWidget);
+      expect(find.bySemanticsLabel('Pediatrics selected'), findsOneWidget);
     });
 
     testWidgets('Search query filters protocols list', (tester) async {
