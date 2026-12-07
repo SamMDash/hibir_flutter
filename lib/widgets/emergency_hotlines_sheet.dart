@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/theme.dart';
+import 'hibir_glass_components.dart';
 
 class EmergencyHotlinesSheet extends StatelessWidget {
   const EmergencyHotlinesSheet({super.key});
@@ -11,9 +12,8 @@ class EmergencyHotlinesSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusXl)),
-      ),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       builder: (_) => const EmergencyHotlinesSheet(),
     );
   }
@@ -29,7 +29,11 @@ class EmergencyHotlinesSheet extends StatelessWidget {
       maxChildSize: 0.95,
       expand: false,
       builder: (context, scrollController) {
-        return DefaultTextStyle(
+        return HibirGlassSurface(
+          padding: EdgeInsets.zero,
+          radius: AppTheme.radiusXl,
+          clipBehavior: Clip.antiAlias,
+          child: DefaultTextStyle(
           style: TextStyle(
             color: colorScheme.onSurface,
             decoration: TextDecoration.none,
@@ -187,9 +191,10 @@ class EmergencyHotlinesSheet extends StatelessWidget {
             ),
           ],
         ),
-      );
-    },
-  );
+          ),
+        );
+      },
+    );
   }
 }
 
