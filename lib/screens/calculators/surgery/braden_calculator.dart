@@ -276,12 +276,19 @@ class _BradenScoreCalculatorState extends State<BradenScoreCalculator> {
                           ),
                           if (allFieldsSelected) ...[
                             const SizedBox(height: AppTheme.spaceLg),
-                            OutlinedButton.icon(
+                            HibirGlassActionButton(
+                              label: 'Clear all Braden assessment inputs',
+                              tooltip: 'Clear All',
                               onPressed: _clearAll,
-                              icon: const Icon(Icons.refresh),
-                              label: const Text('Clear All'),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceMd),
+                              width: double.infinity,
+                              height: 52,
+                              icon: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.refresh_rounded),
+                                  SizedBox(width: AppTheme.spaceSm),
+                                  Text('Clear All'),
+                                ],
                               ),
                             ),
                           ],
