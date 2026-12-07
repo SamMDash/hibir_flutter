@@ -46,8 +46,11 @@ class GADeliveryView extends StatelessWidget {
                   SliverAppBar(
                     expandedHeight: 140,
                     pinned: true,
-                    backgroundColor: cs.surface,
+                    backgroundColor: Colors.transparent,
+                    surfaceTintColor: Colors.transparent,
                     foregroundColor: cs.onSurface,
+                    elevation: 0,
+                    scrolledUnderElevation: 0,
                     actions: [
                       IconButton(
                         icon: const Icon(Icons.refresh),
