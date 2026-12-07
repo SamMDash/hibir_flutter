@@ -105,6 +105,26 @@ void main() {
       expect(find.text('Malaria'), findsNothing);
     });
 
+
+
+    testWidgets('empty protocol search uses a glass empty-state panel',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ClinicalProtocolsScreen(
+            contentRepository: _FakeContentRepository(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(SearchBar), 'no matching protocol');
+      await tester.pumpAndSettle();
+
+      expect(find.text('No protocols found'), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(4));
+    });
+
     testWidgets('ProtocolDetailScreen renders all sections', (tester) async {
       await tester.binding.setSurfaceSize(const Size(800, 2400));
       addTearDown(() => tester.binding.setSurfaceSize(null));
