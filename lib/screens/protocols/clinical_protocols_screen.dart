@@ -239,7 +239,7 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen> {
                       ),
                       const SizedBox(height: AppTheme.spaceSm),
                       SizedBox(
-                        height: 44,
+                        height: 52,
                         child: ListView(
                           scrollDirection: Axis.horizontal,
                           children: [
@@ -432,7 +432,7 @@ class _FilterChip extends StatelessWidget {
         tooltip: selected ? '$label selected' : 'Show $label protocols',
         onPressed: onTap,
         width: width,
-        height: 44,
+        height: 52,
         iconSize: 16,
         icon: Row(
           mainAxisSize: MainAxisSize.min,
