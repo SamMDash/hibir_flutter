@@ -93,15 +93,16 @@ class ObGynScreen extends StatelessWidget {
               ),
 
               // ── Calculators List Content ──────────────────────────────
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppTheme.spaceLg,
-                  AppTheme.spaceSm,
-                  AppTheme.spaceLg,
-                  AppTheme.spaceXxl,
-                ),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.spaceLg,
+                    AppTheme.spaceSm,
+                    AppTheme.spaceLg,
+                    AppTheme.spaceXxl,
+                  ),
+                  child: ResponsiveCardGrid(
+                    children: [
                     _buildCalculatorCard(
                       context,
                       icon: Icons.calendar_month_rounded,
@@ -149,7 +150,8 @@ class ObGynScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ]),
+                    ],
+                  ),
                 ),
               ),
             ],
