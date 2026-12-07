@@ -98,22 +98,14 @@ void main() {
     );
 
     expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
-    final calculate = tester.widget<HibirGlassActionButton>(
-      find.ancestor(
-        of: find.text('Calculate'),
-        matching: find.byType(HibirGlassActionButton),
-      ).first,
-    );
-    final reset = tester.widget<HibirGlassActionButton>(
-      find.ancestor(
-        of: find.text('Reset'),
-        matching: find.byType(HibirGlassActionButton),
-      ).first,
-    );
-    expect(calculate.enabled, isFalse);
-    expect(reset.enabled, isFalse);
-    expect(calculate.onPressed, isNull);
-    expect(reset.onPressed, isNull);
+    final actions = tester
+        .widgetList<HibirGlassActionButton>(
+          find.byType(HibirGlassActionButton),
+        )
+        .toList();
+    expect(actions, hasLength(2));
+    expect(actions.every((action) => !action.enabled), isTrue);
+    expect(actions.every((action) => action.onPressed == null), isTrue);
     expect(calculateCount, 0);
     expect(resetCount, 0);
   });
