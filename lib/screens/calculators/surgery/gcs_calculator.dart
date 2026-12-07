@@ -155,7 +155,8 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                           ],
                           selected: {isPediatric},
                           onSelectionChanged: (s) => setState(() => isPediatric = s.first),
-                        ),
+                           ),
+                         ),
                       ),
                       const SizedBox(height: AppTheme.spaceLg),
                       Column(
@@ -242,7 +243,8 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                             ],
                             selected: {pupilUnreactiveCount},
                             onSelectionChanged: (s) => setState(() => pupilUnreactiveCount = s.first),
-                          ),
+                             ),
+                           ),
                         ],
                       ),
                       if (isComplete && currentGcs != null) ...[
