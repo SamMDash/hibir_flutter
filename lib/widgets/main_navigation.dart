@@ -28,6 +28,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
   OverlayEntry? _overlayEntry;
   Offset? _fabPosition;
+  int? _dragPointer;
 
   final List<Widget> _screens = const [
     FavoritesScreen(),
@@ -109,14 +110,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           Positioned(
             left: clampedX,
             top: clampedY,
-            child: GestureDetector(
-              onPanUpdate: (details) {
+            child: Listener(
+              onPointerDown: (event) => _dragPointer = event.pointer,
+              onPointerMove: (event) {
+                if (_dragPointer != event.pointer) return;
                 setState(() {
                   _fabPosition = Offset(
-                    clampedX + details.delta.dx,
-                    clampedY + details.delta.dy,
+                    clampedX + event.delta.dx,
+                    clampedY + event.delta.dy,
                   );
                 });
+              },
+              onPointerUp: (event) {
+                if (_dragPointer == event.pointer) _dragPointer = null;
+              },
+              onPointerCancel: (event) {
+                if (_dragPointer == event.pointer) _dragPointer = null;
               },
               child: HibirGlassActionButton(
                 label: 'More',
