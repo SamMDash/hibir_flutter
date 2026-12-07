@@ -7,7 +7,7 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 | Calculator | Implementation path | Glass treatment | Content / safety treatment | UI regression coverage |
 |---|---|---|---|---|
 | CHA2DS2-VASc | `medicine/cha2ds2_vasc_calculator.dart` | Shared glass header, glass Calculate/Reset actions, glass toggle surfaces | Inputs remain Material; result, red flags and contraindications remain opaque | Shared shell test uses this calculator |
-| CURB-65 | `medicine/curb65_calculator.dart` | Shared glass header, glass Calculate/Reset actions, glass toggle surfaces where applicable | Inputs remain Material; result and escalation remain opaque | Route-specific smoke assertion pending |
+| CURB-65 | `medicine/curb65_calculator.dart` | Shared glass header, glass Calculate/Reset actions, glass toggle surfaces where applicable | Inputs remain Material; result and escalation remain opaque | Shared-shell route smoke assertion added |
 | DKA Protocol | `medicine/dka_protocol_calculator.dart` | Shared glass header, glass Calculate/Reset actions, glass toggle surfaces where applicable | Inputs remain Material; dosing and safety output remain opaque | Route-specific smoke assertion pending |
 
 ## Custom calculator screens
@@ -45,7 +45,7 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 - `ResponsiveSliverPadding` is used by all 25 custom calculator screens to preserve mobile spacing and cap wide-screen content at 960 px.
 - The shared `CalculatorScreen` uses a matching 960 px cap.
 - `test/responsive_sliver_padding_test.dart` verifies phone insets and wide-screen centering.
-- `test/calculator_screen_glass_test.dart` and `test/calculator_widgets_test.dart` cover the generic glass shell and action-row states.
+- `test/calculator_screen_glass_test.dart` covers the CHA2DS2-VASc, CURB-65 and DKA routes through the shared glass shell; `test/calculator_widgets_test.dart` covers action-row states.
 - `test/calculator_glass_controls_test.dart` covers eGFR, vasopressor, SAM, GCS and Rabies PEP segmented/chip glass surfaces.
 - `test/calculator_remaining_glass_headers_test.dart` smoke-tests the glass headers on SOFA, Wells, Gestational Age, Comprehensive Growth, Dehydration Fluid, Gestational Age at Delivery, HCFA, LHFA, Maintenance Fluid, Neonate Growth, WFA, WFH, Braden, Parkland and Triage.
 - `test/triage_calculator_state_test.dart` verifies RED and ORANGE discriminator escalation, waiting-time guidance and RED reset behavior.
