@@ -217,10 +217,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     trailing: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        IconButton(
+                                        HibirGlassActionButton(
+                                          label: 'Compare previous results',
+                                          tooltip: 'Compare',
                                           icon: const Icon(
-                                            Icons.compare_arrows,
-                                            size: 18,
+                                            Icons.compare_arrows_rounded,
                                           ),
                                           onPressed: (entry.patientId ?? '').isEmpty
                                               ? null
@@ -229,14 +230,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                   entry,
                                                   filtered,
                                                 ),
+                                          enabled: (entry.patientId ?? '').isNotEmpty,
+                                          width: 44,
+                                          height: 44,
+                                          iconSize: 18,
                                         ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.copy_outlined,
-                                            size: 18,
-                                          ),
+                                        const SizedBox(width: 6),
+                                        HibirGlassActionButton(
+                                          label: 'Copy history result',
+                                          tooltip: 'Copy',
+                                          icon: const Icon(Icons.copy_rounded),
                                           onPressed: () =>
                                               _copyEntry(context, entry),
+                                          width: 44,
+                                          height: 44,
+                                          iconSize: 18,
                                         ),
                                       ],
                                     ),
