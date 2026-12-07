@@ -121,11 +121,10 @@ class GADeliveryView extends StatelessWidget {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: EthiopianCalendarPicker(
+                          EthiopianCalendarPicker(
                               buttonText: 'Select LNMP',
                               showSelectedDate: true,
                               initialDate:
@@ -135,9 +134,8 @@ class GADeliveryView extends StatelessWidget {
                               },
                             ),
                           ),
-                          const SizedBox(width: AppTheme.spaceLg),
-                          Expanded(
-                            child: EthiopianCalendarPicker(
+                          const SizedBox(height: AppTheme.spaceMd),
+                          EthiopianCalendarPicker(
                               buttonText: 'Select DoD',
                               showSelectedDate: true,
                               initialDate:
@@ -146,7 +144,6 @@ class GADeliveryView extends StatelessWidget {
                                 provider.setDod(date);
                               },
                             ),
-                          ),
                         ],
                       ),
                       if (provider.results != null) ...[
