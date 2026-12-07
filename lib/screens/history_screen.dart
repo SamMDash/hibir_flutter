@@ -113,13 +113,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       SliverFillRemaining(
                         hasScrollBody: false,
                         child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.history, size: 48, color: AppTheme.greyMedium),
-                              const SizedBox(height: 16),
-                              Text('No history yet', style: theme.textTheme.bodyLarge),
-                            ],
+                          child: HibirGlassSurface(
+                            padding: const EdgeInsets.all(28),
+                            radius: 20,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.history, size: 48, color: AppTheme.greyMedium),
+                                const SizedBox(height: 16),
+                                Text('No history yet', style: theme.textTheme.bodyLarge),
+                              ],
+                            ),
                           ),
                         ),
                       ),
