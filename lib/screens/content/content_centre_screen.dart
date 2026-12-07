@@ -119,7 +119,7 @@ class _ContentCentreScreenState extends State<ContentCentreScreen>
                     child: _UpdatesTab(),
                   ),
                 ),
-                const Center(
+                Center(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: 1080),
                     child: _DiscrepanciesTab(),
