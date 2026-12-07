@@ -263,7 +263,10 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
+                            Wrap(
+                              spacing: AppTheme.spaceMd,
+                              runSpacing: AppTheme.spaceSm,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Icon(Icons.assessment, color: color, size: 26),
                                 const SizedBox(width: AppTheme.spaceMd),
@@ -329,7 +332,10 @@ class _AlvaradoScoreCalculatorState extends State<AlvaradoScoreCalculator> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: AppTheme.spaceSm,
+          runSpacing: AppTheme.spaceXs,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Icon(Icons.medical_services, size: 18, color: cs.primary),
             const SizedBox(width: AppTheme.spaceSm),
