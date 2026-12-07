@@ -141,18 +141,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final weightField = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextFormField &&
-          widget.decoration?.labelText == 'Weight (kg) *',
-    );
+    final weightField = find.byType(TextFormField).first;
     await tester.enterText(weightField, '10');
 
     final medicationField = find.byWidgetPredicate(
-      (widget) =>
-          widget is DropdownButtonFormField<String> &&
-          widget.decoration.labelText == 'Medication',
-    );
+      (widget) => widget is DropdownButtonFormField<String>,
+    ).at(1);
     await tester.ensureVisible(medicationField);
     await tester.pumpAndSettle();
     await tester.tap(medicationField);
