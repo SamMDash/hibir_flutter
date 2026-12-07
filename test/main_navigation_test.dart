@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:hibir/widgets/main_navigation.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:hibir/constants/theme.dart';
@@ -57,6 +58,21 @@ void main() {
         ),
         findsWidgets,
       );
+    });
+
+    testWidgets('Bottom bar uses the package liquid indicator without a flat color wash', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(createNavigationApp());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final bar = tester.widget<GlassTabBar>(find.byType(GlassTabBar));
+      expect(bar.showIndicator, isTrue);
+      expect(bar.indicatorColor, isNull);
+      expect(bar.enableBlend, isTrue);
     });
 
     testWidgets('Tab labels do not have double underline decoration', (tester) async {
