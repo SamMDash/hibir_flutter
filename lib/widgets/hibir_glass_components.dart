@@ -112,7 +112,7 @@ class HibirGlassDialog extends StatelessWidget {
     required this.content,
     super.key,
     this.actions = const [],
-    this.insetPadding = const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+    this.insetPadding = const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
   });
 
   final Widget title;
