@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/ethiopian_date.dart';
 import '../constants/theme.dart';
+import 'hibir_glass_components.dart';
 
 /// Modal bottom sheet for bi-directional Ethiopian ↔ Gregorian date conversion
 /// and streamlined clinical appointment scheduling.
@@ -258,17 +259,15 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
           decoration: TextDecoration.none,
           fontFamily: theme.textTheme.bodyMedium?.fontFamily,
         ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerHigh,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppTheme.radiusLg)),
-          ),
+        child: HibirGlassSurface(
           padding: EdgeInsets.only(
             top: AppTheme.spaceMd,
             left: AppTheme.spaceLg,
             right: AppTheme.spaceLg,
             bottom: MediaQuery.of(context).viewInsets.bottom + AppTheme.spaceXl,
           ),
+          radius: AppTheme.radiusXl,
+          clipBehavior: Clip.antiAlias,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
