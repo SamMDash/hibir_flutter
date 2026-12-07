@@ -252,15 +252,10 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
       scrolledUnderElevation: 0,
 
       flexibleSpace: const HibirGlassSurface(
-
         padding: EdgeInsets.zero,
-
         margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-
         radius: AppTheme.radiusXl,
-
         child: SizedBox.expand(),
-
       ),
       title: Text(
         'Essential Drug Formulary',
