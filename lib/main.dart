@@ -46,6 +46,10 @@ class HibirApp extends StatelessWidget {
       themeMode: themeProvider.themeMode,
       builder: (context, child) {
         final lightGlass = GlassThemeVariant.light.copyWith(
+          settings: GlassThemeVariant.light.settings?.copyWith(
+            glassColor: HibirGlassTheme.light.surfaceTint,
+            blur: HibirGlassTheme.light.blurSigma,
+          ),
           borderRadius: HibirGlassTheme.light.chromeRadius,
           glowColors: const GlassGlowColors(
             primary: AppTheme.primaryColor,
@@ -56,6 +60,10 @@ class HibirApp extends StatelessWidget {
           ),
         );
         final darkGlass = GlassThemeVariant.dark.copyWith(
+          settings: GlassThemeVariant.dark.settings?.copyWith(
+            glassColor: HibirGlassTheme.dark.surfaceTint,
+            blur: HibirGlassTheme.dark.blurSigma,
+          ),
           borderRadius: HibirGlassTheme.dark.chromeRadius,
           glowColors: const GlassGlowColors(
             primary: AppTheme.primaryColor,
