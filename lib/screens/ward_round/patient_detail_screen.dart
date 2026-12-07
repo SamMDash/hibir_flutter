@@ -111,12 +111,13 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
               clipBehavior: Clip.antiAlias,
               child: Padding(
                 padding: EdgeInsets.only(
-                left: AppTheme.spaceXl,
-                right: AppTheme.spaceXl,
-                top: AppTheme.spaceXl,
-                bottom: MediaQuery.viewInsetsOf(sheetCtx).bottom + AppTheme.spaceXl,
-              ),
-              child: Form(
+                  left: AppTheme.spaceXl,
+                  right: AppTheme.spaceXl,
+                  top: AppTheme.spaceXl,
+                  bottom: MediaQuery.viewInsetsOf(sheetCtx).bottom +
+                      AppTheme.spaceXl,
+                ),
+                child: Form(
                 key: formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -254,7 +255,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                       ),
                     ),
                   ],
-                ),
+                  ),
                 ),
               ),
             );
