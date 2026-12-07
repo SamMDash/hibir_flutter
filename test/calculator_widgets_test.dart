@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hibir/constants/theme.dart';
 import 'package:hibir/models/calculator_model.dart';
 import 'package:hibir/widgets/calculator_widgets.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 void main() {
   Widget buildHost(Widget child) {
@@ -70,11 +71,51 @@ void main() {
       ),
     );
 
+    expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
     await tester.tap(find.text('Calculate'));
+    await tester.pump();
     await tester.tap(find.text('Reset'));
+    await tester.pump();
 
     expect(calculateCount, 1);
     expect(resetCount, 1);
+  });
+
+
+  testWidgets('busy calculator action row disables both glass actions',
+      (tester) async {
+    var calculateCount = 0;
+    var resetCount = 0;
+
+    await tester.pumpWidget(
+      buildHost(
+        CalculatorActionRow(
+          onCalculate: () => calculateCount++,
+          onReset: () => resetCount++,
+          isBusy: true,
+        ),
+      ),
+    );
+
+    expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
+    final calculate = tester.widget<HibirGlassActionButton>(
+      find.ancestor(
+        of: find.text('Calculate'),
+        matching: find.byType(HibirGlassActionButton),
+      ).first,
+    );
+    final reset = tester.widget<HibirGlassActionButton>(
+      find.ancestor(
+        of: find.text('Reset'),
+        matching: find.byType(HibirGlassActionButton),
+      ).first,
+    );
+    expect(calculate.enabled, isFalse);
+    expect(reset.enabled, isFalse);
+    expect(calculate.onPressed, isNull);
+    expect(reset.onPressed, isNull);
+    expect(calculateCount, 0);
+    expect(resetCount, 0);
   });
 
   testWidgets('result card renders critical escalation content', (tester) async {
