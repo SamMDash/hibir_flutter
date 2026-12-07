@@ -167,10 +167,14 @@ class _PatientListScreenState extends State<PatientListScreen> {
           ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _refreshPatientList,
-            tooltip: 'Refresh patient list',
+          Padding(
+            padding: const EdgeInsets.only(right: AppTheme.spaceSm),
+            child: HibirGlassActionButton(
+              label: 'Refresh patient list',
+              tooltip: 'Refresh patient list',
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: _refreshPatientList,
+            ),
           ),
         ],
       );
@@ -390,9 +394,14 @@ class _PatientListScreenState extends State<PatientListScreen> {
         Positioned(
           bottom: 24,
           right: 24,
-          child: FloatingActionButton(
+          child: HibirGlassActionButton(
+            label: 'Add patient',
+            tooltip: 'Add patient',
+            icon: const Icon(Icons.person_add_alt_1_rounded),
+            width: 56,
+            height: 56,
+            iconSize: 24,
             onPressed: _showAddPatientDialog,
-            child: const Icon(Icons.add),
           ),
         ),
       ],
