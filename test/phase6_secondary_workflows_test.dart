@@ -20,7 +20,8 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: PatientListScreen()),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Ward Round'), findsOneWidget);
     expect(find.byType(HibirGlassSurface), findsOneWidget);
@@ -36,7 +37,8 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: PatientChartScreen(patientId: 'test')),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Patient Chart'), findsOneWidget);
     expect(find.byType(HibirGlassSurface), findsOneWidget);
@@ -60,7 +62,8 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: PatientDetailScreen(patient: patient)),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Test Patient'), findsOneWidget);
     expect(find.byType(HibirGlassSurface), findsWidgets);
