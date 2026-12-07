@@ -360,7 +360,6 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                   label: 'Years',
                   keyboardType: TextInputType.number,
                 ),
-              ),
               const SizedBox(height: AppTheme.spaceSm),
               CalculatorInputField(
                   controller: _monthsController,
@@ -374,7 +373,6 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                   label: 'Days',
                   keyboardType: TextInputType.number,
                 ),
-              ),
             ],
           ),
 
