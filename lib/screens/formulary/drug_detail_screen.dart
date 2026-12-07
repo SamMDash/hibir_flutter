@@ -1808,32 +1808,62 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
-              child: Row(
-                children: [
-                  Icon(widget.icon, size: 20, color: widget.color),
-                  const SizedBox(width: AppTheme.spaceMd),
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: widget.color,
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spaceLg,
+              vertical: AppTheme.spaceSm,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    expanded: _expanded,
+                    label: '${widget.title} section',
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      onTap: () => setState(() => _expanded = !_expanded),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppTheme.spaceSm,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(widget.icon, size: 20, color: widget.color),
+                            const SizedBox(width: AppTheme.spaceMd),
+                            Expanded(
+                              child: Text(
+                                widget.title,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: widget.color,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  Icon(
+                ),
+                HibirGlassActionButton(
+                  label: _expanded
+                      ? 'Collapse ${widget.title}'
+                      : 'Expand ${widget.title}',
+                  tooltip: _expanded
+                      ? 'Collapse ${widget.title}'
+                      : 'Expand ${widget.title}',
+                  icon: Icon(
                     _expanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                    color: theme.colorScheme.outlineVariant,
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
                   ),
-                ],
-              ),
+                  width: 48,
+                  height: 48,
+                  iconSize: 22,
+                  onPressed: () => setState(() => _expanded = !_expanded),
+                ),
+              ],
             ),
           ),
           if (_expanded)
