@@ -11,7 +11,7 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
   });
 
-  testWidgets('Ward Round patient list keeps glass chrome in its database fallback state',
+  testWidgets('Ward Round patient list renders its glass initial state',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -28,7 +28,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Patient Chart keeps glass chrome in its database fallback state',
+  testWidgets('Patient Chart renders its glass initial state',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -44,7 +44,7 @@ void main() {
     expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
   });
 
-  testWidgets('Patient Detail renders glass actions and task fallback',
+  testWidgets('Patient Detail renders glass actions in its initial state',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
