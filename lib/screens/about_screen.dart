@@ -47,8 +47,11 @@ class AboutScreen extends StatelessWidget {
                   AppTheme.spaceXxl,
                 ),
                 sliver: SliverToBoxAdapter(
-                  child: Column(
-                    children: [
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: Column(
+                        children: [
                       const SizedBox(height: AppTheme.spaceMd),
                       HibirGlassSurface(
                         radius: AppTheme.radiusLg,
@@ -95,7 +98,9 @@ class AboutScreen extends StatelessWidget {
                       _buildActionButtons(context),
                       const SizedBox(height: AppTheme.spaceXl),
                       _buildFooter(context),
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
