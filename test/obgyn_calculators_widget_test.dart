@@ -4,6 +4,7 @@ import 'package:hibir/constants/theme.dart';
 import 'package:hibir/screens/calculators/obgyn/gestational_age_calculator.dart';
 import 'package:hibir/screens/calculators/obgyn/bishop_score_calculator.dart';
 import 'package:hibir/screens/calculators/obgyn/mgso4_protocol_calculator.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 Widget createTestApp(Widget child) {
   return MaterialApp(
@@ -48,6 +49,7 @@ void main() {
       expect(find.text('Patient Name / Card No. (optional)'), findsOneWidget);
       expect(find.text('Last Normal Menstrual Period (LNMP)'), findsOneWidget);
       expect(find.text('Early Ultrasound Dating (Scan)'), findsOneWidget);
+      expect(find.byType(HibirGlassActionButton), findsOneWidget);
 
       // Verify no yellow/red double underline decoration across any text
       assertNoUnderlineText(tester);
@@ -135,6 +137,7 @@ void main() {
       // Verify Header and High Alert badge
       expect(find.text('MgSO₄ Protocol'), findsOneWidget);
       expect(find.text('High Alert'), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(2));
 
       // Initial state: all 3 safety checks present -> Safe to administer
       expect(find.textContaining('SAFE TO ADMINISTER DOSE'), findsOneWidget);
