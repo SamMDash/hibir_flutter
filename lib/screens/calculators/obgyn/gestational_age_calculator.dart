@@ -300,11 +300,15 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                          children: [
                            Icon(Icons.calculate_rounded, size: 22),
                            SizedBox(width: AppTheme.spaceSm),
-                           Text(
-                             'Calculate Gestational Age',
-                             style: TextStyle(
-                               fontSize: 16,
-                               fontWeight: FontWeight.w700,
+                           Flexible(
+                             child: Text(
+                               'Calculate Gestational Age',
+                               maxLines: 1,
+                               overflow: TextOverflow.ellipsis,
+                               style: TextStyle(
+                                 fontSize: 16,
+                                 fontWeight: FontWeight.w700,
+                               ),
                              ),
                            ),
                          ],
