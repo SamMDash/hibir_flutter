@@ -38,7 +38,7 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 | Glasgow Coma Scale | `surgery/gcs_calculator.dart` | Adult/pediatric and pupil selectors on glass surfaces; glass header | Neurological findings and escalation remain opaque | Glass selector assertion added |
 | Parkland | `surgery/parkland_calculator.dart` | Glass header | Burn resuscitation values and monitoring guidance remain opaque | Glass header smoke assertion added |
 | Rabies PEP | `surgery/rabies_pep_calculator.dart` | Exposure category and vaccine regimen selectors on glass surfaces; glass header | Exposure guidance, vaccine and immunoglobulin calculations remain opaque | Glass selector assertion added |
-| Triage | `surgery/triage_calculator.dart` | Glass header | Triage priority and escalation remain opaque | Glass header smoke assertion added |
+| Triage | `surgery/triage_calculator.dart` | Glass header | Triage priority and escalation remain opaque | Header smoke test plus RED/ORANGE discriminator and reset state tests |
 
 ## Shared responsive treatment
 
@@ -48,12 +48,13 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 - `test/calculator_screen_glass_test.dart` and `test/calculator_widgets_test.dart` cover the generic glass shell and action-row states.
 - `test/calculator_glass_controls_test.dart` covers eGFR, vasopressor, SAM, GCS and Rabies PEP segmented/chip glass surfaces.
 - `test/calculator_remaining_glass_headers_test.dart` smoke-tests the glass headers on SOFA, Wells, Gestational Age, Comprehensive Growth, Dehydration Fluid, Gestational Age at Delivery, HCFA, LHFA, Maintenance Fluid, Neonate Growth, WFA, WFH, Braden, Parkland and Triage.
+- `test/triage_calculator_state_test.dart` verifies RED and ORANGE discriminator escalation, waiting-time guidance and RED reset behavior.
 - `test/obgyn_calculators_widget_test.dart` covers Gestational Age and MgSO4 behavior and glass controls; `test/calculator_glass_headers_test.dart` covers Bishop, APGAR and Alvarado headers.
 
 ## Remaining Phase 5 exit work
 
-1. Add focused glass-control regression assertions for each custom calculator with a newly migrated selector or action.
-2. Review every calculator's loading, empty, validation, calculation, error and critical-result states.
+1. Finish focused glass-control regression assertions for custom calculators with newly migrated selectors or actions.
+2. Complete the per-screen review of loading, empty, validation, calculation, error and critical-result states; triage RED/ORANGE state coverage is now added.
 3. Verify no refractive glass control is nested inside another glass surface.
 4. Run analyzer, all calculator widget/logic tests and responsive visual checks when a Flutter validation environment is available.
 
