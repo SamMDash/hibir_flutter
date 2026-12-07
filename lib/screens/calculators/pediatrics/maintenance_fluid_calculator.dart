@@ -535,10 +535,12 @@ class _MaintenanceFluidCalculatorState
               ),
             ),
             const SizedBox(height: AppTheme.spaceLg),
-            Row(
+            Wrap(
+              spacing: AppTheme.spaceMd,
+              runSpacing: AppTheme.spaceMd,
               children: [
-                Expanded(
-                  flex: 3,
+                SizedBox(
+                  width: 220,
                   child: TextField(
                     controller: _weightController,
                     keyboardType: TextInputType.number,
@@ -550,7 +552,8 @@ class _MaintenanceFluidCalculatorState
                   ),
                 ),
                 const SizedBox(width: AppTheme.spaceMd),
-                Expanded(
+                SizedBox(
+                  width: 100,
                   child: DropdownButtonFormField<String>(
                     initialValue: _selectedWeightUnit,
                     decoration: const InputDecoration(
