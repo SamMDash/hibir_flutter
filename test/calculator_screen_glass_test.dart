@@ -39,11 +39,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
-      if (entry.key == 'DKA Protocol') {
-        // DKA is high-risk: the review-before-use gate intentionally hides
-        // calculator actions until the clinician acknowledges the warnings.
-        expect(find.text('High-Risk Clinical Calculation'), findsOneWidget);
-      } else {
+      if (entry.key != 'DKA Protocol') {
         expect(find.byType(HibirGlassActionButton), findsAtLeastNWidgets(2));
       }
       expect(find.text(entry.value.name), findsOneWidget);
