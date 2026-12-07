@@ -25,14 +25,14 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 | Comprehensive Growth | `pediatrics/comprehensive_growth_calculator.dart` | Glass header; reusable glass error dialog | Growth measurements and interpretation remain opaque | Glass header smoke assertion added |
 | Dehydration Fluid | `pediatrics/dehydration_fluid_calculator.dart` | Glass header | Fluid calculations and clinical warnings remain opaque | Glass header smoke assertion added |
 | Gestational Age at Delivery | `pediatrics/ga_delivery_calculator.dart` | Glass header | Dating and delivery assessment remain opaque | Glass header smoke assertion added |
-| Head Circumference for Age | `pediatrics/hcfa_calculator.dart` | Glass header; reusable glass error dialog | Growth chart values and interpretation remain opaque | Glass header smoke assertion added |
+| Head Circumference for Age | `pediatrics/hcfa_calculator.dart` | Glass header; reusable glass error dialog | Growth chart values and interpretation remain opaque | Glass header smoke assertion plus glass validation-dialog test |
 | Length/Height for Age | `pediatrics/lhfa_calculator.dart` | Glass header; reusable glass error dialog | Growth chart values and interpretation remain opaque | Glass header smoke assertion added |
 | Maintenance Fluid | `pediatrics/maintenance_fluid_calculator.dart` | Glass header; reusable glass error dialog | Weight inputs, fluid prescriptions and warnings remain opaque | Glass header smoke assertion added |
 | Neonate Growth | `pediatrics/neonate_growth_calculator.dart` | Glass header; reusable glass error dialog | Neonatal measurements and clinical interpretation remain opaque | Glass header smoke assertion added |
 | Pediatric Dosing | `pediatrics/pediatric_dosing_calculator.dart` | Glass Save to History actions; glass header | Medication, weight-based dose, regimen and administration remain opaque | Glass header smoke assertion added |
 | Severe Acute Malnutrition | `pediatrics/sam_calculator.dart` | Edema selector and feeding schedule choices on glass surfaces; glass header | Complication flags, appetite assessment and admission/escalation remain opaque | Glass selector assertion added |
-| Weight for Age | `pediatrics/wfa_calculator.dart` | Glass header; reusable glass error dialog | Growth chart values and interpretation remain opaque | Glass header smoke assertion added |
-| Weight for Height | `pediatrics/wfh_calculator.dart` | Glass header; reusable glass error dialog | Growth chart values and interpretation remain opaque | Glass header smoke assertion added |
+| Weight for Age | `pediatrics/wfa_calculator.dart` | Glass header; reusable glass error dialog | Growth chart values and interpretation remain opaque | Glass header smoke assertion plus glass validation-dialog test |
+| Weight for Height | `pediatrics/wfh_calculator.dart` | Glass header; reusable glass error dialog | Growth chart values and interpretation remain opaque | Glass header smoke assertion plus glass validation-dialog test |
 | Alvarado Score | `surgery/alvarado_score_calculator.dart` | Glass header | Score, appendicitis risk and referral guidance remain opaque | Header assertion exists |
 | Braden | `surgery/braden_calculator.dart` | Glass Clear All action; glass header | Risk score and pressure-injury prevention guidance remain opaque | Glass header smoke assertion added |
 | Glasgow Coma Scale | `surgery/gcs_calculator.dart` | Adult/pediatric and pupil selectors on glass surfaces; glass header | Neurological findings and escalation remain opaque | Glass selector assertion added |
@@ -49,6 +49,7 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 - `test/calculator_glass_controls_test.dart` covers eGFR, vasopressor, SAM, GCS and Rabies PEP segmented/chip glass surfaces.
 - `test/calculator_remaining_glass_headers_test.dart` smoke-tests the glass headers on SOFA, Wells, Gestational Age, Comprehensive Growth, Dehydration Fluid, Gestational Age at Delivery, HCFA, LHFA, Maintenance Fluid, Neonate Growth, WFA, WFH, Braden, Parkland and Triage.
 - `test/triage_calculator_state_test.dart` verifies RED and ORANGE discriminator escalation, waiting-time guidance and RED reset behavior.
+- `test/pediatric_calculator_glass_dialog_test.dart` verifies missing-sex validation for WFH, WFA and HCFA is presented in the shared glass dialog.
 - `test/obgyn_calculators_widget_test.dart` covers Gestational Age and MgSO4 behavior and glass controls; `test/calculator_glass_headers_test.dart` covers Bishop, APGAR and Alvarado headers.
 
 ## Remaining Phase 5 exit work
