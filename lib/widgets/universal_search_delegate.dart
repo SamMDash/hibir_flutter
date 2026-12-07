@@ -39,20 +39,26 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
   List<Widget>? buildActions(BuildContext context) {
     return [
       if (query.isNotEmpty)
-        IconButton(
-          icon: const Icon(Icons.clear),
+        HibirGlassActionButton(
+          label: 'Clear search query',
           tooltip: 'Clear query',
+          icon: const Icon(Icons.clear_rounded),
           onPressed: () => query = '',
+          width: 48,
+          height: 48,
         ),
     ];
   }
 
   @override
   Widget? buildLeading(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.arrow_back),
+    return HibirGlassActionButton(
+      label: 'Close search',
       tooltip: 'Back',
+      icon: const Icon(Icons.arrow_back_rounded),
       onPressed: () => close(context, null),
+      width: 48,
+      height: 48,
     );
   }
 
