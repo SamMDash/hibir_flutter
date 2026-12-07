@@ -91,13 +91,12 @@ class EmergencyHotlinesSheet extends StatelessWidget {
                       ],
                     ),
                   ),
-                  HibirGlassActionButton(
-                    label: 'Close emergency directory',
-                    tooltip: 'Close',
+                  // Keep this Material close control inside the outer glass
+                  // sheet; refractive glass controls must not be nested in it.
+                  IconButton(
                     icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Close',
                     onPressed: () => Navigator.of(context).pop(),
-                    width: 48,
-                    height: 48,
                   ),
                 ],
               ),
