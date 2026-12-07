@@ -463,8 +463,8 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
         HibirGlassSurface(
           padding: const EdgeInsets.all(4),
           radius: 20,
-          child: SizedBox(
-            width: double.infinity,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
             child: SegmentedButton<String>(
               segments: const [
                 ButtonSegment<String>(
