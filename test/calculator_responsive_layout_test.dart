@@ -81,6 +81,9 @@ void main() {
 
         final exception = tester.takeException();
         if (exception != null) {
+          // Preserve the render-tree creator chain so CI failures identify the
+          // exact Row/RenderFlex that needs a responsive layout correction.
+          debugDumpRenderTree();
           var details = exception.toString();
           try {
             final diagnostics =
