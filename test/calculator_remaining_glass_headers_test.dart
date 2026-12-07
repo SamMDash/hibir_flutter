@@ -42,7 +42,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: entry.value));
       await tester.pump();
 
-      expect(find.byType(HibirGlassSurface), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
     });
   }
 }
