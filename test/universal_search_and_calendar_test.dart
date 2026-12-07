@@ -8,6 +8,7 @@ import 'package:hibir/services/content_repository.dart';
 import 'package:hibir/widgets/universal_search_delegate.dart';
 import 'package:hibir/widgets/calendar_converter_sheet.dart';
 import 'package:hibir/widgets/ethiopian_calendar_picker.dart';
+import 'package:hibir/widgets/emergency_hotlines_sheet.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:hibir/screens/favorites_screen.dart';
 
@@ -131,6 +132,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('High-Yield Clinical Searches'), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsOneWidget);
       expect(find.text('Instant Search Index'), findsOneWidget);
       expect(find.text('Pre-eclampsia & Eclampsia'), findsOneWidget);
       expect(find.text('Bishop Score'), findsOneWidget);
@@ -265,6 +267,31 @@ void main() {
       await tester.ensureVisible(copyApptButton);
       await tester.tap(copyApptButton);
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('Emergency Directory Glass UI', () {
+    testWidgets('opens the emergency directory on a glass sheet',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => EmergencyHotlinesSheet.show(context),
+                child: const Text('Emergency directory'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Emergency directory'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HibirGlassSurface), findsOneWidget);
+      expect(find.text('Ethiopian Emergency Directory'), findsOneWidget);
+      expect(find.text('991'), findsOneWidget);
     });
   });
 
