@@ -60,7 +60,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Theme'), findsOneWidget);
-    expect(find.byType(HibirGlassSurface), findsNWidgets(4));
+    expect(find.byType(HibirGlassSurface), findsNWidgets(5));
     expect(find.byType(HibirGlassActionButton), findsNWidgets(3));
     expect(find.text('We Value Your Feedback'), findsOneWidget);
   });
