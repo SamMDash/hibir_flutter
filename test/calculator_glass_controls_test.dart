@@ -22,7 +22,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: entry.value));
       await tester.pump();
 
-      final segmented = find.byType(SegmentedButton);
+      final segmented = find.byWidgetPredicate((widget) => widget is SegmentedButton);
       expect(segmented, findsAtLeastNWidgets(1));
       expect(
         find.ancestor(
@@ -57,12 +57,23 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: SAMCalculator()),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.byType(ChoiceChip), findsNWidgets(2));
+    final weightField = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField &&
+          widget.decoration?.labelText == 'Weight (kg) *',
+    );
+    await tester.enterText(weightField, '7.5');
+    await tester.tap(find.text('+++ (Severe)'));
+    await tester.pumpAndSettle();
+
+    final scheduleChoices =
+        find.byWidgetPredicate((widget) => widget is ChoiceChip);
+    expect(scheduleChoices, findsNWidgets(2));
     expect(
       find.ancestor(
-        of: find.byType(ChoiceChip),
+        of: scheduleChoices,
         matching: find.byType(HibirGlassSurface),
       ),
       findsNWidgets(2),
