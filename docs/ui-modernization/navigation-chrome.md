@@ -147,7 +147,7 @@ This completes the Phase 3 implementation inventory. Runtime widget tests, analy
 
 - Favorites and the four specialty landing pages (Medicine, ObGyn, Pediatrics and Surgery) retain their glass app-bar and specialty/bedside banner treatment. Their calculator cards and clinical summaries remain solid; favorite affordances are standalone glass actions.
 - The specialty app-bar search, calendar and history icons intentionally remain Material controls placed within the app bar's glass background. Replacing them with refractive controls inside that glass surface would create nested optical layers.
-- About screen theme preferences and feedback information now use glass surfaces; its email, Telegram and website actions use standalone Liquid Glass buttons.
+- About screen identity panel, theme preferences and feedback information now use glass surfaces; its email, Telegram and website actions use standalone Liquid Glass buttons.
 - History entries now expose standalone glass Compare and Copy actions. Patient/result summaries remain solid, and destructive history actions continue through the existing glass confirmation dialog with conventional readable dialog actions.
 - Widget coverage now includes the About screen's four glass surfaces and three glass link actions; the specialty hub test's duplicate assertion was removed.
 - Growth Assessment and Lab Interpretation already use glass app-bar/banner chrome. Lab tabs remain Material tabs inside the app-bar glass surface; lab reference values and calculator output remain solid.
