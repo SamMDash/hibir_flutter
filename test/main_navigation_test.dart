@@ -129,7 +129,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // Tap the More FAB
-      await tester.tap(find.byTooltip('Open all modules'));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is HibirGlassActionButton &&
+              widget.tooltip == 'Open all modules',
+        ),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -157,7 +163,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      final fabFinder = find.byTooltip('Open all modules');
+      final fabFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is HibirGlassActionButton &&
+            widget.tooltip == 'Open all modules',
+      );
       expect(fabFinder, findsOneWidget);
 
       final initialTopLeft = tester.getTopLeft(fabFinder);
