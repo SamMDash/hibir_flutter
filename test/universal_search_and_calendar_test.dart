@@ -205,6 +205,13 @@ void main() {
       expect(find.text('+7 Days (1 Wk)'), findsOneWidget);
       expect(find.text('+14 Days (2 Wks)'), findsOneWidget);
 
+      // The native Gregorian picker is wrapped in the same glass chrome.
+      await tester.tap(find.byIcon(Icons.event).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(HibirGlassSurface), findsNWidgets(2));
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
       // Tap +7 Days preset
       await tester.tap(find.text('+7 Days (1 Wk)'));
       await tester.pumpAndSettle();
