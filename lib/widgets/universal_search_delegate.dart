@@ -8,6 +8,7 @@ import '../models/drug_model.dart';
 import '../services/content_repository.dart';
 import '../screens/protocols/protocol_detail_screen.dart';
 import '../screens/formulary/drug_detail_screen.dart';
+import 'hibir_glass_components.dart';
 
 class UniversalSearchDelegate extends SearchDelegate<void> {
   late final ContentRepository _contentRepository;
@@ -318,13 +319,9 @@ class UniversalSearchDelegate extends SearchDelegate<void> {
           }).toList(),
         ),
         const SizedBox(height: AppTheme.spaceXl),
-        Container(
+        HibirGlassSurface(
           padding: const EdgeInsets.all(AppTheme.spaceLg),
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerHighest.withAlpha(80),
-            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            border: Border.all(color: cs.outlineVariant.withAlpha(80)),
-          ),
+          radius: AppTheme.radiusLg,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
