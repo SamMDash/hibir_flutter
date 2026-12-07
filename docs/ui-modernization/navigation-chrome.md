@@ -44,3 +44,9 @@ The app shell now uses the existing `liquid_glass_widgets` renderer consistently
 - Their specialty/bedside hub banners use the shared glass surface, retaining specialty-colored labels and semantic text.
 - Calculator cards and clinical content remain solid for contrast and fast scanning.
 - `test/specialty_glass_chrome_test.dart` checks that each of the five hubs renders both glass chrome surfaces.
+
+## Calculator entry points
+
+- The shared `CalculatorScreen` now uses the same floating glass SliverAppBar and specialty banner as the five hub screens. This covers calculators routed through the shared definition-driven screen.
+- Calculator input controls, safety gates, result panels and clinical interpretation remain opaque/high-contrast. The glass migration is limited to navigation/header chrome.
+- `test/calculator_screen_glass_test.dart` covers the shared calculator header and banner.
