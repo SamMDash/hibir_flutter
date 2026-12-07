@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hibir/screens/about_screen.dart';
 import 'package:hibir/screens/favorites_screen.dart';
+import 'package:hibir/screens/growth_assessment_screen.dart';
 import 'package:hibir/screens/medicine_screen.dart';
 import 'package:hibir/screens/obgyn_screen.dart';
 import 'package:hibir/screens/pediatrics_screen.dart';
@@ -20,6 +21,7 @@ void main() {
     'Pediatrics': const PediatricsScreen(),
     'Medicine': const MedicineScreen(),
     'Surgery': const SurgeryScreen(),
+    'Growth Assessment': const GrowthAssessmentScreen(),
   };
 
   for (final entry in specialtyScreens.entries) {
