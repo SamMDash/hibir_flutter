@@ -7,6 +7,7 @@ import '../../models/patient.dart';
 import '../../services/database_service.dart';
 import 'patient_detail_screen.dart';
 import '../../widgets/specialty_header_banner.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class PatientListScreen extends StatefulWidget {
   const PatientListScreen({super.key});
@@ -143,10 +144,27 @@ class _PatientListScreenState extends State<PatientListScreen> {
     Widget buildSliverAppBar() {
       return SliverAppBar(
         pinned: true,
-        backgroundColor: cs.surface,
+        backgroundColor: Colors.transparent,
+
+        surfaceTintColor: Colors.transparent,
+
         foregroundColor: cs.onSurface,
+
         elevation: 0,
-        scrolledUnderElevation: 1,
+
+        scrolledUnderElevation: 0,
+
+        flexibleSpace: const HibirGlassSurface(
+
+          padding: EdgeInsets.zero,
+
+          margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+
+          radius: AppTheme.radiusXl,
+
+          child: SizedBox.expand(),
+
+        ),
         title: Text(
           'Ward Round',
           style: theme.textTheme.titleLarge?.copyWith(
