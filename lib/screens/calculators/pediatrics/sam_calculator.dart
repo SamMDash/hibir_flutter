@@ -188,7 +188,10 @@ class _SAMCalculatorState extends State<SAMCalculator> {
                           ),
                         ),
                         const SizedBox(height: AppTheme.spaceXs),
-                        SegmentedButton<int>(
+                        HibirGlassSurface(
+                          padding: const EdgeInsets.all(4),
+                          radius: 20,
+                          child: SegmentedButton<int>(
                           segments: const [
                             ButtonSegment(value: 0, label: Text('None')),
                             ButtonSegment(value: 1, label: Text('+ (Feet)')),
@@ -197,6 +200,7 @@ class _SAMCalculatorState extends State<SAMCalculator> {
                           ],
                           selected: {edemaGrade},
                           onSelectionChanged: (s) => setState(() => edemaGrade = s.first),
+                          ),
                         ),
                         const Divider(height: AppTheme.spaceXl),
                         SwitchListTile(
