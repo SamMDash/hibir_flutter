@@ -25,3 +25,15 @@ The app shell now uses the existing `liquid_glass_widgets` renderer consistently
 ## Regression coverage
 
 `test/main_navigation_test.dart` now covers the More glass action, the liquid tab indicator configuration (no custom flat indicator fill), the glass desktop rail, and the glass module sheet. Existing tab labels, open/close behavior and drag behavior remain covered.
+
+## Shared overlays and utility chrome
+
+- The Ethiopian emergency directory uses a standalone liquid-glass sheet surface. Hotline rows and call targets remain high-contrast, solid interactions for rapid recognition and reliable tapping.
+- The dual-calendar converter uses a transparent modal host with a glass outer surface. Calendar values, appointment scheduling controls and the calendar matrix remain ordinary readable content.
+- The Ethiopian date wheel picker uses a transparent dialog host and a glass dialog surface. The date wheels and selected values are not rendered as translucent content.
+- Universal search keeps categorized clinical result cards solid. Only the non-clinical search guidance panel uses a subtle glass surface; the query field and clinical result hierarchy remain legible.
+
+## Regression coverage
+
+- `test/universal_search_and_calendar_test.dart` asserts the dual-calendar sheet and Ethiopian date picker use the shared glass surface while retaining their existing conversion, appointment scheduling and search behavior tests.
+- Flutter tests and analyzer have not been executed in this environment; the new tests are committed as coverage but are not reported as passing.
