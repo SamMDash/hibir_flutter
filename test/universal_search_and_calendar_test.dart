@@ -133,6 +133,7 @@ void main() {
 
       expect(find.text('High-Yield Clinical Searches'), findsOneWidget);
       expect(find.byType(HibirGlassSurface), findsOneWidget);
+      expect(find.byType(HibirGlassActionButton), findsOneWidget);
       expect(find.text('Instant Search Index'), findsOneWidget);
       expect(find.text('Pre-eclampsia & Eclampsia'), findsOneWidget);
       expect(find.text('Bishop Score'), findsOneWidget);
@@ -173,6 +174,9 @@ void main() {
       await tester.enterText(searchField, 'Malaria');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
+
+      // Search toolbar exposes both the back and clear actions as glass controls.
+      expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
 
       // Should find STG protocols and antimalarial drugs
       expect(find.text('Ethiopian STG Clinical Protocols'), findsOneWidget);
@@ -297,6 +301,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HibirGlassSurface), findsOneWidget);
+      expect(find.byType(HibirGlassActionButton), findsOneWidget);
       expect(find.text('Ethiopian Emergency Directory'), findsOneWidget);
       expect(find.text('991'), findsOneWidget);
     });
@@ -316,6 +321,7 @@ void main() {
         ),
       );
 
+      expect(find.byType(HibirGlassActionButton), findsOneWidget);
       await tester.tap(find.text('Choose Ethiopian date'));
       await tester.pumpAndSettle();
 
