@@ -7,6 +7,7 @@ import 'calculators/pediatrics/wfa_calculator.dart';
 import 'calculators/pediatrics/wfh_calculator.dart';
 import 'calculators/pediatrics/comprehensive_growth_calculator.dart';
 import '../widgets/clinical_calculator_card.dart';
+import '../widgets/responsive_card_grid.dart';
 import '../widgets/specialty_header_banner.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
 
@@ -118,26 +119,23 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
               ),
 
               // ── Calculators Content ───────────────────────────────────
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppTheme.spaceLg,
-                  AppTheme.spaceSm,
-                  AppTheme.spaceLg,
-                  AppTheme.spaceXxl,
-                ),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    ...calculators.asMap().entries.map((entry) {
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.spaceLg,
+                    AppTheme.spaceSm,
+                    AppTheme.spaceLg,
+                    AppTheme.spaceXxl,
+                  ),
+                  child: ResponsiveCardGrid(
+                    children: calculators.asMap().entries.map((entry) {
                       final index = entry.key;
                       final calc = entry.value;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
-                        child: calc['featured'] == true
-                            ? _buildFeaturedCard(context, calc)
-                            : _buildCalculatorCard(context, calc, index),
-                      );
-                    }),
-                  ]),
+                      return calc['featured'] == true
+                          ? _buildFeaturedCard(context, calc)
+                          : _buildCalculatorCard(context, calc, index);
+                    }).toList(),
+                  ),
                 ),
               ),
             ],
