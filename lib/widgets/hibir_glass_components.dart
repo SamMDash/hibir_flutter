@@ -84,7 +84,7 @@ class HibirGlassActionButton extends StatelessWidget {
       enabled: enabled && onPressed != null,
       label: tooltip ?? label,
       child: GlassButton.custom(
-        onTap: enabled ? onPressed : null,
+        onTap: onPressed ?? () {},
         label: tooltip ?? label,
         width: width < glass.minimumTapTarget ? glass.minimumTapTarget : width,
         height:
@@ -92,8 +92,6 @@ class HibirGlassActionButton extends StatelessWidget {
         shape: LiquidRoundedSuperellipse(
           borderRadius: glass.controlRadius,
         ),
-        iconSize: iconSize,
-        iconColor: cs.onSurface,
         enabled: enabled && onPressed != null,
         stretch: 0.12,
         child: IconTheme(
