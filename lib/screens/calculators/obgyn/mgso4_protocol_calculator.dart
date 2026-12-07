@@ -157,39 +157,43 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
                       ),
                     ),
                     const SizedBox(height: AppTheme.spaceSm),
-              SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment<int>(
-                      value: 0,
-                      label: Text(
-                        'Pritchard (IM/IV - STG)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+              HibirGlassSurface(
+                padding: const EdgeInsets.all(4),
+                radius: 20,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<int>(
+                    segments: const [
+                      ButtonSegment<int>(
+                        value: 0,
+                        label: Text(
+                          'Pritchard (IM/IV - STG)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                        icon: Icon(Icons.vaccines, size: 16),
                       ),
-                      icon: Icon(Icons.vaccines, size: 16),
-                    ),
-                    ButtonSegment<int>(
-                      value: 1,
-                      label: Text(
-                        'Zuspan (IV Infusion)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                      ButtonSegment<int>(
+                        value: 1,
+                        label: Text(
+                          'Zuspan (IV Infusion)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                        icon: Icon(Icons.water_drop, size: 16),
                       ),
-                      icon: Icon(Icons.water_drop, size: 16),
-                    ),
-                  ],
-                  selected: {selectedRegimen},
-                  onSelectionChanged: (newVal) {
-                    setState(() {
-                      selectedRegimen = newVal.first;
-                    });
-                  },
+                    ],
+                    selected: {selectedRegimen},
+                    onSelectionChanged: (newVal) {
+                      setState(() {
+                        selectedRegimen = newVal.first;
+                      });
+                    },
+                  ),
                 ),
               ),
 
