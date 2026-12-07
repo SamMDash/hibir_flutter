@@ -17,7 +17,10 @@ void main() {
         (tester) async {
       await tester.pumpWidget(MaterialApp(home: entry.value));
 
-      final calculate = find.bySemanticsLabel('Calculate');
+      final calculate = find.byWidgetPredicate(
+        (widget) =>
+            widget is HibirGlassActionButton && widget.tooltip == 'Calculate',
+      );
       await tester.ensureVisible(calculate);
       await tester.tap(calculate);
       await tester.pumpAndSettle();
