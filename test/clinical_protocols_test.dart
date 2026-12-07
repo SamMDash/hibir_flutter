@@ -86,7 +86,13 @@ void main() {
       expect(find.text('🦠 Infectious Disease'), findsOneWidget);
       expect(find.text('Malaria'), findsWidgets);
 
-      await tester.tap(find.bySemanticsLabel('Show Pediatrics protocols'));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is HibirGlassActionButton &&
+              widget.tooltip == 'Show Pediatrics protocols',
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('Pediatrics selected'), findsOneWidget);
     });
