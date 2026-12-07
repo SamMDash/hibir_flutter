@@ -223,7 +223,6 @@ class AboutScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 
