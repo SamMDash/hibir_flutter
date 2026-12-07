@@ -212,74 +212,84 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
                 ),
               ),
 
-              // ── Calculators List Content ──────────────────────────────
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppTheme.spaceLg,
-                  AppTheme.spaceSm,
-                  AppTheme.spaceLg,
-                  AppTheme.spaceXxl,
-                ),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    ValueListenableBuilder<Set<String>>(
-                      valueListenable: FavoritesService.instance.favorites,
-                      builder: (context, favorites, _) {
-                        final favCalcs = calculators
-                            .where((c) => favorites.contains(c['id']))
-                            .toList();
+              // ── Responsive clinical calculator catalog ─────────────────
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.spaceLg,
+                    AppTheme.spaceSm,
+                    AppTheme.spaceLg,
+                    AppTheme.spaceXxl,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1160),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ValueListenableBuilder<Set<String>>(
+                            valueListenable: FavoritesService.instance.favorites,
+                            builder: (context, favorites, _) {
+                              final favCalcs = calculators
+                                  .where((c) => favorites.contains(c['id']))
+                                  .toList();
 
-                        if (favCalcs.isEmpty) {
-                          return const SizedBox.shrink();
-                        }
+                              if (favCalcs.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
-                              child: Text(
-                                'Favorites',
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                                    child: Text(
+                                      'Favorites',
+                                      style: theme.textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ResponsiveCardGrid(
+                                    children: favCalcs
+                                        .map(
+                                          (calc) => _buildCalculatorCard(
+                                            context,
+                                            calc,
+                                            _buildCalcsIndex(calc),
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  const SizedBox(height: AppTheme.spaceLg),
+                                ],
+                              );
+                            },
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Text(
+                              'All Calculators',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            ...favCalcs.map(
-                              (calc) => Padding(
-                                padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
-                                child: _buildCalculatorCard(
-                                  context,
-                                  calc,
-                                  _buildCalcsIndex(calc),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppTheme.spaceMd),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
-                              child: Text(
-                                'All Calculators',
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                        );
-                      },
+                          ),
+                          const SizedBox(height: 8),
+                          ResponsiveCardGrid(
+                            children: calculators.asMap().entries.map((entry) {
+                              return _buildCalculatorCard(
+                                context,
+                                entry.value,
+                                entry.key,
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
                     ),
-                    ...calculators.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final calc = entry.value;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
-                        child: _buildCalculatorCard(context, calc, index),
-                      );
-                    }),
-                  ]),
+                  ),
                 ),
               ),
             ],
