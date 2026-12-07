@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'glass_theme_extension.dart';
+
 /// AppTheme - Modern Material 3 Design System
 ///
 /// Uses Material 3 ColorScheme for automatic light/dark adaptation.
@@ -65,6 +67,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       brightness: Brightness.light,
+      extensions: const <ThemeExtension<dynamic>>[HibirGlassTheme.light],
       scaffoldBackgroundColor: scheme.surface,
 
       // AppBar
@@ -381,6 +384,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       brightness: Brightness.dark,
+      extensions: const <ThemeExtension<dynamic>>[HibirGlassTheme.dark],
       scaffoldBackgroundColor: scheme.surface,
 
       // AppBar
