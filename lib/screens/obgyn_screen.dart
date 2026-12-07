@@ -8,6 +8,7 @@ import 'calculators/obgyn/mgso4_protocol_calculator.dart';
 import '../widgets/universal_search_delegate.dart';
 import '../widgets/calendar_converter_sheet.dart';
 import '../widgets/clinical_calculator_card.dart';
+import '../widgets/responsive_card_grid.dart';
 import '../widgets/specialty_header_banner.dart';
 import '../widgets/hibir_glass_components.dart';
 
@@ -118,7 +119,6 @@ class ObGynScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppTheme.spaceMd),
                     _buildCalculatorCard(
                       context,
                       icon: Icons.assignment_rounded,
@@ -134,7 +134,6 @@ class ObGynScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppTheme.spaceMd),
                     _buildCalculatorCard(
                       context,
                       icon: Icons.medical_services_rounded,
