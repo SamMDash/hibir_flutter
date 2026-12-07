@@ -66,3 +66,11 @@ The app shell now uses the existing `liquid_glass_widgets` renderer consistently
 - Migrated the LNMP and ultrasound scan date-change dialogs in the gestational-age calculator. The Ethiopian date picker opened from these dialogs retains its own glass date-wheel dialog.
 - No calculator result, safety warning, dose, contraindication or escalation panel was moved onto translucent glass.
 - `test/hibir_glass_dialog_test.dart` covers title/content/actions and dismissal.
+
+## Clinical references, formulary and patient-care navigation
+
+- Clinical Protocols list/detail, Essential Drug Formulary list/detail, Content Centre, Ward Round patient list/detail now use the same floating Liquid Glass SliverAppBar treatment as specialty hubs and calculators.
+- Content Centre rollback and discrepancy-clear confirmations use `HibirGlassDialog`, retaining explicit Cancel/confirm actions.
+- Ward Round patient creation uses the shared glass dialog shell; the add-task sheet and due-date picker use glass surfaces.
+- Gestational-age LNMP/scan date dialogs and biometric week/day selector sheets use the shared glass treatment.
+- Patient names, diagnoses, medication details, dose information, observations, and editable clinical form controls remain high-contrast and are not translucent.
