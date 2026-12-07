@@ -432,9 +432,6 @@ class _MoreFeaturesSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final sheetBg = isDark ? cs.surfaceContainerHigh : Colors.white;
-
     return Padding(
       padding: const EdgeInsets.only(top: 36),
       child: DraggableScrollableSheet(
@@ -442,25 +439,11 @@ class _MoreFeaturesSheet extends StatelessWidget {
         minChildSize: 0.55,
         maxChildSize: 1,
         builder: (ctx, scrollController) {
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              color: sheetBg,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(28),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 30,
-                  spreadRadius: -6,
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(28),
-              ),
-              child: CustomScrollView(
+          return GlassContainer(
+            useOwnLayer: true,
+            shape: const LiquidRoundedSuperellipse(borderRadius: 28),
+            clipBehavior: Clip.antiAlias,
+            child: CustomScrollView(
                 controller: scrollController,
                 slivers: [
                   SliverToBoxAdapter(
@@ -659,7 +642,6 @@ class _MoreFeaturesSheet extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
           );
         },
       ),
