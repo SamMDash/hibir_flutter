@@ -8,6 +8,7 @@ import '../../models/patient.dart';
 import '../../services/database_service.dart';
 import '../ward_round/patient_detail_screen.dart';
 import '../../widgets/specialty_header_banner.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 /// EHR-style patient chart screen backed by local SQLite database.
 ///
@@ -47,10 +48,27 @@ class _PatientChartScreenState extends State<PatientChartScreen> {
     Widget buildSliverAppBar() {
       return SliverAppBar(
         pinned: true,
-        backgroundColor: cs.surface,
+        backgroundColor: Colors.transparent,
+
+        surfaceTintColor: Colors.transparent,
+
         foregroundColor: cs.onSurface,
+
         elevation: 0,
-        scrolledUnderElevation: 1,
+
+        scrolledUnderElevation: 0,
+
+        flexibleSpace: const HibirGlassSurface(
+
+          padding: EdgeInsets.zero,
+
+          margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+
+          radius: AppTheme.radiusXl,
+
+          child: SizedBox.expand(),
+
+        ),
         title: Text(
           'Patient Chart',
           style: theme.textTheme.titleLarge?.copyWith(
