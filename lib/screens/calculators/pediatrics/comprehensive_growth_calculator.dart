@@ -514,7 +514,6 @@ class _ComprehensiveGrowthCalculatorState
                   label: 'Months',
                   keyboardType: TextInputType.number,
                 ),
-              ),
               const SizedBox(height: AppTheme.spaceSm),
               CalculatorInputField(
                   controller: _daysController,
