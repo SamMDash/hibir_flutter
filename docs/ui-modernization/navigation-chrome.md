@@ -126,4 +126,4 @@ Regression coverage:
 - Universal Search back/clear controls use standalone Liquid Glass actions; search results and clinical reference content remain solid.
 - The Ethiopian calendar launch action uses Liquid Glass, while the picker itself remains a readable glass dialog with conventional controls inside its glass surface. Ethiopian date conversion and selection logic are unchanged.
 - The emergency directory sheet uses a glass outer surface; its close action intentionally remains a Material control to avoid nesting a refractive glass control inside a glass surface. Emergency numbers and dialing rows remain opaque and high contrast.
-- Updated widget tests assert the search, calendar and emergency overlay glass actions.
+- Updated widget tests assert the search and Ethiopian calendar glass actions and preserve emergency-sheet coverage.
