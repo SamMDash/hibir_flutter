@@ -31,7 +31,9 @@ void main() {
     testWidgets('${entry.key} route uses the shared glass calculator shell',
         (tester) async {
       if (entry.key == 'DKA Protocol') {
-        SharedPreferences.setMockInitialValues({});
+        SharedPreferences.setMockInitialValues({
+          'ack_high_risk_dka-protocol_2026.09.0': true,
+        });
       }
       await tester.pumpWidget(
         MaterialApp(home: CalculatorScreen(calculator: entry.value)),
@@ -39,8 +41,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
-      if (entry.key != 'DKA Protocol') {
-        expect(find.byType(HibirGlassActionButton), findsAtLeastNWidgets(2));
+      expect(find.byType(HibirGlassActionButton), findsAtLeastNWidgets(2));
+      if (entry.key == 'DKA Protocol') {
+        expect(find.text('Clinical Safety Notice & Prerequisites'), findsOneWidget);
       }
       expect(find.text(entry.value.name), findsOneWidget);
     });
