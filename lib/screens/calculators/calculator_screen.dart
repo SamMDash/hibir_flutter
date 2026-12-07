@@ -170,37 +170,46 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
               // ── Content ───────────────────────────────────────────────
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
-                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceLg,
+                  AppTheme.spaceSm,
+                  AppTheme.spaceLg,
+                  AppTheme.spaceXxl,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: Center(
-                   child: ConstrainedBox(
-                     constraints: const BoxConstraints(maxWidth: 960),
-                     child: ClinicalSafetyShell(
-                       metadata: ContentCatalog.forCalculator(widget.calculator),
-                       warnings: widget.calculator.safetyWarnings,
-                       isHighRisk: widget.calculator.isHighRisk,
-                       showProvenance: true,
-                       child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ...widget.calculator.inputs.map((input) {
-                            return Padding(
-                              padding: const EdgeInsets.only(
-                                  bottom: AppTheme.spaceLg),
-                              child: _buildInputWidget(input),
-                            );
-                          }),
-                          const SizedBox(height: AppTheme.spaceMd),
-                          CalculatorActionRow(
-                              onCalculate: _calculate, onReset: _reset),
-                          if (_output != null) ...[
-                            const SizedBox(height: AppTheme.spaceXl),
-                            _buildOutputWidget(_output!),
-                          ],
-                        ],
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: ClinicalSafetyShell(
+                        metadata: ContentCatalog.forCalculator(widget.calculator),
+                        warnings: widget.calculator.safetyWarnings,
+                        isHighRisk: widget.calculator.isHighRisk,
+                        showProvenance: true,
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ...widget.calculator.inputs.map((input) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppTheme.spaceLg,
+                                  ),
+                                  child: _buildInputWidget(input),
+                                );
+                              }),
+                              const SizedBox(height: AppTheme.spaceMd),
+                              CalculatorActionRow(
+                                onCalculate: _calculate,
+                                onReset: _reset,
+                              ),
+                              if (_output != null) ...[
+                                const SizedBox(height: AppTheme.spaceXl),
+                                _buildOutputWidget(_output!),
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -333,7 +342,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             Text(input.label, style: Theme.of(context).textTheme.titleSmall),
             if (input.helperText != null)
               Padding(
-                padding: const EdgeInsets.only(top: AppTheme.spaceXs, bottom: AppTheme.spaceSm),
+                padding: const EdgeInsets.only(
+                  top: AppTheme.spaceXs,
+                  bottom: AppTheme.spaceSm,
+                ),
                 child: Text(
                   input.helperText!,
                   style: Theme.of(context).textTheme.bodySmall,
@@ -341,19 +353,23 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               )
             else
               const SizedBox(height: AppTheme.spaceSm),
-            SegmentedButton<String>(
-              segments: input.options!
-                  .map(
-                    (option) =>
-                        ButtonSegment(value: option, label: Text(option)),
-                  )
-                  .toList(),
-              selected: {_inputValues[input.id]},
-              onSelectionChanged: (newSelection) {
-                setState(() {
-                  _inputValues[input.id] = newSelection.first;
-                });
-              },
+            HibirGlassSurface(
+              padding: const EdgeInsets.all(4),
+              radius: 20,
+              child: SegmentedButton<String>(
+                segments: input.options!
+                    .map(
+                      (option) =>
+                          ButtonSegment(value: option, label: Text(option)),
+                    )
+                    .toList(),
+                selected: {_inputValues[input.id]},
+                onSelectionChanged: (newSelection) {
+                  setState(() {
+                    _inputValues[input.id] = newSelection.first;
+                  });
+                },
+              ),
             ),
           ],
         );
