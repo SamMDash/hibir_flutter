@@ -497,9 +497,12 @@ class _ComprehensiveGrowthCalculatorState
             ),
           ),
           const SizedBox(height: AppTheme.spaceSm),
-          Row(
+          Wrap(
+            spacing: AppTheme.spaceMd,
+            runSpacing: AppTheme.spaceMd,
             children: [
-              Expanded(
+              SizedBox(
+                width: 100,
                 child: CalculatorInputField(
                   controller: _yearsController,
                   label: 'Years',
@@ -507,7 +510,8 @@ class _ComprehensiveGrowthCalculatorState
                 ),
               ),
               const SizedBox(width: AppTheme.spaceMd),
-              Expanded(
+              SizedBox(
+                width: 100,
                 child: CalculatorInputField(
                   controller: _monthsController,
                   label: 'Months',
@@ -515,7 +519,8 @@ class _ComprehensiveGrowthCalculatorState
                 ),
               ),
               const SizedBox(width: AppTheme.spaceMd),
-              Expanded(
+              SizedBox(
+                width: 100,
                 child: CalculatorInputField(
                   controller: _daysController,
                   label: 'Days',
