@@ -197,8 +197,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
-                                child: Card(
-                                  color: cs.surfaceContainerLow,
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 1040,
+                                    ),
+                                    child: Card(
+                                      color: cs.surfaceContainerLow,
                                   elevation: 0,
                                   margin: EdgeInsets.zero,
                                   child: ListTile(
@@ -256,6 +261,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                           iconSize: 18,
                                         ),
                                       ],
+                                      ),
                                     ),
                                   ),
                                 ),
