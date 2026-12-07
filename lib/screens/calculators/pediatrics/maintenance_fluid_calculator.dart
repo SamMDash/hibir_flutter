@@ -382,7 +382,7 @@ class _MaintenanceFluidCalculatorState
   void _showErrorDialog(String message) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => HibirGlassDialog(
         title: const Text('Input Error'),
         content: Text(message),
         actions: [
@@ -391,7 +391,7 @@ class _MaintenanceFluidCalculatorState
             child: const Text('OK'),
           ),
         ],
-      ),
+      ),,
     );
   }
 
