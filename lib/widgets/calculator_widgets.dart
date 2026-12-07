@@ -143,7 +143,9 @@ class CalculatorActionRow extends StatelessWidget {
                 else
                   const Icon(Icons.calculate_rounded),
                 const SizedBox(width: AppTheme.spaceSm),
-                const Text('Calculate'),
+                const Flexible(
+                  child: Text('Calculate', maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
               ],
             ),
             onPressed: isBusy ? null : onCalculate,
