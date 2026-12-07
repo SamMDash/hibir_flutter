@@ -346,9 +346,12 @@ class _HCFACalculatorState extends State<HCFACalculator> {
             ),
           ),
           const SizedBox(height: AppTheme.spaceSm),
-          Row(
+          Wrap(
+            spacing: AppTheme.spaceMd,
+            runSpacing: AppTheme.spaceMd,
             children: [
-              Expanded(
+              SizedBox(
+                width: 100,
                 child: CalculatorInputField(
                   controller: _yearsController,
                   label: 'Years',
@@ -356,7 +359,8 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                 ),
               ),
               const SizedBox(width: AppTheme.spaceMd),
-              Expanded(
+              SizedBox(
+                width: 100,
                 child: CalculatorInputField(
                   controller: _monthsController,
                   label: 'Months',
@@ -364,7 +368,8 @@ class _HCFACalculatorState extends State<HCFACalculator> {
                 ),
               ),
               const SizedBox(width: AppTheme.spaceMd),
-              Expanded(
+              SizedBox(
+                width: 100,
                 child: CalculatorInputField(
                   controller: _daysController,
                   label: 'Days',
