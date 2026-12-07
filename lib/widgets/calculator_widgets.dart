@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/theme.dart';
 import '../models/calculator_model.dart';
+import 'hibir_glass_components.dart';
 
 class CalculatorOptionButton extends StatelessWidget {
   final String? selectedValue;
@@ -124,27 +125,50 @@ class CalculatorActionRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: FilledButton.icon(
-            onPressed: isBusy ? null : onCalculate,
-            icon: isBusy
-                ? SizedBox(
+          child: HibirGlassActionButton(
+            label: 'Calculate clinical result',
+            tooltip: isBusy ? 'Calculating' : 'Calculate',
+            icon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isBusy)
+                  SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: cs.onPrimary,
+                      color: cs.onSurface,
                     ),
                   )
-                : const Icon(Icons.calculate),
-            label: const Text('Calculate'),
+                else
+                  const Icon(Icons.calculate_rounded),
+                const SizedBox(width: AppTheme.spaceSm),
+                const Text('Calculate'),
+              ],
+            ),
+            onPressed: isBusy ? null : onCalculate,
+            enabled: !isBusy && onCalculate != null,
+            width: 160,
+            height: 52,
           ),
         ),
         const SizedBox(width: AppTheme.spaceMd),
         Expanded(
-          child: OutlinedButton.icon(
+          child: HibirGlassActionButton(
+            label: 'Reset calculator inputs',
+            tooltip: 'Reset',
+            icon: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.refresh_rounded),
+                SizedBox(width: AppTheme.spaceSm),
+                Text('Reset'),
+              ],
+            ),
             onPressed: isBusy ? null : onReset,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Reset'),
+            enabled: !isBusy && onReset != null,
+            width: 140,
+            height: 52,
           ),
         ),
       ],
