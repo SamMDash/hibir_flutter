@@ -392,7 +392,7 @@ class _MaintenanceFluidCalculatorState
             child: const Text('OK'),
           ),
         ],
-      ),,
+      ),
     );
   }
 
