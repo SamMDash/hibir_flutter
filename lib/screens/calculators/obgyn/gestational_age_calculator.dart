@@ -759,62 +759,77 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
   void _pickWeeksDialog(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusXl)),
-      ),
-      builder: (ctx) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: AppTheme.spaceLg),
-            const Text(
-              'Select Biometric Weeks at Scan',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const Divider(),
-            Expanded(
-              child: ListView.builder(
-                itemCount: 42,
-                itemBuilder: (ctx, i) {
-                  final w = i + 1;
-                  final isSel = w == _usWeeks;
-                  return ListTile(
-                    title: Text('$w weeks'),
-                    trailing: isSel
-                        ? const Icon(Icons.check, color: _primaryAccent)
-                        : null,
-                    selected: isSel,
-                    onTap: () {
-                      setState(() => _usWeeks = w);
-                      Navigator.pop(ctx);
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      builder: (ctx) => HibirGlassSurface(
+        padding: EdgeInsets.zero,
+        margin: const EdgeInsets.all(8),
+        radius: AppTheme.radiusXl,
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          height: MediaQuery.sizeOf(ctx).height * 0.55,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.all(AppTheme.spaceLg),
+                  child: Text(
+                    'Select Biometric Weeks at Scan',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: 42,
+                    itemBuilder: (ctx, i) {
+                      final w = i + 1;
+                      final isSel = w == _usWeeks;
+                      return ListTile(
+                        title: Text('$w weeks'),
+                        trailing: isSel
+                            ? const Icon(Icons.check, color: _primaryAccent)
+                            : null,
+                        selected: isSel,
+                        onTap: () {
+                          setState(() => _usWeeks = w);
+                          Navigator.pop(ctx);
+                        },
+                      );
                     },
-                  );
-                },
-              ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ),
     );
   }
 
   void _pickDaysDialog(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusXl)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      builder: (ctx) => HibirGlassSurface(
+        padding: EdgeInsets.zero,
+        margin: const EdgeInsets.all(8),
+        radius: AppTheme.radiusXl,
+        clipBehavior: Clip.antiAlias,
+        child: SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: AppTheme.spaceLg),
-              const Text(
-                'Select Additional Days (0 - 6)',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              const Padding(
+                padding: EdgeInsets.all(AppTheme.spaceLg),
+                child: Text(
+                  'Select Additional Days (0 - 6)',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
               ),
-              const Divider(),
+              const Divider(height: 1),
               for (int d = 0; d < 7; d++)
                 ListTile(
                   title: Text('$d days'),
@@ -830,8 +845,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               const SizedBox(height: AppTheme.spaceSm),
             ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
