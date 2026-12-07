@@ -301,11 +301,13 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
           children: [
             Icon(Icons.local_pharmacy_outlined, size: 20, color: theme.colorScheme.primary),
             const SizedBox(width: AppTheme.spaceSm),
-            Text(
-              'Ethiopian STG Diagnostic & Treatment Protocol',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.primary,
+            Expanded(
+              child: Text(
+                'Ethiopian STG Diagnostic & Treatment Protocol',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.primary,
+                ),
               ),
             ),
           ],
