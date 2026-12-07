@@ -197,7 +197,9 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                           HibirGlassSurface(
                             padding: const EdgeInsets.all(4),
                             radius: 20,
-                            child: SegmentedButton<int>(
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: SegmentedButton<int>(
                               segments: const [
                                 ButtonSegment(value: 0, label: Text('Category I')),
                                 ButtonSegment(value: 1, label: Text('Category II')),
@@ -241,7 +243,9 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                           HibirGlassSurface(
                             padding: const EdgeInsets.all(4),
                             radius: 20,
-                            child: SegmentedButton<int>(
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: SegmentedButton<int>(
                               segments: const [
                                 ButtonSegment(value: 0, label: Text('Essen (5-Dose IM)')),
                                 ButtonSegment(value: 1, label: Text('Zagreb (2-1-1 IM)')),
