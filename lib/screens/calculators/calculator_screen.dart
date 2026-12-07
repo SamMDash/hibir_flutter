@@ -6,6 +6,7 @@ import 'package:hibir/data/content_catalog.dart';
 import 'package:hibir/widgets/safety/clinical_safety_shell.dart';
 import 'package:hibir/widgets/calculator_widgets.dart';
 import 'package:hibir/widgets/specialty_header_banner.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class CalculatorScreen extends StatefulWidget {
   final ClinicalCalculator calculator;
@@ -132,10 +133,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               // ── Collapsible SliverAppBar Header ───────────────────────
               SliverAppBar(
                 pinned: true,
-                backgroundColor: cs.surface,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
                 foregroundColor: cs.onSurface,
                 elevation: 0,
-                scrolledUnderElevation: 1,
+                scrolledUnderElevation: 0,
+                flexibleSpace: const HibirGlassSurface(
+                  padding: EdgeInsets.zero,
+                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  radius: AppTheme.radiusXl,
+                  child: SizedBox.expand(),
+                ),
                 title: Text(
                   widget.calculator.name,
                   style: theme.textTheme.titleLarge?.copyWith(
