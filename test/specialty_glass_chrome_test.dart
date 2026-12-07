@@ -57,7 +57,7 @@ void main() {
         child: const MaterialApp(home: AboutScreen()),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Theme'), findsOneWidget);
     expect(find.byType(HibirGlassSurface), findsNWidgets(5));
