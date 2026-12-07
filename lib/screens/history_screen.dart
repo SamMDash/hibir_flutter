@@ -266,7 +266,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   void _showClearDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => HibirGlassDialog(
         title: const Text('Clear History'),
         content: const Text('Are you sure? This cannot be undone.'),
         actions: [
