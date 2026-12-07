@@ -34,9 +34,9 @@ void main() {
       );
       await tester.pump();
 
-      // One surface is the floating SliverAppBar background; the other is
-      // the specialty/bedside hub banner. Clinical cards stay solid.
-      expect(find.byType(HibirGlassSurface), findsNWidgets(2));
+      // The floating app bar and hub banner are always glass. Screens may
+      // add separate glass empty-state or preference panels.
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(2));
     });
   }
 
