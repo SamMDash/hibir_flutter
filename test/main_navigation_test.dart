@@ -49,7 +49,7 @@ void main() {
       expect(find.text('Protocols'), findsWidgets);
 
       // Verify the FAB is rendered with 'More' label and grid icon
-      expect(find.byTooltip('Open all modules'), findsOneWidget);
+      expect(find.bySemanticsLabel('Open all modules'), findsOneWidget);
       expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
       expect(
         find.descendant(
