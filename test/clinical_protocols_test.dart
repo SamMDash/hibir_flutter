@@ -94,7 +94,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Pediatrics selected'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is HibirGlassActionButton &&
+              widget.tooltip == 'Pediatrics selected',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Search query filters protocols list', (tester) async {
