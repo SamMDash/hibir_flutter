@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../constants/theme.dart';
 import '../widgets/specialty_header_banner.dart';
 import '../providers/theme_provider.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -112,10 +113,27 @@ class AboutScreen extends StatelessWidget {
   SliverAppBar _buildSliverAppBar(ThemeData theme, ColorScheme cs) {
     return SliverAppBar(
       pinned: true,
-      backgroundColor: cs.surface,
+      backgroundColor: Colors.transparent,
+
+      surfaceTintColor: Colors.transparent,
+
       foregroundColor: cs.onSurface,
+
       elevation: 0,
-      scrolledUnderElevation: 1,
+
+      scrolledUnderElevation: 0,
+
+      flexibleSpace: const HibirGlassSurface(
+
+        padding: EdgeInsets.zero,
+
+        margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+
+        radius: AppTheme.radiusXl,
+
+        child: SizedBox.expand(),
+
+      ),
       title: Text(
         'About HIBIR',
         style: theme.textTheme.titleLarge?.copyWith(
