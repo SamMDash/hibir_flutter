@@ -16,7 +16,7 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 |---|---|---|---|---|
 | eGFR / CrCl | `medicine/egfr_crcl_calculator.dart` | Sex segmented selector and creatinine-unit choice are on glass surfaces | Numeric inputs and renal result remain conventional/high contrast | Glass selector assertion added |
 | SOFA | `medicine/sofa_calculator.dart` | Glass header; reusable glass error dialog | Score, organ dysfunction and escalation remain opaque | Dedicated assertion pending |
-| Vasopressor | `medicine/vasopressor_calculator.dart` | Dose/rate mode selector on glass surface; glass header | Medication dropdown, dosing values and warnings remain opaque | Glass selector assertion added |
+| Vasopressor | `medicine/vasopressor_calculator.dart` | Dose/rate mode selector and Calculate action use glass; glass header | Medication dropdown, dosing values and warnings remain opaque | Glass selector assertion added |
 | Wells Score | `medicine/wells_score_calculator.dart` | Glass header | Clinical inputs and risk interpretation remain opaque | Dedicated assertion pending |
 | Bishop Score | `obgyn/bishop_score_calculator.dart` | Glass header | Clinical selection fields and readiness result remain opaque | Header assertion exists |
 | Gestational Age | `obgyn/gestational_age_calculator.dart` | Glass Calculate/Save actions; glass date-selection sheets and dialogs | Dating inputs and EDD/GA results remain readable | Existing widget test plus glass action assertion |
