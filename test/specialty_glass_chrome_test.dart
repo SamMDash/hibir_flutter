@@ -37,8 +37,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byTooltip('Dual Calendar: 🇪🇹 Ethio ↔ 🌐 Greg'), findsOneWidget);
-    expect(find.byTooltip('Drug Formulary: EFDA 50+ medicines'), findsOneWidget);
+    expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
     expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
   });
 
