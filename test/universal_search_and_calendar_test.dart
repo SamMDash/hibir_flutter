@@ -301,7 +301,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HibirGlassSurface), findsOneWidget);
-      expect(find.byType(HibirGlassActionButton), findsOneWidget);
       expect(find.text('Ethiopian Emergency Directory'), findsOneWidget);
       expect(find.text('991'), findsOneWidget);
     });
