@@ -107,9 +107,24 @@ class _ContentCentreScreenState extends State<ContentCentreScreen>
             body: TabBarView(
               controller: _tabController,
               children: [
-                _InstalledTab(contentFuture: _contentFuture),
-                const _UpdatesTab(),
-                const _DiscrepanciesTab(),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1080),
+                    child: _InstalledTab(contentFuture: _contentFuture),
+                  ),
+                ),
+                const Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 1080),
+                    child: _UpdatesTab(),
+                  ),
+                ),
+                const Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 1080),
+                    child: _DiscrepanciesTab(),
+                  ),
+                ),
               ],
             ),
           ),
