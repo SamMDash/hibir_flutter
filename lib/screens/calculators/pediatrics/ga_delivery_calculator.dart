@@ -133,7 +133,6 @@ class GADeliveryView extends StatelessWidget {
                                 provider.setLnmp(date);
                               },
                             ),
-                          ),
                           const SizedBox(height: AppTheme.spaceMd),
                           EthiopianCalendarPicker(
                               buttonText: 'Select DoD',
