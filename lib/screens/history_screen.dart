@@ -150,12 +150,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           AppTheme.spaceLg,
                           AppTheme.spaceSm,
                         ),
-                        child: TextField(
-                          decoration: const InputDecoration(
-                            prefixIcon: Icon(Icons.search),
-                            hintText: 'Filter by patient name',
+                        child: HibirGlassSurface(
+                          padding: EdgeInsets.zero,
+                          radius: 24,
+                          clipBehavior: Clip.antiAlias,
+                          child: TextField(
+                            decoration: const InputDecoration(
+                              prefixIcon: Icon(Icons.search_rounded),
+                              hintText: 'Filter by patient name',
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                            ),
+                            onChanged: (v) =>
+                                setState(() => _patientFilter = v),
                           ),
-                          onChanged: (v) => setState(() => _patientFilter = v),
                         ),
                       ),
                     ),
