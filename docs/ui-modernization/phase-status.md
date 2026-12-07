@@ -1,0 +1,30 @@
+# Liquid Glass UI modernization — phase tracker
+
+This tracker follows the canonical sequence in [the implementation plan](../liquid_glass_ui_modernization_plan.md). A phase is not complete merely because some of its screens have received glass styling.
+
+## Status as of 2026-12-07
+
+| Plan phase | Scope | Implementation status | Exit status |
+|---|---|---|---|
+| 0 | Baseline and dependency spike | Package research, dependency integration and app initialization are in place. Baseline screenshots and platform profiling have not been captured. | **Open — runtime baseline/validation pending** |
+| 1 | Design tokens and theme foundation | Shared light/dark glass tokens, theme extension, package theme configuration and reusable surface/action/dialog primitives are implemented. | **Implementation complete; validation pending** |
+| 2 | App shell and navigation chrome | Mobile glass tab navigation, desktop glass sidebar, More action and module sheet have been migrated. | **Implementation complete; responsive/accessibility validation pending** |
+| 3 | Shared component primitives | Shared calculator controls, dialog/surface primitives, welcome/logo treatment and several provenance/calendar controls are migrated. The full primitive inventory (including safety shell, Ethiopian picker, all states and consistency checks) still needs an audit. | **In progress** |
+| 4 | Primary screens and specialty landing pages | Specialty landing pages and a number of primary/support screens have glass headers, banners and selected actions. Full screen-by-screen body/control audit remains. | **In progress** |
+| 5 | Calculator family migration | Generic calculator shell and selected calculator headers/dialogs/actions have been migrated. Every listed calculator still needs individual audit and regression coverage. | **In progress** |
+| 6 | Secondary clinical workflows and overlays | Formulary, protocols, Content Centre, EHR, Ward Round, calendar and related screens have partial header/dialog/action migrations. Search, emergency overlays and remaining controls need a full pass. | **In progress** |
+| 7 | QA, performance and release hardening | No current Flutter analyze/test/build results are available for the latest commits. The most recent GitHub Actions runs predate this modernization work. | **Not started — blocked on a runnable Flutter validation environment** |
+
+## Phase gate
+
+A phase may be marked complete only after:
+
+1. Every file and screen listed in that phase has been inspected.
+2. Every interactive control is either migrated or explicitly documented as intentionally remaining Material/opaque for clinical readability or platform/accessibility reasons.
+3. Focused regression tests have been added or updated.
+4. `flutter analyze` and relevant tests have been run where a Flutter toolchain is available.
+5. Any unperformed visual, accessibility or platform checks are explicitly recorded; they must not be represented as passed.
+
+## Current execution order
+
+The earlier implementation touched some Phase 4–6 files before their systematic passes were complete. That work is retained, but it does not close those phases. Continue by completing the shared primitives audit (Phase 3), then systematically close Phase 4, Phase 5 and Phase 6 before Phase 7.
