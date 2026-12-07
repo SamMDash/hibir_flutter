@@ -197,21 +197,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget _buildWideLayout(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
     return Scaffold(
       body: Row(
         children: [
-          Container(
-            width: 232,
-            decoration: BoxDecoration(
-              color: isDark ? cs.surfaceContainer : Colors.white,
-              border: Border(
-                right: BorderSide(
-                  color: cs.outlineVariant.withValues(alpha: 0.4),
-                ),
-              ),
-            ),
+          GlassContainer(
+            width: 248,
+            margin: const EdgeInsets.all(12),
+            useOwnLayer: true,
+            shape: const LiquidRoundedSuperellipse(borderRadius: 28),
             child: SafeArea(
               right: false,
               child: Column(
@@ -293,7 +286,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               ),
             ),
           ),
-          const VerticalDivider(width: 1),
           Expanded(
             child: IndexedStack(index: _currentIndex, children: _screens),
           ),
