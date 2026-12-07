@@ -457,9 +457,12 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: AppTheme.spaceSm),
-            Row(
+            Wrap(
+              spacing: AppTheme.spaceSm,
+              runSpacing: AppTheme.spaceSm,
               children: [
-                Expanded(
+                SizedBox(
+                  width: 150,
                   child: CalculatorInputField(
                     controller: _gestWeeksController,
                     label: 'Weeks',
@@ -467,7 +470,8 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                   ),
                 ),
                 const SizedBox(width: AppTheme.spaceSm),
-                Expanded(
+                SizedBox(
+                  width: 150,
                   child: CalculatorInputField(
                     controller: _gestDaysController,
                     label: 'Days',
