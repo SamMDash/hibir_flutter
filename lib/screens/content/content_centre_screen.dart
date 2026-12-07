@@ -554,7 +554,7 @@ class _UpdatesTabState extends State<_UpdatesTab> {
                   icon: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.settings_backup_restore_rounded, color: Colors.red),
+                      Icon(Icons.settings_backup_restore_rounded, color: cs.error),
                       SizedBox(width: 6),
                       Text('Roll back'),
                     ],
