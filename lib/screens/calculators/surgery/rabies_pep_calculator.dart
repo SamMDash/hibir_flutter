@@ -315,7 +315,10 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
+                              Wrap(
+                                spacing: AppTheme.spaceSm,
+                                runSpacing: AppTheme.spaceXs,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   const Icon(Icons.shield, color: AppTheme.errorColor),
                                   const SizedBox(width: AppTheme.spaceSm),
@@ -329,13 +332,16 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                                 ],
                               ),
                               const SizedBox(height: AppTheme.spaceMd),
-                              SegmentedButton<int>(
-                                segments: const [
-                                  ButtonSegment(value: 0, label: Text('Equine RIG (ERIG 40 IU/kg)')),
-                                  ButtonSegment(value: 1, label: Text('Human RIG (HRIG 20 IU/kg)')),
-                                ],
-                                selected: {rigType},
-                                onSelectionChanged: (s) => setState(() => rigType = s.first),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: SegmentedButton<int>(
+                                  segments: const [
+                                    ButtonSegment(value: 0, label: Text('Equine RIG (ERIG 40 IU/kg)')),
+                                    ButtonSegment(value: 1, label: Text('Human RIG (HRIG 20 IU/kg)')),
+                                  ],
+                                  selected: {rigType},
+                                  onSelectionChanged: (s) => setState(() => rigType = s.first),
+                                ),
                               ),
                               const SizedBox(height: AppTheme.spaceMd),
                               if (rigUnits != null) ...[
