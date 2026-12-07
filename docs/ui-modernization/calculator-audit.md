@@ -8,7 +8,7 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 |---|---|---|---|---|
 | CHA2DS2-VASc | `medicine/cha2ds2_vasc_calculator.dart` | Shared glass header, glass Calculate/Reset actions, glass toggle surfaces | Inputs remain Material; result, red flags and contraindications remain opaque | Shared shell test uses this calculator |
 | CURB-65 | `medicine/curb65_calculator.dart` | Shared glass header, glass Calculate/Reset actions, glass toggle surfaces where applicable | Inputs remain Material; result and escalation remain opaque | Shared-shell route smoke assertion added |
-| DKA Protocol | `medicine/dka_protocol_calculator.dart` | Shared glass header, glass Calculate/Reset actions, glass toggle surfaces where applicable | Inputs remain Material; dosing and safety output remain opaque | Route-specific smoke assertion pending |
+| DKA Protocol | `medicine/dka_protocol_calculator.dart` | Shared glass header, glass Calculate/Reset actions, glass toggle surfaces where applicable | Inputs remain Material; dosing and safety output remain opaque | Shared-shell route smoke assertion added |
 
 ## Custom calculator screens
 
