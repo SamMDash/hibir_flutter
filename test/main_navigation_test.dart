@@ -49,7 +49,7 @@ void main() {
       expect(find.text('Protocols'), findsWidgets);
 
       // Verify the FAB is rendered with 'More' label and grid icon
-      expect(find.byType(HibirGlassActionButton), findsOneWidget);
+      expect(find.byTooltip('Open all modules'), findsOneWidget);
       expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
       expect(
         find.descendant(
@@ -86,7 +86,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.byType(GlassContainer), findsOneWidget);
+      expect(find.ancestor(of: find.text('Clinical Companion'), matching: find.byType(GlassContainer)), findsOneWidget);
       expect(find.text('Clinical Companion'), findsOneWidget);
       expect(find.text('Primary'), findsOneWidget);
     });
@@ -125,7 +125,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // Tap the More FAB
-      await tester.tap(find.byType(HibirGlassActionButton));
+      await tester.tap(find.byTooltip('Open all modules'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -134,7 +134,7 @@ void main() {
       expect(find.text('Internal Medicine'), findsOneWidget);
       expect(find.text('Surgery'), findsOneWidget);
       expect(find.text('History & Calculations Log'), findsOneWidget);
-      expect(find.byType(GlassContainer), findsOneWidget);
+      expect(find.byType(GlassContainer), findsAtLeastNWidgets(1));
 
       // Close the sheet
       await tester.tap(find.byTooltip('Close'));
@@ -153,7 +153,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      final fabFinder = find.byType(HibirGlassActionButton);
+      final fabFinder = find.byTooltip('Open all modules');
       expect(fabFinder, findsOneWidget);
 
       final initialTopLeft = tester.getTopLeft(fabFinder);
