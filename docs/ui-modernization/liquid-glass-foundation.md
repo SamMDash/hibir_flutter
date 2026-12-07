@@ -66,3 +66,10 @@ HibirGlassActionButton(
 ```
 
 Do not put `HibirGlassActionButton` inside `HibirGlassSurface`. Use the action button on its own; use the surface only to group ordinary, non-glass content. The package's own component surface must remain free to refract the backdrop.
+
+
+## Renderer configuration
+
+`HibirApp` now installs the package's `GlassTheme` in `MaterialApp.builder`. It preserves the package's light/dark optical defaults (including refraction, specular lighting and chromatic behavior), while applying HIBIR's restrained neutral tint, blur, shared chrome radius and semantic interaction glow colors. The light tint is intentionally subtle (12% white); dark tint is 8% white. Blur remains restrained to avoid turning Liquid Glass into an opaque frosted panel.
+
+The package's own brightness resolution continues to follow the active Material theme. Its automatic adaptive quality and accessibility behavior remain enabled by the existing `LiquidGlassWidgets.wrap` setup.
