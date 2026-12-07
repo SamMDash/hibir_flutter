@@ -113,7 +113,7 @@ class _ContentCentreScreenState extends State<ContentCentreScreen>
                     child: _InstalledTab(contentFuture: _contentFuture),
                   ),
                 ),
-                const Center(
+                Center(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: 1080),
                     child: _UpdatesTab(),
@@ -590,7 +590,7 @@ class _UpdatesTabState extends State<_UpdatesTab> {
               : HibirGlassActionButton(
                   label: 'Roll back downloaded content',
                   tooltip: 'Roll back',
-                  icon: const Row(
+                  icon: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.settings_backup_restore_rounded, color: cs.error),
