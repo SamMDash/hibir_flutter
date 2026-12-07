@@ -1167,9 +1167,6 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                ),
              ],
            ),
-         ),
-          ),
-        ),
       ],
     );
   }
