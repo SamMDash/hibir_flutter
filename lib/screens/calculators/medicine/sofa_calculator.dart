@@ -306,8 +306,11 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
             // Title section
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppTheme.spaceMd,
+              runSpacing: AppTheme.spaceSm,
               children: [
                 Container(
                   padding: const EdgeInsets.all(AppTheme.spaceSm),
