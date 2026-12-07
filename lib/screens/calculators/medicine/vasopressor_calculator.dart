@@ -684,7 +684,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       label: 'Calculate vasopressor dose and rate',
       tooltip: 'Calculate',
       onPressed: _calculate,
-      width: double.infinity,
+      width: MediaQuery.sizeOf(context).width < 600 ? 320 : 520,
       height: 56,
       icon: const Row(
         mainAxisSize: MainAxisSize.min,
