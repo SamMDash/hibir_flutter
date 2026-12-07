@@ -366,11 +366,11 @@ class _NeonateGrowthCalculatorState extends State<NeonateGrowthCalculator>
                                 borderRadius:
                                     BorderRadius.circular(AppTheme.radiusMd),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                              child: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: AppTheme.spaceXs,
                                 children: [
                                   Icon(Icons.baby_changing_station, size: 16, color: color),
-                                  const SizedBox(width: AppTheme.spaceXs),
                                   Text(
                                     'Pediatrics • Neonatology',
                                     style: theme.textTheme.labelMedium?.copyWith(
