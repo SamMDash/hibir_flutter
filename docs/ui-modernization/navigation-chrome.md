@@ -50,3 +50,11 @@ The app shell now uses the existing `liquid_glass_widgets` renderer consistently
 - The shared `CalculatorScreen` now uses the same floating glass SliverAppBar and specialty banner as the five hub screens. This covers calculators routed through the shared definition-driven screen.
 - Calculator input controls, safety gates, result panels and clinical interpretation remain opaque/high-contrast. The glass migration is limited to navigation/header chrome.
 - `test/calculator_screen_glass_test.dart` covers the shared calculator header and banner.
+
+## Calculator headers — specialty-specific screens
+
+- All 25 specialty-specific calculator screens now replace their old colored gradient SliverAppBar backgrounds with the shared Liquid Glass surface.
+- Their SliverAppBar Material backgrounds and surface tints are transparent, with zero scrolled-under elevation, so the package renderer supplies the optical surface.
+- The three definition-driven Medicine calculators inherit the same treatment through `CalculatorScreen`.
+- Clinical input groups, dosing guidance, warnings, calculation outputs and escalation instructions remain solid/high-contrast; no patient-facing clinical data is placed on translucent glass.
+- `test/calculator_glass_headers_test.dart` checks representative ObGyn, Pediatrics and Surgery calculators; `test/calculator_screen_glass_test.dart` checks the shared calculator path.
