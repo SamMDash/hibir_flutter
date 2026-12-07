@@ -283,15 +283,19 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                               ),
                             ),
                             const SizedBox(width: AppTheme.spaceSm),
-                            ChoiceChip(
-                              label: Text(isMicromol ? 'µmol/L' : 'mg/dL'),
-                              selected: true,
-                              onSelected: (_) {
-                                setState(() {
-                                  isMicromol = !isMicromol;
-                                });
-                                _calculate();
-                              },
+                            HibirGlassSurface(
+                              padding: const EdgeInsets.all(4),
+                              radius: 18,
+                              child: ChoiceChip(
+                                label: Text(isMicromol ? 'µmol/L' : 'mg/dL'),
+                                selected: true,
+                                onSelected: (_) {
+                                  setState(() {
+                                    isMicromol = !isMicromol;
+                                  });
+                                  _calculate();
+                                },
+                              ),
                             ),
                           ],
                         ),
