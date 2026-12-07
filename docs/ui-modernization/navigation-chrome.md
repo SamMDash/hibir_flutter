@@ -90,3 +90,12 @@ The app shell now uses the existing `liquid_glass_widgets` renderer consistently
 - Replaced the full-screen primary-to-primaryContainer gradient with the app's neutral adaptive surface and one floating Liquid Glass content surface.
 - The logo and copy now use theme-aware foreground colors, and the continue action uses the package-native refractive glass button. Existing fade/slide entrance and timed continuation are preserved.
 - `test/welcome_screen_glass_test.dart` covers the surface and continue action.
+
+## Clinical disclosure controls
+
+Protocol-detail sections and formulary-detail panels retain opaque, high-contrast clinical content surfaces. Their disclosure affordances now use the package-native Liquid Glass action control, with a 48-point minimum target, explicit expand/collapse semantics, and a directional state icon. The title area remains independently tappable for discoverability. This applies glass to the interactive control without turning protocol text, dosing guidance, contraindications, or stewardship information into translucent surfaces.
+
+Regression coverage:
+- Protocol section disclosure toggles through its Liquid Glass control and updates the icon.
+- Drug-detail disclosure panels expose the same control and update their expanded state.
+
