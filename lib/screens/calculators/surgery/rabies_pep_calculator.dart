@@ -201,7 +201,8 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                             ],
                             selected: {exposureCategory},
                             onSelectionChanged: (s) => setState(() => exposureCategory = s.first),
-                          ),
+                             ),
+                           ),
                           const SizedBox(height: AppTheme.spaceMd),
                           Text(
                             exposureCategory == 0
@@ -239,7 +240,8 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                             ],
                             selected: {vaccineRegimen},
                             onSelectionChanged: (s) => setState(() => vaccineRegimen = s.first),
-                          ),
+                             ),
+                           ),
                         ],
                       ),
                       const SizedBox(height: AppTheme.spaceLg),
