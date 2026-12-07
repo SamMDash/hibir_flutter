@@ -369,7 +369,7 @@ class _UpdatesTabState extends State<_UpdatesTab> {
   Future<void> _rollback() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => HibirGlassDialog(
         title: const Text('Roll back content?'),
         content: const Text(
           'This will delete all downloaded content files and revert to '
@@ -643,7 +643,7 @@ class _DiscrepanciesTabState extends State<_DiscrepanciesTab> {
   Future<void> _clearAll() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => HibirGlassDialog(
         title: const Text('Clear all reports?'),
         content: const Text(
           'This permanently deletes all locally stored discrepancy reports.',
