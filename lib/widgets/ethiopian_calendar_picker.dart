@@ -51,26 +51,27 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
 
     return Column(
       children: [
-        FilledButton.tonalIcon(
-          onPressed: () => _showCalendarDialog(),
-          icon: const Icon(Icons.calendar_month_outlined),
-          style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTheme.spaceXl,
-              vertical: AppTheme.spaceMd,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            ),
-          ),
-          label: Text(
-            widget.buttonText,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'Nyala',
-              decoration: TextDecoration.none,
-            ),
+        HibirGlassActionButton(
+          label: widget.buttonText,
+          tooltip: widget.buttonText,
+          onPressed: _showCalendarDialog,
+          width: 216,
+          height: 52,
+          icon: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.calendar_month_outlined),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text(
+                widget.buttonText,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Nyala',
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ],
           ),
         ),
         // Only show date if showSelectedDate is true AND user has actually selected a date
