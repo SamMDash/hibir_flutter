@@ -505,7 +505,10 @@ class GADeliveryView extends StatelessWidget {
   Widget _buildInfoRow(String title, String desc) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
-      child: Row(
+      child: Wrap(
+        spacing: AppTheme.spaceSm,
+        runSpacing: AppTheme.spaceXs,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           SizedBox(
             width: 150,
@@ -514,9 +517,7 @@ class GADeliveryView extends StatelessWidget {
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
-          Expanded(
-            child: Text(desc, style: const TextStyle(fontSize: 13)),
-          ),
+          Text(desc, style: const TextStyle(fontSize: 13)),
         ],
       ),
     );
