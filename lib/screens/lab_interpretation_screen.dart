@@ -109,15 +109,10 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
                 scrolledUnderElevation: 0,
 
                 flexibleSpace: const HibirGlassSurface(
-
                   padding: EdgeInsets.zero,
-
                   margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-
                   radius: AppTheme.radiusXl,
-
                   child: SizedBox.expand(),
-
                 ),
                 title: Text(
                   'Lab Interpretation',
