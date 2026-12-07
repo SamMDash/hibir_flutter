@@ -279,8 +279,9 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen> {
                     return SliverFillRemaining(
                       hasScrollBody: false,
                       child: Center(
-                        child: Padding(
+                        child: HibirGlassSurface(
                           padding: const EdgeInsets.all(32),
+                          radius: 20,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
