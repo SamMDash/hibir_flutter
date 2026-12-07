@@ -99,3 +99,11 @@ Regression coverage:
 - Protocol section disclosure toggles through its Liquid Glass control and updates the icon.
 - Drug-detail disclosure panels expose the same control and update their expanded state.
 
+## Specialty quick actions and clinical cards
+
+- Calculator and reference cards remain solid, high-contrast information surfaces so titles, clinical summaries and category labels remain easy to scan.
+- The optional favorite action on each calculator card is now a standalone package-native Liquid Glass button with a 48-point minimum target and state-aware accessible label.
+- Favorites hub shortcuts (Dual Calendar and Drug Formulary) use the same native glass action treatment instead of conventional opaque Material tiles.
+- Ward Round refresh and Add Patient actions use native glass controls; patient identity, demographics and diagnosis remain on solid cards.
+- Regression coverage checks the specialty hub surfaces, favorite action behavior and Favorites quick-action controls.
+
