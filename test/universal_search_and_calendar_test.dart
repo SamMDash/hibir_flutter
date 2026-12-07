@@ -209,7 +209,9 @@ void main() {
       expect(find.text('+7 Days (1 Wk)'), findsOneWidget);
       expect(find.text('+14 Days (2 Wks)'), findsOneWidget);
 
-      // The native Gregorian picker is wrapped in the same glass chrome.
+      // Switch to Gregorian mode before opening its native date picker.
+      await tester.tap(find.text('🌐 Greg → 🇪🇹 Ethiopian'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.event).first);
       await tester.pumpAndSettle();
       expect(find.byType(HibirGlassSurface), findsNWidgets(2));
