@@ -1566,6 +1566,25 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                 initialDate: _selectedGregDate,
                 firstDate: DateTime(2015),
                 lastDate: DateTime(2035),
+                builder: (dateContext, child) {
+                  final dateTheme = Theme.of(dateContext);
+                  return Theme(
+                    data: dateTheme.copyWith(
+                      dialogTheme: dateTheme.dialogTheme.copyWith(
+                        backgroundColor: Colors.transparent,
+                        surfaceTintColor: Colors.transparent,
+                        elevation: 0,
+                      ),
+                    ),
+                    child: HibirGlassSurface(
+                      padding: EdgeInsets.zero,
+                      margin: const EdgeInsets.all(8),
+                      radius: AppTheme.radiusXl,
+                      clipBehavior: Clip.antiAlias,
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  );
+                },
               );
               if (picked != null) {
                 _onGregDateChanged(picked);
