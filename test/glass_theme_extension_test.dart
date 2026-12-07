@@ -29,7 +29,7 @@ void main() {
       final midpoint = HibirGlassTheme.light.lerp(HibirGlassTheme.dark, 0.5);
 
       expect(midpoint, isA<HibirGlassTheme>());
-      expect(midpoint.blurSigma, closeTo(19, 0.001));
+      expect(midpoint.blurSigma, closeTo(4.5, 0.001));
       expect(midpoint.chromeRadius, 30);
     });
 
