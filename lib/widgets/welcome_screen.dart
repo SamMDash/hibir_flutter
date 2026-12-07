@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/hibir_logo.dart';
+import 'hibir_glass_components.dart';
 
 class WelcomeScreen extends StatefulWidget {
   final VoidCallback onComplete;
@@ -57,111 +58,76 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: cs.primary,
-      body: Material(
-        type: MaterialType.transparency,
-        child: DefaultTextStyle(
-          style: const TextStyle(
-            decoration: TextDecoration.none,
-          ),
-          child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [cs.primary, cs.primaryContainer],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: HibirLogo(size: 120, color: cs.onPrimary),
-                ),
-                const SizedBox(height: 40),
-                SlideTransition(
-                  position: _slideAnimation,
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: Column(
-                      children: [
-                        Text(
-                          'Professional Medical Calculator',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: cs.onPrimary.withValues(alpha: 0.9),
-                            fontFamily: 'Nyala',
-                            fontWeight: FontWeight.w500,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Ethiopian Calendar Support',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: cs.onPrimary.withValues(alpha: 0.7),
-                            fontFamily: 'Nyala',
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+      backgroundColor: cs.surface,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            child: HibirGlassSurface(
+              padding: const EdgeInsets.all(32),
+              margin: const EdgeInsets.all(24),
+              radius: 32,
+              clipBehavior: Clip.antiAlias,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: HibirLogo(size: 120, color: cs.primary),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 60),
-                FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: GestureDetector(
-                    onTap: widget.onComplete,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 32,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.onPrimary.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(25),
-                        border: Border.all(
-                          color: cs.onPrimary.withValues(alpha: 0.3),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Tap to continue',
-                            style: TextStyle(
-                              color: cs.onPrimary.withValues(alpha: 0.9),
-                              fontSize: 16,
-                              fontFamily: 'Nyala',
+                    const SizedBox(height: 40),
+                    SlideTransition(
+                      position: _slideAnimation,
+                      child: FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: Column(
+                          children: [
+                            Text(
+                              'Professional Medical Calculator',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: cs.onSurface,
+                                fontFamily: 'Nyala',
+                                fontWeight: FontWeight.w600,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Icon(
-                            Icons.arrow_forward,
-                            color: cs.onPrimary.withValues(alpha: 0.9),
-                            size: 16,
-                          ),
-                        ],
+                            const SizedBox(height: 8),
+                            Text(
+                              'Ethiopian Calendar Support',
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontFamily: 'Nyala',
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 48),
+                    FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: HibirGlassActionButton(
+                        label: 'Tap to continue',
+                        tooltip: 'Continue to HIBIR',
+                        width: 208,
+                        height: 56,
+                        icon: const Icon(Icons.arrow_forward_rounded),
+                        onPressed: widget.onComplete,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }
