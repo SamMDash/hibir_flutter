@@ -6,6 +6,7 @@ import 'package:hibir/screens/obgyn_screen.dart';
 import 'package:hibir/screens/pediatrics_screen.dart';
 import 'package:hibir/screens/surgery_screen.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
+import 'package:hibir/widgets/clinical_calculator_card.dart';
 
 void main() {
   final specialtyScreens = <String, Widget>{
