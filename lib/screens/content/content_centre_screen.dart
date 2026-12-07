@@ -438,16 +438,28 @@ class _UpdatesTabState extends State<_UpdatesTab> {
         const SizedBox(height: 16),
 
         // Check for updates button
-        FilledButton.icon(
-          onPressed: _checking ? null : _check,
-          icon: _checking
-              ? const SizedBox(
+        HibirGlassActionButton(
+          label: 'Check for content updates',
+          tooltip: _checking ? 'Checking for updates' : 'Check for updates',
+          icon: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_checking)
+                const SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.refresh),
-          label: Text(_checking ? 'Checking…' : 'Check for updates'),
+              else
+                const Icon(Icons.refresh_rounded),
+              const SizedBox(width: 8),
+              Text(_checking ? 'Checking…' : 'Check for updates'),
+            ],
+          ),
+          onPressed: _checking ? null : _check,
+          enabled: !_checking,
+          width: 196,
+          height: 52,
         ),
         const SizedBox(height: 20),
 
@@ -536,13 +548,20 @@ class _UpdatesTabState extends State<_UpdatesTab> {
                   height: 24,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : OutlinedButton(
-                  onPressed: _rollback,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: cs.error,
-                    side: BorderSide(color: cs.error),
+              : HibirGlassActionButton(
+                  label: 'Roll back downloaded content',
+                  tooltip: 'Roll back',
+                  icon: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.settings_backup_restore_rounded, color: Colors.red),
+                      SizedBox(width: 6),
+                      Text('Roll back'),
+                    ],
                   ),
-                  child: const Text('Roll back'),
+                  onPressed: _rollback,
+                  width: 120,
+                  height: 48,
                 ),
         ),
       ],
@@ -606,7 +625,14 @@ class _ItemTile extends StatelessWidget {
         ),
       ),
       title: Text(id, style: const TextStyle(fontSize: 13)),
-      trailing: TextButton(onPressed: onDefer, child: Text(trailingLabel)),
+      trailing: HibirGlassActionButton(
+        label: '$trailingLabel content update $id',
+        tooltip: trailingLabel,
+        icon: Text(trailingLabel),
+        onPressed: onDefer,
+        width: trailingLabel == 'Undefer' ? 92 : 76,
+        height: 48,
+      ),
     );
   }
 }
@@ -707,10 +733,20 @@ class _DiscrepanciesTabState extends State<_DiscrepanciesTab> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const Spacer(),
-                  TextButton.icon(
+                  HibirGlassActionButton(
+                    label: 'Clear all discrepancy reports',
+                    tooltip: 'Clear all',
+                    icon: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.delete_outline_rounded),
+                        SizedBox(width: 6),
+                        Text('Clear all'),
+                      ],
+                    ),
                     onPressed: _clearAll,
-                    icon: const Icon(Icons.delete_outline, size: 16),
-                    label: const Text('Clear all'),
+                    width: 112,
+                    height: 48,
                   ),
                 ],
               ),
