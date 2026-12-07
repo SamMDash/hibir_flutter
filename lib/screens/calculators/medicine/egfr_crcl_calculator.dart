@@ -220,16 +220,20 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                           children: [
                             const Text('Biological Sex: ', style: TextStyle(fontWeight: FontWeight.w600)),
                             const SizedBox(width: AppTheme.spaceSm),
-                            SegmentedButton<bool>(
-                              segments: const [
-                                ButtonSegment(value: false, label: Text('Male'), icon: Icon(Icons.male, size: 16)),
-                                ButtonSegment(value: true, label: Text('Female'), icon: Icon(Icons.female, size: 16)),
-                              ],
-                              selected: {isFemale},
-                              onSelectionChanged: (s) {
-                                setState(() => isFemale = s.first);
-                                _calculate();
-                              },
+                            HibirGlassSurface(
+                              padding: const EdgeInsets.all(4),
+                              radius: 20,
+                              child: SegmentedButton<bool>(
+                                segments: const [
+                                  ButtonSegment(value: false, label: Text('Male'), icon: Icon(Icons.male, size: 16)),
+                                  ButtonSegment(value: true, label: Text('Female'), icon: Icon(Icons.female, size: 16)),
+                                ],
+                                selected: {isFemale},
+                                onSelectionChanged: (s) {
+                                  setState(() => isFemale = s.first);
+                                  _calculate();
+                                },
+                              ),
                             ),
                           ],
                         ),
