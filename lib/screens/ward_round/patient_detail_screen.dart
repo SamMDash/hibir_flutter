@@ -97,16 +97,20 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusXl)),
-      ),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (sheetCtx, setSheetState) {
             final sheetTheme = Theme.of(sheetCtx);
             final sheetCs = sheetTheme.colorScheme;
-            return Padding(
-              padding: EdgeInsets.only(
+            return HibirGlassSurface(
+              padding: EdgeInsets.zero,
+              margin: const EdgeInsets.all(8),
+              radius: AppTheme.radiusXl,
+              clipBehavior: Clip.antiAlias,
+              child: Padding(
+                padding: EdgeInsets.only(
                 left: AppTheme.spaceXl,
                 right: AppTheme.spaceXl,
                 top: AppTheme.spaceXl,
@@ -231,6 +235,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                       ),
                     ),
                   ],
+                ),
                 ),
               ),
             );
