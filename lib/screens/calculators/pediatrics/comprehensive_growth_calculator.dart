@@ -500,31 +500,24 @@ class _ComprehensiveGrowthCalculatorState
             ),
           ),
           const SizedBox(height: AppTheme.spaceSm),
-          Wrap(
-            spacing: AppTheme.spaceMd,
-            runSpacing: AppTheme.spaceMd,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                width: 100,
-                child: CalculatorInputField(
+              CalculatorInputField(
                   controller: _yearsController,
                   label: 'Years',
                   keyboardType: TextInputType.number,
                 ),
               ),
-              const SizedBox(width: AppTheme.spaceMd),
-              SizedBox(
-                width: 100,
-                child: CalculatorInputField(
+              const SizedBox(height: AppTheme.spaceSm),
+              CalculatorInputField(
                   controller: _monthsController,
                   label: 'Months',
                   keyboardType: TextInputType.number,
                 ),
               ),
-              const SizedBox(width: AppTheme.spaceMd),
-              SizedBox(
-                width: 100,
-                child: CalculatorInputField(
+              const SizedBox(height: AppTheme.spaceSm),
+              CalculatorInputField(
                   controller: _daysController,
                   label: 'Days',
                   keyboardType: TextInputType.number,
