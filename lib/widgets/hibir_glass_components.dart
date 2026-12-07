@@ -142,7 +142,12 @@ class HibirGlassDialog extends StatelessWidget {
               child: title,
             ),
             const SizedBox(height: 16),
-            content,
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.65,
+              ),
+              child: content,
+            ),
             if (actions.isNotEmpty) ...[
               const SizedBox(height: 20),
               Wrap(
