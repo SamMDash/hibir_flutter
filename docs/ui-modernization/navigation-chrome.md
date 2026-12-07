@@ -58,3 +58,11 @@ The app shell now uses the existing `liquid_glass_widgets` renderer consistently
 - The three definition-driven Medicine calculators inherit the same treatment through `CalculatorScreen`.
 - Clinical input groups, dosing guidance, warnings, calculation outputs and escalation instructions remain solid/high-contrast; no patient-facing clinical data is placed on translucent glass.
 - `test/calculator_glass_headers_test.dart` checks representative ObGyn, Pediatrics and Surgery calculators; `test/calculator_screen_glass_test.dart` checks the shared calculator path.
+
+## Calculator dialogs and error states
+
+- Added `HibirGlassDialog`, a shared dialog shell that uses the package-rendered glass surface while keeping titles, clinical messages and action buttons ordinary/high-contrast.
+- Migrated error dialogs in SOFA, Weight-for-Height and Maintenance Fluid calculators.
+- Migrated the LNMP and ultrasound scan date-change dialogs in the gestational-age calculator. The Ethiopian date picker opened from these dialogs retains its own glass date-wheel dialog.
+- No calculator result, safety warning, dose, contraindication or escalation panel was moved onto translucent glass.
+- `test/hibir_glass_dialog_test.dart` covers title/content/actions and dismissal.
