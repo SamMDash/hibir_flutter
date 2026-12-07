@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hibir/widgets/responsive_sliver_padding.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
@@ -138,7 +139,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
               ),
 
               // ── Main Content ──────────────────────────────────────────
-              SliverPadding(
+              ResponsiveSliverPadding(
                 padding: const EdgeInsets.fromLTRB(
                   AppTheme.spaceLg,
                   AppTheme.spaceLg,
