@@ -382,7 +382,10 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
+                              Wrap(
+                                spacing: AppTheme.spaceSm,
+                                runSpacing: AppTheme.spaceXs,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Icon(Icons.calendar_month, color: cs.primary),
                                   const SizedBox(width: AppTheme.spaceSm),
@@ -414,8 +417,10 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        Wrap(
+                                          spacing: AppTheme.spaceSm,
+                                          runSpacing: AppTheme.spaceXs,
+                                          alignment: WrapAlignment.spaceBetween,
                                           children: [
                                             Text(
                                               entry['dose'],
