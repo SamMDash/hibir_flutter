@@ -14,9 +14,9 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 
 | Calculator | Implementation path | Glass controls / overlays | Content / safety treatment | UI regression coverage |
 |---|---|---|---|---|
-| eGFR / CrCl | `medicine/egfr_crcl_calculator.dart` | Sex segmented selector and creatinine-unit choice are on glass surfaces | Numeric inputs and renal result remain conventional/high contrast | Dedicated assertion pending |
+| eGFR / CrCl | `medicine/egfr_crcl_calculator.dart` | Sex segmented selector and creatinine-unit choice are on glass surfaces | Numeric inputs and renal result remain conventional/high contrast | Glass selector assertion added |
 | SOFA | `medicine/sofa_calculator.dart` | Glass header; reusable glass error dialog | Score, organ dysfunction and escalation remain opaque | Dedicated assertion pending |
-| Vasopressor | `medicine/vasopressor_calculator.dart` | Dose/rate mode selector on glass surface; glass header | Medication dropdown, dosing values and warnings remain opaque | Dedicated assertion pending |
+| Vasopressor | `medicine/vasopressor_calculator.dart` | Dose/rate mode selector on glass surface; glass header | Medication dropdown, dosing values and warnings remain opaque | Glass selector assertion added |
 | Wells Score | `medicine/wells_score_calculator.dart` | Glass header | Clinical inputs and risk interpretation remain opaque | Dedicated assertion pending |
 | Bishop Score | `obgyn/bishop_score_calculator.dart` | Glass header | Clinical selection fields and readiness result remain opaque | Header assertion exists |
 | Gestational Age | `obgyn/gestational_age_calculator.dart` | Glass Calculate/Save actions; glass date-selection sheets and dialogs | Dating inputs and EDD/GA results remain readable | Existing widget test plus glass action assertion |
@@ -30,14 +30,14 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 | Maintenance Fluid | `pediatrics/maintenance_fluid_calculator.dart` | Glass header; reusable glass error dialog | Weight inputs, fluid prescriptions and warnings remain opaque | Dedicated assertion pending |
 | Neonate Growth | `pediatrics/neonate_growth_calculator.dart` | Glass header; reusable glass error dialog | Neonatal measurements and clinical interpretation remain opaque | Dedicated assertion pending |
 | Pediatric Dosing | `pediatrics/pediatric_dosing_calculator.dart` | Glass Save to History actions; glass header | Medication, weight-based dose, regimen and administration remain opaque | Dedicated assertion pending |
-| Severe Acute Malnutrition | `pediatrics/sam_calculator.dart` | Edema selector and feeding schedule choices on glass surfaces; glass header | Complication flags, appetite assessment and admission/escalation remain opaque | Dedicated assertion pending |
+| Severe Acute Malnutrition | `pediatrics/sam_calculator.dart` | Edema selector and feeding schedule choices on glass surfaces; glass header | Complication flags, appetite assessment and admission/escalation remain opaque | Glass selector assertion added |
 | Weight for Age | `pediatrics/wfa_calculator.dart` | Glass header; reusable glass error dialog | Growth chart values and interpretation remain opaque | Dedicated assertion pending |
 | Weight for Height | `pediatrics/wfh_calculator.dart` | Glass header; reusable glass error dialog | Growth chart values and interpretation remain opaque | Dedicated assertion pending |
 | Alvarado Score | `surgery/alvarado_score_calculator.dart` | Glass header | Score, appendicitis risk and referral guidance remain opaque | Header assertion exists |
 | Braden | `surgery/braden_calculator.dart` | Glass Clear All action; glass header | Risk score and pressure-injury prevention guidance remain opaque | Dedicated assertion pending |
-| Glasgow Coma Scale | `surgery/gcs_calculator.dart` | Adult/pediatric and pupil selectors on glass surfaces; glass header | Neurological findings and escalation remain opaque | Dedicated assertion pending |
+| Glasgow Coma Scale | `surgery/gcs_calculator.dart` | Adult/pediatric and pupil selectors on glass surfaces; glass header | Neurological findings and escalation remain opaque | Glass selector assertion added |
 | Parkland | `surgery/parkland_calculator.dart` | Glass header | Burn resuscitation values and monitoring guidance remain opaque | Dedicated assertion pending |
-| Rabies PEP | `surgery/rabies_pep_calculator.dart` | Exposure category and vaccine regimen selectors on glass surfaces; glass header | Exposure guidance, vaccine and immunoglobulin calculations remain opaque | Dedicated assertion pending |
+| Rabies PEP | `surgery/rabies_pep_calculator.dart` | Exposure category and vaccine regimen selectors on glass surfaces; glass header | Exposure guidance, vaccine and immunoglobulin calculations remain opaque | Glass selector assertion added |
 | Triage | `surgery/triage_calculator.dart` | Glass header | Triage priority and escalation remain opaque | Dedicated assertion pending |
 
 ## Shared responsive treatment
@@ -46,6 +46,7 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 - The shared `CalculatorScreen` uses a matching 960 px cap.
 - `test/responsive_sliver_padding_test.dart` verifies phone insets and wide-screen centering.
 - `test/calculator_screen_glass_test.dart` and `test/calculator_widgets_test.dart` cover the generic glass shell and action-row states.
+- `test/calculator_glass_controls_test.dart` covers eGFR, vasopressor, SAM, GCS and Rabies PEP segmented/chip glass surfaces.
 - `test/obgyn_calculators_widget_test.dart` covers Gestational Age and MgSO4 behavior and glass controls; `test/calculator_glass_headers_test.dart` covers Bishop, APGAR and Alvarado headers.
 
 ## Remaining Phase 5 exit work
