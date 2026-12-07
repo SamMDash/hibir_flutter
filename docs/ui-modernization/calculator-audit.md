@@ -55,3 +55,12 @@ This checklist covers all 28 calculator routes in `lib/screens/calculators/`. Th
 2. Review every calculator's loading, empty, validation, calculation, error and critical-result states.
 3. Verify no refractive glass control is nested inside another glass surface.
 4. Run analyzer, all calculator widget/logic tests and responsive visual checks when a Flutter validation environment is available.
+
+## Intentional Material controls and glass-layer rules
+
+- Calculator app-bar reset/back controls remain Material controls inside their existing `HibirGlassSurface` app-bar background. A refractive `HibirGlassActionButton` nested inside that surface would create competing optical layers.
+- Numeric/text fields, dropdowns, switches and detailed clinical option menus remain Material controls for keyboard, focus, validation, semantics and reliable selection behavior.
+- Material segmented/chip controls that represent a compact primary mode or choice are hosted on a glass surface where the layout permits it. This includes the generic toggle, eGFR, vasopressor, MgSO4, SAM, GCS and Rabies PEP selectors.
+- Dialog action buttons remain conventional Material buttons inside the reusable glass dialog shell. Date-picker and regimen-selection sheets likewise retain Material controls inside their outer glass surface.
+- Result cards, medication/dose values, red flags, contraindications, monitoring, escalation and high-alert/safety panels remain opaque and high contrast.
+- No standalone calculator Calculate/Save/Clear action is intentionally left as a conventional Filled/Outlined button in the audited files; the remaining TextButtons are dialog/sheet actions or in-surface retry/selection controls.
