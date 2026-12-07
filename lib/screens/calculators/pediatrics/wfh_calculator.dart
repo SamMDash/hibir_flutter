@@ -109,7 +109,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
   void _showErrorDialog(String message) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => HibirGlassDialog(
         title: const Text('Error'),
         content: Text(message),
         actions: [
@@ -118,7 +118,7 @@ class _WFHCalculatorState extends State<WFHCalculator> {
             child: const Text('OK'),
           ),
         ],
-      ),
+      ),,
     );
   }
 
