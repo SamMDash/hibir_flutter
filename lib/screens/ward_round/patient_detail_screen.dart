@@ -9,6 +9,7 @@ import '../../models/clinical_task.dart';
 import '../../models/patient.dart';
 import '../../services/database_service.dart';
 import '../../widgets/specialty_header_banner.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class PatientDetailScreen extends StatefulWidget {
   final Patient patient;
@@ -264,10 +265,27 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             slivers: [
               SliverAppBar(
                 pinned: true,
-                backgroundColor: cs.surface,
+                backgroundColor: Colors.transparent,
+
+                surfaceTintColor: Colors.transparent,
+
                 foregroundColor: cs.onSurface,
+
                 elevation: 0,
-                scrolledUnderElevation: 1,
+
+                scrolledUnderElevation: 0,
+
+                flexibleSpace: const HibirGlassSurface(
+
+                  padding: EdgeInsets.zero,
+
+                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+
+                  radius: AppTheme.radiusXl,
+
+                  child: SizedBox.expand(),
+
+                ),
                 title: Text(
                   widget.patient.name,
                   style: theme.textTheme.titleLarge?.copyWith(
