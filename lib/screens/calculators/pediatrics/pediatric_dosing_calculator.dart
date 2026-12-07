@@ -691,10 +691,23 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             const SizedBox(height: AppTheme.spaceXs),
             Text('Schedule: $frequency', style: TextStyle(fontSize: 12, height: 1.35, color: cs.onSurfaceVariant)),
             const SizedBox(height: AppTheme.spaceMd),
-            FilledButton.icon(
-              onPressed: () => _saveToHistory(medName, '$recommendedBand ($weight kg)'),
-              icon: const Icon(Icons.bookmark_add_outlined),
-              label: const Text('Save to History'),
+            HibirGlassActionButton(
+              label: 'Save pediatric dose to history',
+              tooltip: 'Save to History',
+              onPressed: () => _saveToHistory(
+                medName,
+                '$recommendedBand ($weight kg)',
+              ),
+              width: double.infinity,
+              height: 52,
+              icon: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.bookmark_add_outlined),
+                  SizedBox(width: AppTheme.spaceSm),
+                  Text('Save to History'),
+                ],
+              ),
             ),
           ],
         ),
@@ -890,10 +903,20 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             const SizedBox(height: AppTheme.spaceMd),
             Text('Administration: $frequency', style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: cs.onSurfaceVariant)),
             const SizedBox(height: AppTheme.spaceLg),
-            FilledButton.icon(
+            HibirGlassActionButton(
+              label: 'Save pediatric dose to history',
+              tooltip: 'Save to History',
               onPressed: () => _saveToHistory(medName, summaryText),
-              icon: const Icon(Icons.bookmark_add_outlined),
-              label: const Text('Save to History'),
+              width: double.infinity,
+              height: 52,
+              icon: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.bookmark_add_outlined),
+                  SizedBox(width: AppTheme.spaceSm),
+                  Text('Save to History'),
+                ],
+              ),
             ),
           ],
         ),
