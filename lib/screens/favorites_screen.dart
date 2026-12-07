@@ -7,6 +7,7 @@ import '../widgets/universal_search_delegate.dart';
 import '../widgets/calendar_converter_sheet.dart';
 import '../widgets/clinical_calculator_card.dart';
 import '../widgets/specialty_header_banner.dart';
+import '../widgets/hibir_glass_components.dart';
 import 'formulary/drug_formulary_screen.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -38,10 +39,17 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               // ── Pinned SliverAppBar Header ─────────────────────────────
               SliverAppBar(
                 pinned: true,
-                backgroundColor: cs.surface,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
                 foregroundColor: cs.onSurface,
                 elevation: 0,
-                scrolledUnderElevation: 1,
+                scrolledUnderElevation: 0,
+                flexibleSpace: const HibirGlassSurface(
+                  padding: EdgeInsets.zero,
+                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  radius: AppTheme.radiusXl,
+                  child: SizedBox.expand(),
+                ),
                 title: Text(
                   'HIBIR Medical',
                   style: theme.textTheme.titleLarge?.copyWith(
