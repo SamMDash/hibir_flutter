@@ -265,7 +265,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     ),
                                   ),
                                 ),
-                              );
+                              ),
+                            );
                             },
                             childCount: filtered.length,
                           ),
