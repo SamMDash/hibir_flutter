@@ -21,9 +21,9 @@ void main() {
         (widget) =>
             widget is HibirGlassActionButton && widget.tooltip == 'Calculate',
       );
-      await tester.ensureVisible(calculate);
+      await tester.ensureVisible(calculate.first);
       await tester.pumpAndSettle();
-      await tester.tap(calculate);
+      await tester.tap(calculate.first);
       await tester.pumpAndSettle();
 
       expect(find.byType(HibirGlassDialog), findsOneWidget);
