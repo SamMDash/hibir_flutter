@@ -340,16 +340,24 @@ class _SAMCalculatorState extends State<SAMCalculator> {
             Row(
               children: [
                 Text('Schedule: ', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                ChoiceChip(
-                  label: const Text('8 feeds/day (q3h)'),
-                  selected: feedSchedule == 8,
-                  onSelected: (v) => setState(() => feedSchedule = 8),
+                HibirGlassSurface(
+                  padding: const EdgeInsets.all(4),
+                  radius: 18,
+                  child: ChoiceChip(
+                    label: const Text('8 feeds/day (q3h)'),
+                    selected: feedSchedule == 8,
+                    onSelected: (v) => setState(() => feedSchedule = 8),
+                  ),
                 ),
                 const SizedBox(width: AppTheme.spaceSm),
-                ChoiceChip(
-                  label: const Text('12 feeds/day (q2h)'),
-                  selected: feedSchedule == 12,
-                  onSelected: (v) => setState(() => feedSchedule = 12),
+                HibirGlassSurface(
+                  padding: const EdgeInsets.all(4),
+                  radius: 18,
+                  child: ChoiceChip(
+                    label: const Text('12 feeds/day (q2h)'),
+                    selected: feedSchedule == 12,
+                    onSelected: (v) => setState(() => feedSchedule = 12),
+                  ),
                 ),
               ],
             ),
