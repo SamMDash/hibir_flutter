@@ -45,3 +45,24 @@ It centralizes neutral surface tint, edge/inner highlights, shadow, blur strengt
 ## Implementation sequence
 
 This foundation is the shared token and policy layer. Subsequent phases will migrate navigation, sheets, reusable controls and screen-level patterns to the package's native glass components, then verify the full screen inventory. Do not mass-replace every `Card` with a glass surface.
+
+
+## Reusable Flutter components
+
+The first shared components live in `lib/widgets/hibir_glass_components.dart`:
+
+- `HibirGlassSurface`: standalone `GlassContainer` for non-interactive floating chrome. It creates its own rendering layer, so it can be used outside an existing glass group.
+- `HibirGlassActionButton`: standalone `GlassButton.custom` with a semantic label, enabled state and a minimum 48pt hit target. The package owns the optical surface and touch physics.
+
+Example:
+
+```dart
+HibirGlassActionButton(
+  label: 'Open tools',
+  tooltip: 'Open tools menu',
+  icon: const Icon(Icons.grid_view_rounded),
+  onPressed: openTools,
+)
+```
+
+Do not put `HibirGlassActionButton` inside `HibirGlassSurface`. Use the action button on its own; use the surface only to group ordinary, non-glass content. The package's own component surface must remain free to refract the backdrop.
