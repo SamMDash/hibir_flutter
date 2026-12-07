@@ -551,7 +551,6 @@ class _MaintenanceFluidCalculatorState
                     ),
                   ),
                 ),
-                const SizedBox(width: AppTheme.spaceMd),
                 SizedBox(
                   width: 100,
                   child: DropdownButtonFormField<String>(
@@ -616,7 +615,6 @@ class _MaintenanceFluidCalculatorState
                     ),
                   ),
                 ),
-                const SizedBox(width: AppTheme.spaceMd),
                 SizedBox(
                   width: 145,
                   child: TextField(
