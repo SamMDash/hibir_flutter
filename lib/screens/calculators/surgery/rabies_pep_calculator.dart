@@ -271,7 +271,10 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
+                            Wrap(
+                              spacing: AppTheme.spaceSm,
+                              runSpacing: AppTheme.spaceXs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 const Icon(Icons.clean_hands, color: AppTheme.infoColor),
                                 const SizedBox(width: AppTheme.spaceSm),
