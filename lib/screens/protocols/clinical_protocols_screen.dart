@@ -205,26 +205,36 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen> {
                   ),
                   child: Column(
                     children: [
-                      SearchBar(
-                        controller: _searchController,
-                        hintText: 'Search protocols, drugs, conditions…',
-                        leading: const Icon(Icons.search),
-                        trailing: [
-                          if (_query.isNotEmpty)
-                            IconButton(
-                              icon: const Icon(Icons.clear),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _query = '');
-                              },
-                            ),
-                        ],
-                        onChanged: (v) => setState(() => _query = v),
-                        elevation: const WidgetStatePropertyAll(0),
-                        backgroundColor:
-                            WidgetStatePropertyAll(cs.surfaceContainerHighest.withAlpha(120)),
-                        padding: const WidgetStatePropertyAll(
-                          EdgeInsets.symmetric(horizontal: 12),
+                      HibirGlassSurface(
+                        padding: EdgeInsets.zero,
+                        radius: 28,
+                        clipBehavior: Clip.antiAlias,
+                        child: SearchBar(
+                          controller: _searchController,
+                          hintText: 'Search protocols, drugs, conditions…',
+                          leading: const Icon(Icons.search_rounded),
+                          trailing: [
+                            if (_query.isNotEmpty)
+                              IconButton(
+                                icon: const Icon(Icons.clear_rounded),
+                                tooltip: 'Clear protocol search',
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _query = '');
+                                },
+                              ),
+                          ],
+                          onChanged: (v) => setState(() => _query = v),
+                          elevation: const WidgetStatePropertyAll(0),
+                          backgroundColor:
+                              const WidgetStatePropertyAll(Colors.transparent),
+                          shadowColor:
+                              const WidgetStatePropertyAll(Colors.transparent),
+                          surfaceTintColor:
+                              const WidgetStatePropertyAll(Colors.transparent),
+                          padding: const WidgetStatePropertyAll(
+                            EdgeInsets.symmetric(horizontal: 12),
+                          ),
                         ),
                       ),
                       const SizedBox(height: AppTheme.spaceSm),
@@ -410,24 +420,41 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final displayLabel = emoji == null ? label : '$emoji $label';
+    final width = (label.length * 7.0 + (emoji == null ? 44 : 58))
+        .clamp(72.0, 156.0)
+        .toDouble();
+
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
-        label: Text(emoji != null ? '$emoji $label' : label),
-        selected: selected,
-        onSelected: (_) => onTap(),
-        selectedColor: color.withAlpha(40),
-        checkmarkColor: color,
-        labelStyle: TextStyle(
-          color: selected ? color : null,
-          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-          fontSize: 12.5,
+      child: HibirGlassActionButton(
+        label: 'Filter protocols by $label',
+        tooltip: selected ? '$label selected' : 'Show $label protocols',
+        onPressed: onTap,
+        width: width,
+        height: 44,
+        iconSize: 16,
+        icon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (selected) ...[
+              Icon(Icons.check_rounded, color: color, size: 16),
+              const SizedBox(width: 4),
+            ],
+            Flexible(
+              child: Text(
+                displayLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected ? color : null,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
         ),
-        side: selected
-            ? BorderSide(color: color, width: 1.5)
-            : const BorderSide(color: Colors.transparent),
-        showCheckmark: false,
-        visualDensity: VisualDensity.compact,
       ),
     );
   }
