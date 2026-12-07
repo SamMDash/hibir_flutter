@@ -22,6 +22,7 @@ void main() {
             widget is HibirGlassActionButton && widget.tooltip == 'Calculate',
       );
       await tester.ensureVisible(calculate);
+      await tester.pumpAndSettle();
       await tester.tap(calculate);
       await tester.pumpAndSettle();
 
