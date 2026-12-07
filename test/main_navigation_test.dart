@@ -75,6 +75,22 @@ void main() {
       expect(bar.enableBlend, isTrue);
     });
 
+    testWidgets('Wide layout places the navigation rail on a liquid glass surface', (tester) async {
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        createNavigationApp(size: const Size(1200, 900)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(GlassContainer), findsOneWidget);
+      expect(find.text('Clinical Companion'), findsOneWidget);
+      expect(find.text('Primary'), findsOneWidget);
+    });
+
     testWidgets('Tab labels do not have double underline decoration', (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1.0;
