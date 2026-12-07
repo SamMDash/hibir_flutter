@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../constants/theme.dart';
 import '../models/content_metadata.dart';
 import '../services/content_sync_service.dart';
+import 'hibir_glass_components.dart';
 
 class ContentProvenancePanel extends StatelessWidget {
   final ClinicalContentMetadata metadata;
@@ -200,8 +201,7 @@ class ContentProvenancePanel extends StatelessWidget {
     final concernController = TextEditingController();
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        elevation: 0,
+      builder: (ctx) => HibirGlassDialog(
         title: const Text('Report a content discrepancy'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
