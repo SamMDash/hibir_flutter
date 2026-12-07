@@ -146,17 +146,29 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<bool>(
-                          segments: const [
-                            ButtonSegment(value: false, label: Text('Adult GCS'), icon: Icon(Icons.person, size: 16)),
-                            ButtonSegment(value: true, label: Text('Pediatric GCS (< 5 Yrs)'), icon: Icon(Icons.child_care, size: 16)),
-                          ],
-                          selected: {isPediatric},
-                          onSelectionChanged: (s) => setState(() => isPediatric = s.first),
-                           ),
-                         ),
+                      HibirGlassSurface(
+                        padding: const EdgeInsets.all(4),
+                        radius: 20,
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<bool>(
+                            segments: const [
+                              ButtonSegment(
+                                value: false,
+                                label: Text('Adult GCS'),
+                                icon: Icon(Icons.person, size: 16),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                label: Text('Pediatric GCS (< 5 Yrs)'),
+                                icon: Icon(Icons.child_care, size: 16),
+                              ),
+                            ],
+                            selected: {isPediatric},
+                            onSelectionChanged: (s) =>
+                                setState(() => isPediatric = s.first),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: AppTheme.spaceLg),
                       Column(
