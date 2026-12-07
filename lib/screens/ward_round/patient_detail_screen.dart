@@ -449,16 +449,9 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
           child: HibirGlassActionButton(
             label: 'Add clinical task',
             tooltip: 'Add Task',
-            icon: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.add_task_rounded),
-                SizedBox(width: 8),
-                Text('Add Task'),
-              ],
-            ),
+            icon: const Icon(Icons.add_task_rounded),
             onPressed: _showAddTaskSheet,
-            width: 132,
+            width: 56,
             height: 56,
           ),
         ),
