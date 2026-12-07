@@ -310,7 +310,6 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                          ],
                        ),
                      ),
-                    ),
 
                     // ── Results Display ──────────────────────────────────────
                     if (_hasCalculated && _results != null) ...[
@@ -1169,11 +1168,6 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
              ],
            ),
          ),
-            icon: const Icon(Icons.bookmark_add_outlined, size: 20),
-            label: const Text(
-              'Save to Patient History',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
           ),
         ),
       ],
