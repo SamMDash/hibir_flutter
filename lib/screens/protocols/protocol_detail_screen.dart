@@ -253,34 +253,67 @@ class _SectionCardState extends State<_SectionCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Header (tappable to collapse)
-            InkWell(
-              onTap: () => setState(() => _expanded = !_expanded),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
-                child: Row(
-                  children: [
-                    Text(widget.emoji,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                            fontSize: 18)),
-                    const SizedBox(width: AppTheme.spaceSm),
-                    Expanded(
-                      child: Text(
-                        widget.title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: widget.color,
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.spaceLg,
+                vertical: AppTheme.spaceSm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      expanded: _expanded,
+                      label: '${widget.title} section',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                        onTap: () => setState(() => _expanded = !_expanded),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppTheme.spaceSm,
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                widget.emoji,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontSize: 18,
+                                ),
+                              ),
+                              const SizedBox(width: AppTheme.spaceSm),
+                              Expanded(
+                                child: Text(
+                                  widget.title,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: widget.color,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    Icon(
+                  ),
+                  HibirGlassActionButton(
+                    label: _expanded
+                        ? 'Collapse ${widget.title}'
+                        : 'Expand ${widget.title}',
+                    tooltip: _expanded
+                        ? 'Collapse ${widget.title}'
+                        : 'Expand ${widget.title}',
+                    icon: Icon(
                       _expanded
-                          ? Icons.keyboard_arrow_up
-                          : Icons.keyboard_arrow_down,
-                      color: cs.outlineVariant,
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
                     ),
-                  ],
-                ),
+                    width: 48,
+                    height: 48,
+                    iconSize: 22,
+                    onPressed: () => setState(() => _expanded = !_expanded),
+                  ),
+                ],
               ),
             ),
             // Collapsible content (includes divider so collapsed card is clean)
