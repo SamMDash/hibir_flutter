@@ -164,7 +164,9 @@ class CalculatorActionRow extends StatelessWidget {
               children: [
                 Icon(Icons.refresh_rounded),
                 SizedBox(width: AppTheme.spaceSm),
-                Text('Reset'),
+                Flexible(
+                  child: Text('Reset', maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
               ],
             ),
             onPressed: isBusy ? null : onReset,
