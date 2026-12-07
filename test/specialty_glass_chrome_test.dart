@@ -30,4 +30,16 @@ void main() {
       expect(find.byType(HibirGlassSurface), findsNWidgets(2));
     });
   }
+  testWidgets('Favorites quick tools use standalone Liquid Glass actions',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: FavoritesScreen()),
+    );
+    await tester.pump();
+
+    expect(find.byTooltip('Dual Calendar: 🇪🇹 Ethio ↔ 🌐 Greg'), findsOneWidget);
+    expect(find.byTooltip('Drug Formulary: EFDA 50+ medicines'), findsOneWidget);
+    expect(find.byType(HibirGlassActionButton), findsNWidgets(2));
+  });
+
 }
