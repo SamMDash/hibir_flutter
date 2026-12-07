@@ -15,6 +15,7 @@ import '../screens/favorites_screen.dart';
 import '../screens/history_screen.dart';
 // import '../screens/ward_round/patient_list_screen.dart';
 import 'emergency_hotlines_sheet.dart';
+import 'hibir_glass_components.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -117,14 +118,26 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   );
                 });
               },
-              child: FloatingActionButton.extended(
-                heroTag: 'main_navigation_more_fab',
+              child: HibirGlassActionButton(
+                label: 'More',
+                tooltip: 'Open all modules',
+                width: 112,
+                height: 52,
+                icon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.grid_view_rounded),
+                    const SizedBox(width: 8),
+                    Text(
+                      'More',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: cs.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
+                ),
                 onPressed: () => _openMoreSheet(context),
-                icon: const Icon(Icons.grid_view_rounded),
-                label: const Text('More'),
-                backgroundColor: cs.primaryContainer,
-                foregroundColor: cs.onPrimaryContainer,
-                elevation: 4,
               ),
             ),
           ),
@@ -141,7 +154,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             horizontalPadding: 12,
             verticalPadding: 8,
             spacing: 4,
-            barHeight: 60,
+            barHeight: 64,
+            barBorderRadius: 32,
             tabPadding: const EdgeInsets.symmetric(horizontal: 2),
             iconLabelSpacing: 3,
             labelFontSize: 11,
@@ -149,7 +163,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             unselectedIconColor: cs.onSurfaceVariant,
             selectedLabelColor: cs.primary,
             unselectedLabelColor: cs.onSurfaceVariant,
-            indicatorColor: cs.primaryContainer.withValues(alpha: 0.72),
             adaptiveBrightness: true,
           ),
         ),
