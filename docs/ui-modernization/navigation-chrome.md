@@ -127,3 +127,18 @@ Regression coverage:
 - The Ethiopian calendar launch action uses Liquid Glass, while the picker itself remains a readable glass dialog with conventional controls inside its glass surface. Ethiopian date conversion and selection logic are unchanged.
 - The emergency directory sheet uses a glass outer surface; its close action intentionally remains a Material control to avoid nesting a refractive glass control inside a glass surface. Emergency numbers and dialing rows remain opaque and high contrast.
 - Updated widget tests assert the search and Ethiopian calendar glass actions and preserve emergency-sheet coverage.
+
+## Shared primitive inventory — Phase 3 audit
+
+The shared-widget inventory under `lib/widgets/` was reviewed. It covers the glass component wrappers, calculator controls, safety shell, Ethiopian calendar picker, dual-calendar sheet, emergency directory, universal search, provenance panel, specialty banner, calculator card, logo, navigation and welcome surface.
+
+- Calculator Calculate/Reset actions now use standalone Liquid Glass controls. Busy state disables both actions and retains the progress indicator; focused tests cover enabled and busy states.
+- Calculator inputs and option dropdowns remain native Material form controls for predictable keyboard, focus, validation and accessibility behavior. Clinical result cards and values remain solid.
+- The clinical safety shell deliberately retains high-contrast Material acknowledgement/cancel controls. These are safety gates, not decorative chrome; warnings and deprecated-content blockers must remain visually unambiguous.
+- Ethiopian date picker and dual-calendar sheet actions/segmented controls remain Material controls inside their outer glass dialog/sheet surface. This avoids nested refractive surfaces and preserves established selection behavior.
+- The provenance discrepancy dialog retains standard Material form and submit/cancel controls inside its glass dialog shell. The glass shell is the outer chrome; its form remains conventional and readable.
+- Emergency directory and More Modules sheet close controls remain Material controls inside their glass sheets for the same non-nesting reason.
+- Specialty banners and clinical calculator cards have no embedded interactive controls beyond their separately migrated favorite action.
+- `ProfessionalButton` in `hibir_logo.dart` has no in-repository call sites; it remains an unused legacy helper and is not part of the active component path.
+
+This completes the Phase 3 implementation inventory. Runtime widget tests, analyzer, keyboard/screen-reader checks and platform rendering checks remain validation work for the final QA phase.
