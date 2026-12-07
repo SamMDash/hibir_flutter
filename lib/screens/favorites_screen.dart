@@ -183,17 +183,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                             .toList();
 
                         if (favCalcs.isEmpty) {
-                          return Container(
+                          return HibirGlassSurface(
+                            radius: 20,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 20,
                               vertical: 28,
-                            ),
-                            decoration: BoxDecoration(
-                              color: cs.surfaceContainerHighest.withAlpha(50),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: cs.outlineVariant.withAlpha(50),
-                              ),
                             ),
                             child: Column(
                               children: [
