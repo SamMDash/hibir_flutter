@@ -283,8 +283,11 @@ class _ApgarCalculatorState extends State<ApgarCalculator> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppTheme.spaceMd,
+            runSpacing: AppTheme.spaceSm,
             children: [
               Container(
                 padding: const EdgeInsets.all(AppTheme.spaceSm),
