@@ -7,6 +7,8 @@ import 'package:hibir/models/protocol_model.dart';
 import 'package:hibir/services/content_repository.dart';
 import 'package:hibir/widgets/universal_search_delegate.dart';
 import 'package:hibir/widgets/calendar_converter_sheet.dart';
+import 'package:hibir/widgets/ethiopian_calendar_picker.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:hibir/screens/favorites_screen.dart';
 
 Map<String, dynamic> _baseDrug({
@@ -194,6 +196,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Dual-Calendar Suite'), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsOneWidget);
       expect(find.text('CONVERTED CLINICAL DATE'), findsOneWidget);
       expect(find.text('Ethiopian Calendar (ዓ.ም.)'), findsOneWidget);
       expect(find.text('Gregorian Calendar (G.C.)'), findsOneWidget);
@@ -262,6 +265,28 @@ void main() {
       await tester.ensureVisible(copyApptButton);
       await tester.tap(copyApptButton);
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('Ethiopian Calendar Picker Glass UI', () {
+    testWidgets('opens the date picker inside a liquid glass surface',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: EthiopianCalendarPicker(
+              buttonText: 'Choose Ethiopian date',
+              onDateSelected: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Choose Ethiopian date'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HibirGlassSurface), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
     });
   });
 
