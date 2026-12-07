@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:hibir/constants/theme.dart';
 import 'package:hibir/widgets/calculator_widgets.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 import 'package:hibir/providers/theme_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -194,7 +195,7 @@ void main() {
 
       final rowButtons = find.descendant(
         of: find.byType(CalculatorActionRow),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        matching: find.byWidgetPredicate((w) => w is HibirGlassActionButton),
       );
       expect(rowButtons, findsNWidgets(2));
       expect(find.text('Calculate'), findsOneWidget);
