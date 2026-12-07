@@ -143,13 +143,10 @@ class AboutScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return Card(
-      elevation: 0,
-      color: cs.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusLg)),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Column(
+    return HibirGlassSurface(
+      radius: AppTheme.radiusLg,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -198,13 +195,10 @@ class AboutScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return Card(
-      elevation: 0,
-      color: cs.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusLg)),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        child: Row(
+    return HibirGlassSurface(
+      radius: AppTheme.radiusLg,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
