@@ -341,7 +341,7 @@ void main() {
       expect(find.text('Dual Calendar'), findsOneWidget);
       expect(find.text('Drug Formulary'), findsOneWidget);
       expect(find.text('Favorite Calculators'), findsOneWidget);
-      expect(find.byIcon(Icons.search), findsWidgets);
+      expect(find.byIcon(Icons.search_rounded), findsWidgets);
       expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
     });
   });
