@@ -120,3 +120,10 @@ Regression coverage:
 - Update progress and disabled states are preserved; destructive rollback/clear operations still require the existing confirmation dialogs.
 - Ward Round patient-detail shortcuts (eGFR, DKA Protocol, Observations and Formulary) now use individual Liquid Glass controls rather than conventional bordered tiles.
 - Patient and clinical content remains on solid surfaces; the migration is limited to the interactive chrome.
+
+## Search, Ethiopian calendar and emergency overlays
+
+- Universal Search back/clear controls use standalone Liquid Glass actions; search results and clinical reference content remain solid.
+- The Ethiopian calendar launch action uses Liquid Glass, while the picker itself remains a readable glass dialog with conventional controls inside its glass surface. Ethiopian date conversion and selection logic are unchanged.
+- The emergency directory close action uses Liquid Glass. Emergency numbers and dialing rows remain opaque and high contrast.
+- Updated widget tests assert the search, calendar and emergency overlay glass actions.
