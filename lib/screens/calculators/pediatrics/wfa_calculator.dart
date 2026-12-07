@@ -117,7 +117,7 @@ class _WFACalculatorState extends State<WFACalculator> {
   void _showErrorDialog(String message) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => HibirGlassDialog(
         title: const Text('Error'),
         content: Text(message),
         actions: [
