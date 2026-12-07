@@ -173,12 +173,15 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
                     AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
                 sliver: SliverToBoxAdapter(
-                  child: ClinicalSafetyShell(
-                    metadata: ContentCatalog.forCalculator(widget.calculator),
-                    warnings: widget.calculator.safetyWarnings,
-                    isHighRisk: widget.calculator.isHighRisk,
-                    showProvenance: true,
-                    child: Form(
+                  child: Center(
+                   child: ConstrainedBox(
+                     constraints: const BoxConstraints(maxWidth: 960),
+                     child: ClinicalSafetyShell(
+                       metadata: ContentCatalog.forCalculator(widget.calculator),
+                       warnings: widget.calculator.safetyWarnings,
+                       isHighRisk: widget.calculator.isHighRisk,
+                       showProvenance: true,
+                       child: Form(
                       key: _formKey,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
