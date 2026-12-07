@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import 'constants/theme.dart';
+import 'constants/glass_theme_extension.dart';
 import 'widgets/main_navigation.dart';
 import 'services/favorites_service.dart';
 import 'providers/theme_provider.dart';
@@ -43,6 +44,33 @@ class HibirApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeProvider.themeMode,
+      builder: (context, child) {
+        final lightGlass = GlassThemeVariant.light.copyWith(
+          borderRadius: HibirGlassTheme.light.chromeRadius,
+          glowColors: const GlassGlowColors(
+            primary: AppTheme.primaryColor,
+            success: AppTheme.successColor,
+            warning: AppTheme.warningColor,
+            danger: AppTheme.errorColor,
+            info: AppTheme.infoColor,
+          ),
+        );
+        final darkGlass = GlassThemeVariant.dark.copyWith(
+          borderRadius: HibirGlassTheme.dark.chromeRadius,
+          glowColors: const GlassGlowColors(
+            primary: AppTheme.primaryColor,
+            success: AppTheme.successColor,
+            warning: AppTheme.warningColor,
+            danger: AppTheme.errorColor,
+            info: AppTheme.infoColor,
+          ),
+        );
+
+        return GlassTheme(
+          data: GlassThemeData(light: lightGlass, dark: darkGlass),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const MainNavigationScreen(),
     );
   }
