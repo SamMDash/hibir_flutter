@@ -6,6 +6,7 @@ import '../services/history_save_service.dart';
 import '../models/history_entry.dart';
 import '../constants/theme.dart';
 import '../widgets/specialty_header_banner.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class HistoryScreen extends StatefulWidget {
   final String module;
@@ -35,10 +36,27 @@ class _HistoryScreenState extends State<HistoryScreen> {
   SliverAppBar _buildSliverAppBar(ThemeData theme, ColorScheme cs) {
     return SliverAppBar(
       pinned: true,
-      backgroundColor: cs.surface,
+      backgroundColor: Colors.transparent,
+
+      surfaceTintColor: Colors.transparent,
+
       foregroundColor: cs.onSurface,
+
       elevation: 0,
-      scrolledUnderElevation: 1,
+
+      scrolledUnderElevation: 0,
+
+      flexibleSpace: const HibirGlassSurface(
+
+        padding: EdgeInsets.zero,
+
+        margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+
+        radius: AppTheme.radiusXl,
+
+        child: SizedBox.expand(),
+
+      ),
       title: Text(
         '${widget.moduleName} History',
         style: theme.textTheme.titleLarge?.copyWith(
