@@ -7,6 +7,7 @@ import 'package:hibir/screens/protocols/clinical_protocols_screen.dart';
 import 'package:hibir/screens/protocols/protocol_detail_screen.dart';
 
 import 'package:hibir/services/content_repository.dart';
+import 'package:hibir/widgets/hibir_glass_components.dart';
 
 class _FakeContentRepository extends ContentRepository {
   @override
@@ -115,6 +116,39 @@ void main() {
       expect(find.text('Management (Mx)'), findsOneWidget);
       expect(find.text('Treatment (Tx)'), findsOneWidget);
       expect(find.text('Referral Criteria'), findsOneWidget);
+    });
+
+    testWidgets('Protocol section disclosure uses a semantic Liquid Glass control', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final sample = ProtocolData.all.first;
+      await tester.pumpWidget(
+        MaterialApp(home: ProtocolDetailScreen(protocol: sample)),
+      );
+      await tester.pumpAndSettle();
+
+      final expandControl = find.byType(HibirGlassActionButton).first;
+      expect(expandControl, findsOneWidget);
+      expect(
+        find.descendant(
+          of: expandControl,
+          matching: find.byIcon(Icons.keyboard_arrow_down_rounded),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(expandControl);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MarkdownBody), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(HibirGlassActionButton).first,
+          matching: find.byIcon(Icons.keyboard_arrow_up_rounded),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('ProtocolDetailScreen sections are collapsed by default and expand on tap', (tester) async {
