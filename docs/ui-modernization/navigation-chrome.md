@@ -82,3 +82,5 @@ The app shell now uses the existing `liquid_glass_widgets` renderer consistently
 - The EHR and ward-round data surfaces remain opaque and high-contrast; glass is limited to navigation chrome and modal frames.
 
 - The same reusable glass error-dialog treatment now covers pediatric Weight-for-Age, Head-Circumference-for-Age, Length/Height-for-Age, Neonate Growth and Comprehensive Growth calculators, alongside SOFA, Weight-for-Height and Maintenance Fluid.
+
+- Native Gregorian date pickers opened from both the dual-calendar converter and Ward Round task editor now use transparent Material dialog hosts over the shared Liquid Glass surface. The date grid itself remains fully legible.
