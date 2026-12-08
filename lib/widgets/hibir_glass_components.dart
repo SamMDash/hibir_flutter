@@ -33,16 +33,43 @@ class HibirGlassSurface extends StatelessWidget {
             ? HibirGlassTheme.dark
             : HibirGlassTheme.light);
 
-    return GlassContainer(
-      useOwnLayer: true,
-      shape: LiquidRoundedSuperellipse(
-        borderRadius: radius ?? glass.chromeRadius,
+    final mediaQuery = MediaQuery.maybeOf(context);
+    if (mediaQuery?.highContrast ?? false) {
+      // Prefer an opaque, outlined material when the user requests stronger
+      // contrast; translucent refraction can reduce text and edge clarity.
+      return TickerMode(
+        enabled: !(mediaQuery?.disableAnimations ?? false),
+        child: Container(
+          margin: margin,
+          padding: padding,
+          alignment: alignment,
+          clipBehavior: clipBehavior,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(radius ?? glass.chromeRadius),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outline,
+              width: 1.5,
+            ),
+          ),
+          child: child,
+        ),
+      );
+    }
+
+    return TickerMode(
+      enabled: !(mediaQuery?.disableAnimations ?? false),
+      child: GlassContainer(
+        useOwnLayer: true,
+        shape: LiquidRoundedSuperellipse(
+          borderRadius: radius ?? glass.chromeRadius,
+        ),
+        padding: padding,
+        margin: margin,
+        alignment: alignment,
+        clipBehavior: clipBehavior,
+        child: child,
       ),
-      padding: padding,
-      margin: margin,
-      alignment: alignment,
-      clipBehavior: clipBehavior,
-      child: child,
     );
   }
 }
@@ -79,24 +106,62 @@ class HibirGlassActionButton extends StatelessWidget {
             : HibirGlassTheme.light);
     final cs = Theme.of(context).colorScheme;
 
-    return Semantics(
-      button: true,
-      enabled: enabled && onPressed != null,
-      label: tooltip ?? label,
-      child: GlassButton.custom(
-        onTap: onPressed ?? () {},
+    final mediaQuery = MediaQuery.maybeOf(context);
+    final effectiveWidth =
+        width < glass.minimumTapTarget ? glass.minimumTapTarget : width;
+    final effectiveHeight =
+        height < glass.minimumTapTarget ? glass.minimumTapTarget : height;
+    final isEnabled = enabled && onPressed != null;
+    final Widget control = (mediaQuery?.highContrast ?? false)
+        ? SizedBox(
+            width: effectiveWidth,
+            height: effectiveHeight,
+            child: FilledButton(
+              onPressed: isEnabled ? onPressed : null,
+              style: FilledButton.styleFrom(
+                minimumSize: Size(effectiveWidth, effectiveHeight),
+                fixedSize: Size(effectiveWidth, effectiveHeight),
+                padding: EdgeInsets.zero,
+                backgroundColor: cs.primaryContainer,
+                foregroundColor: cs.onPrimaryContainer,
+                disabledBackgroundColor: cs.surfaceContainerHighest,
+                disabledForegroundColor: cs.onSurface.withValues(alpha: 0.38),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(glass.controlRadius),
+                  side: BorderSide(color: cs.outline, width: 1.5),
+                ),
+              ),
+              child: IconTheme(
+                data: IconThemeData(color: cs.onPrimaryContainer, size: iconSize),
+                child: icon,
+              ),
+            ),
+          )
+        : GlassButton.custom(
+            onTap: onPressed ?? () {},
+            label: tooltip ?? label,
+            width: effectiveWidth,
+            height: effectiveHeight,
+            shape: LiquidRoundedSuperellipse(
+              borderRadius: glass.controlRadius,
+            ),
+            enabled: isEnabled,
+            stretch: 0.12,
+            child: IconTheme(
+              data: IconThemeData(color: cs.onSurface, size: iconSize),
+              child: icon,
+            ),
+          );
+
+    return TickerMode(
+      enabled: !(mediaQuery?.disableAnimations ?? false),
+      child: Semantics(
+        button: true,
+        enabled: isEnabled,
         label: tooltip ?? label,
-        width: width < glass.minimumTapTarget ? glass.minimumTapTarget : width,
-        height:
-            height < glass.minimumTapTarget ? glass.minimumTapTarget : height,
-        shape: LiquidRoundedSuperellipse(
-          borderRadius: glass.controlRadius,
-        ),
-        enabled: enabled && onPressed != null,
-        stretch: 0.12,
-        child: IconTheme(
-          data: IconThemeData(color: cs.onSurface, size: iconSize),
-          child: icon,
+        child: Tooltip(
+          message: tooltip ?? label,
+          child: control,
         ),
       ),
     );
