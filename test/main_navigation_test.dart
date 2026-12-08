@@ -8,7 +8,13 @@ import 'package:hibir/providers/theme_provider.dart';
 import 'package:hibir/providers/content_provider.dart';
 import 'package:provider/provider.dart';
 
-Widget createNavigationApp({Size size = const Size(390, 844)}) {
+Widget createNavigationApp({
+  Size size = const Size(390, 844),
+  TextScaler textScaler = TextScaler.noScaling,
+  TextDirection textDirection = TextDirection.ltr,
+  bool highContrast = false,
+  bool disableAnimations = false,
+}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => ThemeProvider()),
@@ -20,8 +26,14 @@ Widget createNavigationApp({Size size = const Size(390, 844)}) {
         data: MediaQueryData(
           size: size,
           padding: const EdgeInsets.only(top: 44, bottom: 34),
+          textScaler: textScaler,
+          highContrast: highContrast,
+          disableAnimations: disableAnimations,
         ),
-        child: const MainNavigationScreen(),
+        child: Directionality(
+          textDirection: textDirection,
+          child: const MainNavigationScreen(),
+        ),
       ),
     ),
   );
@@ -94,6 +106,49 @@ void main() {
       expect(find.text('Clinical Companion'), findsOneWidget);
       expect(find.text('Primary'), findsOneWidget);
     });
+
+
+    testWidgets(
+      'navigation remains usable with large text, RTL, high contrast and reduced motion',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(
+          createNavigationApp(
+            textScaler: TextScaler.linear(1.8),
+            textDirection: TextDirection.rtl,
+            highContrast: true,
+            disableAnimations: true,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text('Favorites'), findsWidgets);
+        expect(find.text('ObGyn'), findsWidgets);
+        expect(find.text('Pediatrics'), findsWidgets);
+        expect(find.text('Protocols'), findsWidgets);
+        expect(find.byWidgetPredicate(
+          (widget) =>
+              widget is HibirGlassActionButton &&
+              widget.tooltip == 'Open all modules',
+        ), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.byWidgetPredicate(
+          (widget) =>
+              widget is HibirGlassActionButton &&
+              widget.tooltip == 'Open all modules',
+        ));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text('All Modules'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('Tab labels do not have double underline decoration', (tester) async {
       tester.view.physicalSize = const Size(400, 800);
