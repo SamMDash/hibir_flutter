@@ -159,10 +159,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     const SizedBox(height: 20),
 
                     // ── Favorites Section Header ──────────────────────────
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Icon(Icons.star, size: 20, color: Colors.amber),
-                        const SizedBox(width: 8),
                         Text(
                           'Favorite Calculators',
                           style: theme.textTheme.titleSmall?.copyWith(
