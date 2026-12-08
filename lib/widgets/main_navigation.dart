@@ -87,8 +87,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         .clamp(112.0, 168.0)
         .toDouble();
 
-    // Default position: lower right, just above the bottom bar
-    final defaultX = size.width - moreButtonWidth - 12.0;
+    // Keep the floating action at the logical trailing edge in both LTR and RTL.
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final defaultX =
+        isRtl ? 12.0 : size.width - moreButtonWidth - 12.0;
     final defaultY = size.height - 145.0 - padding.bottom;
 
     final currentX = _fabPosition?.dx ?? defaultX;
