@@ -51,3 +51,17 @@ jobs:
 
       - name: Build Android debug APK
         run: flutter build apk --debug
+
+      - name: Build Android profile APK for performance review
+        run: flutter build apk --profile
+
+      - name: Upload Web and Android QA builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: hibir-ui-qa-builds
+          path: |
+            build/web/
+            build/app/outputs/flutter-apk/app-debug.apk
+            build/app/outputs/flutter-apk/app-profile.apk
+          if-no-files-found: error
+          retention-days: 7
