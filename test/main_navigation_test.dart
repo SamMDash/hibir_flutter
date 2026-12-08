@@ -130,11 +130,13 @@ void main() {
         expect(find.text('ObGyn'), findsWidgets);
         expect(find.text('Pediatrics'), findsWidgets);
         expect(find.text('Protocols'), findsWidgets);
-        expect(find.byWidgetPredicate(
+        final moreAction = find.byWidgetPredicate(
           (widget) =>
               widget is HibirGlassActionButton &&
               widget.tooltip == 'Open all modules',
-        ), findsOneWidget);
+        );
+        expect(moreAction, findsOneWidget);
+        expect(tester.getTopLeft(moreAction).dx, lessThan(100));
         expect(tester.takeException(), isNull);
 
         await tester.tap(find.byWidgetPredicate(
