@@ -49,19 +49,41 @@ jobs:
       - name: Build Flutter Web release
         run: flutter build web --release
 
+      - name: Free unused Android SDK disk space
+        run: |
+          echo "Disk space before cleanup:"
+          df -h
+          sudo rm -rf "$ANDROID_HOME/emulator" "$ANDROID_HOME/system-images"
+          sudo rm -rf "$ANDROID_HOME/ndk/27.0.12077973"
+          echo "Disk space after cleanup:"
+          df -h
+
       - name: Build Android debug APK
         run: flutter build apk --debug
+
+      - name: Upload Web and Android debug QA builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: hibir-web-android-debug-qa
+          path: |
+            build/web/
+            build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Clear intermediate build outputs before profile build
+        run: |
+          flutter clean
+          flutter pub get
+          df -h
 
       - name: Build Android profile APK for performance review
         run: flutter build apk --profile
 
-      - name: Upload Web and Android QA builds
+      - name: Upload Android profile QA build
         uses: actions/upload-artifact@v4
         with:
-          name: hibir-ui-qa-builds
-          path: |
-            build/web/
-            build/app/outputs/flutter-apk/app-debug.apk
-            build/app/outputs/flutter-apk/app-profile.apk
+          name: hibir-android-profile-qa
+          path: build/app/outputs/flutter-apk/app-profile.apk
           if-no-files-found: error
           retention-days: 7
