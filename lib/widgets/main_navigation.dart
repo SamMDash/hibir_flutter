@@ -81,9 +81,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final mediaQuery = MediaQuery.of(context);
     final size = mediaQuery.size;
     final padding = mediaQuery.padding;
+    // Reserve enough width for the visible label as system text scaling grows.
+    final moreButtonWidth = (112.0 +
+            (mediaQuery.textScaler.scale(14) - 14) * 4)
+        .clamp(112.0, 168.0)
+        .toDouble();
 
     // Default position: lower right, just above the bottom bar
-    final defaultX = size.width - 124.0;
+    final defaultX = size.width - moreButtonWidth - 12.0;
     final defaultY = size.height - 145.0 - padding.bottom;
 
     final currentX = _fabPosition?.dx ?? defaultX;
@@ -92,7 +97,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     // Keep clamped inside screen bounds
     final clampedX = currentX.clamp(
       12.0,
-      (size.width - 124.0).clamp(12.0, double.infinity),
+      (size.width - moreButtonWidth - 12.0).clamp(12.0, double.infinity),
     );
     final clampedY = currentY.clamp(
       padding.top + 12.0,
@@ -130,7 +135,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               child: HibirGlassActionButton(
                 label: 'More',
                 tooltip: 'Open all modules',
-                width: 112,
+                width: moreButtonWidth,
                 height: 52,
                 icon: Row(
                   mainAxisSize: MainAxisSize.min,
