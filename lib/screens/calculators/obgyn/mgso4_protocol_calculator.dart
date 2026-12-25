@@ -33,14 +33,16 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
     const headerColor = Color(0xFFDC2626);
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.obgynColor,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: CustomScrollView(
             slivers: [
@@ -526,6 +528,7 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
     ),
   ),
 ),
+      ),
 );
   }
 

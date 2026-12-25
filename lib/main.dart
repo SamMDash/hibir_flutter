@@ -35,9 +35,6 @@ class HibirApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
 
-    // The system UI overlay style is now handled by the MaterialApp theme.
-    // The theme's appBarTheme.systemOverlayStyle will be used, which adapts to brightness.
-
     return MaterialApp(
       title: 'HIBIR Medical',
       debugShowCheckedModeBanner: false,
@@ -45,12 +42,21 @@ class HibirApp extends StatelessWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: themeProvider.themeMode,
       builder: (context, child) {
+        final lightTokens = HibirGlassTheme.light;
+        final darkTokens = HibirGlassTheme.dark;
+
         final lightGlass = GlassThemeVariant.light.copyWith(
           settings: GlassThemeVariant.light.settings?.copyWith(
-            glassColor: HibirGlassTheme.light.surfaceTint,
-            blur: HibirGlassTheme.light.blurSigma,
+            glassColor: lightTokens.surfaceTint,
+            blur: lightTokens.blurSigma,
+            thickness: lightTokens.thickness,
+            lightIntensity: lightTokens.lightIntensity,
+            ambientStrength: lightTokens.ambientStrength,
+            refractiveIndex: lightTokens.refractiveIndex,
+            saturation: lightTokens.saturation,
+            chromaticAberration: lightTokens.chromaticAberration,
           ),
-          borderRadius: HibirGlassTheme.light.chromeRadius,
+          borderRadius: lightTokens.chromeRadius,
           glowColors: const GlassGlowColors(
             primary: AppTheme.primaryColor,
             success: AppTheme.successColor,
@@ -61,10 +67,16 @@ class HibirApp extends StatelessWidget {
         );
         final darkGlass = GlassThemeVariant.dark.copyWith(
           settings: GlassThemeVariant.dark.settings?.copyWith(
-            glassColor: HibirGlassTheme.dark.surfaceTint,
-            blur: HibirGlassTheme.dark.blurSigma,
+            glassColor: darkTokens.surfaceTint,
+            blur: darkTokens.blurSigma,
+            thickness: darkTokens.thickness,
+            lightIntensity: darkTokens.lightIntensity,
+            ambientStrength: darkTokens.ambientStrength,
+            refractiveIndex: darkTokens.refractiveIndex,
+            saturation: darkTokens.saturation,
+            chromaticAberration: darkTokens.chromaticAberration,
           ),
-          borderRadius: HibirGlassTheme.dark.chromeRadius,
+          borderRadius: darkTokens.chromeRadius,
           glowColors: const GlassGlowColors(
             primary: AppTheme.primaryColor,
             success: AppTheme.successColor,

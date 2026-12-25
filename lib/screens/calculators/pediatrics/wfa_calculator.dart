@@ -149,14 +149,16 @@ class _WFACalculatorState extends State<WFACalculator> {
     final color = AppTheme.pediatricsColor;
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.pediatricsColor,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: CustomScrollView(
             slivers: [
@@ -254,6 +256,7 @@ class _WFACalculatorState extends State<WFACalculator> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

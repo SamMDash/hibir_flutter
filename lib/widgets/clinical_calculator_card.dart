@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../constants/theme.dart';
 import 'hibir_glass_components.dart';
 
+/// Unified, high-contrast clinical catalog card used across Favorites,
+/// specialty hubs, growth assessment, and protocol discovery.
 class ClinicalCalculatorCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -29,45 +31,80 @@ class ClinicalCalculatorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final highContrast = MediaQuery.maybeOf(context)?.highContrast ?? false;
+
+    final cardColor = highContrast
+        ? cs.surfaceContainerHighest
+        : (isDark
+              ? const Color(0xFF141E30).withValues(alpha: 0.82)
+              : Colors.white.withValues(alpha: 0.86));
+    final borderColor = highContrast
+        ? cs.outline
+        : (isDark
+              ? Colors.white.withValues(alpha: 0.12)
+              : Colors.white.withValues(alpha: 0.92));
+    final shadowColor = isDark
+        ? Colors.black.withValues(alpha: 0.28)
+        : accentColor.withValues(alpha: 0.08);
 
     return Align(
       alignment: Alignment.center,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
-        child: Card(
-          elevation: 0,
-          color: cs.surfaceContainerLow,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            side: BorderSide(color: cs.outlineVariant.withAlpha(80)),
-          ),
-          clipBehavior: Clip.antiAlias,
+        child: Container(
           margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(AppTheme.spaceLg),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _IconBadge(icon: icon, color: accentColor),
-                  const SizedBox(width: AppTheme.spaceLg),
-                  Expanded(
-                    child: _CardContent(
-                      title: title,
-                      subtitle: subtitle,
-                      badge: badge,
-                      accentColor: accentColor,
-                      theme: theme,
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: borderColor,
+              width: highContrast ? 1.5 : 1.0,
+            ),
+            boxShadow: highContrast
+                ? null
+                : [
+                    BoxShadow(
+                      color: shadowColor,
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                      spreadRadius: -4,
                     ),
-                  ),
-                  const SizedBox(width: AppTheme.spaceSm),
-                  _CardActions(
-                    isFavorite: isFavorite,
-                    onFavoriteToggle: onFavoriteToggle,
-                    colorScheme: cs,
-                  ),
-                ],
+                  ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(22),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(22),
+              splashColor: accentColor.withValues(alpha: 0.10),
+              highlightColor: accentColor.withValues(alpha: 0.05),
+              child: Padding(
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _IconBadge(icon: icon, color: accentColor),
+                    const SizedBox(width: AppTheme.spaceLg),
+                    Expanded(
+                      child: _CardContent(
+                        title: title,
+                        subtitle: subtitle,
+                        badge: badge,
+                        accentColor: accentColor,
+                        theme: theme,
+                      ),
+                    ),
+                    const SizedBox(width: AppTheme.spaceSm),
+                    _CardActions(
+                      isFavorite: isFavorite,
+                      onFavoriteToggle: onFavoriteToggle,
+                      colorScheme: cs,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -85,12 +122,16 @@ class _IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      width: 48,
-      height: 48,
+      width: 50,
+      height: 50,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        color: color.withValues(alpha: isDark ? 0.22 : 0.12),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: color.withValues(alpha: isDark ? 0.34 : 0.20),
+        ),
       ),
       child: Icon(icon, color: color, size: 24),
     );
@@ -114,40 +155,45 @@ class _CardContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = theme.brightness == Brightness.dark;
+    final badgeFg = isDark
+        ? Color.lerp(accentColor, Colors.white, 0.32)!
+        : accentColor;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
           style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            height: 1.3,
+            fontWeight: FontWeight.w700,
+            height: 1.26,
           ),
         ),
-        const SizedBox(height: AppTheme.spaceXs),
+        const SizedBox(height: 4),
         Text(
           subtitle,
-          style: theme.textTheme.bodyMedium?.copyWith(
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
-            height: 1.4,
+            height: 1.38,
+            fontSize: 13,
           ),
         ),
-        const SizedBox(height: AppTheme.spaceSm),
+        const SizedBox(height: 8),
         Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.spaceSm,
-            vertical: AppTheme.spaceXs,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
           decoration: BoxDecoration(
-            color: accentColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+            color: accentColor.withValues(alpha: isDark ? 0.18 : 0.10),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             badge,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: accentColor,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
+              color: badgeFg,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
             ),
           ),
         ),
@@ -169,10 +215,10 @@ class _CardActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (onFavoriteToggle != null)
+        if (onFavoriteToggle != null) ...[
           HibirGlassActionButton(
             label: isFavorite ? 'Remove from favorites' : 'Add to favorites',
             tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
@@ -182,12 +228,20 @@ class _CardActions extends StatelessWidget {
                   ? AppTheme.warningColor
                   : colorScheme.onSurfaceVariant,
             ),
+            accentColor: isFavorite ? AppTheme.warningColor : null,
+            isActive: isFavorite,
             width: 48,
             height: 48,
-            iconSize: 22,
+            iconSize: 21,
             onPressed: onFavoriteToggle,
           ),
-        Icon(Icons.chevron_right, color: colorScheme.outlineVariant),
+          const SizedBox(width: 4),
+        ],
+        Icon(
+          Icons.chevron_right_rounded,
+          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
+          size: 22,
+        ),
       ],
     );
   }

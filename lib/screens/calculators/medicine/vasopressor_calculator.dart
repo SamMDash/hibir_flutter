@@ -328,14 +328,16 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
     final color = AppTheme.medicineColor;
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.medicineColor,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: CustomScrollView(
             slivers: [
@@ -442,6 +444,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -456,7 +459,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimary,
-            fontFamily: 'Nyala',
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
         ),
         const SizedBox(height: AppTheme.spaceSm),
@@ -502,7 +505,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.textPrimary,
-                fontFamily: 'Nyala',
+                fontFamilyFallback: AppTheme.fontFallback,
               ),
             ),
             const SizedBox(height: AppTheme.spaceLg),
@@ -591,7 +594,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.textPrimary,
-                fontFamily: 'Nyala',
+                fontFamilyFallback: AppTheme.fontFallback,
               ),
             ),
             const SizedBox(height: AppTheme.spaceLg),
@@ -696,7 +699,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              fontFamily: 'Nyala',
+              fontFamilyFallback: AppTheme.fontFallback,
             ),
           ),
         ],
@@ -769,7 +772,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: AppTheme.errorColor.withValues(alpha: 0.9),
-                        fontFamily: 'Nyala',
+                        fontFamilyFallback: AppTheme.fontFallback,
                       ),
                     ),
                   ),
@@ -825,7 +828,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: AppTheme.successColor.withValues(alpha: 0.9),
-                        fontFamily: 'Nyala',
+                        fontFamilyFallback: AppTheme.fontFallback,
                       ),
                     ),
                   ),
@@ -904,7 +907,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
-              fontFamily: 'Nyala',
+              fontFamilyFallback: AppTheme.fontFallback,
             ),
           ),
           Text(
@@ -913,7 +916,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppTheme.primaryColor,
-              fontFamily: 'Nyala',
+              fontFamilyFallback: AppTheme.fontFallback,
             ),
           ),
         ],
@@ -958,7 +961,7 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.warningColor.withValues(alpha: 0.9),
-                      fontFamily: 'Nyala',
+                      fontFamilyFallback: AppTheme.fontFallback,
                     ),
                   ),
                 ],

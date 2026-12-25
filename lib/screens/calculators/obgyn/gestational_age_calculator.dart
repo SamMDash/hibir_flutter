@@ -184,14 +184,16 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     const color = _primaryAccent;
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.obgynColor,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: CustomScrollView(
             slivers: [
@@ -326,6 +328,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

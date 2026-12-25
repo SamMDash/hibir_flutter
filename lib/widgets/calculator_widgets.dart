@@ -63,11 +63,23 @@ class CalculatorToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
-      child: (isSelected
-          ? FilledButton(onPressed: onTap, child: Text(label))
-          : FilledButton.tonal(onPressed: onTap, child: Text(label))),
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
+      child: isSelected
+          ? FilledButton.icon(
+              onPressed: onTap,
+              icon: const Icon(Icons.check_rounded, size: 18),
+              label: Text(label),
+            )
+          : OutlinedButton(
+              onPressed: onTap,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: cs.onSurface,
+                backgroundColor: cs.surfaceContainerHighest.withValues(alpha: 0.45),
+              ),
+              child: Text(label),
+            ),
     );
   }
 }
@@ -100,7 +112,7 @@ class CalculatorInputField extends StatelessWidget {
         suffixText: suffixText,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppTheme.spaceLg,
-          vertical: AppTheme.spaceMd,
+          vertical: 14,
         ),
       ),
     );
@@ -125,9 +137,12 @@ class CalculatorActionRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
+          flex: 3,
           child: HibirGlassActionButton(
             label: 'Calculate clinical result',
             tooltip: isBusy ? 'Calculating' : 'Calculate',
+            accentColor: cs.primary,
+            isActive: !isBusy && onCalculate != null,
             icon: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -137,14 +152,19 @@ class CalculatorActionRow extends StatelessWidget {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: cs.onSurface,
+                      color: cs.primary,
                     ),
                   )
                 else
                   const Icon(Icons.calculate_rounded),
                 const SizedBox(width: AppTheme.spaceSm),
                 const Flexible(
-                  child: Text('Calculate', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    'Calculate',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),
@@ -156,6 +176,7 @@ class CalculatorActionRow extends StatelessWidget {
         ),
         const SizedBox(width: AppTheme.spaceMd),
         Expanded(
+          flex: 2,
           child: HibirGlassActionButton(
             label: 'Reset calculator inputs',
             tooltip: 'Reset',
@@ -165,7 +186,12 @@ class CalculatorActionRow extends StatelessWidget {
                 Icon(Icons.refresh_rounded),
                 SizedBox(width: AppTheme.spaceSm),
                 Flexible(
-                  child: Text('Reset', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    'Reset',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
@@ -187,39 +213,65 @@ class CalculatorResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final isDark = theme.brightness == Brightness.dark;
     final isCritical =
         output.isEmergency ||
         (output.redFlags?.isNotEmpty ?? false) ||
         output.emergencyEscalation != null;
     final accent = isCritical ? cs.error : cs.primary;
 
-    return Card(
-      elevation: 0,
-      color: isCritical ? cs.errorContainer.withAlpha(35) : cs.surfaceContainerLow,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        side: BorderSide(color: accent, width: isCritical ? 2 : 1),
+    return Container(
+      decoration: BoxDecoration(
+        color: isCritical
+            ? cs.errorContainer.withValues(alpha: isDark ? 0.35 : 0.45)
+            : (isDark
+                  ? const Color(0xFF141E30).withValues(alpha: 0.92)
+                  : Colors.white.withValues(alpha: 0.94)),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: isCritical ? accent : accent.withValues(alpha: 0.32),
+          width: isCritical ? 2 : 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+            spreadRadius: -4,
+          ),
+        ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
-                  isCritical ? Icons.emergency : Icons.assessment_outlined,
-                  color: accent,
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    isCritical
+                        ? Icons.emergency_rounded
+                        : Icons.analytics_outlined,
+                    color: accent,
+                    size: 20,
+                  ),
                 ),
-                const SizedBox(width: AppTheme.spaceSm),
+                const SizedBox(width: AppTheme.spaceMd),
                 Expanded(
                   child: Text(
                     'Calculated Result',
                     style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       color: accent,
                     ),
                   ),
@@ -227,18 +279,19 @@ class CalculatorResultCard extends StatelessWidget {
                 if (isCritical)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.spaceSm,
-                      vertical: AppTheme.spaceXs,
+                      horizontal: 10,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
                       color: cs.error,
-                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       'CRITICAL',
                       style: textTheme.labelSmall?.copyWith(
                         color: cs.onError,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
                       ),
                     ),
                   ),
@@ -247,25 +300,33 @@ class CalculatorResultCard extends StatelessWidget {
             const SizedBox(height: AppTheme.spaceMd),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: isCritical
                     ? cs.errorContainer.withValues(alpha: 0.5)
-                    : cs.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                    : accent.withValues(alpha: isDark ? 0.12 : 0.06),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     output.value,
-                    style: textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    style: AppTheme.monoStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
                       color: accent,
+                      height: 1.25,
                     ),
                   ),
-                  const SizedBox(height: AppTheme.spaceXs),
-                  Text(output.interpretation, style: textTheme.bodyMedium),
+                  const SizedBox(height: 6),
+                  Text(
+                    output.interpretation,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: cs.onSurface,
+                      height: 1.45,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -290,36 +351,52 @@ class _EscalationPanel extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.all(AppTheme.spaceMd),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cs.errorContainer,
-        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-        border: Border.all(color: cs.error),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: cs.error, width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'EMERGENCY ESCALATION & RED FLAGS',
-            style: textTheme.titleSmall?.copyWith(
-              color: cs.onErrorContainer,
-              fontWeight: FontWeight.bold,
-            ),
+          Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: cs.onErrorContainer, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'EMERGENCY ESCALATION & RED FLAGS',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: cs.onErrorContainer,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+            ],
           ),
           if (output.emergencyEscalation != null) ...[
-            const SizedBox(height: AppTheme.spaceXs),
+            const SizedBox(height: 6),
             Text(
               output.emergencyEscalation!,
               style: textTheme.bodySmall?.copyWith(
                 color: cs.onErrorContainer,
                 fontWeight: FontWeight.w600,
+                height: 1.4,
               ),
             ),
           ],
           ...?output.redFlags?.map(
-            (flag) => Text(
-              '• $flag',
-              style: textTheme.bodySmall?.copyWith(color: cs.onErrorContainer),
+            (flag) => Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '• $flag',
+                style: textTheme.bodySmall?.copyWith(
+                  color: cs.onErrorContainer,
+                  height: 1.35,
+                ),
+              ),
             ),
           ),
         ],

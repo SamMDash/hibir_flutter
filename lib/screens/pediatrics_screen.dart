@@ -35,7 +35,7 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
           'Weight-based dosing & liquid mL conversion for 30+ NEML drugs',
       'route': 'dosing',
       'widget': const PediatricDosingCalculator(),
-      'icon': Icons.medication_liquid,
+      'icon': Icons.medication_liquid_rounded,
       'colorIndex': 0,
     },
     {
@@ -45,7 +45,7 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
           'Full EFDA/NEML formulary with pediatric suspensions & dosing',
       'route': 'DrugFormulary',
       'widget': const DrugFormularyScreen(),
-      'icon': Icons.menu_book_outlined,
+      'icon': Icons.menu_book_rounded,
       'colorIndex': 5,
     },
     {
@@ -55,7 +55,7 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
           'Inpatient F-75/ReSoMal & OTP RUTF sachets (Ethiopian FMOH)',
       'route': 'sam',
       'widget': const SAMCalculator(),
-      'icon': Icons.child_care,
+      'icon': Icons.child_care_rounded,
       'colorIndex': 1,
     },
     {
@@ -74,7 +74,7 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
       'description': 'Newborn assessment tool for immediate postnatal care',
       'route': 'Apgar',
       'widget': const ApgarCalculator(),
-      'icon': Icons.baby_changing_station,
+      'icon': Icons.baby_changing_station_rounded,
       'colorIndex': 3,
     },
     {
@@ -83,7 +83,7 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
       'description': 'Holliday-Segar 4-2-1 pediatric daily fluid requirements',
       'route': 'mf',
       'widget': const MaintenanceFluidCalculator(),
-      'icon': Icons.water_drop,
+      'icon': Icons.water_drop_rounded,
       'colorIndex': 4,
     },
     {
@@ -92,7 +92,7 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
       'description': 'WHO growth standards and anthropometric calculators',
       'route': 'growth',
       'widget': const GrowthAssessmentScreen(),
-      'icon': Icons.child_care,
+      'icon': Icons.monitor_weight_outlined,
       'colorIndex': 5,
     },
     {
@@ -102,7 +102,7 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
           'Corrected-age growth assessment for neonates (WFA, WFH, LHFA, HCFA)',
       'route': 'neonate_growth',
       'widget': const NeonateGrowthCalculator(),
-      'icon': Icons.baby_changing_station,
+      'icon': Icons.child_friendly_rounded,
       'colorIndex': 6,
     },
     {
@@ -112,7 +112,7 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
           'Calculate GA at delivery and classify term/preterm status',
       'route': 'ga_delivery',
       'widget': const GADeliveryCalculator(),
-      'icon': Icons.schedule,
+      'icon': Icons.schedule_rounded,
       'colorIndex': 7,
     },
   ];
@@ -131,169 +131,146 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
     return colors[index % colors.length];
   }
 
-  int _buildCalcsIndex(Map<String, dynamic> calc) {
-    return calculators.indexOf(calc);
-  }
+  int _buildCalcsIndex(Map<String, dynamic> calc) => calculators.indexOf(calc);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final color = AppTheme.pediatricsColor;
+    const color = AppTheme.pediatricsColor;
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
-        type: MaterialType.transparency,
-        child: DefaultTextStyle(
-          style: TextStyle(
-            color: cs.onSurface,
-            decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
-          ),
-          child: CustomScrollView(
-            slivers: [
-              // ── Pinned SliverAppBar Header ─────────────────────────────
-              SliverAppBar(
-                pinned: true,
-                backgroundColor: Colors.transparent,
-                surfaceTintColor: Colors.transparent,
-                foregroundColor: cs.onSurface,
-                elevation: 0,
-                scrolledUnderElevation: 0,
-                flexibleSpace: const HibirGlassSurface(
-                  padding: EdgeInsets.zero,
-                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  radius: AppTheme.radiusXl,
-                  child: SizedBox.expand(),
-                ),
-                title: Text(
-                  'Pediatrics',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.search),
-                    tooltip: 'Universal Clinical Search',
-                    onPressed: () => showSearch(
-                      context: context,
-                      delegate: UniversalSearchDelegate(context),
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: color,
+        child: Material(
+          type: MaterialType.transparency,
+          child: DefaultTextStyle(
+            style: TextStyle(
+              color: cs.onSurface,
+              decoration: TextDecoration.none,
+              fontFamilyFallback: AppTheme.fontFallback,
+            ),
+            child: CustomScrollView(
+              slivers: [
+                HibirGlassSliverAppBar(
+                  title: 'Pediatrics',
+                  centerTitle: true,
+                  accentColor: color,
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.search_rounded),
+                      tooltip: 'Universal Clinical Search',
+                      onPressed: () => showSearch(
+                        context: context,
+                        delegate: UniversalSearchDelegate(context),
+                      ),
                     ),
+                    IconButton(
+                      icon: const Icon(Icons.calendar_month_outlined),
+                      tooltip: 'Dual Calendar Converter',
+                      onPressed: () => CalendarConverterSheet.show(context),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.history_rounded),
+                      tooltip: 'Pediatrics History',
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const HistoryScreen(
+                            module: 'pediatrics',
+                            moduleName: 'Pediatrics',
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ),
+                const SliverToBoxAdapter(
+                  child: SpecialtyHeaderBanner(
+                    badge: 'Specialty Hub • Pediatrics & Neonatology',
+                    subtitle:
+                        'WHO growth standards, dosing, fluid plans & newborn care',
+                    color: color,
+                    icon: Icons.child_care_rounded,
+                    maxWidth: 1160,
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.calendar_month_outlined),
-                    tooltip: 'Dual Calendar Converter',
-                    onPressed: () => CalendarConverterSheet.show(context),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.history),
-                    tooltip: 'Pediatrics History',
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const HistoryScreen(
-                          module: 'pediatrics',
-                          moduleName: 'Pediatrics',
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.spaceLg,
+                      AppTheme.spaceSm,
+                      AppTheme.spaceLg,
+                      124,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1160),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ValueListenableBuilder<Set<String>>(
+                              valueListenable:
+                                  FavoritesService.instance.favorites,
+                              builder: (context, favorites, _) {
+                                final favCalcs = calculators
+                                    .where((c) => favorites.contains(c['id']))
+                                    .toList();
+
+                                if (favCalcs.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const HibirSectionHeader(
+                                      title: 'Favorites',
+                                      icon: Icons.star_rounded,
+                                      accentColor: AppTheme.warningColor,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    ResponsiveCardGrid(
+                                      children: favCalcs
+                                          .map(
+                                            (calc) => _buildCalculatorCard(
+                                              context,
+                                              calc,
+                                              _buildCalcsIndex(calc),
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
+                                    const SizedBox(height: AppTheme.spaceLg),
+                                  ],
+                                );
+                              },
+                            ),
+                            const HibirSectionHeader(
+                              title: 'All Calculators',
+                              icon: Icons.calculate_rounded,
+                              accentColor: color,
+                            ),
+                            const SizedBox(height: 8),
+                            ResponsiveCardGrid(
+                              children: calculators.asMap().entries.map((entry) {
+                                return _buildCalculatorCard(
+                                  context,
+                                  entry.value,
+                                  entry.key,
+                                );
+                              }).toList(),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
-
-              // ── Specialty Hub Banner ───────────────────────────────────
-              SliverToBoxAdapter(
-                child: SpecialtyHeaderBanner(
-                  badge: '👶 Specialty Hub • Pediatrics & Child Health',
-                  subtitle:
-                      'Pediatric dosing, SAM protocols, fluids & neonatal care',
-                  color: color,
                 ),
-              ),
-
-              // ── Responsive clinical calculator catalog ─────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.spaceLg,
-                    AppTheme.spaceSm,
-                    AppTheme.spaceLg,
-                    AppTheme.spaceXxl,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1160),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ValueListenableBuilder<Set<String>>(
-                            valueListenable: FavoritesService.instance.favorites,
-                            builder: (context, favorites, _) {
-                              final favCalcs = calculators
-                                  .where((c) => favorites.contains(c['id']))
-                                  .toList();
-
-                              if (favCalcs.isEmpty) {
-                                return const SizedBox.shrink();
-                              }
-
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                                    child: Text(
-                                      'Favorites',
-                                      style: theme.textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ResponsiveCardGrid(
-                                    children: favCalcs
-                                        .map(
-                                          (calc) => _buildCalculatorCard(
-                                            context,
-                                            calc,
-                                            _buildCalcsIndex(calc),
-                                          ),
-                                        )
-                                        .toList(),
-                                  ),
-                                  const SizedBox(height: AppTheme.spaceLg),
-                                ],
-                              );
-                            },
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Text(
-                              'All Calculators',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          ResponsiveCardGrid(
-                            children: calculators.asMap().entries.map((entry) {
-                              return _buildCalculatorCard(
-                                context,
-                                entry.value,
-                                entry.key,
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -326,7 +303,9 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => calculator['widget'] as Widget),
+              MaterialPageRoute(
+                builder: (_) => calculator['widget'] as Widget,
+              ),
             );
           },
         );

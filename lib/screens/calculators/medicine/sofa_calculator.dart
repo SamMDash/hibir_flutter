@@ -149,14 +149,16 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
     final color = AppTheme.medicineColor;
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.medicineColor,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: CustomScrollView(
             slivers: [
@@ -255,6 +257,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -286,7 +289,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.warningColor.withValues(alpha: 0.9),
-                      fontFamily: 'Nyala',
+                      fontFamilyFallback: AppTheme.fontFallback,
                     ),
                   ),
                 ],
@@ -331,7 +334,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
                     fontSize: 18,
-                    fontFamily: 'Nyala',
+                    fontFamilyFallback: AppTheme.fontFallback,
                   ),
                 ),
               ],
@@ -343,7 +346,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                 color: AppTheme.textSecondary,
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
-                fontFamily: 'Nyala',
+                fontFamilyFallback: AppTheme.fontFallback,
               ),
               textAlign: TextAlign.center,
             ),
@@ -462,7 +465,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                         fontWeight: FontWeight.bold,
                         color: getResultColor(percentile),
                         letterSpacing: -0.5,
-                        fontFamily: 'Nyala',
+                        fontFamilyFallback: AppTheme.fontFallback,
                       ),
                     ),
                     Text(
@@ -471,7 +474,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                         fontSize: 14,
                         color: AppTheme.textSecondary,
                         fontWeight: FontWeight.w500,
-                        fontFamily: 'Nyala',
+                        fontFamilyFallback: AppTheme.fontFallback,
                       ),
                     ),
                   ],
@@ -687,7 +690,7 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.primaryColor.withValues(alpha: 0.9),
-                  fontFamily: 'Nyala',
+                  fontFamilyFallback: AppTheme.fontFallback,
                 ),
               ),
             ],

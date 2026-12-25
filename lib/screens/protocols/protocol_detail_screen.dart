@@ -75,14 +75,16 @@ class ProtocolDetailScreen extends StatelessWidget {
     final markdownStyle = _createMarkdownStyleSheet(context);
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: color,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: CustomScrollView(
         slivers: [
@@ -101,7 +103,7 @@ class ProtocolDetailScreen extends StatelessWidget {
 
             flexibleSpace: const HibirGlassSurface(
               padding: EdgeInsets.zero,
-              margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              margin: EdgeInsets.fromLTRB(10, 6, 10, 4),
               radius: AppTheme.radiusXl,
               child: SizedBox.expand(),
             ),
@@ -205,6 +207,7 @@ class ProtocolDetailScreen extends StatelessWidget {
         ],
       ),
         ),
+      ),
       ),
     );
   }

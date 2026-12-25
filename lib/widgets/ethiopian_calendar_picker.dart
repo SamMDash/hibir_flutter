@@ -70,7 +70,7 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    fontFamily: 'Nyala',
+                    fontFamilyFallback: AppTheme.fontFallback,
                     decoration: TextDecoration.none,
                   ),
                 ),
@@ -87,7 +87,7 @@ class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
             selectedDate!.toString(),
             style: TextStyle(
               fontSize: 16,
-              fontFamily: 'Nyala',
+              fontFamilyFallback: AppTheme.fontFallback,
               color: cs.onSurface,
               decoration: TextDecoration.none,
             ),
@@ -395,7 +395,7 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                     'ምረጥ',
                     style: TextStyle(
                       fontSize: 16,
-                      fontFamily: 'Nyala',
+                      fontFamilyFallback: AppTheme.fontFallback,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -481,7 +481,7 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
                             fontSize: distance == 0
                                 ? 20
                                 : 18, // Larger text for selected item
-                            fontFamily: 'Nyala',
+                            fontFamilyFallback: AppTheme.fontFallback,
                             fontWeight: distance == 0
                                 ? FontWeight.bold
                                 : FontWeight.w500,

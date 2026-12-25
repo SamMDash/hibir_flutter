@@ -433,14 +433,16 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         (selectedMed['isAgeBanded'] == true || (weightVal != null && weightVal > 0));
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.pediatricsColor,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: CustomScrollView(
             slivers: [
@@ -620,6 +622,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

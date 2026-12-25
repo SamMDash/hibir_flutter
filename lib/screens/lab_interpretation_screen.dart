@@ -85,73 +85,58 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
     final cs = theme.colorScheme;
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
-        type: MaterialType.transparency,
-        child: DefaultTextStyle(
-          style: TextStyle(
-            color: cs.onSurface,
-            decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
-          ),
-          child: NestedScrollView(
-            headerSliverBuilder: (context, innerBoxIsScrolled) => [
-              SliverAppBar(
-                pinned: true,
-                backgroundColor: Colors.transparent,
-
-                surfaceTintColor: Colors.transparent,
-
-                foregroundColor: cs.onSurface,
-
-                elevation: 0,
-
-                scrolledUnderElevation: 0,
-
-                flexibleSpace: const HibirGlassSurface(
-                  padding: EdgeInsets.zero,
-                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  radius: AppTheme.radiusXl,
-                  child: SizedBox.expand(),
-                ),
-                title: Text(
-                  'Lab Interpretation',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.medicineColor,
+        child: Material(
+          type: MaterialType.transparency,
+          child: DefaultTextStyle(
+            style: TextStyle(
+              color: cs.onSurface,
+              decoration: TextDecoration.none,
+              fontFamilyFallback: AppTheme.fontFallback,
+            ),
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                HibirGlassSliverAppBar(
+                  title: 'Lab Interpretation',
+                  centerTitle: true,
+                  accentColor: AppTheme.medicineColor,
+                  bottom: TabBar(
+                    controller: _tabController,
+                    tabs: const [
+                      Tab(text: 'Reference'),
+                      Tab(text: 'Calculators'),
+                    ],
                   ),
                 ),
-                bottom: TabBar(
-                  controller: _tabController,
-                  tabs: const [
-                    Tab(text: 'Reference'),
-                    Tab(text: 'Calculators'),
-                  ],
-                ),
-              ),
-              const SliverToBoxAdapter(
-                child: SpecialtyHeaderBanner(
-                  badge: '🧪 Diagnostics • Reference & Labs',
-                  subtitle: 'Clinical Chemistry, Hematology & Calculators',
-                  color: AppTheme.medicineColor,
-                ),
-              ),
-            ],
-            body: TabBarView(
-              controller: _tabController,
-              children: [
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1040),
-                    child: _buildReferenceTab(context),
-                  ),
-                ),
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1040),
-                    child: _buildCalculatorTab(context),
+                const SliverToBoxAdapter(
+                  child: SpecialtyHeaderBanner(
+                    badge: 'Diagnostics • Reference & Labs',
+                    subtitle: 'Clinical chemistry, hematology & calculators',
+                    color: AppTheme.medicineColor,
+                    icon: Icons.science_rounded,
+                    maxWidth: 1040,
                   ),
                 ),
               ],
+              body: TabBarView(
+                controller: _tabController,
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1040),
+                      child: _buildReferenceTab(context),
+                    ),
+                  ),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1040),
+                      child: _buildCalculatorTab(context),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

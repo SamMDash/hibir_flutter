@@ -8,7 +8,7 @@ import '../content_provenance_panel.dart';
 /// Wraps a clinical widget (calculator, protocol, checklist) with:
 /// - A high-risk "Review Before Use" gate (one-time per content version)
 /// - A deprecated-content blocker (when [metadata.deprecated] is true)
-/// - Prominent safety warnings panel
+/// - Prominent, high-contrast safety warnings panel
 /// - A [ContentProvenancePanel] footer
 class ClinicalSafetyShell extends StatefulWidget {
   final ClinicalContentMetadata metadata;
@@ -33,10 +33,7 @@ class ClinicalSafetyShell extends StatefulWidget {
 }
 
 class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
-  /// Whether the user has explicitly acknowledged the deprecated-content warning.
   bool _deprecatedAcknowledged = false;
-
-  /// Whether the high-risk review-before-use gate has been checked and acknowledged.
   bool _isHighRiskAcknowledged = false;
   bool _isLoadingHighRiskState = true;
 
@@ -81,7 +78,6 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // 1. If high-risk and not yet acknowledged, show the review-before-use barrier.
     if (widget.isHighRisk && !_isHighRiskAcknowledged) {
       return _HighRiskReviewBarrier(
         metadata: widget.metadata,
@@ -91,7 +87,6 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
       );
     }
 
-    // 2. If deprecated and not yet acknowledged, show the blocker.
     if (widget.metadata.deprecated && !_deprecatedAcknowledged) {
       return _DeprecatedContentBlocker(
         metadata: widget.metadata,
@@ -119,19 +114,16 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
     final cs = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: AppTheme.spaceMd),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTheme.spaceMd,
-        vertical: AppTheme.spaceSm,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: cs.errorContainer.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(8),
+        color: cs.errorContainer.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: cs.error.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
           Icon(Icons.shield_outlined, color: cs.error, size: 18),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               'High-Risk Clinical Protocol: Double-check all inputs, units & bedside context.',
@@ -150,25 +142,24 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
     final cs = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: AppTheme.spaceLg),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTheme.spaceMd,
-        vertical: AppTheme.spaceSm,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: cs.errorContainer,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: cs.error.withValues(alpha: 0.45)),
       ),
       child: Row(
         children: [
-          Icon(Icons.block, color: cs.onErrorContainer, size: 18),
+          Icon(Icons.block_rounded, color: cs.onErrorContainer, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'This content has been deprecated and may no longer reflect '
               'current guidance. Consult your latest local STG or senior clinician.',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: cs.onErrorContainer),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: cs.onErrorContainer),
             ),
           ),
         ],
@@ -187,11 +178,9 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: AppTheme.spaceLg),
       decoration: BoxDecoration(
-        color: cs.errorContainer.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: cs.error.withValues(alpha: 0.25),
-        ),
+        color: cs.errorContainer.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: cs.error.withValues(alpha: 0.3)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.spaceLg),
@@ -201,12 +190,14 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
             Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: cs.onErrorContainer),
-                const SizedBox(width: 12),
-                Text(
-                  'Clinical Safety Notice & Prerequisites',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: cs.onErrorContainer,
-                    fontWeight: FontWeight.bold,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Clinical Safety Notice & Prerequisites',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: cs.onErrorContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -230,7 +221,7 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
                         warning,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: cs.onErrorContainer,
-                          height: 1.35,
+                          height: 1.38,
                         ),
                       ),
                     ),
@@ -245,7 +236,6 @@ class _ClinicalSafetyShellState extends State<ClinicalSafetyShell> {
   }
 }
 
-/// Full-screen Review-Before-Use gate shown once per content version for high-risk tools.
 class _HighRiskReviewBarrier extends StatelessWidget {
   final ClinicalContentMetadata metadata;
   final String? notice;
@@ -269,24 +259,29 @@ class _HighRiskReviewBarrier extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Center(
-            child: CircleAvatar(
-              radius: 36,
-              backgroundColor: cs.errorContainer,
-              child: Icon(Icons.shield_outlined, size: 40, color: cs.error),
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: cs.errorContainer,
+                shape: BoxShape.circle,
+                border: Border.all(color: cs.error.withValues(alpha: 0.4), width: 1.5),
+              ),
+              child: Icon(Icons.shield_outlined, size: 36, color: cs.error),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Text(
             'High-Risk Clinical Calculation',
             style: textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               color: cs.error,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             'Review Required Before Use (v${metadata.contentVersion})',
             style: textTheme.titleSmall?.copyWith(color: cs.onSurfaceVariant),
@@ -294,10 +289,10 @@ class _HighRiskReviewBarrier extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(10),
+              color: cs.surfaceContainerHighest.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: cs.outlineVariant),
             ),
             child: Column(
@@ -306,7 +301,7 @@ class _HighRiskReviewBarrier extends StatelessWidget {
                 Text(
                   'Safety Principles:',
                   style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -317,7 +312,7 @@ class _HighRiskReviewBarrier extends StatelessWidget {
                           '• Independent verification by a second clinician is recommended.\n'
                           '• Verify that patient eligibility and contraindications are checked.\n'
                           '• Local hospital policy and senior clinician review supersede any app output.',
-                  style: textTheme.bodySmall?.copyWith(height: 1.45),
+                  style: textTheme.bodySmall?.copyWith(height: 1.5),
                 ),
               ],
             ),
@@ -327,7 +322,7 @@ class _HighRiskReviewBarrier extends StatelessWidget {
             Text(
               'Prerequisite Checks:',
               style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
@@ -338,7 +333,7 @@ class _HighRiskReviewBarrier extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
-                      Icons.check_circle_outline,
+                      Icons.check_circle_outline_rounded,
                       size: 16,
                       color: cs.primary,
                     ),
@@ -349,15 +344,15 @@ class _HighRiskReviewBarrier extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: onAcknowledge,
-            icon: const Icon(Icons.check),
+            icon: const Icon(Icons.check_rounded),
             label: const Text(
               'I have reviewed the clinical protocol — Proceed',
             ),
             style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: 15),
               backgroundColor: cs.error,
               foregroundColor: cs.onError,
             ),
@@ -375,8 +370,6 @@ class _HighRiskReviewBarrier extends StatelessWidget {
   }
 }
 
-/// Full-screen blocker shown when content is deprecated and the user has not
-/// yet acknowledged the warning.
 class _DeprecatedContentBlocker extends StatelessWidget {
   final ClinicalContentMetadata metadata;
   final VoidCallback onAcknowledged;
@@ -396,17 +389,25 @@ class _DeprecatedContentBlocker extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.block, size: 64, color: cs.error),
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: cs.errorContainer,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.block_rounded, size: 36, color: cs.error),
+          ),
           const SizedBox(height: 20),
           Text(
             'Deprecated content',
             style: textTheme.headlineSmall?.copyWith(
               color: cs.error,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Text(
             'This item (${metadata.itemId}) has been marked as deprecated '
             'and is no longer current guidance. It is preserved for historical '
@@ -416,7 +417,7 @@ class _DeprecatedContentBlocker extends StatelessWidget {
             style: textTheme.bodyMedium?.copyWith(height: 1.5),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
           FilledButton.tonal(
             onPressed: onAcknowledged,
             child: const Text('I understand — show anyway'),
@@ -426,7 +427,7 @@ class _DeprecatedContentBlocker extends StatelessWidget {
             onPressed: () => Navigator.maybePop(context),
             child: const Text('Go back'),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
           ContentProvenancePanel(metadata: metadata),
         ],
       ),

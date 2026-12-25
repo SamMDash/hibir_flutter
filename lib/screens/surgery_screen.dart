@@ -31,7 +31,7 @@ class _SurgeryScreenState extends State<SurgeryScreen> {
       'description': 'Hospital services triage scale & TEWS',
       'route': 'Triage',
       'widget': const TriageCalculator(),
-      'icon': Icons.emergency,
+      'icon': Icons.emergency_rounded,
       'colorIndex': 0,
     },
     {
@@ -40,7 +40,7 @@ class _SurgeryScreenState extends State<SurgeryScreen> {
       'description': 'Adult & pediatric trauma coma scale with GCS-P',
       'route': 'GCS',
       'widget': const GcsCalculator(),
-      'icon': Icons.psychology,
+      'icon': Icons.psychology_rounded,
       'colorIndex': 1,
     },
     {
@@ -49,7 +49,7 @@ class _SurgeryScreenState extends State<SurgeryScreen> {
       'description': 'MANTRELS acute appendicitis clinical decision aid',
       'route': 'Alvarado',
       'widget': const AlvaradoScoreCalculator(),
-      'icon': Icons.healing,
+      'icon': Icons.healing_rounded,
       'colorIndex': 2,
     },
     {
@@ -58,7 +58,7 @@ class _SurgeryScreenState extends State<SurgeryScreen> {
       'description': 'Rule of Nines, 24h fluids & urine titration',
       'route': 'Parkland',
       'widget': const ParklandCalculator(),
-      'icon': Icons.local_fire_department,
+      'icon': Icons.local_fire_department_rounded,
       'colorIndex': 3,
     },
     {
@@ -67,7 +67,7 @@ class _SurgeryScreenState extends State<SurgeryScreen> {
       'description': 'Wound care, RIG dosage & dual calendar vaccine schedule',
       'route': 'Rabies',
       'widget': const RabiesPepCalculator(),
-      'icon': Icons.pets,
+      'icon': Icons.pets_rounded,
       'colorIndex': 4,
     },
     {
@@ -76,7 +76,7 @@ class _SurgeryScreenState extends State<SurgeryScreen> {
       'description': 'Pressure ulcer risk assessment',
       'route': 'Braden',
       'widget': const BradenScoreCalculator(),
-      'icon': Icons.health_and_safety,
+      'icon': Icons.health_and_safety_rounded,
       'colorIndex': 5,
     },
   ];
@@ -93,169 +93,146 @@ class _SurgeryScreenState extends State<SurgeryScreen> {
     return colors[index % colors.length];
   }
 
-  int _buildCalcsIndex(Map<String, dynamic> calc) {
-    return calculators.indexOf(calc);
-  }
+  int _buildCalcsIndex(Map<String, dynamic> calc) => calculators.indexOf(calc);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final color = AppTheme.surgeryColor;
+    const color = AppTheme.surgeryColor;
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
-        type: MaterialType.transparency,
-        child: DefaultTextStyle(
-          style: TextStyle(
-            color: cs.onSurface,
-            decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
-          ),
-          child: CustomScrollView(
-            slivers: [
-              // ── Pinned SliverAppBar Header ─────────────────────────────
-              SliverAppBar(
-                pinned: true,
-                backgroundColor: Colors.transparent,
-                surfaceTintColor: Colors.transparent,
-                foregroundColor: cs.onSurface,
-                elevation: 0,
-                scrolledUnderElevation: 0,
-                flexibleSpace: const HibirGlassSurface(
-                  padding: EdgeInsets.zero,
-                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  radius: AppTheme.radiusXl,
-                  child: SizedBox.expand(),
-                ),
-                title: Text(
-                  'Surgery',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.search),
-                    tooltip: 'Universal Clinical Search',
-                    onPressed: () => showSearch(
-                      context: context,
-                      delegate: UniversalSearchDelegate(context),
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: color,
+        child: Material(
+          type: MaterialType.transparency,
+          child: DefaultTextStyle(
+            style: TextStyle(
+              color: cs.onSurface,
+              decoration: TextDecoration.none,
+              fontFamilyFallback: AppTheme.fontFallback,
+            ),
+            child: CustomScrollView(
+              slivers: [
+                HibirGlassSliverAppBar(
+                  title: 'Surgery',
+                  centerTitle: true,
+                  accentColor: color,
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.search_rounded),
+                      tooltip: 'Universal Clinical Search',
+                      onPressed: () => showSearch(
+                        context: context,
+                        delegate: UniversalSearchDelegate(context),
+                      ),
                     ),
+                    IconButton(
+                      icon: const Icon(Icons.calendar_month_outlined),
+                      tooltip: 'Dual Calendar Converter',
+                      onPressed: () => CalendarConverterSheet.show(context),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.history_rounded),
+                      tooltip: 'Surgery History',
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const HistoryScreen(
+                            module: 'surgery',
+                            moduleName: 'Surgery',
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ),
+                const SliverToBoxAdapter(
+                  child: SpecialtyHeaderBanner(
+                    badge: 'Specialty Hub • Surgery & Trauma',
+                    subtitle:
+                        'Emergency triage, trauma scores, burn resuscitation & PEP',
+                    color: color,
+                    icon: Icons.healing_rounded,
+                    maxWidth: 1160,
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.calendar_month_outlined),
-                    tooltip: 'Dual Calendar Converter',
-                    onPressed: () => CalendarConverterSheet.show(context),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.history),
-                    tooltip: 'Surgery History',
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const HistoryScreen(
-                          module: 'surgery',
-                          moduleName: 'Surgery',
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.spaceLg,
+                      AppTheme.spaceSm,
+                      AppTheme.spaceLg,
+                      AppTheme.spaceXxl,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1160),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ValueListenableBuilder<Set<String>>(
+                              valueListenable:
+                                  FavoritesService.instance.favorites,
+                              builder: (context, favorites, _) {
+                                final favCalcs = calculators
+                                    .where((c) => favorites.contains(c['id']))
+                                    .toList();
+
+                                if (favCalcs.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const HibirSectionHeader(
+                                      title: 'Favorites',
+                                      icon: Icons.star_rounded,
+                                      accentColor: AppTheme.warningColor,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    ResponsiveCardGrid(
+                                      children: favCalcs
+                                          .map(
+                                            (calc) => _buildCalculatorCard(
+                                              context,
+                                              calc,
+                                              _buildCalcsIndex(calc),
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
+                                    const SizedBox(height: AppTheme.spaceLg),
+                                  ],
+                                );
+                              },
+                            ),
+                            const HibirSectionHeader(
+                              title: 'All Calculators',
+                              icon: Icons.calculate_rounded,
+                              accentColor: color,
+                            ),
+                            const SizedBox(height: 8),
+                            ResponsiveCardGrid(
+                              children: calculators.asMap().entries.map((entry) {
+                                return _buildCalculatorCard(
+                                  context,
+                                  entry.value,
+                                  entry.key,
+                                );
+                              }).toList(),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
-
-              // ── Specialty Hub Banner ───────────────────────────────────
-              SliverToBoxAdapter(
-                child: SpecialtyHeaderBanner(
-                  badge: '🩹 Specialty Hub • Surgery & Emergency Trauma',
-                  subtitle:
-                      'Trauma triage, burn resuscitation & emergency surgery scoring',
-                  color: color,
                 ),
-              ),
-
-              // ── Responsive clinical calculator catalog ─────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.spaceLg,
-                    AppTheme.spaceSm,
-                    AppTheme.spaceLg,
-                    AppTheme.spaceXxl,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1160),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ValueListenableBuilder<Set<String>>(
-                            valueListenable: FavoritesService.instance.favorites,
-                            builder: (context, favorites, _) {
-                              final favCalcs = calculators
-                                  .where((c) => favorites.contains(c['id']))
-                                  .toList();
-
-                              if (favCalcs.isEmpty) {
-                                return const SizedBox.shrink();
-                              }
-
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                                    child: Text(
-                                      'Favorites',
-                                      style: theme.textTheme.titleSmall?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ResponsiveCardGrid(
-                                    children: favCalcs
-                                        .map(
-                                          (calc) => _buildCalculatorCard(
-                                            context,
-                                            calc,
-                                            _buildCalcsIndex(calc),
-                                          ),
-                                        )
-                                        .toList(),
-                                  ),
-                                  const SizedBox(height: AppTheme.spaceLg),
-                                ],
-                              );
-                            },
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Text(
-                              'All Calculators',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          ResponsiveCardGrid(
-                            children: calculators.asMap().entries.map((entry) {
-                              return _buildCalculatorCard(
-                                context,
-                                entry.value,
-                                entry.key,
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -288,7 +265,9 @@ class _SurgeryScreenState extends State<SurgeryScreen> {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => calculator['widget'] as Widget),
+              MaterialPageRoute(
+                builder: (_) => calculator['widget'] as Widget,
+              ),
             );
           },
         );

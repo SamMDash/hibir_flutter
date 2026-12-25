@@ -95,14 +95,16 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
     }
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.surgeryColor,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: CustomScrollView(
             slivers: [
@@ -435,7 +437,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                                         const SizedBox(height: AppTheme.spaceXs),
                                         Text(
                                           'Ethiopian Date: ${entry['eth']}',
-                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.infoColor, fontFamily: 'Nyala'),
+                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.infoColor, fontFamilyFallback: AppTheme.fontFallback),
                                         ),
                                         Text(
                                           entry['route'],
@@ -458,6 +460,7 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
     ),
   ),
 ),
+      ),
 );
 }
 }

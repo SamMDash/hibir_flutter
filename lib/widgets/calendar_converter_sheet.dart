@@ -257,7 +257,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
         style: TextStyle(
           color: cs.onSurface,
           decoration: TextDecoration.none,
-          fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+          fontFamilyFallback: AppTheme.fontFallback,
         ),
         child: HibirGlassSurface(
           padding: EdgeInsets.only(
@@ -266,7 +266,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
             right: AppTheme.spaceLg,
             bottom: MediaQuery.of(context).viewInsets.bottom + AppTheme.spaceXl,
           ),
-          radius: AppTheme.radiusXl,
+          radius: 32,
           clipBehavior: Clip.antiAlias,
           child: SingleChildScrollView(
             child: Column(
@@ -276,8 +276,8 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                 // ── Drag handle ────────────────────────────────────────────────
                 Center(
                   child: Container(
-                    width: 36,
-                    height: 4,
+                    width: 42,
+                    height: 4.5,
                     decoration: BoxDecoration(
                       color: cs.outlineVariant.withAlpha(160),
                       borderRadius: BorderRadius.circular(2),
@@ -1579,7 +1579,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                     child: HibirGlassSurface(
                       padding: EdgeInsets.zero,
                       margin: const EdgeInsets.all(8),
-                      radius: AppTheme.radiusXl,
+                      radius: 28,
                       clipBehavior: Clip.antiAlias,
                       child: child ?? const SizedBox.shrink(),
                     ),

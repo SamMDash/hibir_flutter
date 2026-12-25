@@ -33,31 +33,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
     _provider.loadHistory();
   }
 
-  SliverAppBar _buildSliverAppBar(ThemeData theme, ColorScheme cs) {
-    return SliverAppBar(
-      pinned: true,
-      backgroundColor: Colors.transparent,
-
-      surfaceTintColor: Colors.transparent,
-
-      foregroundColor: cs.onSurface,
-
-      elevation: 0,
-
-      scrolledUnderElevation: 0,
-
-      flexibleSpace: const HibirGlassSurface(
-        padding: EdgeInsets.zero,
-        margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        radius: AppTheme.radiusXl,
-        child: SizedBox.expand(),
-      ),
-      title: Text(
-        '${widget.moduleName} History',
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+  Widget _buildSliverAppBar() {
+    return HibirGlassSliverAppBar(
+      title: '${widget.moduleName} History',
+      centerTitle: true,
+      accentColor: AppTheme.primaryColor,
       actions: [
         if (_provider.entries.isNotEmpty) ...[
           IconButton(
@@ -66,10 +46,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
             tooltip: 'Export history',
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(Icons.delete_outline_rounded),
             onPressed: () => _showClearDialog(context),
             tooltip: 'Clear history',
           ),
+          const SizedBox(width: 6),
         ],
       ],
     );
@@ -79,207 +60,302 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return PopScope(
       canPop: true,
       child: GlassScaffold(
-        backgroundColor: cs.surface,
-        body: Material(
-          type: MaterialType.transparency,
-          child: DefaultTextStyle(
-            style: TextStyle(
-              color: cs.onSurface,
-              decoration: TextDecoration.none,
-              fontFamily: theme.textTheme.bodyMedium?.fontFamily,
-            ),
-            child: ListenableBuilder(
-              listenable: _provider,
-              builder: (context, _) {
-                if (_provider.loading) {
+        backgroundColor: Colors.transparent,
+        body: HibirAmbientBackground(
+          accentColor: AppTheme.primaryColor,
+          child: Material(
+            type: MaterialType.transparency,
+            child: DefaultTextStyle(
+              style: TextStyle(
+                color: cs.onSurface,
+                decoration: TextDecoration.none,
+                fontFamilyFallback: AppTheme.fontFallback,
+              ),
+              child: ListenableBuilder(
+                listenable: _provider,
+                builder: (context, _) {
+                  if (_provider.loading) {
+                    return CustomScrollView(
+                      slivers: [
+                        _buildSliverAppBar(),
+                        const SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                      ],
+                    );
+                  }
+                  if (_provider.entries.isEmpty) {
+                    return CustomScrollView(
+                      slivers: [
+                        _buildSliverAppBar(),
+                        const SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(24),
+                              child: HibirGlassEmptyState(
+                                icon: Icons.history_rounded,
+                                title: 'No history yet',
+                                message:
+                                    'Saved calculator runs and clinical logs will appear here for quick review and comparison.',
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+                  final filtered = _provider.entries.where((entry) {
+                    if (_patientFilter.trim().isEmpty) return true;
+                    final id = (entry.patientId ?? '').toLowerCase();
+                    return id.contains(_patientFilter.trim().toLowerCase());
+                  }).toList();
+
                   return CustomScrollView(
                     slivers: [
-                      _buildSliverAppBar(theme, cs),
-                      const SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(child: CircularProgressIndicator()),
+                      _buildSliverAppBar(),
+                      SliverToBoxAdapter(
+                        child: SpecialtyHeaderBanner(
+                          badge: 'Clinical History • ${widget.moduleName}',
+                          subtitle:
+                              'Calculation audit trail & saved clinical logs',
+                          color: AppTheme.primaryColor,
+                          icon: Icons.history_rounded,
+                          maxWidth: 1040,
+                        ),
                       ),
-                    ],
-                  );
-                }
-                if (_provider.entries.isEmpty) {
-                  return CustomScrollView(
-                    slivers: [
-                      _buildSliverAppBar(theme, cs),
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(
-                          child: HibirGlassSurface(
-                            padding: const EdgeInsets.all(28),
-                            radius: 20,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.history, size: 48, color: AppTheme.greyMedium),
-                                const SizedBox(height: 16),
-                                Text('No history yet', style: theme.textTheme.bodyLarge),
-                              ],
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppTheme.spaceLg,
+                            AppTheme.spaceSm,
+                            AppTheme.spaceLg,
+                            AppTheme.spaceMd,
+                          ),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1040),
+                              child: HibirGlassSurface(
+                                padding: EdgeInsets.zero,
+                                radius: 24,
+                                clipBehavior: Clip.antiAlias,
+                                child: TextField(
+                                  decoration: const InputDecoration(
+                                    prefixIcon: Icon(Icons.search_rounded),
+                                    hintText: 'Filter by patient name',
+                                    filled: false,
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                  ),
+                                  onChanged: (v) =>
+                                      setState(() => _patientFilter = v),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  );
-                }
-                final filtered = _provider.entries.where((entry) {
-                  if (_patientFilter.trim().isEmpty) return true;
-                  final id = (entry.patientId ?? '').toLowerCase();
-                  return id.contains(_patientFilter.trim().toLowerCase());
-                }).toList();
-
-                return CustomScrollView(
-                  slivers: [
-                    _buildSliverAppBar(theme, cs),
-                    SliverToBoxAdapter(
-                      child: SpecialtyHeaderBanner(
-                        badge: '📜 Clinical History • ${widget.moduleName}',
-                        subtitle: 'Calculation audit trail & saved clinical logs',
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppTheme.spaceLg,
-                          AppTheme.spaceMd,
-                          AppTheme.spaceLg,
-                          AppTheme.spaceSm,
-                        ),
-                        child: HibirGlassSurface(
-                          padding: EdgeInsets.zero,
-                          radius: 24,
-                          clipBehavior: Clip.antiAlias,
-                          child: TextField(
-                            decoration: const InputDecoration(
-                              prefixIcon: Icon(Icons.search_rounded),
-                              hintText: 'Filter by patient name',
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
+                      if (filtered.isEmpty)
+                        const SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(24),
+                              child: HibirGlassEmptyState(
+                                icon: Icons.search_off_rounded,
+                                title: 'No matches',
+                                message:
+                                    'Try a different patient identifier or clear the filter.',
+                              ),
                             ),
-                            onChanged: (v) =>
-                                setState(() => _patientFilter = v),
                           ),
-                        ),
-                      ),
-                    ),
-                    if (filtered.isEmpty)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(
-                          child: Text(
-                            'No matches',
-                            style: theme.textTheme.bodyLarge,
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppTheme.spaceLg,
+                            0,
+                            AppTheme.spaceLg,
+                            AppTheme.spaceXxl,
                           ),
-                        ),
-                      )
-                    else
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppTheme.spaceLg,
-                          0,
-                          AppTheme.spaceLg,
-                          AppTheme.spaceXxl,
-                        ),
-                        sliver: SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              final entry = filtered[index];
-                              final time = entry.createdAt;
-                              final timeStr =
-                                  '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')} '
-                                  '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+                          sliver: SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) {
+                                final entry = filtered[index];
+                                final time = entry.createdAt;
+                                final timeStr =
+                                    '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')} '
+                                    '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
-                                child: Center(
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 1040,
-                                    ),
-                                    child: Card(
-                                      color: cs.surfaceContainerLow,
-                                  elevation: 0,
-                                  margin: EdgeInsets.zero,
-                                  child: ListTile(
-                                    title: Text(entry.title),
-                                    subtitle: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        const SizedBox(height: 4),
-                                        Text(entry.summary),
-                                        if ((entry.patientId ?? '').isNotEmpty)
-                                          Padding(
-                                            padding: const EdgeInsets.only(top: 4),
-                                            child: Text(
-                                              'Patient: ${entry.patientId}',
-                                              style: theme.textTheme.bodySmall,
-                                            ),
-                                          ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          timeStr,
-                                          style: theme.textTheme.bodySmall,
-                                        ),
-                                      ],
-                                    ),
-                                    trailing: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        HibirGlassActionButton(
-                                          label: 'Compare previous results',
-                                          tooltip: 'Compare',
-                                          icon: const Icon(
-                                            Icons.compare_arrows_rounded,
-                                          ),
-                                          onPressed: (entry.patientId ?? '').isEmpty
-                                              ? null
-                                              : () => _showCompareDialog(
-                                                  context,
-                                                  entry,
-                                                  filtered,
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Center(
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 1040,
+                                      ),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(16),
+                                        decoration: BoxDecoration(
+                                          color: isDark
+                                              ? const Color(0xFF141E30)
+                                                    .withValues(alpha: 0.86)
+                                              : Colors.white.withValues(
+                                                  alpha: 0.88,
                                                 ),
-                                          enabled: (entry.patientId ?? '').isNotEmpty,
-                                          width: 44,
-                                          height: 44,
-                                          iconSize: 18,
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                          border: Border.all(
+                                            color: isDark
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.12,
+                                                  )
+                                                : Colors.white.withValues(
+                                                    alpha: 0.94,
+                                                  ),
+                                          ),
                                         ),
-                                        const SizedBox(width: 6),
-                                        HibirGlassActionButton(
-                                          label: 'Copy history result',
-                                          tooltip: 'Copy',
-                                          icon: const Icon(Icons.copy_rounded),
-                                          onPressed: () =>
-                                              _copyEntry(context, entry),
-                                          width: 44,
-                                          height: 44,
-                                          iconSize: 18,
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    entry.title,
+                                                    style: theme
+                                                        .textTheme
+                                                        .titleSmall
+                                                        ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                        ),
+                                                  ),
+                                                  const SizedBox(height: 4),
+                                                  Text(
+                                                    entry.summary,
+                                                    style: theme
+                                                        .textTheme
+                                                        .bodyMedium,
+                                                  ),
+                                                  if ((entry.patientId ?? '')
+                                                      .isNotEmpty) ...[
+                                                    const SizedBox(height: 6),
+                                                    Container(
+                                                      padding:
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                            horizontal: 8,
+                                                            vertical: 3,
+                                                          ),
+                                                      decoration: BoxDecoration(
+                                                        color: cs.primary
+                                                            .withValues(
+                                                              alpha: 0.1,
+                                                            ),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(8),
+                                                      ),
+                                                      child: Text(
+                                                        'Patient: ${entry.patientId}',
+                                                        style: theme
+                                                            .textTheme
+                                                            .labelSmall
+                                                            ?.copyWith(
+                                                              color: cs.primary,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w700,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                  const SizedBox(height: 6),
+                                                  Text(
+                                                    timeStr,
+                                                    style: AppTheme.monoStyle(
+                                                      fontSize: 11.5,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      color:
+                                                          cs.onSurfaceVariant,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                HibirGlassActionButton(
+                                                  label:
+                                                      'Compare previous results',
+                                                  tooltip: 'Compare',
+                                                  icon: const Icon(
+                                                    Icons
+                                                        .compare_arrows_rounded,
+                                                  ),
+                                                  onPressed:
+                                                      (entry.patientId ?? '')
+                                                          .isEmpty
+                                                      ? null
+                                                      : () =>
+                                                            _showCompareDialog(
+                                                              context,
+                                                              entry,
+                                                              filtered,
+                                                            ),
+                                                  enabled:
+                                                      (entry.patientId ?? '')
+                                                          .isNotEmpty,
+                                                  width: 48,
+                                                  height: 48,
+                                                  iconSize: 19,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                HibirGlassActionButton(
+                                                  label: 'Copy history result',
+                                                  tooltip: 'Copy',
+                                                  icon: const Icon(
+                                                    Icons.copy_rounded,
+                                                  ),
+                                                  onPressed: () => _copyEntry(
+                                                    context,
+                                                    entry,
+                                                  ),
+                                                  width: 48,
+                                                  height: 48,
+                                                  iconSize: 19,
+                                                ),
+                                              ],
+                                            ),
+                                          ],
                                         ),
-                                      ],
                                       ),
                                     ),
                                   ),
-                                ),
-                              ),
-                            );
-                            },
-                            childCount: filtered.length,
+                                );
+                              },
+                              childCount: filtered.length,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -358,7 +434,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           const SizedBox(height: 4),
                           Text(
                             timeStr,
-                            style: Theme.of(context).textTheme.bodySmall,
+                            style: AppTheme.monoStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),

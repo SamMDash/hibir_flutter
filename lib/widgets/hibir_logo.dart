@@ -15,8 +15,10 @@ class HibirLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final logoColor = color ?? cs.primary;
+    final highlight = Color.lerp(logoColor, Colors.white, 0.28)!;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -25,57 +27,71 @@ class HibirLogo extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: logoColor,
-            borderRadius: BorderRadius.circular(size * 0.2),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [highlight, logoColor],
+            ),
+            borderRadius: BorderRadius.circular(size * 0.26),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.45),
+              width: 1.5,
+            ),
             boxShadow: [
               BoxShadow(
-                color: logoColor.withValues(alpha: 0.18),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
+                color: logoColor.withValues(alpha: 0.28),
+                blurRadius: size * 0.24,
+                offset: Offset(0, size * 0.08),
               ),
             ],
           ),
           child: Stack(
             alignment: Alignment.center,
             children: [
-              // Medical Cross
               Icon(
-                Icons.medical_information,
-                size: size * 0.4,
-                color: cs.onPrimary,
+                Icons.medical_services_rounded,
+                size: size * 0.44,
+                color: Colors.white,
               ),
-              // Positioned Stethoscope
               Positioned(
-                top: size * 0.15,
-                right: size * 0.15,
-                child: Icon(
-                  Icons.healing,
-                  size: size * 0.2,
-                  color: cs.onPrimary.withValues(alpha: 0.8),
+                top: size * 0.14,
+                right: size * 0.14,
+                child: Container(
+                  width: size * 0.24,
+                  height: size * 0.24,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.24),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.add_rounded,
+                    size: size * 0.16,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
           ),
         ),
         if (showText) ...[
-          SizedBox(height: size * 0.15),
+          SizedBox(height: size * 0.16),
           Text(
             'HIBIR',
-            style: TextStyle(
-              fontSize: size * 0.25,
-              fontWeight: FontWeight.bold,
-              color: logoColor,
-              fontFamily: 'Nyala',
-              letterSpacing: 2,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontSize: size * 0.26,
+              fontWeight: FontWeight.w800,
+              color: cs.onSurface,
+              letterSpacing: 2.2,
             ),
           ),
+          const SizedBox(height: 2),
           Text(
-            'Medical Calculator',
-            style: TextStyle(
-              fontSize: size * 0.12,
+            'Clinical Companion',
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontSize: (size * 0.13).clamp(11.0, 15.0),
               color: cs.onSurfaceVariant,
-              fontFamily: 'Nyala',
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
             ),
           ),
         ],
@@ -104,49 +120,74 @@ class SpecialtyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
-    return Card(
-      elevation: 2, // Reduced elevation
-      shadowColor: cs.shadow.withValues(alpha: 0.05), // Very subtle shadow
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd), // Less rounded
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        child: Container(
-          padding: const EdgeInsets.all(AppTheme.spaceLg), // Reduced padding
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-            color: cs.surfaceContainerLow,
-            border: Border.all(color: cs.outlineVariant, width: 1),
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF141E30).withValues(alpha: 0.84)
+            : Colors.white.withValues(alpha: 0.86),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.12)
+              : Colors.white.withValues(alpha: 0.92),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: isDark ? 0.12 : 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+            spreadRadius: -4,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(AppTheme.spaceSm),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(AppTheme.spaceLg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: isDark ? 0.22 : 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(icon, color: color, size: 22),
                     ),
-                    child: Icon(icon, color: color, size: 20),
+                    const Spacer(),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: cs.onSurfaceVariant.withValues(alpha: 0.65),
+                      size: 20,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTheme.spaceMd),
+                Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                  const Spacer(),
-                  Icon(
-                    Icons.arrow_forward_ios,
+                ),
+                const SizedBox(height: AppTheme.spaceXs),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
-                    size: 14,
                   ),
-                ],
-              ),
-              const SizedBox(height: AppTheme.spaceMd),
-              Text(title, style: theme.textTheme.titleMedium),
-              const SizedBox(height: AppTheme.spaceXs),
-              Text(subtitle, style: theme.textTheme.bodySmall),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -175,40 +216,37 @@ class ProfessionalButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = backgroundColor ?? Theme.of(context).colorScheme.primary;
+    final theme = Theme.of(context);
 
     if (isOutlined) {
       return OutlinedButton.icon(
         onPressed: onPressed,
-        icon: icon != null ? Icon(icon) : const SizedBox.shrink(),
+        icon: icon != null ? Icon(icon, size: 18) : const SizedBox.shrink(),
         label: Text(text),
         style: OutlinedButton.styleFrom(
           foregroundColor: bgColor,
-          side: BorderSide(color: bgColor, width: 2),
+          side: BorderSide(color: bgColor, width: 1.5),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            borderRadius: BorderRadius.circular(14),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Nyala',
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          textStyle: theme.textTheme.labelLarge,
         ),
       );
     }
 
-    return ElevatedButton.icon(
+    return FilledButton.icon(
       onPressed: onPressed,
-      icon: icon != null ? Icon(icon) : const SizedBox.shrink(),
+      icon: icon != null ? Icon(icon, size: 18) : const SizedBox.shrink(),
       label: Text(text),
-      style: ElevatedButton.styleFrom(
+      style: FilledButton.styleFrom(
         backgroundColor: bgColor,
         foregroundColor: foregroundColor,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          borderRadius: BorderRadius.circular(14),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
       ),
     );
   }

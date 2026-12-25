@@ -129,15 +129,17 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
     final cs = theme.colorScheme;
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
+      backgroundColor: Colors.transparent,
       extendBody: false,
-      body: Material(
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.pediatricsColor,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: FutureBuilder<List<Drug>>(
             future: _drugsFuture,
@@ -235,6 +237,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -253,7 +256,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
       flexibleSpace: const HibirGlassSurface(
         padding: EdgeInsets.zero,
-        margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        margin: EdgeInsets.fromLTRB(10, 6, 10, 4),
         radius: AppTheme.radiusXl,
         child: SizedBox.expand(),
       ),

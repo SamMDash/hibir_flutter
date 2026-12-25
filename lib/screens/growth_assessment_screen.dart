@@ -25,7 +25,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
       'description': 'Calculate all WHO growth parameters at once',
       'route': 'comprehensive',
       'widget': const ComprehensiveGrowthCalculator(),
-      'icon': Icons.assessment,
+      'icon': Icons.analytics_rounded,
       'color': AppTheme.accentTeal,
       'featured': true,
     },
@@ -34,7 +34,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
       'description': 'WHO standards for brain growth assessment',
       'route': 'hcfa',
       'widget': const HCFACalculator(),
-      'icon': Icons.psychology,
+      'icon': Icons.psychology_rounded,
       'color': AppTheme.pediatricsColor,
     },
     {
@@ -42,7 +42,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
       'description': 'Linear growth and chronic nutritional status',
       'route': 'lhfa',
       'widget': const LHFACalculator(),
-      'icon': Icons.height,
+      'icon': Icons.height_rounded,
       'color': AppTheme.successColor,
     },
     {
@@ -50,7 +50,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
       'description': 'Overall growth and nutritional assessment',
       'route': 'wfa',
       'widget': const WFACalculator(),
-      'icon': Icons.monitor_weight,
+      'icon': Icons.monitor_weight_rounded,
       'color': AppTheme.accentBlue,
     },
     {
@@ -58,7 +58,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
       'description': 'Acute malnutrition and wasting detection',
       'route': 'wfh',
       'widget': const WFHCalculator(),
-      'icon': Icons.balance,
+      'icon': Icons.balance_rounded,
       'color': AppTheme.warningColor,
     },
   ];
@@ -67,110 +67,85 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final color = AppTheme.pediatricsColor;
+    const color = AppTheme.pediatricsColor;
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
-        type: MaterialType.transparency,
-        child: DefaultTextStyle(
-          style: TextStyle(
-            color: cs.onSurface,
-            decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
-          ),
-          child: CustomScrollView(
-            slivers: [
-              // ── Pinned SliverAppBar Header ─────────────────────────────
-              SliverAppBar(
-                pinned: true,
-                backgroundColor: Colors.transparent,
-
-                surfaceTintColor: Colors.transparent,
-
-                foregroundColor: cs.onSurface,
-
-                elevation: 0,
-
-                scrolledUnderElevation: 0,
-
-                flexibleSpace: const HibirGlassSurface(
-                  padding: EdgeInsets.zero,
-                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  radius: AppTheme.radiusXl,
-                  child: SizedBox.expand(),
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: color,
+        child: Material(
+          type: MaterialType.transparency,
+          child: DefaultTextStyle(
+            style: TextStyle(
+              color: cs.onSurface,
+              decoration: TextDecoration.none,
+              fontFamilyFallback: AppTheme.fontFallback,
+            ),
+            child: CustomScrollView(
+              slivers: [
+                const HibirGlassSliverAppBar(
+                  title: 'WHO Growth Assessment',
+                  centerTitle: true,
+                  accentColor: color,
                 ),
-                title: Text(
-                  'WHO Growth Assessment',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
+                const SliverToBoxAdapter(
+                  child: SpecialtyHeaderBanner(
+                    badge: 'Growth Standards • WHO & CDC Anthropometrics',
+                    subtitle:
+                        'Nutritional classification, Z-scores & growth charts',
+                    color: color,
+                    icon: Icons.bar_chart_rounded,
+                    maxWidth: 1160,
                   ),
                 ),
-              ),
-
-              // ── Specialty Hub Banner ───────────────────────────────────
-              SliverToBoxAdapter(
-                child: SpecialtyHeaderBanner(
-                  badge: '📊 Growth Standards • WHO & CDC Anthropometrics',
-                  subtitle:
-                      'Nutritional classification, Z-scores & growth charts',
-                  color: color,
-                ),
-              ),
-
-              // ── Calculators Content ───────────────────────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.spaceLg,
-                    AppTheme.spaceSm,
-                    AppTheme.spaceLg,
-                    AppTheme.spaceXxl,
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.spaceLg,
+                      AppTheme.spaceSm,
+                      AppTheme.spaceLg,
+                      AppTheme.spaceXxl,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1160),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const HibirSectionHeader(
+                              title: 'Anthropometric Tools',
+                              icon: Icons.straighten_rounded,
+                              accentColor: color,
+                            ),
+                            const SizedBox(height: 8),
+                            ResponsiveCardGrid(
+                              children: calculators.map((calc) {
+                                return ClinicalCalculatorCard(
+                                  icon: calc['icon'] as IconData,
+                                  title: calc['name'] as String,
+                                  subtitle: calc['description'] as String,
+                                  badge: calc['featured'] == true
+                                      ? 'FEATURED'
+                                      : 'WHO GROWTH STANDARD',
+                                  accentColor: calc['color'] as Color,
+                                  onTap: () => _openCalculator(
+                                    context,
+                                    calc['widget'] as Widget,
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  child: ResponsiveCardGrid(
-                    children: calculators.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final calc = entry.value;
-                      return calc['featured'] == true
-                          ? _buildFeaturedCard(context, calc)
-                          : _buildCalculatorCard(context, calc, index);
-                    }).toList(),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildFeaturedCard(
-    BuildContext context,
-    Map<String, dynamic> calculator,
-  ) {
-    return ClinicalCalculatorCard(
-      icon: calculator['icon'] as IconData,
-      title: calculator['name'] as String,
-      subtitle: calculator['description'] as String,
-      badge: 'FEATURED',
-      accentColor: calculator['color'] as Color,
-      onTap: () => _openCalculator(context, calculator['widget'] as Widget),
-    );
-  }
-
-  Widget _buildCalculatorCard(
-    BuildContext context,
-    Map<String, dynamic> calculator,
-    int index,
-  ) {
-    return ClinicalCalculatorCard(
-      icon: calculator['icon'] as IconData,
-      title: calculator['name'] as String,
-      subtitle: calculator['description'] as String,
-      badge: 'WHO GROWTH STANDARD',
-      accentColor: calculator['color'] as Color,
-      onTap: () => _openCalculator(context, calculator['widget'] as Widget),
     );
   }
 
@@ -190,7 +165,7 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
             child: child,
           );
         },
-        transitionDuration: const Duration(milliseconds: 300),
+        transitionDuration: const Duration(milliseconds: 280),
       ),
     );
   }

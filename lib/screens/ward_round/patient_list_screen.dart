@@ -156,7 +156,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
 
         flexibleSpace: const HibirGlassSurface(
           padding: EdgeInsets.zero,
-          margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          margin: EdgeInsets.fromLTRB(10, 6, 10, 4),
           radius: AppTheme.radiusXl,
           child: SizedBox.expand(),
         ),
@@ -181,14 +181,16 @@ class _PatientListScreenState extends State<PatientListScreen> {
     }
 
     return GlassScaffold(
-      backgroundColor: cs.surface,
-      body: Material(
+      backgroundColor: Colors.transparent,
+      body: HibirAmbientBackground(
+        accentColor: AppTheme.accentTeal,
+        child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle(
           style: TextStyle(
             color: cs.onSurface,
             decoration: TextDecoration.none,
-            fontFamily: theme.textTheme.bodyMedium?.fontFamily,
+            fontFamilyFallback: AppTheme.fontFallback,
           ),
           child: FutureBuilder<List<Patient>>(
             future: _patients,
@@ -389,6 +391,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
             },
           ),
         ),
+      ),
       ),
       bodyOverlays: [
         Positioned(
