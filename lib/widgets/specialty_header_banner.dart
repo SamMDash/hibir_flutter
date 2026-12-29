@@ -107,11 +107,11 @@ class SpecialtyHeaderBanner extends StatelessWidget {
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final displayBadge = _cleanBadge(badge);
+    final uniformAccent = cs.primary;
 
     Widget card = HibirGlassSurface(
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      radius: 24,
-      accentColor: color,
+      radius: 22,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -119,13 +119,10 @@ class SpecialtyHeaderBanner extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: isDark ? 0.24 : 0.14),
+              color: uniformAccent.withValues(alpha: isDark ? 0.20 : 0.10),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: color.withValues(alpha: isDark ? 0.35 : 0.22),
-              ),
             ),
-            child: Icon(_resolveIcon(), color: color, size: 22),
+            child: Icon(_resolveIcon(), color: uniformAccent, size: 22),
           ),
           const SizedBox(width: AppTheme.spaceMd),
           Expanded(
@@ -137,7 +134,7 @@ class SpecialtyHeaderBanner extends StatelessWidget {
                   displayBadge,
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Color.lerp(color, Colors.white, 0.28) : color,
+                    color: uniformAccent,
                     letterSpacing: 0.2,
                   ),
                 ),

@@ -433,26 +433,27 @@ class _SearchResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final badgeFg = isDark ? Color.lerp(color, Colors.white, 0.32)! : color;
+    final effectiveColor = cs.primary;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF141E30).withValues(alpha: 0.84)
-            : Colors.white.withValues(alpha: 0.88),
+            ? const Color(0xFF131C2E).withValues(alpha: 0.92)
+            : Colors.white.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDark
-              ? Colors.white.withValues(alpha: 0.12)
-              : Colors.white.withValues(alpha: 0.94),
+              ? Colors.white.withValues(alpha: 0.09)
+              : cs.outlineVariant.withValues(alpha: 0.55),
         ),
         boxShadow: [
           BoxShadow(
             color: isDark
-                ? Colors.black.withValues(alpha: 0.22)
-                : color.withValues(alpha: 0.06),
-            blurRadius: 14,
+                ? Colors.black.withValues(alpha: 0.20)
+                : Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
             offset: const Offset(0, 4),
             spreadRadius: -3,
           ),
@@ -476,13 +477,10 @@ class _SearchResultCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: color.withValues(alpha: isDark ? 0.22 : 0.12),
+                    color: effectiveColor.withValues(alpha: isDark ? 0.20 : 0.10),
                     borderRadius: BorderRadius.circular(13),
-                    border: Border.all(
-                      color: color.withValues(alpha: isDark ? 0.34 : 0.20),
-                    ),
                   ),
-                  child: Icon(icon, size: 21, color: color),
+                  child: Icon(icon, size: 21, color: effectiveColor),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -506,8 +504,8 @@ class _SearchResultCard extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: color.withValues(
-                                alpha: isDark ? 0.18 : 0.10,
+                              color: effectiveColor.withValues(
+                                alpha: isDark ? 0.18 : 0.09,
                               ),
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -515,7 +513,7 @@ class _SearchResultCard extends StatelessWidget {
                               badge,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: badgeFg,
+                                color: effectiveColor,
                                 letterSpacing: 0.35,
                               ),
                             ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../constants/glass_theme_extension.dart';
-import '../constants/theme.dart';
 
 /// Resolves the active [HibirGlassTheme] safely even in isolated widget tests
 /// where only a default `MaterialApp` theme is provided.
@@ -14,12 +13,11 @@ HibirGlassTheme resolveGlassTheme(BuildContext context) {
           : HibirGlassTheme.light);
 }
 
-/// Calm, atmospheric clinical backdrop placed behind Liquid Glass chrome.
+/// Uniform, calm clinical backdrop placed behind Liquid Glass chrome.
 ///
-/// Real refractive shaders (like `GlassTabBar.bottom`, `GlassContainer`, and
-/// `GlassButton`) need subtle tonal depth behind them to refract, bend light,
-/// and reveal their specular rim. Falls back to solid `colorScheme.surface`
-/// when `highContrast` is enabled.
+/// Uses a single consistent background color for light mode and a single
+/// consistent background color for dark mode across every screen so the UI
+/// feels modern, calm, and cohesive without distracting color variety.
 class HibirAmbientBackground extends StatelessWidget {
   const HibirAmbientBackground({
     super.key,
@@ -28,103 +26,22 @@ class HibirAmbientBackground extends StatelessWidget {
   });
 
   final Widget child;
+
+  /// Retained for API compatibility; intentionally ignored so every screen
+  /// shares the same uniform light or dark background.
   final Color? accentColor;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final glass = resolveGlassTheme(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final highContrast = MediaQuery.maybeOf(context)?.highContrast ?? false;
-
-    if (highContrast) {
-      return ColoredBox(color: cs.surface, child: child);
-    }
-
-    final baseTop = isDark
-        ? Color.alphaBlend(
-            glass.ambientPrimaryWash.withValues(alpha: 0.22),
-            const Color(0xFF0A101D),
-          )
-        : Color.alphaBlend(
-            glass.ambientPrimaryWash.withValues(alpha: 0.14),
-            const Color(0xFFF3F7FC),
-          );
-    final baseBottom = isDark
-        ? const Color(0xFF0B1220)
-        : const Color(0xFFEEF3F9);
-    final primaryOrb = (accentColor ?? cs.primary).withValues(
-      alpha: isDark ? 0.22 : 0.16,
-    );
-    final secondaryOrb = AppTheme.accentTeal.withValues(
-      alpha: isDark ? 0.14 : 0.11,
-    );
-    final tertiaryOrb = glass.ambientTertiaryWash.withValues(
-      alpha: isDark ? 0.16 : 0.10,
-    );
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [baseTop, cs.surface, baseBottom],
-          stops: const [0.0, 0.52, 1.0],
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(-0.85, -0.82),
-                    radius: 1.05,
-                    colors: [primaryOrb, primaryOrb.withValues(alpha: 0)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0.92, -0.25),
-                    radius: 0.95,
-                    colors: [secondaryOrb, secondaryOrb.withValues(alpha: 0)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0.15, 0.95),
-                    radius: 1.15,
-                    colors: [tertiaryOrb, tertiaryOrb.withValues(alpha: 0)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          child,
-        ],
-      ),
-    );
+    final cs = Theme.of(context).colorScheme;
+    return ColoredBox(color: cs.surface, child: child);
   }
 }
 
 /// A standalone Liquid Glass surface powered directly by `liquid_glass_widgets`
 /// using the same real shader refraction language as the floating bottom tab bar.
 ///
+/// Uses a single uniform neutral glass tint in light mode and dark mode.
 /// Do not nest interactive refractive glass controls (`HibirGlassActionButton`,
 /// `GlassButton`, `GlassTabBar`) inside this widget: those controls own their
 /// own optical surface.
@@ -178,19 +95,6 @@ class HibirGlassSurface extends StatelessWidget {
       );
     }
 
-    final tintColor = accentColor != null
-        ? Color.alphaBlend(
-            accentColor!.withValues(
-              alpha: theme.brightness == Brightness.dark ? 0.14 : 0.08,
-            ),
-            glass.surfaceTint,
-          )
-        : glass.surfaceTint;
-
-    final edgeColor = accentColor != null
-        ? Color.lerp(glass.edgeHighlight, accentColor, 0.25)!
-        : glass.edgeHighlight;
-
     return TickerMode(
       enabled: !(mediaQuery?.disableAnimations ?? false),
       child: GlassContainer(
@@ -198,7 +102,7 @@ class HibirGlassSurface extends StatelessWidget {
         quality: quality,
         shape: LiquidRoundedSuperellipse(borderRadius: effectiveRadius),
         settings: LiquidGlassSettings(
-          glassColor: tintColor,
+          glassColor: glass.surfaceTint,
           blur: glass.blurSigma,
           thickness: glass.thickness,
           lightIntensity: glass.lightIntensity,
@@ -215,8 +119,8 @@ class HibirGlassSurface extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(effectiveRadius),
             border: Border.all(
-              color: edgeColor.withValues(
-                alpha: theme.brightness == Brightness.dark ? 0.26 : 0.65,
+              color: glass.edgeHighlight.withValues(
+                alpha: theme.brightness == Brightness.dark ? 0.20 : 0.60,
               ),
               width: borderWidth,
             ),
@@ -312,12 +216,10 @@ class HibirGlassActionButton extends StatelessWidget {
             ),
             enabled: isEnabled,
             stretch: 0.12,
-            settings: isActive || accentColor != null
+            settings: isActive
                 ? LiquidGlassSettings(
                     glassColor: activeAccent.withValues(
-                      alpha: isActive
-                          ? (theme.brightness == Brightness.dark ? 0.28 : 0.18)
-                          : (theme.brightness == Brightness.dark ? 0.14 : 0.08),
+                      alpha: theme.brightness == Brightness.dark ? 0.24 : 0.14,
                     ),
                     blur: glass.blurSigma,
                     thickness: glass.thickness,
@@ -352,8 +254,51 @@ class HibirGlassActionButton extends StatelessWidget {
   }
 }
 
+/// Borderless, edge-to-edge translucent backdrop for pinned app bars.
+///
+/// Gives titles and action icons subtle contrast while avoiding any floating
+/// rectangular border, outline, or side margin around screen headers.
+class HibirHeaderBackdrop extends StatelessWidget {
+  const HibirHeaderBackdrop({super.key, this.child});
+
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final highContrast = MediaQuery.maybeOf(context)?.highContrast ?? false;
+
+    if (highContrast) {
+      return ColoredBox(
+        color: cs.surface,
+        child: child ?? const SizedBox.expand(),
+      );
+    }
+
+    return SizedBox.expand(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              cs.surface.withValues(alpha: isDark ? 0.72 : 0.78),
+              cs.surface.withValues(alpha: isDark ? 0.32 : 0.38),
+              cs.surface.withValues(alpha: 0.0),
+            ],
+            stops: const [0.0, 0.72, 1.0],
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
 /// Reusable floating Liquid Glass `SliverAppBar` that gives every screen in
-/// HIBIR the exact same cohesive, luminous top chrome.
+/// HIBIR the exact same clean, borderless top chrome.
 class HibirGlassSliverAppBar extends StatelessWidget {
   const HibirGlassSliverAppBar({
     super.key,
@@ -393,13 +338,7 @@ class HibirGlassSliverAppBar extends StatelessWidget {
       leading: leading,
       actions: actions,
       bottom: bottom,
-      flexibleSpace: HibirGlassSurface(
-        padding: EdgeInsets.zero,
-        margin: const EdgeInsets.fromLTRB(10, 6, 10, 4),
-        radius: AppTheme.radiusXl,
-        accentColor: accentColor,
-        child: const SizedBox.expand(),
-      ),
+      flexibleSpace: const HibirHeaderBackdrop(),
       title: subtitle == null
           ? Text(
               title,

@@ -302,12 +302,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
 
                 scrolledUnderElevation: 0,
 
-                flexibleSpace: const HibirGlassSurface(
-                  padding: EdgeInsets.zero,
-                  margin: EdgeInsets.fromLTRB(10, 6, 10, 4),
-                  radius: AppTheme.radiusXl,
-                  child: SizedBox.expand(),
-                ),
+                flexibleSpace: const HibirHeaderBackdrop(),
                 title: Text(
                   widget.patient.name,
                   style: theme.textTheme.titleLarge?.copyWith(

@@ -253,7 +253,6 @@ class _QuickToolCard extends StatelessWidget {
       width: double.infinity,
       height: 76,
       iconSize: 22,
-      accentColor: color,
       onPressed: onTap,
       icon: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -263,13 +262,10 @@ class _QuickToolCard extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: isDark ? 0.24 : 0.14),
+                color: cs.primary.withValues(alpha: isDark ? 0.20 : 0.10),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: color.withValues(alpha: isDark ? 0.34 : 0.22),
-                ),
               ),
-              child: Icon(icon, color: color, size: 20),
+              child: Icon(icon, color: cs.primary, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(

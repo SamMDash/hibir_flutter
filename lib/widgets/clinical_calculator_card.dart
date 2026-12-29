@@ -34,19 +34,25 @@ class ClinicalCalculatorCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final highContrast = MediaQuery.maybeOf(context)?.highContrast ?? false;
 
+    final lowerBadge = badge.toLowerCase();
+    final isAlert = lowerBadge.contains('alert') ||
+        lowerBadge.contains('emergency') ||
+        lowerBadge.contains('critical');
+    final effectiveAccent = isAlert ? AppTheme.errorColor : cs.primary;
+
     final cardColor = highContrast
         ? cs.surfaceContainerHighest
         : (isDark
-              ? const Color(0xFF141E30).withValues(alpha: 0.82)
-              : Colors.white.withValues(alpha: 0.86));
+              ? const Color(0xFF131C2E).withValues(alpha: 0.92)
+              : Colors.white.withValues(alpha: 0.94));
     final borderColor = highContrast
         ? cs.outline
         : (isDark
-              ? Colors.white.withValues(alpha: 0.12)
-              : Colors.white.withValues(alpha: 0.92));
+              ? Colors.white.withValues(alpha: 0.09)
+              : cs.outlineVariant.withValues(alpha: 0.55));
     final shadowColor = isDark
-        ? Colors.black.withValues(alpha: 0.28)
-        : accentColor.withValues(alpha: 0.08);
+        ? Colors.black.withValues(alpha: 0.22)
+        : Colors.black.withValues(alpha: 0.04);
 
     return Align(
       alignment: Alignment.center,
@@ -56,7 +62,7 @@ class ClinicalCalculatorCard extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: borderColor,
               width: highContrast ? 1.5 : 1.0,
@@ -66,34 +72,34 @@ class ClinicalCalculatorCard extends StatelessWidget {
                 : [
                     BoxShadow(
                       color: shadowColor,
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                      spreadRadius: -4,
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                      spreadRadius: -3,
                     ),
                   ],
           ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(20),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap,
-              borderRadius: BorderRadius.circular(22),
-              splashColor: accentColor.withValues(alpha: 0.10),
-              highlightColor: accentColor.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(20),
+              splashColor: effectiveAccent.withValues(alpha: 0.08),
+              highlightColor: effectiveAccent.withValues(alpha: 0.04),
               child: Padding(
                 padding: const EdgeInsets.all(AppTheme.spaceLg),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    _IconBadge(icon: icon, color: accentColor),
+                    _IconBadge(icon: icon, color: effectiveAccent),
                     const SizedBox(width: AppTheme.spaceLg),
                     Expanded(
                       child: _CardContent(
                         title: title,
                         subtitle: subtitle,
                         badge: badge,
-                        accentColor: accentColor,
+                        accentColor: effectiveAccent,
                         theme: theme,
                       ),
                     ),

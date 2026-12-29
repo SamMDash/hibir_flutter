@@ -17,7 +17,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(7));
+    expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
+    expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(6));
     expect(find.byType(HibirGlassActionButton), findsAtLeastNWidgets(2));
     expect(find.text('CHA2DS2-VASc Score'), findsOneWidget);
   });

@@ -26,16 +26,15 @@ void main() {
   };
 
   for (final entry in specialtyScreens.entries) {
-    testWidgets('${entry.key} uses glass app bar and hub banner',
+    testWidgets('${entry.key} uses borderless header backdrop and glass hub banner',
         (tester) async {
       await tester.pumpWidget(
         MaterialApp(home: entry.value),
       );
       await tester.pump();
 
-      // The floating app bar and hub banner are always glass. Screens may
-      // add separate glass empty-state or preference panels.
-      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(2));
+      expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
     });
   }
 
@@ -53,14 +52,15 @@ void main() {
   }
 
 
-  testWidgets('Lab Interpretation uses glass app bar and reference banner',
+  testWidgets('Lab Interpretation uses borderless header and glass reference banner',
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: LabInterpretationScreen()),
     );
     await tester.pump();
 
-    expect(find.byType(HibirGlassSurface), findsNWidgets(2));
+    expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
+    expect(find.byType(HibirGlassSurface), findsOneWidget);
     expect(find.text('Lab Interpretation'), findsOneWidget);
     expect(find.text('Reference'), findsOneWidget);
     expect(find.text('Calculators'), findsOneWidget);
@@ -77,7 +77,7 @@ void main() {
   });
 
 
-  testWidgets('About screen uses glass preference, feedback and link surfaces',
+  testWidgets('About screen uses borderless header and glass preference, feedback and link surfaces',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final themeProvider = ThemeProvider();
@@ -92,7 +92,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('Theme'), findsOneWidget);
-    expect(find.byType(HibirGlassSurface), findsNWidgets(5));
+    expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
+    expect(find.byType(HibirGlassSurface), findsNWidgets(4));
     expect(find.byType(HibirGlassActionButton), findsNWidgets(3));
     expect(find.text('We Value Your Feedback'), findsOneWidget);
   });

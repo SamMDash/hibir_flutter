@@ -24,7 +24,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Ward Round'), findsOneWidget);
-    expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
+    expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

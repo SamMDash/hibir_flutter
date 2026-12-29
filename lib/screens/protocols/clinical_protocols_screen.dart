@@ -137,12 +137,7 @@ class _ClinicalProtocolsScreenState extends State<ClinicalProtocolsScreen> {
                 foregroundColor: cs.onSurface,
                 elevation: 0,
                 scrolledUnderElevation: 0,
-                flexibleSpace: const HibirGlassSurface(
-                  padding: EdgeInsets.zero,
-                  margin: EdgeInsets.fromLTRB(10, 6, 10, 4),
-                  radius: AppTheme.radiusXl,
-                  child: SizedBox.expand(),
-                ),
+                flexibleSpace: const HibirHeaderBackdrop(),
                 title: Text(
                   'Clinical Protocols',
                   style: theme.textTheme.titleLarge?.copyWith(

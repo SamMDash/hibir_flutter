@@ -37,12 +37,12 @@ void main() {
   };
 
   for (final entry in calculators.entries) {
-    testWidgets('${entry.key} renders its liquid glass header',
+    testWidgets('${entry.key} renders its borderless header backdrop',
         (tester) async {
       await tester.pumpWidget(MaterialApp(home: entry.value));
       await tester.pump();
 
-      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
+      expect(find.byType(HibirHeaderBackdrop), findsAtLeastNWidgets(1));
     });
   }
 }

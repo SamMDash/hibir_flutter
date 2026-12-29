@@ -140,13 +140,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 foregroundColor: cs.onSurface,
                 elevation: 0,
                 scrolledUnderElevation: 0,
-                flexibleSpace: HibirGlassSurface(
-                  padding: EdgeInsets.zero,
-                  margin: EdgeInsets.fromLTRB(10, 6, 10, 4),
-                  radius: AppTheme.radiusXl,
-                  accentColor: color,
-                  child: SizedBox.expand(),
-                ),
+                flexibleSpace: const HibirHeaderBackdrop(),
                 title: Text(
                   widget.calculator.name,
                   style: theme.textTheme.titleLarge?.copyWith(

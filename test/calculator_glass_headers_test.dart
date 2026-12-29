@@ -13,12 +13,13 @@ void main() {
   };
 
   for (final entry in calculators.entries) {
-    testWidgets('${entry.key} uses a liquid glass header',
+    testWidgets('${entry.key} uses a borderless liquid glass header',
         (tester) async {
       await tester.pumpWidget(MaterialApp(home: entry.value));
       await tester.pump();
 
-      expect(find.byType(HibirGlassSurface), findsOneWidget);
+      expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsNothing);
     });
   }
 }

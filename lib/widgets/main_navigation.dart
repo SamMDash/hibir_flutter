@@ -754,17 +754,19 @@ class _FeatureCard extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
+    final isEmergency = title.toLowerCase().contains('emergency');
+    final effectiveColor = isEmergency ? AppTheme.errorColor : cs.primary;
 
     return Container(
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF141E30).withValues(alpha: 0.78)
-            : Colors.white.withValues(alpha: 0.86),
+            ? const Color(0xFF131C2E).withValues(alpha: 0.90)
+            : Colors.white.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark
-              ? Colors.white.withValues(alpha: 0.12)
-              : Colors.white.withValues(alpha: 0.92),
+              ? Colors.white.withValues(alpha: 0.09)
+              : cs.outlineVariant.withValues(alpha: 0.55),
         ),
       ),
       child: Material(
@@ -782,13 +784,10 @@ class _FeatureCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: color.withValues(alpha: isDark ? 0.22 : 0.12),
+                    color: effectiveColor.withValues(alpha: isDark ? 0.20 : 0.10),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: color.withValues(alpha: isDark ? 0.34 : 0.20),
-                    ),
                   ),
-                  child: Icon(icon, color: color, size: 24),
+                  child: Icon(icon, color: effectiveColor, size: 24),
                 ),
                 const SizedBox(width: 14),
                 Expanded(

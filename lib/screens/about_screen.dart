@@ -245,13 +245,13 @@ class AboutScreen extends StatelessWidget {
       {
         'icon': Icons.send_rounded,
         'label': 'Join us on Telegram',
-        'color': AppTheme.accentTeal,
+        'color': cs.primary,
         'onPressed': () => _handleTelegram(context),
       },
       {
         'icon': Icons.language_rounded,
         'label': 'Visit Our Website',
-        'color': AppTheme.infoColor,
+        'color': cs.primary,
         'onPressed': () => _handleWebsite(context),
       },
     ];

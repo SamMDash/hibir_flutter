@@ -254,12 +254,7 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
       scrolledUnderElevation: 0,
 
-      flexibleSpace: const HibirGlassSurface(
-        padding: EdgeInsets.zero,
-        margin: EdgeInsets.fromLTRB(10, 6, 10, 4),
-        radius: AppTheme.radiusXl,
-        child: SizedBox.expand(),
-      ),
+      flexibleSpace: const HibirHeaderBackdrop(),
       title: Text(
         'Essential Drug Formulary',
         style: theme.textTheme.titleLarge?.copyWith(

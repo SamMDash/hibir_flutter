@@ -188,9 +188,7 @@ class _LHFACalculatorState extends State<LHFACalculator> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  background: HibirGlassSurface(
-                    padding: EdgeInsets.zero,
-                    radius: AppTheme.radiusXl,
+                  background: HibirHeaderBackdrop(
                     child: SafeArea(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
