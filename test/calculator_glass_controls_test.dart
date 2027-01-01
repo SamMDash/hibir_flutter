@@ -148,7 +148,10 @@ void main() {
     await tester.enterText(patientFields.at(0), '10');
     await tester.enterText(patientFields.at(1), '36');
 
-    final search = find.byType(TextField).first;
+    final search = find.byWidgetPredicate(
+      (widget) => widget is TextField &&
+          widget.decoration?.hintText == 'Search medicine (e.g. amoxicillin)',
+    );
     await tester.enterText(search, 'ibuprofen');
     await tester.pumpAndSettle();
 
@@ -184,7 +187,11 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).first, '10');
     await tester.enterText(find.byType(TextFormField).at(1), '36');
-    await tester.enterText(find.byType(TextField).first, 'augmentin');
+    await tester.enterText(
+      find.byWidgetPredicate((widget) => widget is TextField &&
+          widget.decoration?.hintText == 'Search medicine (e.g. amoxicillin)'),
+      'augmentin',
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Amoxicillin-Clavulanate (Augmentin)'));
     await tester.pumpAndSettle();
@@ -207,7 +214,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).at(1), '4');
-    await tester.enterText(find.byType(TextField).first, 'zinc');
+    await tester.enterText(
+      find.byWidgetPredicate((widget) => widget is TextField &&
+          widget.decoration?.hintText == 'Search medicine (e.g. amoxicillin)'),
+      'zinc',
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Zinc Sulfate (Dispersible Tablets)'));
     await tester.pumpAndSettle();
