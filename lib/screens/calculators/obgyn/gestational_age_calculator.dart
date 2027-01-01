@@ -85,6 +85,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     if (_usDate != null) {
       if (_usDate!.fixed > EthiopianDate.now().fixed) {
         out['us_error'] = 'The ultrasound scan date cannot be in the future.';
+      } else if (_lnmp != null &&
+          _usDate!.fixed < _lnmp!.addDays(_cycleLength - 28).fixed) {
+        out['us_error'] = 'The scan date is before the cycle-adjusted LNMP. Check both dates.';
       } else if (_usWeeks < 0 || _usWeeks > 42 || _usDays < 0 || _usDays > 6) {
         out['us_error'] = 'Enter a valid gestational age at the scan (0–42 weeks and 0–6 days).';
       }
@@ -140,11 +143,14 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               '${gaAtScanFromLnmp.weeks}w ${gaAtScanFromLnmp.daysInWeek}d';
           out['us_ga_at_scan'] = '${_usWeeks}w ${_usDays}d';
 
-          if (diff > margin) {
+          if (diff > margin && gaAtScanFromLnmp.weeks >= 28) {
+            out['decision'] = 'review';
+            out['recommendation'] =
+                'The dates differ by $diff days, exceeding the third-trimester threshold of $margin days. Do not automatically change the established EDD: third-trimester ultrasound is the least reliable for dating. Review earlier scans and the full clinical history.';
+          } else if (diff > margin) {
             out['decision'] = 'ultrasound';
-            out['recommendation'] = gaAtScanFromLnmp.weeks >= 28
-                ? 'The dates differ by $diff days, exceeding the third-trimester threshold of $margin days. Third-trimester ultrasound is less reliable for dating; review the full clinical history and earlier scans before changing the established EDD.'
-                : 'The dates differ by $diff days, exceeding the ACOG/SMFM redating threshold of $margin days for this gestational age ($parameter dating). If this is the earliest accurate ultrasound, use it to establish the best obstetric EDD and document the decision.';
+            out['recommendation'] =
+                'The dates differ by $diff days, exceeding the ACOG/SMFM redating threshold of $margin days for this gestational age ($parameter dating). If this is the earliest accurate ultrasound, use it to establish the best obstetric EDD and document the decision.';
           } else {
             out['decision'] = 'lnmp';
             out['recommendation'] =
@@ -1099,7 +1105,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   res['decision'] == 'ultrasound'
                       ? Icons.warning_amber_rounded
                       : Icons.verified_rounded,
-                  color: res['decision'] == 'ultrasound'
+                  color: res['decision'] == 'ultrasound' ||
+                          res['decision'] == 'review'
                       ? const Color(0xFFD97706)
                       : const Color(0xFF059669),
                   size: 24,
@@ -1111,8 +1118,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     children: [
                       Text(
                         res['decision'] == 'ultrasound'
-                            ? 'Clinical Notice: Redate by Ultrasound'
-                            : 'LNMP & Ultrasound Concordant',
+                            ? 'Consider ultrasound redating'
+                            : res['decision'] == 'review'
+                                ? 'Review dating discrepancy'
+                                : 'LNMP & Ultrasound Concordant',
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 14,
@@ -1127,7 +1136,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.35,
-                          color: res['decision'] == 'ultrasound'
+                          color: res['decision'] == 'ultrasound' ||
+                                  res['decision'] == 'review'
                               ? const Color(0xFF78350F)
                               : const Color(0xFF047857),
                         ),
