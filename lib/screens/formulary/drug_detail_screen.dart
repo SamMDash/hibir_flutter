@@ -793,13 +793,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
   }
 
   Widget _buildHighAlertBanner(ThemeData theme) {
-    return Container(
+    return HibirGlassSurface(
+      radius: AppTheme.radiusLg,
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
-      decoration: BoxDecoration(
-        color: Colors.red.shade50,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(color: Colors.red.shade300, width: 1.2),
-      ),
+      accentColor: Theme.of(context).colorScheme.error,
+      borderWidth: 1.5,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
