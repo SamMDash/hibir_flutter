@@ -835,6 +835,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
                           hintText: 'Search medicine (e.g. amoxicillin)',
+                          helperText: 'Search generic name, brand or indication. Category filter is optional.',
                           prefixIcon: const Icon(Icons.search_rounded),
                           suffixIcon: Row(
                             mainAxisSize: MainAxisSize.min,
