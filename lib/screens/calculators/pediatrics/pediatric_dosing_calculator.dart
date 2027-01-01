@@ -406,6 +406,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'paracetamol': {
       'safetyNote': 'Check all other paracetamol-containing products and reduce/avoid in significant liver disease.',
       'neonatalRequiresSpecialist': true,
+      'neonatalAgeCutoffMonths': 1,
       'name': 'Paracetamol / Acetaminophen (Syrup & Drops)',
       'aliases': ['acetaminophen', 'calpol', 'panadol'],
       'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian EML 2024 (available formulations).',
@@ -1032,7 +1033,11 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         child: Text('Not recommended below $minimumAgeMonths months of age according to the selected reference. Do not calculate a dose.'),
       );
     }
-    if (med['neonatalRequiresSpecialist'] == true && ageMonths != null && ageMonths < 2) {
+    final neonatalCutoffMonths =
+        (med['neonatalAgeCutoffMonths'] as num?)?.toInt() ?? 2;
+    if (med['neonatalRequiresSpecialist'] == true &&
+        ageMonths != null &&
+        ageMonths < neonatalCutoffMonths) {
       return HibirGlassSurface(
         radius: AppTheme.radiusXl,
         padding: const EdgeInsets.all(AppTheme.spaceLg),
