@@ -146,6 +146,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 400,
     },
     'gentamicin': {
+      'neonatalRequiresSpecialist': true,
       'doseConcentrationMgPerMl': 40.0,
       'safetyNote': 'Check renal function and urine output; monitor levels where available. Do not use this calculator for neonates.',
       'aware': 'Access',
@@ -344,7 +345,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'category': 'Emergency & Neuro',
       'dosePerKg': 0.01,
       'dosePerKgMax': 0.01,
-      'unit': 'mg/kg (0.01 mL/kg of 1:1000 solution) IM',
+      'unit': 'mg/kg/dose IM (1 mg/mL solution)',
       'dividedDoses': 1,
       'frequency': 'Anterolateral mid-thigh IM injection. Can repeat every 5–15 min up to 3 doses.',
       'indication': 'Anaphylaxis requiring intramuscular adrenaline (1 mg/mL, 1:1000).',
