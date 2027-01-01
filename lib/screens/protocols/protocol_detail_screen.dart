@@ -236,18 +236,12 @@ class _SectionCardState extends State<_SectionCard> {
     final isDark = theme.brightness == Brightness.dark;
     final cs = theme.colorScheme;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
-        ),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        child: Column(
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      accentColor: widget.color,
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Header (tappable to collapse)
