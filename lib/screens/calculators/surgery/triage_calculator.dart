@@ -332,14 +332,10 @@ class _TriageCalculatorState extends State<TriageCalculator> {
                     ),
                     if (hasAssessment) ...[
                       const SizedBox(height: AppTheme.spaceLg),
-                      Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                          color: color.withValues(alpha: 0.1),
-                          border: Border.all(color: color.withValues(alpha: 0.35)),
-                        ),
+                      HibirGlassSurface(
+                        radius: AppTheme.radiusXl,
                         padding: const EdgeInsets.all(AppTheme.spaceLg),
+                        accentColor: color,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
