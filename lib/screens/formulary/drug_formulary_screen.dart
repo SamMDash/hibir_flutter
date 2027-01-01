@@ -283,13 +283,10 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
 
   Widget _buildResultsBanner(ThemeData theme, int count) {
     final cs = theme.colorScheme;
-    return Container(
+    return HibirGlassSurface(
       width: double.infinity,
+      radius: AppTheme.radiusMd,
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceSm),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-      ),
       child: Row(
         children: [
           Icon(Icons.medication_liquid_outlined,
