@@ -243,7 +243,10 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).first, '10');
     await tester.enterText(find.byType(TextFormField).at(1), '24');
-    final search = find.byType(TextField).first;
+    final search = find.byWidgetPredicate(
+      (widget) => widget is TextField &&
+          widget.decoration?.hintText == 'Search medicine (e.g. amoxicillin)',
+    );
 
     await tester.enterText(search, 'nitrofurantoin');
     await tester.pumpAndSettle();
