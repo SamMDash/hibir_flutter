@@ -58,29 +58,29 @@ class ClinicalCalculatorCard extends StatelessWidget {
                 splashColor: effectiveAccent.withValues(alpha: 0.08),
                 highlightColor: effectiveAccent.withValues(alpha: 0.04),
                 child: Padding(
-                padding: const EdgeInsets.all(AppTheme.spaceLg),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _IconBadge(icon: icon, color: effectiveAccent),
-                    const SizedBox(width: AppTheme.spaceLg),
-                    Expanded(
-                      child: _CardContent(
-                        title: title,
-                        subtitle: subtitle,
-                        badge: badge,
-                        accentColor: effectiveAccent,
-                        theme: theme,
+                  padding: const EdgeInsets.all(AppTheme.spaceLg),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _IconBadge(icon: icon, color: effectiveAccent),
+                      const SizedBox(width: AppTheme.spaceLg),
+                      Expanded(
+                        child: _CardContent(
+                          title: title,
+                          subtitle: subtitle,
+                          badge: badge,
+                          accentColor: effectiveAccent,
+                          theme: theme,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppTheme.spaceSm),
-                    _CardActions(
-                      isFavorite: isFavorite,
-                      onFavoriteToggle: onFavoriteToggle,
-                      colorScheme: cs,
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: AppTheme.spaceSm),
+                      _CardActions(
+                        isFavorite: isFavorite,
+                        onFavoriteToggle: onFavoriteToggle,
+                        colorScheme: cs,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
