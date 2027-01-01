@@ -132,36 +132,89 @@ void main() {
     expect(find.text('Select Sensory Perception'), findsOneWidget);
   });
 
-  testWidgets('Pediatric Dosing exposes its glass save action after a dose is selected',
+  testWidgets('Pediatric Dosing supports direct medication search and correct per-dose calculation',
       (tester) async {
-    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.physicalSize = const Size(900, 1400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
       const MaterialApp(home: PediatricDosingCalculator()),
     );
     await tester.pumpAndSettle();
 
-    final weightField = find.byType(TextFormField).first;
-    await tester.enterText(weightField, '10');
+    final patientFields = find.byType(TextFormField);
+    await tester.enterText(patientFields.at(0), '10');
+    await tester.enterText(patientFields.at(1), '36');
 
-    final medicationField = find.byWidgetPredicate(
-      (widget) => widget is DropdownButtonFormField<String>,
-    ).at(1);
-    await tester.ensureVisible(medicationField);
-    await tester.pumpAndSettle();
-    await tester.tap(medicationField);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Amoxicillin (Oral Suspension)').last);
+    final search = find.byType(TextField).first;
+    await tester.enterText(search, 'ibuprofen');
     await tester.pumpAndSettle();
 
-    final saveAction = find.byWidgetPredicate(
-      (widget) =>
-          widget is HibirGlassActionButton &&
-          widget.tooltip == 'Save to History',
+    expect(find.text('Ibuprofen (Oral Suspension)'), findsOneWidget);
+    await tester.tap(find.text('Ibuprofen (Oral Suspension)'));
+    await tester.pumpAndSettle();
+
+    // 10 mg/kg PER DOSE × 10 kg = 100 mg per dose (not 33.3 mg).
+    expect(find.text('100.0 mg'), findsOneWidget);
+    expect(find.textContaining('300.0 mg/day total'), findsOneWidget);
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is HibirGlassActionButton &&
+            widget.tooltip == 'Save to History',
+      ),
+      findsOneWidget,
     );
-    expect(saveAction, findsAtLeastNWidgets(1));
   });
+
+  testWidgets('Pediatric Dosing converts amoxicillin component to Augmentin liquid mL',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: PediatricDosingCalculator()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, '10');
+    await tester.enterText(find.byType(TextField).first, 'augmentin');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Amoxicillin-Clavulanate (Augmentin)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('225.0 mg'), findsOneWidget);
+    expect(find.text('9.0 mL per dose'), findsOneWidget);
+    expect(find.text('4.5 mL per dose'), findsOneWidget);
+  });
+
+  testWidgets('Age-banded zinc requires age and shows only the matching band',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: PediatricDosingCalculator()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(1), '4');
+    await tester.enterText(find.byType(TextField).first, 'zinc');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zinc Sulfate (Dispersible Tablets)'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Infants < 6 months'), findsOneWidget);
+    expect(find.textContaining('10 mg once daily'), findsOneWidget);
+    expect(find.textContaining('Children 6 months to 5 years'), findsNothing);
+  });
+
 
 }
