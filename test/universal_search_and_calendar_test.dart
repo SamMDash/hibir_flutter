@@ -205,16 +205,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Dual-Calendar Suite'), findsOneWidget);
+      expect(find.text('Calendar Converter'), findsOneWidget);
       expect(find.byType(HibirGlassSurface), findsOneWidget);
-      expect(find.text('CONVERTED CLINICAL DATE'), findsOneWidget);
+      expect(find.text('Equivalent date'), findsOneWidget);
       expect(find.text('Ethiopian Calendar (ዓ.ም.)'), findsOneWidget);
       expect(find.text('Gregorian Calendar (G.C.)'), findsOneWidget);
       expect(find.text('+7 Days (1 Wk)'), findsOneWidget);
       expect(find.text('+14 Days (2 Wks)'), findsOneWidget);
 
       // Switch to Gregorian mode before opening its native date picker.
-      await tester.tap(find.text('🌐 Greg → 🇪🇹 Ethiopian'));
+      await tester.tap(find.text('Gregorian'));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.event).first);
       await tester.pumpAndSettle();
@@ -310,7 +310,7 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.close_rounded).last);
       await tester.pumpAndSettle();
-      expect(find.text('Dual-Calendar Suite'), findsNothing);
+      expect(find.text('Calendar Converter'), findsNothing);
     });
   });
 
