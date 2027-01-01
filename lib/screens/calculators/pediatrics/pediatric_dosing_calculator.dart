@@ -42,6 +42,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'Antibiotics',
     'Antimalarials',
     'Emergency & Neuro',
+    'Allergy & Respiratory',
     'Analgesics',
     'Nutrition & GI',
   ];
@@ -98,7 +99,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'unit': 'mg/kg/dose',
       'dividedDoses': 4,
       'frequency': 'Every 6 hours IV slow push over 3–5 minutes',
-      'indication': 'Severe pneumonia, suspected sepsis, neonatal infections (q12h in 1st week of life)',
+      'indication': 'Severe pneumonia and suspected sepsis; neonatal infections require a separate neonatal protocol.',
       'vialOptions': [
         {'strengthMg': 500, 'label': '500 mg vial (reconstitute with 5 mL sterile water = 100 mg/mL)'},
         {'strengthMg': 1000, 'label': '1 g vial (reconstitute with 10 mL = 100 mg/mL)'},
@@ -173,7 +174,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'unit': 'mg/kg/dose',
       'dividedDoses': 3,
       'frequency': 'Every 8 hours with meals; dose and duration depend on indication.',
-      'indication': 'Amoebiasis, giardiasis, anaerobic intra-abdominal infections, dental abscess',
+      'indication': 'Amoebiasis and selected anaerobic infections; giardiasis requires a different dose.',
       'suspensionOptions': [
         {'strengthMg': 200, 'volumeMl': 5, 'label': '200 mg / 5 mL (as benzoate)'},
         {'strengthMg': 125, 'volumeMl': 5, 'label': '125 mg / 5 mL'},
@@ -193,7 +194,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'dividedDoses': 1,
       'frequency': 'Day 1: 10 mg/kg once; Days 2–5: 5 mg/kg once daily. This result shows both daily dose amounts.',
       'maintenanceDosePerKg': 5.0,
-      'indication': 'Atypical pneumonia, pertussis, trachoma, cholera alternative',
+      'indication': 'Selected atypical respiratory infections; pertussis and other indications may require a different regimen.',
       'suspensionOptions': [
         {'strengthMg': 200, 'volumeMl': 5, 'label': '200 mg / 5 mL'},
       ],
@@ -209,7 +210,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'dosePerKgMax': 4.0,
       'unit': 'mg/kg/dose of TMP (20 mg/kg SMX)',
       'dividedDoses': 2,
-      'frequency': 'Every 12 hours for 5 days (prophylaxis: once daily)',
+      'frequency': 'Every 12 hours for 5 days for the selected treatment indication.',
       'indication': 'Selected bacterial infections including UTI and shigellosis; prophylaxis uses a different regimen and is not calculated here.',
       'suspensionOptions': [
         {'strengthMg': 40, 'volumeMl': 5, 'label': '240 mg / 5 mL (40 mg TMP + 200 mg SMX)'},
@@ -343,7 +344,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'unit': 'mg/kg (0.01 mL/kg of 1:1000 solution) IM',
       'dividedDoses': 1,
       'frequency': 'Anterolateral mid-thigh IM injection. Can repeat every 5–15 min up to 3 doses.',
-      'indication': 'Severe anaphylaxis, acute upper airway obstruction, severe croup nebulization',
+      'indication': 'Anaphylaxis requiring intramuscular adrenaline (1 mg/mL, 1:1000).',
       'vialOptions': [
         {'strengthMg': 1, 'volumeMl': 1, 'label': '1 mg / 1 mL ampoule (1:1000 neat)'},
       ],
@@ -366,7 +367,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'neonatalRequiresSpecialist': true,
       'doseConcentrationMgPerMl': 4.0,
       'showDailyTotal': false,
-      'name': 'Dexamethasone (Oral / IV / IM)',
+      'name': 'Dexamethasone (Oral / IM for Croup)',
       'source': 'Ethiopian Primary Health Care Guidelines 2021; indication-specific maximums apply.',
       'category': 'Emergency & Neuro',
       'dosePerKg': 0.6,
@@ -423,7 +424,6 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'safetyNote': 'Avoid in dehydration, renal impairment, active GI bleeding or NSAID hypersensitivity.',
       'name': 'Ibuprofen (Oral Suspension)',
       'aliases': ['brufen'],
-      'source': 'Ethiopian EML 7th edition 2024; ibuprofen is not recommended below 3 months.',
       'category': 'Analgesics',
       'dosePerKg': 10.0,
       'dosePerKgMax': 10.0,
@@ -575,10 +575,23 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'minAgeMonths': 6,
       'source': 'MSF Paediatric Care Guidelines 2024; Ethiopian EML 7th edition 2024 (oral liquid formulation). Check QT risk and correct electrolyte abnormalities.',
     },
+    'salbutamol_inhaler': {
+      'name': 'Salbutamol (Metered-Dose Inhaler)',
+      'aliases': ['albuterol', 'ventolin', 'asthalin'],
+      'category': 'Allergy & Respiratory',
+      'isAgeBanded': true,
+      'unit': 'puffs',
+      'frequency': 'Acute exacerbation: reassess after each dose; repeat up to 3 doses in the first hour according to severity and response. Discharge dosing is a separate plan.',
+      'indication': 'Acute wheeze/asthma exacerbation; not a substitute for assessment, oxygen or referral when severe.',
+      'ageBands': [
+        {'minMonths': 0, 'maxMonths': 2400, 'label': 'Children', 'dose': '12 puffs (100 micrograms per puff; total 1,200 micrograms) via spacer every 20 minutes for up to 3 doses in the first hour, as specified by the Ethiopian primary-care guideline.'},
+      ],
+      'source': 'Ethiopian Primary Health Care Guidelines 2021; Ethiopian EML 7th edition 2024 (100 micrograms per inhaled dose).',
+    },
     'loratadine': {
       'name': 'Loratadine (Oral Syrup)',
       'aliases': ['clarityn', 'allergy syrup'],
-      'category': 'Emergency & Neuro',
+      'category': 'Allergy & Respiratory',
       'isWeightBanded': true,
       'dosePerKg': 0.0,
       'unit': 'mg once daily',
@@ -1297,6 +1310,13 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             if (isWeightVolume) ...[
               const Divider(height: AppTheme.spaceXl),
               Text('Calculated volume: ${displayDose} mL per dose', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.successColor)),
+            ],
+            if (injectableVolumeMl != null) ...[
+              const Divider(height: AppTheme.spaceXl),
+              Text(
+                'At ${concentration!.toStringAsFixed(2)} mg/mL: ${injectableVolumeMl.toStringAsFixed(2)} mL per dose',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.successColor),
+              ),
             ],
             if (med['maintenanceDosePerKg'] != null) ...[
               const Divider(height: AppTheme.spaceXl),
