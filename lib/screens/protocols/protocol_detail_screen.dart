@@ -331,7 +331,6 @@ class _SectionCardState extends State<_SectionCard> {
             ),
           ],
         ),
-      ),
     );
   }
 }
