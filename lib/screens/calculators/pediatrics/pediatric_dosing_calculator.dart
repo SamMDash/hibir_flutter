@@ -330,7 +330,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'vialOptions': [
         {'strengthMg': 4, 'volumeMl': 1, 'label': '4 mg / 1 mL ampoule'},
       ],
-      'maxSingleDoseMg': 16,
+      'maxSingleDoseMg': 20,
     },
     'hydrocortisone': {
       'name': 'Hydrocortisone (IV / IM)',
@@ -428,7 +428,6 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'frequency': '15 mg/kg per dose every 12 hours for 3 days; use only for dysentery when indicated by the national IMNCI guideline.',
       'indication': 'Dysentery (Shigella) in children; not for routine watery diarrhea.',
       'maxSingleDoseMg': 500,
-      'minAgeMonths': 0,
       'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian EML 7th edition 2024 (Watch antibiotic).',
       'vialOptions': [],
     },
@@ -463,7 +462,6 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         {'strengthMg': 125, 'volumeMl': 5, 'label': '125 mg / 5 mL'},
         {'strengthMg': 250, 'volumeMl': 5, 'label': '250 mg / 5 mL'},
       ],
-      'maxSingleDoseMg': 2000,
       'source': 'National Ethiopian Acute Malnutrition Guideline; African Antibiotic Treatment Guidelines 2021; Ethiopian EML 7th edition 2024.',
     },
     'prednisolone_asthma': {
@@ -550,11 +548,8 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     final selectedMed = _selectedMedicationId != null ? medicationsData[_selectedMedicationId] : null;
     final canShowResult = selectedMed != null &&
-        (selectedMed['isAgeBanded'] == true
-            ? ageMonthsVal != null && ageMonthsVal >= 0
-            : (selectedMed['minAgeMonths'] != null && ageMonthsVal == null)
-                ? false
-                : weightVal != null && weightVal > 0);
+        ageMonthsVal != null && ageMonthsVal >= 0 &&
+        (selectedMed['isAgeBanded'] == true || (weightVal != null && weightVal > 0));
 
     return GlassScaffold(
       backgroundColor: Colors.transparent,
@@ -674,8 +669,8 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                               controller: _ageController,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(
-                                labelText: 'Age (months)',
-                                hintText: 'e.g., 18',
+                                labelText: 'Age (months) *',
+                                hintText: 'e.g., 18 (120 = 10 years)',
                                 suffixText: 'mo',
                                 prefixIcon: Icon(Icons.cake_outlined),
                               ),
@@ -841,11 +836,9 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                       if (selectedMed != null && !canShowResult) ...[
                         const SizedBox(height: AppTheme.spaceMd),
                         Text(
-                          selectedMed['isAgeBanded'] == true
-                              ? 'Enter age in months to show the correct age-specific dose.'
-                              : selectedMed['minAgeMonths'] != null && ageMonthsVal == null
-                                  ? 'Enter age in months to check the medicine’s minimum age.'
-                                  : 'Enter a valid weight in kilograms to calculate the dose.',
+                          ageMonthsVal == null
+                              ? 'Enter the child’s age in months to check age-related dosing and safety.'
+                              : 'Enter a valid weight in kilograms to calculate the dose.',
                           style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
                         ),
                       ],
