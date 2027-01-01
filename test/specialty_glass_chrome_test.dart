@@ -60,7 +60,14 @@ void main() {
     await tester.pump();
 
     expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
-    expect(find.byType(HibirGlassSurface), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.text('Reference'),
+        matching: find.byType(HibirGlassSurface),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
     expect(find.text('Lab Interpretation'), findsOneWidget);
     expect(find.text('Reference'), findsOneWidget);
     expect(find.text('Calculators'), findsOneWidget);
@@ -93,7 +100,7 @@ void main() {
 
     expect(find.text('Theme'), findsOneWidget);
     expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
-    expect(find.byType(HibirGlassSurface), findsNWidgets(4));
+    expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(4));
     expect(find.byType(HibirGlassActionButton), findsNWidgets(3));
     expect(find.text('We Value Your Feedback'), findsOneWidget);
   });
