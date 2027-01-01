@@ -409,7 +409,6 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
     final percentile = results['percentile'] as double;
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
 
     return HibirGlassSurface(
       radius: AppTheme.radiusXl,
