@@ -940,31 +940,37 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                             children: filteredMedKeys.take(_searchQuery.trim().isEmpty ? 6 : 12).map((key) {
                               final med = medicationsData[key]!;
                               final selected = key == _selectedMedicationId;
-                              return ListTile(
-                                dense: true,
-                                selected: selected,
-                                leading: CircleAvatar(
-                                  radius: 17,
-                                  backgroundColor: AppTheme.pediatricsColor.withValues(alpha: 0.12),
-                                  child: Icon(Icons.medication_outlined, size: 18, color: AppTheme.pediatricsColor),
+                              return Material(
+                                color: Colors.transparent,
+                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                                clipBehavior: Clip.antiAlias,
+                                child: ListTile(
+                                  dense: true,
+                                  selected: selected,
+                                  selectedTileColor: AppTheme.pediatricsColor.withValues(alpha: 0.10),
+                                  leading: CircleAvatar(
+                                    radius: 17,
+                                    backgroundColor: AppTheme.pediatricsColor.withValues(alpha: 0.12),
+                                    child: Icon(Icons.medication_outlined, size: 18, color: AppTheme.pediatricsColor),
+                                  ),
+                                  title: Text(
+                                    med['name'] as String,
+                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                                  ),
+                                  subtitle: Text(
+                                    '${med['category']} • ${med['indication']}',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  trailing: selected
+                                      ? Icon(Icons.check_circle, color: AppTheme.pediatricsColor)
+                                      : const Icon(Icons.chevron_right_rounded),
+                                  onTap: () => setState(() {
+                                    _selectedMedicationId = key;
+                                    _searchQuery = med['name'] as String;
+                                    _searchController.text = _searchQuery;
+                                  }),
                                 ),
-                                title: Text(
-                                  med['name'] as String,
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
-                                ),
-                                subtitle: Text(
-                                  '${med['category']} • ${med['indication']}',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                trailing: selected
-                                    ? Icon(Icons.check_circle, color: AppTheme.pediatricsColor)
-                                    : const Icon(Icons.chevron_right_rounded),
-                                onTap: () => setState(() {
-                                  _selectedMedicationId = key;
-                                  _searchQuery = med['name'] as String;
-                                  _searchController.text = _searchQuery;
-                                }),
                               );
                             }).toList(),
                           ),
