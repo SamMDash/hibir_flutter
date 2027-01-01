@@ -236,20 +236,13 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
               const SizedBox(height: AppTheme.spaceMd),
 
               // Safety Status Banner (Flat, transparent background)
-              Container(
+              HibirGlassSurface(
+                radius: AppTheme.radiusLg,
                 padding: const EdgeInsets.all(AppTheme.spaceMd),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(
-                    AppTheme.radiusLg,
-                  ),
-                  border: Border.all(
-                    color: (isSafeToAdminister
-                            ? AppTheme.successColor
-                            : AppTheme.errorColor)
-                        .withValues(alpha: 0.6),
-                    width: 1.5,
-                  ),
-                ),
+                accentColor: isSafeToAdminister
+                    ? AppTheme.successColor
+                    : AppTheme.errorColor,
+                borderWidth: 1.5,
                 child: Row(
                   children: [
                     Icon(
