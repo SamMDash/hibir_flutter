@@ -110,5 +110,30 @@ void main() {
     expect(find.text('0.1 mg'), findsOneWidget);
     expect(find.textContaining('0.10 mL per dose'), findsOneWidget);
   });
+  testWidgets('Pediatric anaphylaxis adrenaline uses Ethiopian age-banded doses', (tester) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: PediatricDosingCalculator()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(1), '36');
+    final search = find.byWidgetPredicate(
+      (widget) => widget is TextField &&
+          widget.decoration?.hintText == 'Search medicine (e.g. amoxicillin)',
+    );
+    await tester.enterText(search, 'anaphylaxis');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Adrenaline 1:1000 (IM) — Anaphylaxis'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Children 6 months–5 years'), findsOneWidget);
+    expect(find.textContaining('150 micrograms (0.15 mL of 1 mg/mL)'), findsOneWidget);
+    expect(find.textContaining('maximum 0.4 mL'), findsNothing);
+  });
 
 }
