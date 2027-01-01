@@ -706,15 +706,10 @@ class _ComprehensiveGrowthCalculatorState
       );
     }).toList();
 
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: cs.outlineVariant,
-        ),
-      ),
+      accentColor: AppTheme.pediatricsColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
