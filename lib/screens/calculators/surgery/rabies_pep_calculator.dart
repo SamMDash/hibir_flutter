@@ -231,10 +231,16 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                           TextField(
                             controller: _weightController,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: 'Patient Weight (kg) - required for RIG',
                               hintText: 'e.g., 50',
-                              prefixIcon: Icon(Icons.monitor_weight_outlined),
+                              prefixIcon: const Icon(Icons.monitor_weight_outlined),
+                              filled: true,
+                              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: AppTheme.spaceLg,
+                                vertical: AppTheme.spaceMd,
+                              ),
                             ),
                             onChanged: (_) => setState(() {}),
                           ),
@@ -260,16 +266,10 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                         ],
                       ),
                       const SizedBox(height: AppTheme.spaceLg),
-                      Container(
-                        width: double.infinity,
+                      HibirGlassSurface(
+                        radius: AppTheme.radiusXl,
                         padding: const EdgeInsets.all(AppTheme.spaceLg),
-                        decoration: BoxDecoration(
-                          color: AppTheme.infoColor.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                          border: Border.all(
-                            color: AppTheme.infoColor.withValues(alpha: 0.25),
-                          ),
-                        ),
+                        accentColor: AppTheme.infoColor,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -302,15 +302,9 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                       ),
                       const SizedBox(height: AppTheme.spaceLg),
                       if (exposureCategory == 2) ...[
-                        Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                            color: AppTheme.errorColor.withValues(alpha: 0.08),
-                            border: Border.all(
-                              color: AppTheme.errorColor.withValues(alpha: 0.25),
-                            ),
-                          ),
+                        HibirGlassSurface(
+                          radius: AppTheme.radiusXl,
+                          accentColor: AppTheme.errorColor,
                           padding: const EdgeInsets.all(AppTheme.spaceLg),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,16 +363,10 @@ class _RabiesPepCalculatorState extends State<RabiesPepCalculator> {
                         const SizedBox(height: AppTheme.spaceLg),
                       ],
                       if (exposureCategory >= 1) ...[
-                        Container(
-                          width: double.infinity,
+                        HibirGlassSurface(
+                          radius: AppTheme.radiusXl,
                           padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          decoration: BoxDecoration(
-                            color: cs.primaryContainer.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                            border: Border.all(
-                              color: cs.primary.withValues(alpha: 0.25),
-                            ),
-                          ),
+                          accentColor: cs.primary,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
