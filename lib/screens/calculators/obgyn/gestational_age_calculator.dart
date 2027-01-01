@@ -967,7 +967,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         primaryEDD,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: cs.onSurface,
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -1014,7 +1014,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       ),
                       Text(
                         '${weeksNum.clamp(0, 42)} / 40 Weeks',
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: cs.onSurface,
                             fontSize: 11,
                             fontWeight: FontWeight.w700),
