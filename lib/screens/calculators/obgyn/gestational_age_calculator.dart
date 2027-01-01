@@ -882,20 +882,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // ── Primary Hero Stat Card ─────────────────────────────────
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusXl),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                _primaryAccent,
-                _gradientEnd,
-              ],
-            ),
-          ),
+        HibirGlassSurface(
+          radius: AppTheme.radiusXl,
           padding: const EdgeInsets.all(AppTheme.spaceXl),
+          accentColor: _primaryAccent,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -914,7 +904,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                           ? 'Dating: Early Ultrasound'
                           : 'Dating: LNMP',
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: cs.onSurface,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -924,7 +914,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: AppTheme.spaceMd, vertical: AppTheme.spaceXs),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: cs.onSurface,
                       borderRadius: BorderRadius.circular(AppTheme.radiusXl),
                     ),
                     child: Text(
@@ -942,7 +932,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               const Text(
                 'Current Gestational Age',
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: cs.onSurfaceVariant,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
@@ -951,14 +941,14 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               Text(
                 primaryGA,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: cs.onSurface,
                   fontSize: 34,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: AppTheme.spaceLg),
-              const Divider(color: Colors.white24, height: 1),
+              const Divider(color: cs.outlineVariant, height: 1),
               const SizedBox(height: AppTheme.spaceLg),
 
               // EDD Row
@@ -971,7 +961,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       const Text(
                         'Expected Delivery (EDD)',
                         style: TextStyle(
-                          color: Colors.white70,
+                          color: cs.onSurfaceVariant,
                           fontSize: 12,
                         ),
                       ),
@@ -979,7 +969,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       Text(
                         primaryEDD,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: cs.onSurface,
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                         ),
@@ -993,7 +983,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                         const Text(
                           'Estimated Conception',
                           style: TextStyle(
-                            color: Colors.white70,
+                            color: cs.onSurfaceVariant,
                             fontSize: 12,
                           ),
                         ),
@@ -1001,7 +991,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                         Text(
                           res['lnmp_conceptionDate']!,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: cs.onSurface,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1021,12 +1011,12 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     children: [
                       const Text(
                         'Pregnancy Timeline',
-                        style: TextStyle(color: Colors.white70, fontSize: 11),
+                        style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11),
                       ),
                       Text(
                         '${weeksNum.clamp(0, 42)} / 40 Weeks',
                         style: const TextStyle(
-                            color: Colors.white,
+                            color: cs.onSurface,
                             fontSize: 11,
                             fontWeight: FontWeight.w700),
                       ),
@@ -1037,9 +1027,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     child: LinearProgressIndicator(
                       value: (weeksNum / 40.0).clamp(0.0, 1.0),
-                      backgroundColor: Colors.white24,
+                      backgroundColor: cs.surfaceContainerHighest,
                       valueColor:
-                          const AlwaysStoppedAnimation<Color>(Colors.white),
+                          AlwaysStoppedAnimation<Color>(cs.primary),
                       minHeight: 8,
                     ),
                   ),
