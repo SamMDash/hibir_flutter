@@ -907,16 +907,10 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
     final hasGeneric =
         drug.genericName != null &&
         drug.genericName!.toLowerCase() != drug.name.toLowerCase();
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: cs.primaryContainer.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: cs.primary.withValues(alpha: 0.25),
-        ),
-      ),
+      accentColor: cs.primary,
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
