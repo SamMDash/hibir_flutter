@@ -8,7 +8,7 @@ import '../../../data/calculator_registry.dart';
 import '../../../models/ethiopian_date.dart';
 import '../../../services/history_save_service.dart';
 import '../../../utils/ga_calculator.dart';
-import '../../../widgets/ethiopian_calendar_picker.dart';
+import '../../../widgets/obstetric_calendar_date_picker.dart';
 
 class GestationalAgeCalculator extends StatefulWidget {
   const GestationalAgeCalculator({super.key});
@@ -30,6 +30,20 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
   int _usDays = 0;
   bool _hasUsGestationalAge = false;
   bool _hasCalculated = false;
+  bool _useGregorianCalendar = false;
+
+  static const List<String> _gregorianMonths = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  String _formatDate(EthiopianDate date) {
+    if (!_useGregorianCalendar) {
+      return '${date.day} ${date.monthAmharic} ${date.year} ዓ.ም.';
+    }
+    final gregorian = date.toGregorian();
+    return '${gregorian.day.toString().padLeft(2, '0')} ${_gregorianMonths[gregorian.month - 1]} ${gregorian.year}';
+  }
   Map<String, String>? _results;
 
   final TextEditingController _nameController = TextEditingController();
@@ -296,6 +310,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   delegate: SliverChildListDelegate([
                     // ── Patient Info (Optional) ──────────────────────────────
                     _buildPatientInput(context),
+                    const SizedBox(height: AppTheme.spaceMd),
+                    _buildCalendarSystemSelector(context),
                     const SizedBox(height: AppTheme.spaceLg),
 
                     // ── Method 1: LNMP Dating ────────────────────────────────
@@ -371,6 +387,40 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     );
   }
 
+  Widget _buildCalendarSystemSelector(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow.withValues(alpha: 0.75),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Calendar system', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppTheme.spaceSm),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment<bool>(value: false, label: Text('Ethiopian'), icon: Icon(Icons.calendar_month_rounded)),
+              ButtonSegment<bool>(value: true, label: Text('Gregorian'), icon: Icon(Icons.calendar_today_rounded)),
+            ],
+            selected: {_useGregorianCalendar},
+            onSelectionChanged: (selection) => setState(() => _useGregorianCalendar = selection.first),
+          ),
+          const SizedBox(height: AppTheme.spaceXs),
+          Text(
+            _useGregorianCalendar
+                ? 'Dates are entered and displayed in the Gregorian calendar.'
+                : 'Dates are entered and displayed in the Ethiopian calendar (ዓ.ም.).',
+            style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildLnmpSection(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
@@ -414,7 +464,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       ),
                     ),
                     Text(
-                      '1st day of last cycle in Ethiopian date (ዓ.ም.)',
+                      '1st day of last cycle in ${_useGregorianCalendar ? 'Gregorian' : 'Ethiopian'} date',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
@@ -437,9 +487,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
           const SizedBox(height: AppTheme.spaceLg),
           if (_lnmp == null) ...[
             Center(
-              child: EthiopianCalendarPicker(
-                buttonText: 'Select LNMP (Ethiopian Date)',
-                showSelectedDate: false,
+              child: ObstetricCalendarDatePicker(
+                useGregorian: _useGregorianCalendar,
+                buttonText: 'Select LNMP (${_useGregorianCalendar ? 'Gregorian' : 'Ethiopian'} Date)',
                 onDateSelected: (date) {
                   setState(() {
                     _lnmp = date;
@@ -476,7 +526,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                           ),
                         ),
                         Text(
-                          '${_lnmp!.day} ${_lnmp!.monthAmharic} ${_lnmp!.year} ዓ.ም.',
+                          _formatDate(_lnmp!),
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
@@ -491,9 +541,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                         context: context,
                         builder: (ctx) => HibirGlassDialog(
                           title: const Text('Change LNMP Date'),
-                          content: EthiopianCalendarPicker(
+                          content: ObstetricCalendarDatePicker(
+                            useGregorian: _useGregorianCalendar,
                             buttonText: 'Pick New Date',
-                            showSelectedDate: false,
                             initialDate: _lnmp,
                             onDateSelected: (newDate) {
                               Navigator.pop(ctx);
@@ -613,9 +663,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
           // Scan Date Picker
           if (_usDate == null) ...[
             Center(
-              child: EthiopianCalendarPicker(
-                buttonText: 'Select Scan Date (Ethiopian Date)',
-                showSelectedDate: false,
+              child: ObstetricCalendarDatePicker(
+                useGregorian: _useGregorianCalendar,
+                buttonText: 'Select Scan Date (${_useGregorianCalendar ? 'Gregorian' : 'Ethiopian'} Date)',
                 onDateSelected: (date) {
                   setState(() => _usDate = date);
                   _calculate();
@@ -640,7 +690,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   const SizedBox(width: AppTheme.spaceMd),
                   Expanded(
                     child: Text(
-                      'Scan: ${_usDate!.day} ${_usDate!.monthAmharic} ${_usDate!.year} ዓ.ም.',
+                      'Scan: ${_formatDate(_usDate!)}',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -650,9 +700,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                         context: context,
                         builder: (ctx) => HibirGlassDialog(
                           title: const Text('Change Scan Date'),
-                          content: EthiopianCalendarPicker(
+                          content: ObstetricCalendarDatePicker(
+                            useGregorian: _useGregorianCalendar,
                             buttonText: 'Pick New Date',
-                            showSelectedDate: false,
                             initialDate: _usDate,
                             onDateSelected: (newDate) {
                               Navigator.pop(ctx);
