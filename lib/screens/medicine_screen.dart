@@ -198,9 +198,9 @@ class _MedicineScreenState extends State<MedicineScreen> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      AppTheme.spaceLg,
-                      AppTheme.spaceSm,
-                      AppTheme.spaceLg,
+                      AppTheme.pageHorizontalPadding,
+                    AppTheme.spaceSm,
+                    AppTheme.pageHorizontalPadding,
                       AppTheme.spaceXxl,
                     ),
                     child: Center(
