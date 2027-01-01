@@ -782,8 +782,6 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 ),
               ),
             ],
-          ),
-        ),
       );
     }
 
@@ -878,8 +876,6 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
                 ),
               ),
             ],
-          ),
-        ),
       );
   }
 
