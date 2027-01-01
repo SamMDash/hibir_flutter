@@ -49,6 +49,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
   static const Map<String, Map<String, dynamic>> medicationsData = {
     // === ANTIBIOTICS ===
     'amoxicillin': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Amoxicillin (Oral Suspension)',
       'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian EML 7th edition 2024 (strengths).',
       'category': 'Antibiotics',
@@ -65,6 +66,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 3000,
     },
     'amox_clav': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Amoxicillin-Clavulanate (Augmentin)',
       'source': 'Ethiopian Standard Treatment Guidelines for General Hospitals, 4th edition 2021; Ethiopian EML 2024 (strengths).',
       'category': 'Antibiotics',
@@ -81,6 +83,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 2000,
     },
     'ampicillin': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Ampicillin (IV / IM)',
       'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian Pediatric Hospital Care guidance.',
       'category': 'Antibiotics',
@@ -97,6 +100,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 2000,
     },
     'ceftriaxone': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Ceftriaxone (IV / IM)',
       'source': 'Ethiopian Standard Treatment Guidelines for General Hospitals, 4th edition 2021.',
       'category': 'Antibiotics',
@@ -113,6 +117,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 4000,
     },
     'cefixime': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Cefixime (Oral Suspension)',
       'source': 'Ethiopian Standard Treatment Guidelines for General Hospitals, 4th edition 2021; Ethiopian EML 2024 (strengths).',
       'category': 'Antibiotics',
@@ -146,6 +151,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 360,
     },
     'metronidazole': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Metronidazole (Oral / IV)',
       'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; Ethiopian EML 2024 (formulations).',
       'category': 'Antibiotics',
@@ -162,6 +168,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 500,
     },
     'azithromycin': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Azithromycin (Oral Suspension)',
       'source': 'WHO AWaRe Antibiotic Book 2022; Ethiopian EML 2024 (Watch classification and formulations).',
       'category': 'Antibiotics',
@@ -186,13 +193,15 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'unit': 'mg/kg/dose of TMP (20 mg/kg SMX)',
       'dividedDoses': 2,
       'frequency': 'Every 12 hours for 5 days (prophylaxis: once daily)',
-      'indication': 'UTI, PCP prophylaxis in HIV-exposed infants, shigellosis',
+      'indication': 'Selected bacterial infections including UTI and shigellosis; prophylaxis uses a different regimen and is not calculated here.',
       'suspensionOptions': [
         {'strengthMg': 40, 'volumeMl': 5, 'label': '240 mg / 5 mL (40 mg TMP + 200 mg SMX)'},
       ],
       'maxSingleDoseMg': 160,
+      'minAgeMonths': 2,
     },
     'crystalline_penicillin': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Crystalline Penicillin G (IV / IM)',
       'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; indication-specific regimens must be checked.',
       'category': 'Antibiotics',
@@ -227,6 +236,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       ],
     },
     'artesunate_iv': {
+      'neonatalRequiresSpecialist': true,
       'doseConcentrationMgPerMl': 10.0,
       'showDailyTotal': false,
       'name': 'Artesunate (IV / IM for Severe Malaria)',
@@ -248,6 +258,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     // === EMERGENCY & NEUROLOGY ===
     'diazepam': {
+      'neonatalRequiresSpecialist': true,
       'doseConcentrationMgPerMl': 5.0,
       'showDailyTotal': false,
       'name': 'Diazepam (IV for Convulsions)',
@@ -265,6 +276,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 10,
     },
     'diazepam_rectal': {
+      'neonatalRequiresSpecialist': true,
       'doseConcentrationMgPerMl': 5.0,
       'showDailyTotal': false,
       'name': 'Diazepam (Rectal for Convulsions)',
@@ -283,6 +295,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; route-specific emergency protocol.',
     },
     'phenobarbital': {
+      'neonatalRequiresSpecialist': true,
       'doseConcentrationMgPerMl': 200.0,
       'showDailyTotal': false,
       'name': 'Phenobarbital (IV / IM / Oral)',
@@ -300,6 +313,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 1000,
     },
     'adrenaline': {
+      'neonatalRequiresSpecialist': true,
       'doseConcentrationMgPerMl': 1.0,
       'showDailyTotal': false,
       'name': 'Epinephrine / Adrenaline 1:1000 (IM)',
@@ -317,6 +331,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 0.4,
     },
     'dextrose_10': {
+      'neonatalRequiresSpecialist': true,
       'showDailyTotal': false,
       'name': 'Dextrose 10% (Hypoglycemia Bolus)',
       'source': 'Ethiopian Primary Health Care Guidelines; pediatric emergency hypoglycemia protocol.',
@@ -329,6 +344,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'indication': 'Pediatric hypoglycemia (RBS < 54 mg/dL or < 3 mmol/L). Recheck glucose in 15–30 min.',
     },
     'dexamethasone': {
+      'neonatalRequiresSpecialist': true,
       'doseConcentrationMgPerMl': 4.0,
       'showDailyTotal': false,
       'name': 'Dexamethasone (Oral / IV / IM)',
@@ -346,6 +362,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 20,
     },
     'hydrocortisone': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Hydrocortisone (IV / IM)',
       'source': 'Ethiopian Primary Health Care Guidelines 2021; severe asthma protocol.',
       'category': 'Emergency & Neuro',
@@ -363,6 +380,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     // === ANALGESICS & ANTIPYRETICS ===
     'paracetamol': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Paracetamol / Acetaminophen (Syrup & Drops)',
       'aliases': ['acetaminophen', 'calpol', 'panadol'],
       'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian EML 2024 (available formulations).',
@@ -445,6 +463,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'vialOptions': [],
     },
     'cefalexin': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Cefalexin (Oral Suspension)',
       'aliases': ['cephalexin', 'keflex'],
       'category': 'Antibiotics',
@@ -462,6 +481,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'African Antibiotic Treatment Guidelines 2021; Ethiopian EML 7th edition 2024 (formulations).',
     },
     'cloxacillin': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Cloxacillin (Oral Suspension)',
       'aliases': ['cloxacillin sodium'],
       'category': 'Antibiotics',
