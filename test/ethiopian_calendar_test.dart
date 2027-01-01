@@ -24,8 +24,8 @@ void main() {
     });
 
     test('Gregorian to Ethiopian conversion', () {
-      // September 11, 2023 (Gregorian) should be around Meskerem 1, 2016 (Ethiopian)
-      final gregDate = DateTime(2023, 9, 11);
+      // September 12, 2023 (Gregorian) is Meskerem 1, 2016 (Ethiopian)
+      final gregDate = DateTime(2023, 9, 12);
       final ethDate = EthiopianDate.fromGregorian(gregDate);
       
       // Check if we're in the right year and month (allowing for small differences)
@@ -160,7 +160,7 @@ void main() {
     test('Ethiopian new year', () {
       // Test around Ethiopian New Year (Meskerem 1)
       final newYear = EthiopianDate(year: 2016, month: 1, day: 1);
-      final dayBefore = EthiopianDate(year: 2015, month: 13, day: 5);
+      final dayBefore = EthiopianDate(year: 2015, month: 13, day: 6);
       
       expect(newYear.fixed - dayBefore.fixed, 1);
     });
