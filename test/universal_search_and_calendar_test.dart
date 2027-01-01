@@ -80,12 +80,12 @@ class _FakeContentRepository extends ContentRepository {
 void main() {
   group('Dual-Calendar Conversion Math & Model Tests', () {
     test('Ethiopian to Gregorian and back is consistent', () {
-      // Meskerem 1, 2016 E.C. is September 11, 2023 G.C.
+      // Meskerem 1, 2016 E.C. is September 12, 2023 G.C.
       final eth = EthiopianDate(year: 2016, month: 1, day: 1);
       final greg = eth.toGregorian();
       expect(greg.year, equals(2023));
       expect(greg.month, equals(9));
-      expect(greg.day, equals(11));
+      expect(greg.day, equals(12));
 
       final convertedBack = EthiopianDate.fromGregorian(greg);
       expect(convertedBack.year, equals(2016));
