@@ -27,7 +27,7 @@ class EthiopianDate {
 
   static int _daysBeforeEthiopianYear(int year) {
     final completedYears = year - 1;
-    return completedYears * 365 + (year ~/ 4);
+    return completedYears * 365 + (completedYears ~/ 4);
   }
 
   static int _gregorianToJulianDay(DateTime date) {
