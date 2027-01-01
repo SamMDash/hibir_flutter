@@ -183,6 +183,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).first, '10');
+    await tester.enterText(find.byType(TextFormField).at(1), '36');
     await tester.enterText(find.byType(TextField).first, 'augmentin');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Amoxicillin-Clavulanate (Augmentin)'));
@@ -216,5 +217,34 @@ void main() {
     expect(find.textContaining('Children 6 months to 5 years'), findsNothing);
   });
 
+
+  testWidgets('Pediatric Dosing includes locally relevant UTI and vomiting medicines',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: PediatricDosingCalculator()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, '10');
+    await tester.enterText(find.byType(TextFormField).at(1), '24');
+    final search = find.byType(TextField).first;
+
+    await tester.enterText(search, 'nitrofurantoin');
+    await tester.pumpAndSettle();
+    expect(find.text('Nitrofurantoin (Oral Suspension)'), findsOneWidget);
+    await tester.tap(find.text('Nitrofurantoin (Oral Suspension)'));
+    await tester.pumpAndSettle();
+    expect(find.text('15.0 mg'), findsOneWidget);
+    expect(find.text('3.0 mL per dose'), findsOneWidget);
+
+    await tester.enterText(search, 'ondansetron');
+    await tester.pumpAndSettle();
+    expect(find.text('Ondansetron (Oral Liquid)'), findsOneWidget);
+  });
 
 }
