@@ -832,14 +832,11 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
   }
 
   Widget _buildLasaCard(Drug drug, ThemeData theme, ColorScheme cs) {
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusLg,
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
-      decoration: BoxDecoration(
-        color: Colors.deepOrange.shade50,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(color: Colors.deepOrange.shade300, width: 1.1),
-      ),
+      accentColor: cs.tertiary,
+      borderWidth: 1.3,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
