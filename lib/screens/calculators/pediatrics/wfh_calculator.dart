@@ -374,16 +374,10 @@ class _WFHCalculatorState extends State<WFHCalculator> {
         ? AppTheme.errorColor
         : (percentile >= 85 ? AppTheme.warningColor : AppTheme.successColor);
 
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: resColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: resColor.withValues(alpha: 0.3),
-        ),
-      ),
+      accentColor: resColor,
       child: Column(
           children: [
             Row(
