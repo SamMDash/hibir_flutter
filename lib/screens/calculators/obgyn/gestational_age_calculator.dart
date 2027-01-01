@@ -53,12 +53,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
   void _calculate() {
     if (_lnmp == null && _usDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select an LNMP date or Ultrasound scan date.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() {
+        _results = null;
+        _hasCalculated = false;
+      });
       return;
     }
 
@@ -81,6 +79,12 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
     // 2. U/S-based
     if (_usDate != null) {
+      if (_usDate!.fixed > EthiopianDate.now().fixed) {
+        out['us_error'] = 'The ultrasound scan date cannot be in the future.';
+      } else if (_usWeeks < 0 || _usWeeks > 42 || _usDays < 0 || _usDays > 6) {
+        out['us_error'] = 'Enter a valid gestational age at the scan (0–42 weeks and 0–6 days).';
+      }
+      if (!out.containsKey('us_error')) {
       final gaUs = GAUtils.calculateGAFromUltrasound(
         _usDate!,
         _usWeeks,
@@ -104,6 +108,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
         out['us_currentStage'] = gaUs.trimester;
       } else {
         out['us_error'] = 'Invalid ultrasound scan date';
+      }
       }
     }
 
@@ -132,12 +137,13 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
           if (diff > margin) {
             out['decision'] = 'ultrasound';
-            out['recommendation'] =
-                'The difference between LNMP and ultrasound dating is $diff days, which exceeds the clinical margin of error ($margin days for $parameter). By Ethiopian STG and ACOG guidelines, REDATE pregnancy using the early ultrasound scan.';
+            out['recommendation'] = gaAtScanFromLnmp.weeks >= 28
+                ? 'The dates differ by $diff days, exceeding the third-trimester threshold of $margin days. Third-trimester ultrasound is less reliable for dating; review the full clinical history and earlier scans before changing the established EDD.'
+                : 'The dates differ by $diff days, exceeding the ACOG/SMFM redating threshold of $margin days for this gestational age ($parameter dating). If this is the earliest accurate ultrasound, use it to establish the best obstetric EDD and document the decision.';
           } else {
             out['decision'] = 'lnmp';
             out['recommendation'] =
-                'The difference between LNMP and ultrasound dating is $diff days, within the acceptable margin of error ($margin days for $parameter). Both methods are concordant. Maintain LNMP dating unless LNMP recall was uncertain.';
+                'The dates differ by $diff days, within the ACOG/SMFM redating threshold of $margin days. Keep the established LNMP-based EDD if the LMP is reliable; use the earliest accurate ultrasound and clinical history to confirm dating.';
           }
         }
       } catch (_) {}
@@ -287,34 +293,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     _buildUltrasoundSection(context),
                     const SizedBox(height: AppTheme.spaceLg),
 
-                    // ── Calculate Button ─────────────────────────────────────
-                     HibirGlassActionButton(
-                       label: 'Calculate gestational age',
-                       tooltip: 'Calculate Gestational Age',
-                       onPressed: _calculate,
-                       width: MediaQuery.sizeOf(context).width < 600 ? 320 : 520,
-                       height: 56,
-                       icon: const Row(
-                         mainAxisSize: MainAxisSize.min,
-                         children: [
-                           Icon(Icons.calculate_rounded, size: 22),
-                           SizedBox(width: AppTheme.spaceSm),
-                           Flexible(
-                             child: Text(
-                               'Calculate Gestational Age',
-                               maxLines: 1,
-                               overflow: TextOverflow.ellipsis,
-                               style: TextStyle(
-                                 fontSize: 16,
-                                 fontWeight: FontWeight.w700,
-                               ),
-                             ),
-                           ),
-                         ],
-                       ),
-                     ),
-
-                    // ── Results Display ──────────────────────────────────────
+                    // Results update automatically whenever a dating input changes.
                     if (_hasCalculated && _results != null) ...[
                       const SizedBox(height: AppTheme.spaceXl),
                       _buildResultsSection(context),
@@ -454,6 +433,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   setState(() {
                     _lnmp = date;
                   });
+                  _calculate();
                 },
               ),
             ),
@@ -507,6 +487,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                             onDateSelected: (newDate) {
                               Navigator.pop(ctx);
                               setState(() => _lnmp = newDate);
+                              _calculate();
                             },
                           ),
                         ),
@@ -600,6 +581,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 showSelectedDate: false,
                 onDateSelected: (date) {
                   setState(() => _usDate = date);
+                  _calculate();
                 },
               ),
             ),
@@ -638,6 +620,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                             onDateSelected: (newDate) {
                               Navigator.pop(ctx);
                               setState(() => _usDate = newDate);
+                              _calculate();
                             },
                           ),
                         ),
@@ -791,9 +774,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 const Divider(height: 1),
                 Expanded(
                   child: ListView.builder(
-                    itemCount: 42,
+                    itemCount: 43,
                     itemBuilder: (ctx, i) {
-                      final w = i + 1;
+                      final w = i;
                       final isSel = w == _usWeeks;
                       return ListTile(
                         title: Text('$w weeks'),
@@ -803,6 +786,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                         selected: isSel,
                         onTap: () {
                           setState(() => _usWeeks = w);
+                          _calculate();
                           Navigator.pop(ctx);
                         },
                       );
@@ -848,6 +832,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   selected: d == _usDays,
                   onTap: () {
                     setState(() => _usDays = d);
+                    _calculate();
                     Navigator.pop(ctx);
                   },
                 ),
@@ -866,9 +851,22 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     final res = _results!;
     const ultrasoundBlue = Color(0xFF0284C7);
 
-    final primaryGA = res['us_currentGA'] ?? res['lnmp_currentGA'] ?? 'N/A';
-    final primaryEDD = res['us_edd'] ?? res['lnmp_edd'] ?? 'N/A';
-    final stage = res['us_currentStage'] ?? res['lnmp_currentStage'] ?? 'Active';
+    // The primary result must follow the dating decision, not simply prefer
+    // ultrasound whenever one is present.
+    final useUltrasound = res['decision'] == 'ultrasound' ||
+        (_lnmp == null && _usDate != null);
+    final primaryGA = (useUltrasound
+            ? res['us_currentGA']
+            : res['lnmp_currentGA'] ?? res['us_currentGA']) ??
+        'N/A';
+    final primaryEDD = (useUltrasound
+            ? res['us_edd']
+            : res['lnmp_edd'] ?? res['us_edd']) ??
+        'N/A';
+    final stage = (useUltrasound
+            ? res['us_currentStage']
+            : res['lnmp_currentStage'] ?? res['us_currentStage']) ??
+        'Dating unavailable';
 
     // Parse weeks for progress bar
     int weeksNum = 0;
@@ -900,8 +898,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     ),
                     child: Text(
                       res['decision'] == 'ultrasound'
-                          ? 'Dating: Early Ultrasound'
-                          : 'Dating: LNMP',
+                          ? 'Dating: Ultrasound'
+                          : _lnmp != null
+                              ? 'Dating: LNMP'
+                              : 'Dating: Ultrasound',
                       style: TextStyle(
                         color: cs.onSurface,
                         fontSize: 12,
