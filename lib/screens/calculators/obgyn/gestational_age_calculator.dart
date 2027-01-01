@@ -902,7 +902,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       res['decision'] == 'ultrasound'
                           ? 'Dating: Early Ultrasound'
                           : 'Dating: LNMP',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: cs.onSurface,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -928,7 +928,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 ],
               ),
               const SizedBox(height: AppTheme.spaceLg),
-              const Text(
+              Text(
                 'Current Gestational Age',
                 style: TextStyle(
                   color: cs.onSurfaceVariant,
@@ -939,7 +939,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               const SizedBox(height: AppTheme.spaceXs),
               Text(
                 primaryGA,
-                style: const TextStyle(
+                style: TextStyle(
                   color: cs.onSurface,
                   fontSize: 34,
                   fontWeight: FontWeight.w900,
@@ -947,7 +947,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                 ),
               ),
               const SizedBox(height: AppTheme.spaceLg),
-              const Divider(color: cs.outlineVariant, height: 1),
+              Divider(color: cs.outlineVariant, height: 1),
               const SizedBox(height: AppTheme.spaceLg),
 
               // EDD Row
@@ -957,7 +957,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Expected Delivery (EDD)',
                         style: TextStyle(
                           color: cs.onSurfaceVariant,
@@ -979,7 +979,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        const Text(
+                        Text(
                           'Estimated Conception',
                           style: TextStyle(
                             color: cs.onSurfaceVariant,
@@ -989,7 +989,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                         const SizedBox(height: AppTheme.spaceXs),
                         Text(
                           res['lnmp_conceptionDate']!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: cs.onSurface,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -1008,7 +1008,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Pregnancy Timeline',
                         style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11),
                       ),
