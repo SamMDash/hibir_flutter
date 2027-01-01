@@ -332,18 +332,10 @@ class _BishopScoreCalculatorState extends State<BishopScoreCalculator> {
                 const SizedBox(height: AppTheme.spaceXl),
 
                 // ── Result & Recommendation (Flat) ────────────────────
-                Container(
-                  width: double.infinity,
+                HibirGlassSurface(
+                  radius: AppTheme.radiusXl,
                   padding: const EdgeInsets.all(AppTheme.spaceLg),
-                  decoration: BoxDecoration(
-                    color: scoreColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(
-                      AppTheme.radiusLg,
-                    ),
-                    border: Border.all(
-                      color: scoreColor.withValues(alpha: 0.35),
-                    ),
-                  ),
+                  accentColor: scoreColor,
                   child: Row(
                     children: [
                       Icon(
