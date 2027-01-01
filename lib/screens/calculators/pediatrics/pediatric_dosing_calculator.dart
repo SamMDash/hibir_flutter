@@ -712,16 +712,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     if (med['isAgeBanded'] == true) {
       final ageBands = med['ageBands'] as List<Map<String, dynamic>>;
-      return Container(
-        width: double.infinity,
+      return HibirGlassSurface(
+        radius: AppTheme.radiusXl,
         padding: const EdgeInsets.all(AppTheme.spaceLg),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-          border: Border.all(
-            color: AppTheme.pediatricsColor.withValues(alpha: 0.6),
-            width: 1.5,
-          ),
-        ),
+        accentColor: AppTheme.pediatricsColor,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
