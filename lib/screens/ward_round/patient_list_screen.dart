@@ -298,9 +298,9 @@ class _PatientListScreenState extends State<PatientListScreen> {
                   ),
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
-                      AppTheme.spaceLg,
+                      AppTheme.pageHorizontalPadding,
                       AppTheme.spaceSm,
-                      AppTheme.spaceLg,
+                      AppTheme.pageHorizontalPadding,
                       AppTheme.spaceXxl,
                     ),
                     sliver: SliverList(
@@ -309,13 +309,10 @@ class _PatientListScreenState extends State<PatientListScreen> {
                           final patient = patients[index];
                           return Padding(
                             padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
-                            child: Card(
-                              color: cs.surfaceContainerLow,
-                              elevation: 0,
-                              margin: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                              ),
+                            child: HibirGlassSurface(
+                              radius: AppTheme.radiusLg,
+                              padding: EdgeInsets.zero,
+                              accentColor: AppTheme.accentTeal,
                               clipBehavior: Clip.antiAlias,
                               child: InkWell(
                                 onTap: () async {
