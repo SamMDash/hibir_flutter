@@ -92,6 +92,6 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Build iOS without code signing
-        run: flutter build ios --no-codesign
+        run: flutter build ios --simulator --no-codesign
       - name: Build macOS desktop
         run: flutter build macos --debug
