@@ -331,4 +331,40 @@ void main() {
     expect(find.textContaining('Not recommended below 3 months'), findsOneWidget);
   });
 
+  testWidgets('Pediatric Dosing calculates Ethiopian pneumonia amoxicillin and asthma prednisolone regimens',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: PediatricDosingCalculator()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, '10');
+    await tester.enterText(find.byType(TextFormField).at(1), '36');
+    final search = find.byWidgetPredicate(
+      (widget) => widget is TextField &&
+          widget.decoration?.hintText == 'Search medicine (e.g. amoxicillin)',
+    );
+
+    await tester.enterText(search, 'amoxicillin');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Amoxicillin (Oral Suspension)'));
+    await tester.pumpAndSettle();
+    expect(find.text('300.0 mg'), findsOneWidget);
+    expect(find.text('12.0 mL per dose'), findsOneWidget);
+    expect(find.text('6.0 mL per dose'), findsOneWidget);
+
+    await tester.enterText(search, 'prednisolone');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Prednisolone (Asthma course)'));
+    await tester.pumpAndSettle();
+    expect(find.text('10.0 mg'), findsOneWidget);
+    expect(find.text('20.0 mL per dose'), findsOneWidget);
+    expect(find.text('2.0 mL per dose'), findsOneWidget);
+  });
+
 }
