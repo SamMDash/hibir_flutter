@@ -25,6 +25,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
   String _patientName = '';
   EthiopianDate? _lnmp;
   EthiopianDate? _usDate;
+  int _cycleLength = 28;
   int _usWeeks = 12;
   int _usDays = 0;
   bool _hasCalculated = false;
@@ -44,6 +45,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
       _nameController.clear();
       _lnmp = null;
       _usDate = null;
+      _cycleLength = 28;
       _usWeeks = 12;
       _usDays = 0;
       _hasCalculated = false;
@@ -64,13 +66,15 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
     // 1. LNMP-based
     if (_lnmp != null) {
-      final gaLnmp = GAUtils.calculateGA(_lnmp!, null);
+      final adjustedLnmp = _lnmp!.addDays(_cycleLength - 28);
+      final gaLnmp = GAUtils.calculateGA(adjustedLnmp, null);
       if (gaLnmp != null) {
         out['lnmp_currentGA'] = '${gaLnmp.weeks}w ${gaLnmp.daysInWeek}d';
         out['lnmp_weeks'] = '${gaLnmp.weeks}';
         out['lnmp_days'] = '${gaLnmp.daysInWeek}';
-        out['lnmp_edd'] = _lnmp!.addDays(280).toString();
-        out['lnmp_conceptionDate'] = _lnmp!.addDays(14).toString();
+        out['lnmp_edd'] = adjustedLnmp.addDays(280).toString();
+        out['lnmp_conceptionDate'] = adjustedLnmp.addDays(14).toString();
+        out['cycle_length'] = '$_cycleLength';
         out['lnmp_currentStage'] = gaLnmp.trimester;
       } else {
         out['lnmp_error'] = 'Invalid LNMP date (cannot be in the future)';
@@ -118,7 +122,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
         !out.containsKey('lnmp_error') &&
         !out.containsKey('us_error')) {
       try {
-        final gaAtScanFromLnmp = GAUtils.calculateGA(_lnmp!, _usDate);
+        final gaAtScanFromLnmp = GAUtils.calculateGA(
+            _lnmp!.addDays(_cycleLength - 28), _usDate);
         if (gaAtScanFromLnmp != null) {
           final lnmpGAAtScan =
               gaAtScanFromLnmp.weeks * 7 + gaAtScanFromLnmp.daysInWeek;
@@ -415,10 +420,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   color: cs.onSurfaceVariant,
                   tooltip: 'Clear LNMP',
                   onPressed: () {
-                    setState(() {
-                      _lnmp = null;
-                      _hasCalculated = false;
-                    });
+                    setState(() => _lnmp = null);
+                    _calculate();
                   },
                 ),
             ],
@@ -500,6 +503,31 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               ),
             ),
           ],
+          if (_lnmp != null) ...[
+            const SizedBox(height: AppTheme.spaceMd),
+            DropdownButtonFormField<int>(
+              value: _cycleLength,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Usual menstrual cycle length',
+                helperText: 'For regular cycles only; default is 28 days.',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: List.generate(
+                25,
+                (i) => DropdownMenuItem(
+                  value: i + 21,
+                  child: Text('${i + 21} days'),
+                ),
+              ),
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _cycleLength = value);
+                _calculate();
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -563,10 +591,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   color: cs.onSurfaceVariant,
                   tooltip: 'Clear Ultrasound',
                   onPressed: () {
-                    setState(() {
-                      _usDate = null;
-                      _hasCalculated = false;
-                    });
+                    setState(() => _usDate = null);
+                    _calculate();
                   },
                 ),
             ],
@@ -878,6 +904,25 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (res['lnmp_error'] != null || res['us_error'] != null) ...[
+          HibirGlassSurface(
+            radius: AppTheme.radiusLg,
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
+            accentColor: AppTheme.errorColor,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Check the dating inputs',
+                    style: TextStyle(fontWeight: FontWeight.w800)),
+                if (res['lnmp_error'] != null)
+                  Text('LNMP: ${res['lnmp_error']}'),
+                if (res['us_error'] != null)
+                  Text('Ultrasound: ${res['us_error']}'),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+        ],
         // ── Primary Hero Stat Card ─────────────────────────────────
         HibirGlassSurface(
           radius: AppTheme.radiusXl,
