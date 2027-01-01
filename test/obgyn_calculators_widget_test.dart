@@ -144,7 +144,8 @@ void main() {
       // Verify Header and High Alert badge
       expect(find.text('MgSO₄ Protocol'), findsOneWidget);
       expect(find.text('High Alert'), findsOneWidget);
-      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(2));
+      expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
 
       // Initial state: all 3 safety checks present -> Safe to administer
       expect(find.textContaining('SAFE TO ADMINISTER DOSE'), findsOneWidget);

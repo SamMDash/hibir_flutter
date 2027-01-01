@@ -80,7 +80,8 @@ void main() {
 
       expect(find.text('Clinical Protocols'), findsOneWidget);
       expect(find.byType(SearchBar), findsOneWidget);
-      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(3));
+      expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(2));
       expect(find.byType(HibirGlassActionButton), findsNWidgets(6));
       expect(find.text('All'), findsOneWidget);
       expect(find.text('🦠 Infectious Disease'), findsOneWidget);
@@ -135,7 +136,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No protocols found'), findsOneWidget);
-      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(4));
+      expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(3));
     });
 
     testWidgets('ProtocolDetailScreen renders all sections', (tester) async {
