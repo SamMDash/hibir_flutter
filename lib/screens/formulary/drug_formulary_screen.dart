@@ -441,20 +441,14 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
     final lasa = drug.lasaNote != null ||
         (drug.lookAlikeSoundAlike != null &&
             drug.lookAlikeSoundAlike!.isNotEmpty);
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(
-          color: drug.isHighAlert
-              ? Colors.redAccent.withValues(alpha: 0.8)
-              : (abInfo != null
-                  ? cs.tertiary.withValues(alpha: 0.5)
-                  : Colors.transparent),
-          width: drug.isHighAlert || abInfo != null ? 1.2 : 0,
-        ),
-      ),
+    return HibirGlassSurface(
+      radius: AppTheme.radiusLg,
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      accentColor: drug.isHighAlert
+          ? cs.error
+          : (abInfo != null ? cs.tertiary : cs.primary),
+      borderWidth: drug.isHighAlert || abInfo != null ? 1.4 : 1.0,
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
