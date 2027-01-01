@@ -78,4 +78,37 @@ void main() {
     expect(find.text('20.0 mL per dose'), findsOneWidget);
     expect(find.text('2.0 mL per dose'), findsOneWidget);
   });
+
+  testWidgets('Pediatric Dosing calculates salbutamol protocol and adrenaline injection volume',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: PediatricDosingCalculator()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(1), '36');
+    final search = find.byWidgetPredicate(
+      (widget) => widget is TextField &&
+          widget.decoration?.hintText == 'Search medicine (e.g. amoxicillin)',
+    );
+    await tester.enterText(search, 'ventolin');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salbutamol (Metered-Dose Inhaler)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12 puffs'), findsOneWidget);
+
+    await tester.enterText(search, 'adrenaline');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '10');
+    await tester.tap(find.text('Epinephrine / Adrenaline 1:1000 (IM)'));
+    await tester.pumpAndSettle();
+    expect(find.text('0.1 mg'), findsOneWidget);
+    expect(find.textContaining('0.10 mL per dose'), findsOneWidget);
+  });
+
 }
