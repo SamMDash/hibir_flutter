@@ -315,7 +315,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gentamicin (IV / IM)'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Neonatal dosing requires gestational age'), findsOneWidget);
+    expect(find.textContaining('Neonatal and young-infant dosing requires exact postnatal age'), findsOneWidget);
     expect(
       find.byWidgetPredicate((widget) =>
           widget is HibirGlassActionButton &&
