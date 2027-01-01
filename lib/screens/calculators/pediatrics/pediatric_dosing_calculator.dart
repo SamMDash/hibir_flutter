@@ -647,16 +647,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         recommendedBand = match['tabs'];
       }
 
-      return Container(
-        width: double.infinity,
+      return HibirGlassSurface(
+        radius: AppTheme.radiusXl,
         padding: const EdgeInsets.all(AppTheme.spaceLg),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-          border: Border.all(
-            color: AppTheme.warningColor.withValues(alpha: 0.6),
-            width: 1.5,
-          ),
-        ),
+        accentColor: AppTheme.warningColor,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
