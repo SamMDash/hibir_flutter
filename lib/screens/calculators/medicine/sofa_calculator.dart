@@ -407,9 +407,6 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
   Widget _buildResultsCard() {
     final results = _results!;
     final percentile = results['percentile'] as double;
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
     return HibirGlassSurface(
       radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
