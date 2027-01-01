@@ -411,16 +411,10 @@ class _SofaScoreCalculatorState extends State<SofaScoreCalculator> {
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: isDark ? cs.surfaceContainer : cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: getResultColor(percentile).withValues(alpha: 0.35),
-        ),
-      ),
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
+      accentColor: getResultColor(percentile),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
