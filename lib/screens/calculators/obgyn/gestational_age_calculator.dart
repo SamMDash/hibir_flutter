@@ -902,7 +902,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
     // Parse weeks for progress bar
     int weeksNum = 0;
-    final wStr = res['us_weeks'] ?? res['lnmp_weeks'];
+    final wStr = (useUltrasound ? res['us_weeks'] : res['lnmp_weeks']) ??
+        res['us_weeks'] ?? res['lnmp_weeks'];
     if (wStr != null) {
       weeksNum = int.tryParse(wStr) ?? 0;
     }
@@ -1195,7 +1196,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
         const SizedBox(height: AppTheme.spaceLg),
 
         // ── Save History Button ────────────────────────────────────
-         HibirGlassActionButton(
+        if (primaryGA != 'N/A') HibirGlassActionButton(
            label: 'Save gestational age result to patient history',
            tooltip: 'Save to Patient History',
            onPressed: _saveHistory,
