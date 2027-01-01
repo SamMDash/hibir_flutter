@@ -254,22 +254,13 @@ class _HotlineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF141E30).withValues(alpha: 0.84)
-              : Colors.white.withValues(alpha: 0.90),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.white.withValues(alpha: 0.95),
-          ),
-        ),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
+      child: HibirGlassSurface(
+        padding: EdgeInsets.zero,
+        radius: AppTheme.radiusLg,
+        accentColor: color,
+        clipBehavior: Clip.antiAlias,
         child: Material(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(20),
