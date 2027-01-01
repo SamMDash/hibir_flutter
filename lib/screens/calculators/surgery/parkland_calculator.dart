@@ -431,13 +431,10 @@ class _ParklandCalculatorState extends State<ParklandCalculator> {
     required Color color,
     required String subtitle,
   }) {
-    return Container(
+    return HibirGlassSurface(
+      radius: AppTheme.radiusLg,
       padding: const EdgeInsets.all(AppTheme.spaceMd),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
+      accentColor: color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
