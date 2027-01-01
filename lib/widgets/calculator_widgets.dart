@@ -37,7 +37,15 @@ class CalculatorOptionButton extends StatelessWidget {
       onChanged: (v) {
         if (v != null) onSelected(v);
       },
-      decoration: InputDecoration(labelText: placeholder),
+      decoration: InputDecoration(
+        labelText: placeholder,
+        filled: true,
+        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppTheme.spaceLg,
+          vertical: AppTheme.spaceMd,
+        ),
+      ),
     );
   }
 }
@@ -76,7 +84,13 @@ class CalculatorToggleButton extends StatelessWidget {
               onPressed: onTap,
               style: OutlinedButton.styleFrom(
                 foregroundColor: cs.onSurface,
-                backgroundColor: cs.surfaceContainerHighest.withValues(alpha: 0.45),
+                backgroundColor: cs.surfaceContainerHighest.withValues(alpha: 0.55),
+                minimumSize: const Size(0, AppTheme.controlHeight),
+                padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceSm),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                  side: BorderSide(color: cs.outlineVariant),
+                ),
               ),
               child: Text(label),
             ),
@@ -108,11 +122,13 @@ class CalculatorInputField extends StatelessWidget {
       textInputAction: TextInputAction.next,
       decoration: InputDecoration(
         labelText: label,
+        filled: true,
+        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
         hintText: hintText,
         suffixText: suffixText,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppTheme.spaceLg,
-          vertical: 14,
+          vertical: AppTheme.spaceMd,
         ),
       ),
     );
@@ -223,30 +239,12 @@ class CalculatorResultCard extends StatelessWidget {
         output.emergencyEscalation != null;
     final accent = isCritical ? cs.error : cs.primary;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isCritical
-            ? cs.errorContainer.withValues(alpha: isDark ? 0.35 : 0.45)
-            : (isDark
-                  ? const Color(0xFF141E30).withValues(alpha: 0.92)
-                  : Colors.white.withValues(alpha: 0.94)),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: isCritical ? accent : accent.withValues(alpha: 0.32),
-          width: isCritical ? 2 : 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-            spreadRadius: -4,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      accentColor: accent,
+      borderWidth: isCritical ? 1.8 : 1.0,
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -336,7 +334,6 @@ class CalculatorResultCard extends StatelessWidget {
             ],
           ],
         ),
-      ),
     );
   }
 }
@@ -354,7 +351,7 @@ class _EscalationPanel extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cs.errorContainer,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         border: Border.all(color: cs.error, width: 1.2),
       ),
       child: Column(
