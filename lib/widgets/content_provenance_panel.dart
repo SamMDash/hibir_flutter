@@ -24,22 +24,11 @@ class ContentProvenancePanel extends StatelessWidget {
         decoration: TextDecoration.none,
         fontFamilyFallback: AppTheme.fontFallback,
       ),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF141E30).withValues(alpha: 0.86)
-              : Colors.white.withValues(alpha: 0.88),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.12)
-                : cs.outlineVariant.withValues(alpha: 0.55),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          child: Column(
+      child: HibirGlassSurface(
+        radius: AppTheme.radiusXl,
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        accentColor: statusColor,
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
