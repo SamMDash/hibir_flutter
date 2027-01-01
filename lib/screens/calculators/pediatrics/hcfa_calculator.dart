@@ -406,16 +406,10 @@ class _HCFACalculatorState extends State<HCFACalculator> {
     final r = _results!;
     final p = r['percentile'] as double;
     final c = getResultColor(p);
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: c.withValues(alpha: 0.3),
-        ),
-      ),
+      accentColor: c,
       child: Column(
         children: [
           Row(
