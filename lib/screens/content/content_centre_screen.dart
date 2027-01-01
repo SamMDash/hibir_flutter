@@ -277,12 +277,11 @@ class _SafetyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: cs.errorContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
+    return HibirGlassSurface(
+      radius: AppTheme.radiusLg,
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
+      accentColor: cs.error,
+      borderWidth: 1.4,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
