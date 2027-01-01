@@ -112,7 +112,7 @@ class GAUtils {
     }
 
     String trimester;
-    if (weeks < 13) {
+    if (weeks < 14) {
       trimester = 'First Trimester';
     } else if (weeks < 28) {
       trimester = 'Second Trimester';
@@ -206,8 +206,8 @@ class GAUtils {
     return {
       'First Trimester': lnmp,
       'Second Trimester': EthiopianDate.fromFixed(
-        lnmp.fixed + (13 * 7),
-      ), // 13 weeks
+        lnmp.fixed + (14 * 7),
+      ), // 14 weeks: start of second trimester after 13+6
       'Third Trimester': EthiopianDate.fromFixed(
         lnmp.fixed + (28 * 7),
       ), // 28 weeks
