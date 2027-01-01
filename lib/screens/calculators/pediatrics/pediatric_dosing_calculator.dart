@@ -88,6 +88,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 2000,
     },
     'ampicillin': {
+      'doseConcentrationMgPerMl': 100.0,
       'safetyNote': 'IV/IM administration and interval depend on age and infection severity; neonatal regimen is not calculated here.',
       'aware': 'Access',
       'neonatalRequiresSpecialist': true,
@@ -145,6 +146,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 400,
     },
     'gentamicin': {
+      'doseConcentrationMgPerMl': 40.0,
       'safetyNote': 'Check renal function and urine output; monitor levels where available. Do not use this calculator for neonates.',
       'aware': 'Access',
       'name': 'Gentamicin (IV / IM)',
@@ -538,6 +540,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'frequency': 'For known asthma after acute exacerbation: twice daily for 4 days as specified by the Ethiopian primary-care guideline.',
       'indication': 'Short oral course after an asthma exacerbation; not for undifferentiated wheeze.',
       'maxDailyDoseMg': 40,
+      'suspensionOptions': [
+        {'strengthMg': 2.5, 'volumeMl': 5, 'label': '2.5 mg / 5 mL syrup'},
+        {'strengthMg': 5, 'volumeMl': 1, 'label': '5 mg / 1 mL oral liquid'},
+      ],
       'source': 'Ethiopian Primary Health Care Guidelines 2021.',
     },
     'nitrofurantoin': {
