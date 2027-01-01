@@ -19,12 +19,15 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
   final _weightController = TextEditingController();
   final _ageController = TextEditingController();
   final _patientIdController = TextEditingController();
+  final _searchController = TextEditingController();
 
   String? _selectedMedicationId;
   String _weight = '';
   // ignore: unused_field
   String _ageYears = '';
   String _patientId = '';
+  String _ageMonths = '';
+  String _searchQuery = '';
   String _selectedCategory = 'All';
 
   @override
@@ -32,6 +35,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     _weightController.dispose();
     _ageController.dispose();
     _patientIdController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -50,7 +54,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'name': 'Amoxicillin (Oral Suspension)',
       'category': 'Antibiotics',
       'dosePerKg': 45.0,
-      'dosePerKgMax': 90.0,
+      'dosePerKgMax': 45.0,
       'unit': 'mg/kg/day',
       'dividedDoses': 2,
       'frequency': 'Divided twice daily (every 12h) with meals for 5–7 days',
@@ -80,7 +84,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'name': 'Ampicillin (IV / IM)',
       'category': 'Antibiotics',
       'dosePerKg': 50.0,
-      'dosePerKgMax': 100.0,
+      'dosePerKgMax': 50.0,
       'unit': 'mg/kg/dose',
       'dividedDoses': 4,
       'frequency': 'Every 6 hours IV slow push over 3–5 minutes',
@@ -96,7 +100,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'category': 'Antibiotics',
       'dosePerKg': 50.0,
       'dosePerKgMax': 100.0,
-      'unit': 'mg/kg once daily (100 mg/kg for meningitis)',
+      'unit': 'mg/kg/dose (routine regimen; meningitis requires a separate protocol)',
       'dividedDoses': 1,
       'frequency': 'Once daily IV infusion over 30 min (or deep IM reconstituted with 1% lidocaine)',
       'indication': 'Severe bacterial infections, sepsis, bacterial meningitis, pyelonephritis',
@@ -123,9 +127,9 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'gentamicin': {
       'name': 'Gentamicin (IV / IM)',
       'category': 'Antibiotics',
-      'dosePerKg': 7.5,
-      'dosePerKgMax': 7.5,
-      'unit': 'mg/kg once daily (neonates: 4–5 mg/kg once daily)',
+      'dosePerKg': 5.0,
+      'dosePerKgMax': 5.0,
+      'unit': 'mg/kg/dose (children > 1 month; neonatal dosing is separate)',
       'dividedDoses': 1,
       'frequency': 'Single daily dose IV infusion over 30–60 min or deep IM',
       'indication': 'Gram-negative sepsis, neonatal sepsis (combined with Ampicillin), acute pyelonephritis',
@@ -142,7 +146,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'dosePerKgMax': 10.0,
       'unit': 'mg/kg/dose',
       'dividedDoses': 3,
-      'frequency': 'Every 8 hours with meals for 5–7 days',
+      'frequency': 'Every 8 hours with meals; dose and duration depend on indication.',
       'indication': 'Amoebiasis, giardiasis, anaerobic intra-abdominal infections, dental abscess',
       'suspensionOptions': [
         {'strengthMg': 200, 'volumeMl': 5, 'label': '200 mg / 5 mL (as benzoate)'},
@@ -155,7 +159,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'category': 'Antibiotics',
       'dosePerKg': 10.0,
       'dosePerKgMax': 10.0,
-      'unit': 'mg/kg once daily',
+      'unit': 'mg/kg/dose (Day 1 10 mg/kg; Days 2–5 5 mg/kg)',
       'dividedDoses': 1,
       'frequency': 'Day 1: 10 mg/kg; Days 2–5: 5 mg/kg once daily 1 hr before or 2 hr after food',
       'indication': 'Atypical pneumonia, pertussis, trachoma, cholera alternative',
@@ -229,8 +233,8 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'diazepam': {
       'name': 'Diazepam (IV / Rectal for Convulsions)',
       'category': 'Emergency & Neuro',
-      'dosePerKg': 0.3,
-      'dosePerKgMax': 0.5,
+      'dosePerKg': 0.2,
+      'dosePerKgMax': 0.3,
       'unit': 'mg/kg/dose (IV: 0.2–0.3 mg/kg slowly; Rectal: 0.5 mg/kg)',
       'dividedDoses': 1,
       'frequency': 'Give slowly over 2–3 minutes. Can repeat once after 10 min if seizures continue.',
@@ -282,7 +286,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     'dexamethasone': {
       'name': 'Dexamethasone (Oral / IV / IM)',
       'category': 'Emergency & Neuro',
-      'dosePerKg': 0.15,
+      'dosePerKg': 0.6,
       'dosePerKgMax': 0.6,
       'unit': 'mg/kg/dose',
       'dividedDoses': 1,
@@ -297,7 +301,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'name': 'Hydrocortisone (IV / IM)',
       'category': 'Emergency & Neuro',
       'dosePerKg': 4.0,
-      'dosePerKgMax': 5.0,
+      'dosePerKgMax': 4.0,
       'unit': 'mg/kg/dose',
       'dividedDoses': 4,
       'frequency': 'Every 6 hours IV slow push for 24–48 hours, then switch to oral prednisolone',
@@ -324,6 +328,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         {'strengthMg': 100, 'volumeMl': 1, 'label': '100 mg / 1 mL pediatric drops'},
       ],
       'maxSingleDoseMg': 1000,
+      'maxDailyDosePerKg': 60,
     },
     'ibuprofen': {
       'name': 'Ibuprofen (Oral Suspension)',
@@ -332,12 +337,15 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'dosePerKgMax': 10.0,
       'unit': 'mg/kg/dose',
       'dividedDoses': 3,
-      'frequency': 'Every 6–8 hours with food (max 30–40 mg/kg/day). Not recommended for infants < 6 months.',
+      'frequency': 'Every 8 hours with food if needed; maximum 30 mg/kg/day. Avoid dehydration and renal impairment. Not for children under 3 months per Ethiopian EML.',
       'indication': 'Fever, inflammatory musculoskeletal pain, juvenile arthritis',
       'suspensionOptions': [
         {'strengthMg': 100, 'volumeMl': 5, 'label': '100 mg / 5 mL syrup'},
       ],
       'maxSingleDoseMg': 400,
+      'maxDailyDosePerKg': 30,
+      'minAgeMonths': 3,
+      'source': 'Ethiopian EML 7th edition 2024 (not for children under 3 months).',
     },
 
     // === NUTRITION & GI ===
@@ -350,8 +358,8 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'frequency': 'Once daily dissolved in clean water or breastmilk for 10–14 days',
       'indication': 'Acute diarrhea / gastroenteritis management in children under 5 years',
       'ageBands': [
-        {'label': 'Infants < 6 months', 'dose': '10 mg once daily (1/2 of 20 mg dispersible tablet)'},
-        {'label': 'Children ≥ 6 months to 5 years', 'dose': '20 mg once daily (1 whole 20 mg dispersible tablet)'},
+        {'minMonths': 0, 'maxMonths': 5, 'label': 'Infants < 6 months', 'dose': '10 mg once daily (1/2 of 20 mg dispersible tablet)'},
+        {'minMonths': 6, 'maxMonths': 59, 'label': 'Children 6 months to 5 years', 'dose': '20 mg once daily (1 whole 20 mg dispersible tablet)'},
       ],
     },
     'albendazole': {
@@ -363,9 +371,71 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'frequency': 'Single oral dose with meals, repeat in 2–4 weeks if heavy pinworm infestation',
       'indication': 'Soil-transmitted helminths (Ascaris, hookworm, whipworm, Enterobius)',
       'ageBands': [
-        {'label': 'Children 12–23 months', 'dose': '200 mg single dose (1/2 of 400 mg tablet or 5 mL of 200mg/5mL)'},
-        {'label': 'Children ≥ 2 years and adults', 'dose': '400 mg single dose (1 whole 400 mg tablet)'},
+        {'minMonths': 12, 'maxMonths': 23, 'label': 'Children 12–23 months', 'dose': '200 mg single dose (1/2 of 400 mg tablet or 5 mL of 200mg/5mL)'},
+        {'minMonths': 24, 'maxMonths': 2400, 'label': 'Children ≥ 2 years and adults', 'dose': '400 mg single dose (1 whole 400 mg tablet)'},
       ],
+    },
+    'ciprofloxacin': {
+      'name': 'Ciprofloxacin (Oral)',
+      'aliases': ['cipro'],
+      'category': 'Antibiotics',
+      'dosePerKg': 15.0,
+      'dosePerKgMax': 15.0,
+      'unit': 'mg/kg/dose',
+      'dividedDoses': 2,
+      'frequency': '15 mg/kg per dose every 12 hours for 3 days; use only for dysentery when indicated by the national IMNCI guideline.',
+      'indication': 'Dysentery (Shigella) in children; not for routine watery diarrhea.',
+      'maxSingleDoseMg': 500,
+      'minAgeMonths': 0,
+      'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian EML 7th edition 2024 (Watch antibiotic).',
+      'vialOptions': [],
+    },
+    'cefalexin': {
+      'name': 'Cefalexin (Oral Suspension)',
+      'aliases': ['cephalexin', 'keflex'],
+      'category': 'Antibiotics',
+      'dosePerKg': 25.0,
+      'dosePerKgMax': 25.0,
+      'unit': 'mg/kg/dose',
+      'dividedDoses': 4,
+      'frequency': 'Every 6 hours for 5–7 days for susceptible skin/soft-tissue infection; review local protocol and severity.',
+      'indication': 'Selected uncomplicated skin and soft-tissue infections.',
+      'suspensionOptions': [
+        {'strengthMg': 125, 'volumeMl': 5, 'label': '125 mg / 5 mL'},
+        {'strengthMg': 250, 'volumeMl': 5, 'label': '250 mg / 5 mL'},
+      ],
+      'maxSingleDoseMg': 1000,
+      'source': 'African Antibiotic Treatment Guidelines 2021; Ethiopian EML 7th edition 2024 (formulations).',
+    },
+    'cloxacillin': {
+      'name': 'Cloxacillin (Oral Suspension)',
+      'aliases': ['cloxacillin sodium'],
+      'category': 'Antibiotics',
+      'dosePerKg': 25.0,
+      'dosePerKgMax': 25.0,
+      'unit': 'mg/kg/dose',
+      'dividedDoses': 4,
+      'frequency': 'Every 6 hours; dose and duration depend on infection severity and age. Use the facility protocol.',
+      'indication': 'Suspected susceptible staphylococcal skin/soft-tissue infection; not a general empiric antibiotic.',
+      'suspensionOptions': [
+        {'strengthMg': 125, 'volumeMl': 5, 'label': '125 mg / 5 mL'},
+        {'strengthMg': 250, 'volumeMl': 5, 'label': '250 mg / 5 mL'},
+      ],
+      'maxSingleDoseMg': 2000,
+      'source': 'National Ethiopian Acute Malnutrition Guideline; African Antibiotic Treatment Guidelines 2021; Ethiopian EML 7th edition 2024.',
+    },
+    'prednisolone_asthma': {
+      'name': 'Prednisolone (Asthma course)',
+      'aliases': ['prednisolone', 'steroid'],
+      'category': 'Emergency & Neuro',
+      'dosePerKg': 1.0,
+      'dosePerKgMax': 1.0,
+      'unit': 'mg/kg/day',
+      'dividedDoses': 2,
+      'frequency': 'For known asthma after acute exacerbation: twice daily for 4 days as specified by the Ethiopian primary-care guideline.',
+      'indication': 'Short oral course after an asthma exacerbation; not for undifferentiated wheeze.',
+      'maxDailyDoseMg': 40,
+      'source': 'Ethiopian Primary Health Care Guidelines 2021.',
     },
     'vitamin_a': {
       'name': 'Vitamin A (Retinol Soft Gelatin Capsules)',
@@ -376,9 +446,9 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'frequency': 'Single dose cut open and squeezed into mouth. For measles: give 2 doses (Days 1 & 2).',
       'indication': 'Routine national vitamin A supplementation, measles infection, severe acute malnutrition',
       'ageBands': [
-        {'label': 'Infants < 6 months (non-breastfed)', 'dose': '50,000 IU single dose'},
-        {'label': 'Infants 6–11 months', 'dose': '100,000 IU (blue capsule) single dose'},
-        {'label': 'Children 12–59 months', 'dose': '200,000 IU (red capsule) single dose every 6 months'},
+        {'minMonths': 0, 'maxMonths': 5, 'label': 'Infants < 6 months (non-breastfed)', 'dose': '50,000 IU single dose'},
+        {'minMonths': 6, 'maxMonths': 11, 'label': 'Infants 6–11 months', 'dose': '100,000 IU (blue capsule) single dose'},
+        {'minMonths': 12, 'maxMonths': 59, 'label': 'Children 12–59 months', 'dose': '200,000 IU (red capsule) single dose every 6 months'},
       ],
     },
   };
@@ -408,7 +478,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       _selectedMedicationId = null;
       _weight = '';
       _ageYears = '';
+      _ageMonths = '';
       _patientId = '';
+      _searchQuery = '';
+      _searchController.clear();
       _selectedCategory = 'All';
       _weightController.clear();
       _ageController.clear();
@@ -422,15 +495,22 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     final cs = theme.colorScheme;
     final color = AppTheme.pediatricsColor;
     final weightVal = double.tryParse(_weight.trim());
+    final ageMonthsVal = int.tryParse(_ageMonths.trim());
+    final query = _searchQuery.trim().toLowerCase();
 
     final filteredMedKeys = medicationsData.keys.where((k) {
       final med = medicationsData[k]!;
-      return _selectedCategory == 'All' || med['category'] == _selectedCategory;
+      final categoryMatches = _selectedCategory == 'All' || med['category'] == _selectedCategory;
+      final aliases = (med['aliases'] as List<dynamic>?)?.join(' ') ?? '';
+      final searchable = '${k.replaceAll('_', ' ')} ${med['name']} ${med['category']} ${med['indication']} $aliases'.toLowerCase();
+      return categoryMatches && (query.isEmpty || searchable.contains(query));
     }).toList();
 
     final selectedMed = _selectedMedicationId != null ? medicationsData[_selectedMedicationId] : null;
     final canShowResult = selectedMed != null &&
-        (selectedMed['isAgeBanded'] == true || (weightVal != null && weightVal > 0));
+        (selectedMed['isAgeBanded'] == true
+            ? ageMonthsVal != null && ageMonthsVal >= 0
+            : weightVal != null && weightVal > 0);
 
     return GlassScaffold(
       backgroundColor: Colors.transparent,
@@ -550,12 +630,12 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                               controller: _ageController,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               decoration: const InputDecoration(
-                                labelText: 'Age (optional)',
-                                hintText: 'e.g., 3',
-                                suffixText: 'yrs',
+                                labelText: 'Age (months)',
+                                hintText: 'e.g., 18',
+                                suffixText: 'mo',
                                 prefixIcon: Icon(Icons.cake_outlined),
                               ),
-                              onChanged: (v) => setState(() => _ageYears = v),
+                              onChanged: (v) => setState(() { _ageYears = v; _ageMonths = v; }),
                             ),
                           ),
                           const SizedBox(width: AppTheme.spaceMd),
@@ -574,44 +654,149 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                       ),
                       const SizedBox(height: AppTheme.spaceLg),
                       Text(
-                        '2. Select Medication (Ethiopian NEML)',
+                        '2. Find a medication',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.2,
                         ),
                       ),
                       const SizedBox(height: AppTheme.spaceMd),
-                      CalculatorOptionButton(
-                        placeholder: 'Category',
-                        selectedValue: _selectedCategory,
-                        options: _categories
-                            .map((c) => CalculatorOption(label: c, value: c))
-                            .toList(),
-                        onSelected: (cat) => setState(() {
-                          _selectedCategory = cat;
-                          if (_selectedMedicationId != null &&
-                              cat != 'All' &&
-                              medicationsData[_selectedMedicationId]?['category'] != cat) {
-                            _selectedMedicationId = null;
-                          }
+                      TextField(
+                        controller: _searchController,
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          hintText: 'Search medicine (e.g. amoxicillin)',
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_searchQuery.isNotEmpty)
+                                IconButton(
+                                  tooltip: 'Clear search',
+                                  icon: const Icon(Icons.close_rounded),
+                                  onPressed: () => setState(() {
+                                    _searchQuery = '';
+                                    _searchController.clear();
+                                    _selectedMedicationId = null;
+                                  }),
+                                ),
+                              PopupMenuButton<String>(
+                                tooltip: 'Filter by category',
+                                icon: Icon(
+                                  Icons.tune_rounded,
+                                  color: _selectedCategory == 'All'
+                                      ? cs.onSurfaceVariant
+                                      : AppTheme.pediatricsColor,
+                                ),
+                                onSelected: (category) => setState(() {
+                                  _selectedCategory = category;
+                                  if (_selectedMedicationId != null &&
+                                      category != 'All' &&
+                                      medicationsData[_selectedMedicationId]?['category'] != category) {
+                                    _selectedMedicationId = null;
+                                  }
+                                }),
+                                itemBuilder: (context) => _categories.map((category) =>
+                                  PopupMenuItem<String>(
+                                    value: category,
+                                    child: Row(
+                                      children: [
+                                        if (_selectedCategory == category)
+                                          const Icon(Icons.check, size: 18)
+                                        else
+                                          const SizedBox(width: 18),
+                                        const SizedBox(width: 8),
+                                        Text(category),
+                                      ],
+                                    ),
+                                  ),
+                                ).toList(),
+                              ),
+                            ],
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                          ),
+                        ),
+                        onChanged: (value) => setState(() {
+                          _searchQuery = value;
+                          _selectedMedicationId = null;
                         }),
                       ),
-                      const SizedBox(height: AppTheme.spaceMd),
-                      CalculatorOptionButton(
-                        placeholder: 'Medication',
-                        selectedValue: _selectedMedicationId,
-                        options: filteredMedKeys.map((k) {
-                          final med = medicationsData[k]!;
-                          return CalculatorOption(
-                            label: med['name'] as String,
-                            value: k,
-                          );
-                        }).toList(),
-                        onSelected: (v) => setState(() => _selectedMedicationId = v),
-                      ),
+                      const SizedBox(height: AppTheme.spaceSm),
+                      if (_selectedCategory != 'All')
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: InputChip(
+                              label: Text(_selectedCategory),
+                              onDeleted: () => setState(() => _selectedCategory = 'All'),
+                            ),
+                          ),
+                        ),
+                      if (filteredMedKeys.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceLg),
+                          child: Center(
+                            child: Text(
+                              'No medicines found. Try a generic name or clear the category filter.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: cs.onSurfaceVariant),
+                            ),
+                          ),
+                        )
+                      else
+                        Container(
+                          decoration: BoxDecoration(
+                            color: cs.surface.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.55)),
+                          ),
+                          child: Column(
+                            children: filteredMedKeys.take(_searchQuery.trim().isEmpty ? 6 : 12).map((key) {
+                              final med = medicationsData[key]!;
+                              final selected = key == _selectedMedicationId;
+                              return ListTile(
+                                dense: true,
+                                selected: selected,
+                                leading: CircleAvatar(
+                                  radius: 17,
+                                  backgroundColor: AppTheme.pediatricsColor.withValues(alpha: 0.12),
+                                  child: Icon(Icons.medication_outlined, size: 18, color: AppTheme.pediatricsColor),
+                                ),
+                                title: Text(
+                                  med['name'] as String,
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                                subtitle: Text(
+                                  '${med['category']} • ${med['indication']}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                trailing: selected
+                                    ? Icon(Icons.check_circle, color: AppTheme.pediatricsColor)
+                                    : const Icon(Icons.chevron_right_rounded),
+                                onTap: () => setState(() {
+                                  _selectedMedicationId = key;
+                                  _searchQuery = med['name'] as String;
+                                  _searchController.text = _searchQuery;
+                                }),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      if (filteredMedKeys.length > (_searchQuery.trim().isEmpty ? 6 : 12))
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppTheme.spaceXs),
+                          child: Text(
+                            'Showing ${_searchQuery.trim().isEmpty ? 6 : 12} of ${filteredMedKeys.length} matches. Type to narrow the list.',
+                            style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                          ),
+                        ),
                       if (canShowResult) ...[
                         const SizedBox(height: AppTheme.spaceXl),
-                        _buildMedicationResultCard(context, selectedMed, weightVal),
+                        _buildMedicationResultCard(context, selectedMed, weightVal, ageMonthsVal),
                       ],
                     ],
                   ),
@@ -629,6 +814,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     BuildContext context,
     Map<String, dynamic> med,
     double? weight,
+    int? ageMonths,
   ) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
@@ -712,6 +898,11 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     if (med['isAgeBanded'] == true) {
       final ageBands = med['ageBands'] as List<Map<String, dynamic>>;
+      final matchingBand = ageBands.where((band) =>
+        ageMonths != null &&
+        ageMonths >= ((band['minMonths'] as num?)?.toInt() ?? 0) &&
+        ageMonths <= ((band['maxMonths'] as num?)?.toInt() ?? 2400)
+      ).toList();
       return HibirGlassSurface(
         radius: AppTheme.radiusXl,
         padding: const EdgeInsets.all(AppTheme.spaceLg),
@@ -734,7 +925,13 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: AppTheme.spaceSm),
-            ...ageBands.map((band) {
+            if (matchingBand.isEmpty)
+              Text(
+                'No age-specific regimen is listed for this age in the current reference. Do not extrapolate; consult the relevant protocol.',
+                style: TextStyle(fontSize: 13, color: AppTheme.warningColor),
+              )
+            else
+              ...matchingBand.map((band) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppTheme.spaceXs),
                 child: Row(
@@ -763,26 +960,47 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       return const SizedBox.shrink();
     }
 
+    final unit = (med['unit'] as String? ?? 'mg/kg/dose');
+    final normalizedUnit = unit.toLowerCase();
+    final amountUnit = normalizedUnit.contains('ml/kg')
+        ? 'mL'
+        : (normalizedUnit.contains('iu') ? 'IU' : 'mg');
+    final isDailyDose = normalizedUnit.contains('/day');
     final dosePerKg = (med['dosePerKg'] as num).toDouble();
     final dividedDoses = (med['dividedDoses'] as num?)?.toInt() ?? 1;
     final maxSingle = (med['maxSingleDoseMg'] as num?)?.toDouble();
     final maxDaily = (med['maxDailyDoseMg'] as num?)?.toDouble();
+    final maxDailyPerKg = (med['maxDailyDosePerKg'] as num?)?.toDouble();
 
-    double calculatedTotalDailyMg = dosePerKg * weight;
+    // mg/kg/day is a TOTAL DAILY dose and must be divided; mg/kg/dose is
+    // already the SINGLE dose and must never be divided again.
+    double calculatedTotalDailyMg = isDailyDose
+        ? dosePerKg * weight
+        : dosePerKg * weight * dividedDoses;
     if (maxDaily != null && calculatedTotalDailyMg > maxDaily) {
       calculatedTotalDailyMg = maxDaily;
     }
-
-    double calculatedSingleDoseMg = calculatedTotalDailyMg / dividedDoses;
-    if (maxSingle != null && calculatedSingleDoseMg > maxSingle) {
-      calculatedSingleDoseMg = maxSingle;
+    if (maxDailyPerKg != null && calculatedTotalDailyMg > maxDailyPerKg * weight) {
+      calculatedTotalDailyMg = maxDailyPerKg * weight;
     }
+    double calculatedSingleDoseMg = calculatedTotalDailyMg / dividedDoses;
+    if (!isDailyDose && maxSingle != null && calculatedSingleDoseMg > maxSingle) {
+      calculatedSingleDoseMg = maxSingle;
+      calculatedTotalDailyMg = calculatedSingleDoseMg * dividedDoses;
+    }
+
+    final isVolumeDose = amountUnit == 'mL';
+    final displayDose = isVolumeDose
+        ? calculatedSingleDoseMg.toStringAsFixed(2)
+        : calculatedSingleDoseMg.toStringAsFixed(1);
+
 
     final suspensionOptions = med['suspensionOptions'] as List<dynamic>?;
     final vialOptions = med['vialOptions'] as List<dynamic>?;
+    final isWeightVolume = normalizedUnit.contains('ml/kg');
 
     final summaryText =
-        '${calculatedSingleDoseMg.toStringAsFixed(1)} mg ($weight kg, divided ${dividedDoses}x/day)';
+        '${displayDose} $amountUnit per dose ($weight kg; ${dividedDoses} dose(s)/day)';
 
     return Container(
       width: double.infinity,
@@ -824,10 +1042,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                       Text('Dose per Administration:', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                       const SizedBox(height: AppTheme.spaceXs),
                       Text(
-                        '${calculatedSingleDoseMg.toStringAsFixed(1)} mg',
+                        '${displayDose} $amountUnit',
                         style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppTheme.pediatricsColor),
                       ),
-                      Text('(${calculatedTotalDailyMg.toStringAsFixed(1)} mg/day total)', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                      Text('(${calculatedTotalDailyMg.toStringAsFixed(1)} $amountUnit/day total)', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
                     ],
                   ),
                 ),
@@ -846,10 +1064,14 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                 ),
               ],
             ),
+            if (isWeightVolume) ...[
+              const Divider(height: AppTheme.spaceXl),
+              Text('Calculated volume: ${displayDose} mL per dose', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.successColor)),
+            ],
             if (suspensionOptions != null && suspensionOptions.isNotEmpty) ...[
               const Divider(height: AppTheme.spaceXl),
               Text(
-                'Liquid Suspension Volume (mL to Prescribe):',
+                'Liquid dose volume (check the bottle concentration):',
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: AppTheme.successColor,
                 ),
@@ -870,7 +1092,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(opt['label'], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: cs.onSurface)),
+                        Expanded(child: Text(opt['label'], style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: cs.onSurface))),
                         Text(
                           '${mlPerDose.toStringAsFixed(1)} mL per dose',
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppTheme.successColor),
