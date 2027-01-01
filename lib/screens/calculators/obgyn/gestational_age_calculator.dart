@@ -26,7 +26,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
   EthiopianDate? _lnmp;
   EthiopianDate? _usDate;
   int _cycleLength = 28;
-  int _usWeeks = 12;
+  int _usWeeks = -1;
   int _usDays = 0;
   bool _hasUsGestationalAge = false;
   bool _hasCalculated = false;
@@ -47,7 +47,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
       _lnmp = null;
       _usDate = null;
       _cycleLength = 28;
-      _usWeeks = 12;
+      _usWeeks = -1;
       _usDays = 0;
       _hasUsGestationalAge = false;
       _hasCalculated = false;
