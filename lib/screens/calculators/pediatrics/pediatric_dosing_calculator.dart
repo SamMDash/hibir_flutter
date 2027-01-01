@@ -49,6 +49,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
   static const Map<String, Map<String, dynamic>> medicationsData = {
     // === ANTIBIOTICS ===
     'amoxicillin': {
+      'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Amoxicillin (Oral Suspension)',
       'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian EML 7th edition 2024 (strengths).',
@@ -66,6 +67,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 3000,
     },
     'amox_clav': {
+      'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Amoxicillin-Clavulanate (Augmentin)',
       'source': 'Ethiopian Standard Treatment Guidelines for General Hospitals, 4th edition 2021; Ethiopian EML 2024 (strengths).',
@@ -83,6 +85,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 2000,
     },
     'ampicillin': {
+      'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Ampicillin (IV / IM)',
       'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian Pediatric Hospital Care guidance.',
@@ -100,6 +103,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 2000,
     },
     'ceftriaxone': {
+      'aware': 'Watch',
       'neonatalRequiresSpecialist': true,
       'name': 'Ceftriaxone (IV / IM)',
       'source': 'Ethiopian Standard Treatment Guidelines for General Hospitals, 4th edition 2021.',
@@ -117,6 +121,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 4000,
     },
     'cefixime': {
+      'aware': 'Watch',
       'neonatalRequiresSpecialist': true,
       'name': 'Cefixime (Oral Suspension)',
       'source': 'Ethiopian Standard Treatment Guidelines for General Hospitals, 4th edition 2021; Ethiopian EML 2024 (strengths).',
@@ -135,6 +140,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 400,
     },
     'gentamicin': {
+      'aware': 'Access',
       'name': 'Gentamicin (IV / IM)',
       'source': 'Ethiopia IMNCI Guideline 2022 and national pediatric infection protocols; neonatal dosing is excluded from this calculator.',
       'category': 'Antibiotics',
@@ -151,6 +157,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 360,
     },
     'metronidazole': {
+      'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Metronidazole (Oral / IV)',
       'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; Ethiopian EML 2024 (formulations).',
@@ -168,6 +175,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 500,
     },
     'azithromycin': {
+      'aware': 'Watch',
       'neonatalRequiresSpecialist': true,
       'name': 'Azithromycin (Oral Suspension)',
       'source': 'WHO AWaRe Antibiotic Book 2022; Ethiopian EML 2024 (Watch classification and formulations).',
@@ -185,6 +193,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 500,
     },
     'cotrimoxazole': {
+      'aware': 'Access',
       'name': 'Cotrimoxazole (TMP-SMX Oral Suspension)',
       'source': 'Ethiopia IMNCI Guideline 2022; dose expressed as trimethoprim component.',
       'category': 'Antibiotics',
@@ -201,6 +210,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'minAgeMonths': 2,
     },
     'crystalline_penicillin': {
+      'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Crystalline Penicillin G (IV / IM)',
       'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; indication-specific regimens must be checked.',
@@ -449,6 +459,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       ],
     },
     'ciprofloxacin': {
+      'aware': 'Watch',
       'name': 'Ciprofloxacin (Oral)',
       'aliases': ['cipro'],
       'category': 'Antibiotics',
@@ -463,6 +474,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'vialOptions': [],
     },
     'cefalexin': {
+      'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Cefalexin (Oral Suspension)',
       'aliases': ['cephalexin', 'keflex'],
@@ -481,6 +493,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'African Antibiotic Treatment Guidelines 2021; Ethiopian EML 7th edition 2024 (formulations).',
     },
     'cloxacillin': {
+      'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Cloxacillin (Oral Suspension)',
       'aliases': ['cloxacillin sodium'],
@@ -511,6 +524,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'Ethiopian Primary Health Care Guidelines 2021.',
     },
     'nitrofurantoin': {
+      'aware': 'Access',
       'name': 'Nitrofurantoin (Oral Suspension)',
       'aliases': ['macrodantin', 'macrobid'],
       'category': 'Antibiotics',
@@ -1018,6 +1032,11 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             ),
             const SizedBox(height: AppTheme.spaceSm),
             Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+            if (med['aware'] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppTheme.spaceXs),
+                child: Text('WHO AWaRe: ${med['aware']}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: med['aware'] == 'Watch' ? AppTheme.warningColor : AppTheme.successColor)),
+              ),
             const Divider(height: AppTheme.spaceXl),
             Text(
               (med['regimenLabel'] as String?) ?? 'Recommended weight-based regimen:',
