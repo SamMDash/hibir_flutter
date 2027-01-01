@@ -42,4 +42,51 @@ void main() {
       expect(GAUtils.ultrasoundMarginDays(28), 21);
     });
   });
+  group('Ethiopian and Gregorian calendar conversion', () {
+    test('converts the verified Ethiopian New Year 2012 to Gregorian', () {
+      final date = EthiopianDate(year: 2012, month: 1, day: 1);
+      expect(date.toGregorian(), DateTime.utc(2019, 9, 12));
+      expect(EthiopianDate.fromGregorian(DateTime(2019, 9, 12)), date);
+    });
+
+    test('converts Gregorian leap day and round-trips exactly', () {
+      final gregorian = DateTime(2024, 2, 29);
+      final ethiopian = EthiopianDate.fromGregorian(gregorian);
+      final roundTrip = ethiopian.toGregorian();
+      expect(roundTrip, DateTime.utc(2024, 2, 29));
+    });
+
+    test('supports Pagume 6 in an Ethiopian leap year', () {
+      final pagumeSix = EthiopianDate(year: 2015, month: 13, day: 6);
+      expect(pagumeSix.isLeap, isTrue);
+      expect(pagumeSix.toGregorian(), DateTime.utc(2023, 9, 11));
+      expect(EthiopianDate.fromGregorian(DateTime(2023, 9, 11)), pagumeSix);
+    });
+
+    test('rejects Pagume 6 in a non-leap Ethiopian year', () {
+      expect(
+        () => EthiopianDate(year: 2016, month: 13, day: 6).toGregorian(),
+        throwsArgumentError,
+      );
+    });
+
+    test('round-trips dates on both sides of Ethiopian New Year', () {
+      for (final date in [
+        DateTime(2023, 9, 10),
+        DateTime(2023, 9, 11),
+        DateTime(2023, 9, 12),
+        DateTime(2024, 1, 1),
+        DateTime(2024, 2, 29),
+        DateTime(2024, 9, 11),
+        DateTime(2024, 9, 12),
+      ]) {
+        expect(
+          EthiopianDate.fromGregorian(date).toGregorian(),
+          DateTime.utc(date.year, date.month, date.day),
+          reason: 'Failed round-trip for $date',
+        );
+      }
+    });
+  });
+
 }
