@@ -369,7 +369,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
           // ── Tasks list ───────────────────────────────────────────────────
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
-                AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+                AppTheme.pageHorizontalPadding, AppTheme.spaceSm, AppTheme.pageHorizontalPadding, AppTheme.spaceXxl),
             sliver: FutureBuilder<List<ClinicalTask>>(
               future: _tasksFuture,
               builder: (context, snapshot) {
@@ -477,8 +477,9 @@ class _PatientHeaderCard extends StatelessWidget {
           AppTheme.spaceLg, AppTheme.spaceLg, AppTheme.spaceLg, AppTheme.spaceXs),
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        color: cs.surfaceContainerLow.withValues(alpha: 0.62),
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -851,7 +852,7 @@ class _TaskTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(AppTheme.spaceMd),
             decoration: BoxDecoration(
-              color: cs.surface,
+              color: cs.surfaceContainerLow.withValues(alpha: 0.58),
               borderRadius: BorderRadius.circular(AppTheme.radiusLg),
               border: Border.all(
                 color: isDone
