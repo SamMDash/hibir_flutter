@@ -287,9 +287,9 @@ void main() {
 
     await tester.enterText(search, 'adrenaline');
     await tester.pumpAndSettle();
-    expect(find.text('Epinephrine / Adrenaline 1:1000 (IM)'), findsOneWidget);
+    expect(find.text('Adrenaline 1:1000 (IM/SC) — Severe Wheeze Rescue'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).first, '10');
-    await tester.tap(find.text('Epinephrine / Adrenaline 1:1000 (IM)'));
+    await tester.tap(find.text('Adrenaline 1:1000 (IM/SC) — Severe Wheeze Rescue'));
     await tester.pumpAndSettle();
     expect(find.text('0.1 mg'), findsOneWidget);
     expect(find.textContaining('0.10 mL per dose'), findsOneWidget);
