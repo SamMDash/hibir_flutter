@@ -319,7 +319,7 @@ class _SectionCardState extends State<_SectionCard> {
                           height: 1,
                           thickness: 1,
                           color: cs.outlineVariant
-                              .withValues(alpha: isDark ? 0.2 : 0.35),
+                              .withValues(alpha: 0.3),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(AppTheme.spaceLg),
