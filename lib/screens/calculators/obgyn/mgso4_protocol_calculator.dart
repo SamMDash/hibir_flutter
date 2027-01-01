@@ -581,14 +581,10 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
           ),
         ),
         const SizedBox(height: AppTheme.spaceSm),
-        Container(
+        HibirGlassSurface(
+          radius: AppTheme.radiusLg,
           padding: const EdgeInsets.all(AppTheme.spaceMd),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
-            ),
-          ),
+          accentColor: cs.primary,
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -646,14 +642,10 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
           ),
         ),
         const SizedBox(height: AppTheme.spaceSm),
-        Container(
+        HibirGlassSurface(
+          radius: AppTheme.radiusLg,
           padding: const EdgeInsets.all(AppTheme.spaceMd),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
-            ),
-          ),
+          accentColor: cs.primary,
           child: const Text(
             '• Administer 5 g (10 mL of 50% solution) deep IM into alternating buttocks every 4 hours.\n'
             '• Add 1 mL of 2% Lidocaine with each injection.\n'
@@ -727,14 +719,10 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
           ),
         ),
         const SizedBox(height: AppTheme.spaceSm),
-        Container(
+        HibirGlassSurface(
+          radius: AppTheme.radiusLg,
           padding: const EdgeInsets.all(AppTheme.spaceMd),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
-            ),
-          ),
+          accentColor: cs.primary,
           child: const Text(
             '• 4 g (8 mL of 50% solution) diluted in 100 mL Normal Saline or Ringer\'s Lactate.\n'
             '• Infuse IV piggyback over 15–20 minutes.',
@@ -755,14 +743,10 @@ class _MgSO4ProtocolCalculatorState extends State<MgSO4ProtocolCalculator> {
           ),
         ),
         const SizedBox(height: AppTheme.spaceSm),
-        Container(
+        HibirGlassSurface(
+          radius: AppTheme.radiusLg,
           padding: const EdgeInsets.all(AppTheme.spaceMd),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.4),
-            ),
-          ),
+          accentColor: cs.primary,
           child: const Text(
             '• Mix 10 g MgSO₄ (20 mL of 50% solution) into 500 mL Normal Saline or Ringer\'s Lactate (concentration = 20 mg/mL).\n'
             '• Infusion rate: 1 g/hr = 50 mL/hr (or 2 g/hr = 100 mL/hr if convulsions recur).\n'
