@@ -998,8 +998,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: AppTheme.spaceSm,
+                runSpacing: AppTheme.spaceSm,
+                alignment: WrapAlignment.spaceBetween,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
