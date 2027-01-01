@@ -60,20 +60,10 @@ void main() {
       expect(find.text('Pediatrics'), findsWidgets);
       expect(find.text('Protocols'), findsWidgets);
 
-      // Verify the FAB is rendered with 'More' label and grid icon
-      expect(find.byWidgetPredicate(
-        (widget) =>
-            widget is HibirGlassActionButton &&
-            widget.tooltip == 'Open all modules',
-      ), findsOneWidget);
-      expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(HibirGlassActionButton),
-          matching: find.text('More'),
-        ),
-        findsWidgets,
-      );
+      // More is the fifth destination in the glass tab bar, not a floating FAB.
+      expect(find.byType(GlassTabBar), findsOneWidget);
+      expect(find.text('More'), findsWidgets);
+      expect(find.byIcon(Icons.grid_view_outlined), findsWidgets);
     });
 
     testWidgets('Bottom bar uses the package liquid indicator without a flat color wash', (tester) async {
@@ -130,20 +120,11 @@ void main() {
         expect(find.text('ObGyn'), findsWidgets);
         expect(find.text('Pediatrics'), findsWidgets);
         expect(find.text('Protocols'), findsWidgets);
-        final moreAction = find.byWidgetPredicate(
-          (widget) =>
-              widget is HibirGlassActionButton &&
-              widget.tooltip == 'Open all modules',
-        );
-        expect(moreAction, findsOneWidget);
-        expect(tester.getTopLeft(moreAction).dx, lessThan(100));
+        final moreTab = find.text('More').last;
+        expect(moreTab, findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.byWidgetPredicate(
-          (widget) =>
-              widget is HibirGlassActionButton &&
-              widget.tooltip == 'Open all modules',
-        ));
+        await tester.tap(moreTab);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
 
@@ -185,14 +166,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Tap the More FAB
-      await tester.tap(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is HibirGlassActionButton &&
-              widget.tooltip == 'Open all modules',
-        ),
-      );
+      // More is a destination in the bottom glass tab bar.
+      await tester.tap(find.text('More').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -211,7 +186,7 @@ void main() {
       expect(find.text('All Modules'), findsNothing);
     });
 
-    testWidgets('Dragging the More FAB moves its position on the screen', (tester) async {
+    testWidgets('More is presented as a navigation tab, not a draggable FAB', (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -220,32 +195,16 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      final fabFinder = find.byWidgetPredicate(
-        (widget) =>
-            widget is HibirGlassActionButton &&
-            widget.tooltip == 'Open all modules',
+      expect(find.byType(GlassTabBar), findsOneWidget);
+      expect(find.text('More'), findsWidgets);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is HibirGlassActionButton &&
+              widget.tooltip == 'Open all modules',
+        ),
+        findsNothing,
       );
-      expect(fabFinder, findsOneWidget);
-
-      final initialTopLeft = tester.getTopLeft(fabFinder);
-
-      // Drag FAB up and left
-      await tester.drag(fabFinder, const Offset(-100, -150));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      final newTopLeft = tester.getTopLeft(fabFinder);
-      expect(newTopLeft.dx, lessThan(initialTopLeft.dx));
-      expect(newTopLeft.dy, lessThan(initialTopLeft.dy));
-
-      // Drag it back down and right
-      await tester.drag(fabFinder, const Offset(80, 100));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      final finalTopLeft = tester.getTopLeft(fabFinder);
-      expect(finalTopLeft.dx, greaterThan(newTopLeft.dx));
-      expect(finalTopLeft.dy, greaterThan(newTopLeft.dy));
-    });
+    });;
   });
 }
