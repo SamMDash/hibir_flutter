@@ -390,16 +390,10 @@ class _WFACalculatorState extends State<WFACalculator> {
     final percentile = results['percentile'] as double;
     final resColor = getResultColor(percentile);
 
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: resColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: resColor.withValues(alpha: 0.3),
-        ),
-      ),
+      accentColor: resColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
