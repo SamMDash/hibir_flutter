@@ -38,53 +38,26 @@ class ClinicalCalculatorCard extends StatelessWidget {
     final isAlert = lowerBadge.contains('alert') ||
         lowerBadge.contains('emergency') ||
         lowerBadge.contains('critical');
-    final effectiveAccent = isAlert ? AppTheme.errorColor : cs.primary;
-
-    final cardColor = highContrast
-        ? cs.surfaceContainerHighest
-        : (isDark
-              ? const Color(0xFF131C2E).withValues(alpha: 0.92)
-              : Colors.white.withValues(alpha: 0.94));
-    final borderColor = highContrast
-        ? cs.outline
-        : (isDark
-              ? Colors.white.withValues(alpha: 0.09)
-              : cs.outlineVariant.withValues(alpha: 0.55));
-    final shadowColor = isDark
-        ? Colors.black.withValues(alpha: 0.22)
-        : Colors.black.withValues(alpha: 0.04);
+    final effectiveAccent = isAlert ? AppTheme.errorColor : accentColor;
 
     return Align(
       alignment: Alignment.center,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: borderColor,
-              width: highContrast ? 1.5 : 1.0,
-            ),
-            boxShadow: highContrast
-                ? null
-                : [
-                    BoxShadow(
-                      color: shadowColor,
-                      blurRadius: 14,
-                      offset: const Offset(0, 4),
-                      spreadRadius: -3,
-                    ),
-                  ],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
+          child: HibirGlassSurface(
+            radius: AppTheme.radiusXl,
+            padding: EdgeInsets.zero,
+            accentColor: effectiveAccent,
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(20),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(AppTheme.radiusXl),
               splashColor: effectiveAccent.withValues(alpha: 0.08),
               highlightColor: effectiveAccent.withValues(alpha: 0.04),
               child: Padding(
@@ -111,6 +84,7 @@ class ClinicalCalculatorCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
               ),
             ),
           ),
