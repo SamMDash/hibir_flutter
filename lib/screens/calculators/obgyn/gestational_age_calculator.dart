@@ -21,7 +21,6 @@ class GestationalAgeCalculator extends StatefulWidget {
 class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
   // Dimmer, refined rose-red / muted cranberry palette for GA & EDD
   static const Color _primaryAccent = Color(0xFFBE123C); // Dimmer Rose-700
-  static const Color _gradientEnd = Color(0xFF881337);   // Deep wine-rose (Rose-900)
 
   String _patientName = '';
   EthiopianDate? _lnmp;
@@ -1042,20 +1041,12 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
         // ── Discordance & Recommendation (if both available) ───────
         if (res.containsKey('recommendation')) ...[
-          Container(
+          HibirGlassSurface(
+            radius: AppTheme.radiusLg,
             padding: const EdgeInsets.all(AppTheme.spaceLg),
-            decoration: BoxDecoration(
-              color: res['decision'] == 'ultrasound'
-                  ? const Color(0xFFFEF3C7)
-                  : const Color(0xFFECFDF5),
-              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-              border: Border.all(
-                color: res['decision'] == 'ultrasound'
-                    ? AppTheme.warningColor
-                    : AppTheme.successColor,
-                width: 1.2,
-              ),
-            ),
+            accentColor: res['decision'] == 'ultrasound'
+                ? AppTheme.warningColor
+                : AppTheme.successColor,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
