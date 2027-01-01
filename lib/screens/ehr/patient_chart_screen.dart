@@ -230,17 +230,10 @@ class _PatientChartCard extends StatelessWidget {
         return InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-          child: Container(
+          child: HibirGlassSurface(
+            radius: AppTheme.radiusXl,
             padding: const EdgeInsets.all(AppTheme.spaceLg),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-              border: Border.all(
-                color: overdueCount > 0
-                    ? AppTheme.errorColor.withValues(alpha: 0.4)
-                    : cs.outlineVariant.withValues(alpha: 0.5),
-              ),
-            ),
+            accentColor: overdueCount > 0 ? AppTheme.errorColor : AppTheme.medicineColor,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
