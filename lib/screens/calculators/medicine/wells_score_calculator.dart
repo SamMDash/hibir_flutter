@@ -219,18 +219,10 @@ class _WellsScoreCalculatorState extends State<WellsScoreCalculator> {
                           );
                         }),
                         const SizedBox(height: AppTheme.spaceLg),
-                        Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                      gradient: LinearGradient(
-                        colors: [
-                          riskColor.withValues(alpha: 0.12),
-                          riskColor.withValues(alpha: 0.04),
-                        ],
-                      ),
-                    ),
+                        HibirGlassSurface(
+                    radius: AppTheme.radiusXl,
                     padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    accentColor: riskColor,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
