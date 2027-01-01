@@ -1227,7 +1227,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     final isWeightVolume = normalizedUnit.contains('ml/kg');
 
     final summaryText =
-        '${displayDose} $amountUnit per dose ($weight kg; ${dividedDoses} dose(s)/day)';
+        '${displayDose} $amountUnit per dose ($weight kg); $frequency';
     final showDailyTotal = med['showDailyTotal'] != false;
 
     return Container(
@@ -1296,11 +1296,13 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Frequency:', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                      Text('Schedule:', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                       const SizedBox(height: AppTheme.spaceXs),
                       Text(
-                        dividedDoses == 1 ? 'Once daily' : (dividedDoses == 2 ? 'Twice daily (q12h)' : (dividedDoses == 3 ? 'Three times daily (q8h)' : 'Four times daily (q6h)')),
-                        style: theme.textTheme.titleSmall,
+                        frequency,
+                        style: theme.textTheme.bodySmall?.copyWith(height: 1.3),
+                        maxLines: 5,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -1375,14 +1377,13 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             if (vialOptions != null && vialOptions.isNotEmpty) ...[
               const Divider(height: AppTheme.spaceXl),
               Text(
-                'Available Injectable Vials (Ethiopian Public Supply):',
+                'Available vial presentations (check local stock):',
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: AppTheme.spaceXs),
               ...vialOptions.map((v) => Text('• ${v['label']}', style: TextStyle(fontSize: 12, height: 1.3, color: cs.onSurfaceVariant))),
             ],
             const SizedBox(height: AppTheme.spaceMd),
-            Text('Administration: $frequency', style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: cs.onSurfaceVariant)),
             if (med['category'] == 'Antibiotics')
               Padding(
                 padding: const EdgeInsets.only(top: AppTheme.spaceSm),
