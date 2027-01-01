@@ -185,8 +185,7 @@ class ContentProvenancePanel extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildReviewerRow(BuildContext context) {
