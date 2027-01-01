@@ -774,7 +774,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
             ),
             const SizedBox(height: AppTheme.spaceSm),
             Text(
-              'Biometric Measurement: ${GAUtils.getMeasurementParameter(_usWeeks)} (Margin: ±${GAUtils.ultrasoundMarginDays(_usWeeks)} days)',
+              _hasUsGestationalAge
+                  ? 'Dating parameter: ${GAUtils.getMeasurementParameter(_usWeeks)} (guideline threshold: ±${GAUtils.ultrasoundMarginDays(_usWeeks)} days)'
+                  : 'Select the gestational age shown on the ultrasound report.',
               style: TextStyle(
                 fontSize: 12,
                 color: cs.onSurfaceVariant,
