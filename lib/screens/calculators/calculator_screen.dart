@@ -235,7 +235,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 labelText: input.label,
                 suffixText: input.unit,
                 helperText: input.helperText,
-                border: const OutlineInputBorder(),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
+                contentPadding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
               ),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
@@ -298,7 +300,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             labelText: input.label,
             suffixText: input.unit,
             helperText: input.helperText,
-            border: const OutlineInputBorder(),
+            filled: true,
+            fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceMd),
           ),
           validator: (value) {
             if (value == null || value.isEmpty) {
