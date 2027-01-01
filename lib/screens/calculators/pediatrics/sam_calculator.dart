@@ -312,14 +312,10 @@ class _SAMCalculatorState extends State<SAMCalculator> {
     final resomalPerDose = 5 * w;
     final resomal2HrTotal = 20 * w;
 
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: cs.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(color: cs.primary.withValues(alpha: 0.25)),
-      ),
+      accentColor: cs.primary,
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
