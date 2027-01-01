@@ -24,6 +24,15 @@ void main() {
       expect(edd, scanDate.addDays(280 - 100));
     });
 
+    test('uses complete obstetric trimester boundaries', () {
+      expect(GAUtils.calculateGA(lmp, lmp.addDays(13 * 7 + 6))!.trimester,
+          'First Trimester');
+      expect(GAUtils.calculateGA(lmp, lmp.addDays(14 * 7))!.trimester,
+          'Second Trimester');
+      expect(GAUtils.calculateGA(lmp, lmp.addDays(28 * 7))!.trimester,
+          'Third Trimester');
+    });
+
     test('uses the established ultrasound redating thresholds', () {
       expect(GAUtils.ultrasoundMarginDays(8), 5);
       expect(GAUtils.ultrasoundMarginDays(9), 7);
