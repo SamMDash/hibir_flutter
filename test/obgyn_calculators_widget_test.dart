@@ -69,6 +69,32 @@ void main() {
       assertNoUnderlineText(tester);
     });
 
+    testWidgets('Ultrasound dating waits for scan gestational age and then calculates automatically', (tester) async {
+      tester.view.physicalSize = const Size(500, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(createTestApp(const GestationalAgeCalculator()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Select Scan Date (Ethiopian Date)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use date'));
+      await tester.pumpAndSettle();
+
+      // A scan date alone must not silently assume the default of 12 weeks.
+      expect(find.text('Current Gestational Age'), findsNothing);
+      expect(find.text('Select the gestational age shown on the ultrasound report.'), findsOneWidget);
+
+      await tester.tap(find.text('Select'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('12 weeks').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Current Gestational Age'), findsOneWidget);
+      expect(find.text('Expected Delivery (EDD)'), findsOneWidget);
+    });
+
     testWidgets('BishopScoreCalculator calculates score and displays readiness without text underline', (tester) async {
       tester.view.physicalSize = const Size(500, 1400);
       tester.view.devicePixelRatio = 1.0;
