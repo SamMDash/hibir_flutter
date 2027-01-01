@@ -199,7 +199,7 @@ void main() {
       await tester.tap(find.text('Reset'));
       expect(calculateCount, 1);
       expect(resetCount, 1);
-    });;
+    });
   });
 
   group('Theme Mode Provider — Accessibility', () {
