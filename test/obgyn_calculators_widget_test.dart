@@ -43,7 +43,7 @@ void main() {
 
       // Verify Header
       expect(find.text('Gestational Age & EDD'), findsOneWidget);
-      expect(find.text('Ethiopian Calendar (ዓ.ም.) & early scan correlation'), findsOneWidget);
+      expect(find.text('Ethiopian calendar dates (ዓ.ም.) & early scan correlation'), findsOneWidget);
 
       // Verify patient input and dating methods
       expect(find.text('Patient Name / Card No. (optional)'), findsOneWidget);
