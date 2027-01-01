@@ -210,6 +210,10 @@ void main() {
       expect(find.text('Equivalent date'), findsOneWidget);
       expect(find.text('Ethiopian Calendar (ዓ.ም.)'), findsOneWidget);
       expect(find.text('Gregorian Calendar (G.C.)'), findsOneWidget);
+
+      // Appointment tools are intentionally collapsed by default.
+      await tester.tap(find.text('Plan a follow-up'));
+      await tester.pumpAndSettle();
       expect(find.text('+7 Days (1 Wk)'), findsOneWidget);
       expect(find.text('+14 Days (2 Wks)'), findsOneWidget);
 
@@ -244,6 +248,10 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
+
+      // Expand the optional appointment planner before testing its controls.
+      await tester.tap(find.text('Plan a follow-up'));
       await tester.pumpAndSettle();
 
       // Verify Appointment Header and Elements
@@ -305,7 +313,7 @@ void main() {
 
       await tester.tap(find.text('Open calendar converter'));
       await tester.pumpAndSettle();
-      expect(find.text('Dual-Calendar Suite'), findsOneWidget);
+      expect(find.text('Calendar Converter'), findsOneWidget);
       expect(find.byType(HibirGlassSurface), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.close_rounded).last);
@@ -364,7 +372,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(HibirGlassActionButton), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsOneWidget);
       await tester.tap(find.text('Choose Ethiopian date'));
       await tester.pumpAndSettle();
 
