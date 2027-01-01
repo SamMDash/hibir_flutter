@@ -328,7 +328,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ibuprofen (Oral Suspension)'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Not recommended below 3 months'), findsOneWidget);
+    expect(find.textContaining('Not recommended below 6 months'), findsOneWidget);
   });
 
   testWidgets('Pediatric Dosing calculates Ethiopian pneumonia amoxicillin and asthma prednisolone regimens',
