@@ -240,6 +240,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     // === ANTIMALARIALS ===
     'coartem': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Artemether-Lumefantrine (Coartem 20/120mg)',
       'source': 'Ethiopian National Malaria Guideline, 5th edition 2022.',
       'category': 'Antimalarials',
@@ -470,6 +471,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       ],
     },
     'ciprofloxacin': {
+      'neonatalRequiresSpecialist': true,
       'safetyNote': 'Watch antibiotic: reserve for specific indications such as dysentery under national guidance; not routine for watery diarrhoea.',
       'aware': 'Watch',
       'name': 'Ciprofloxacin (Oral)',
@@ -525,6 +527,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'National Ethiopian Acute Malnutrition Guideline; African Antibiotic Treatment Guidelines 2021; Ethiopian EML 7th edition 2024.',
     },
     'prednisolone_asthma': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Prednisolone (Asthma course)',
       'aliases': ['prednisolone', 'steroid'],
       'category': 'Emergency & Neuro',
@@ -576,6 +579,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'MSF Paediatric Care Guidelines 2024; Ethiopian EML 7th edition 2024 (oral liquid formulation). Check QT risk and correct electrolyte abnormalities.',
     },
     'salbutamol_inhaler': {
+      'neonatalRequiresSpecialist': true,
       'name': 'Salbutamol (Metered-Dose Inhaler)',
       'aliases': ['albuterol', 'ventolin', 'asthalin'],
       'category': 'Allergy & Respiratory',
@@ -1020,12 +1024,12 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         child: Text('Not recommended below $minimumAgeMonths months of age according to the selected reference. Do not calculate a dose.'),
       );
     }
-    if (med['neonatalRequiresSpecialist'] == true && ageMonths != null && ageMonths < 1) {
+    if (med['neonatalRequiresSpecialist'] == true && ageMonths != null && ageMonths < 2) {
       return HibirGlassSurface(
         radius: AppTheme.radiusXl,
         padding: const EdgeInsets.all(AppTheme.spaceLg),
         accentColor: AppTheme.warningColor,
-        child: const Text('Neonatal dosing requires gestational age, postnatal age, renal function and a neonatal dosing protocol. This calculator will not estimate a neonatal dose.'),
+        child: const Text('Neonatal and young-infant dosing requires exact postnatal age in days, gestational age and additional clinical factors. Use the neonatal/young-infant protocol; this calculator will not estimate this dose.'),
       );
     }
     if (med['isWeightBanded'] == true) {
