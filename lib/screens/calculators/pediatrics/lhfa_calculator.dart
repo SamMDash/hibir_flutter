@@ -396,16 +396,10 @@ class _LHFACalculatorState extends State<LHFACalculator> {
     final percentile = results['percentile'] as double;
     final resultColor = getResultColor(percentile);
 
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: resultColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: resultColor.withValues(alpha: 0.3),
-        ),
-      ),
+      accentColor: resultColor,
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
