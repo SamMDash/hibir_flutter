@@ -249,6 +249,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                                 controller: _ageController,
                                 keyboardType: TextInputType.number,
                                 decoration: const InputDecoration(
+                                  filled: true,
                                   labelText: 'Age (Years) *',
                                   hintText: 'e.g., 55',
                                   prefixIcon: Icon(Icons.cake_outlined),
@@ -262,6 +263,7 @@ class _EgfrCrclCalculatorState extends State<EgfrCrclCalculator> {
                                 controller: _weightController,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 decoration: const InputDecoration(
+                                  filled: true,
                                   labelText: 'Weight (kg)',
                                   hintText: 'e.g., 68',
                                   prefixIcon: Icon(Icons.monitor_weight_outlined),
