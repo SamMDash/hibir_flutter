@@ -88,8 +88,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
         out['lnmp_currentGA'] = '${gaLnmp.weeks}w ${gaLnmp.daysInWeek}d';
         out['lnmp_weeks'] = '${gaLnmp.weeks}';
         out['lnmp_days'] = '${gaLnmp.daysInWeek}';
-        out['lnmp_edd'] = adjustedLnmp.addDays(280).toString();
-        out['lnmp_conceptionDate'] = adjustedLnmp.addDays(14).toString();
+        out['lnmp_edd'] = _formatDate(adjustedLnmp.addDays(280));
+        out['lnmp_conceptionDate'] = _formatDate(adjustedLnmp.addDays(14));
         out['cycle_length'] = '$_cycleLength';
         out['lnmp_currentStage'] = gaLnmp.trimester;
       } else {
@@ -126,8 +126,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
         out['us_currentGA'] = '${gaUs.weeks}w ${gaUs.daysInWeek}d';
         out['us_weeks'] = '${gaUs.weeks}';
         out['us_days'] = '${gaUs.daysInWeek}';
-        out['us_edd'] = eddUs.toString();
-        out['us_conceptionDate'] = derivedLnmp.addDays(14).toString();
+        out['us_edd'] = _formatDate(eddUs);
+        out['us_conceptionDate'] = _formatDate(derivedLnmp.addDays(14));
         out['us_currentStage'] = gaUs.trimester;
       } else {
         out['us_error'] = 'Invalid ultrasound scan date';
@@ -274,7 +274,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                                     BorderRadius.circular(AppTheme.radiusMd),
                               ),
                               child: Text(
-                                '🤰 ObGyn • Ethiopian Calendar',
+                                '🤰 ObGyn • ${_useGregorianCalendar ? 'Gregorian' : 'Ethiopian'} Calendar',
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   fontWeight: FontWeight.w600,
                                   color: color,
@@ -283,7 +283,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                             ),
                             const SizedBox(height: AppTheme.spaceXs),
                             Text(
-                              'Ethiopian Calendar (ዓ.ም.) & early scan correlation',
+                              _useGregorianCalendar
+                                  ? 'Gregorian calendar dates & early scan correlation'
+                                  : 'Ethiopian calendar dates (ዓ.ም.) & early scan correlation',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),
@@ -407,7 +409,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               ButtonSegment<bool>(value: true, label: Text('Gregorian'), icon: Icon(Icons.calendar_today_rounded)),
             ],
             selected: {_useGregorianCalendar},
-            onSelectionChanged: (selection) => setState(() => _useGregorianCalendar = selection.first),
+            onSelectionChanged: (selection) {
+              setState(() => _useGregorianCalendar = selection.first);
+              _calculate();
+            },
           ),
           const SizedBox(height: AppTheme.spaceXs),
           Text(
