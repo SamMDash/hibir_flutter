@@ -3,6 +3,8 @@ import '../models/ethiopian_date.dart';
 import '../constants/theme.dart';
 import 'hibir_glass_components.dart';
 
+/// Compact Ethiopian date selector using three ordinary dropdowns instead of
+/// a narrow, continuously scrolling wheel.
 class EthiopianCalendarPicker extends StatefulWidget {
   final EthiopianDate? initialDate;
   final Function(EthiopianDate) onDateSelected;
@@ -23,385 +25,194 @@ class EthiopianCalendarPicker extends StatefulWidget {
 }
 
 class _EthiopianCalendarPickerState extends State<EthiopianCalendarPicker> {
-  EthiopianDate? selectedDate; // Changed to nullable
-  late EthiopianDate displayDate;
-  late EthiopianDate today;
-  int minYear = 2000;
-  int maxYear = 2100;
-  bool userHasSelected = false; // Track if user has actually selected
+  EthiopianDate? _selectedDate;
+  bool _hasSelectedDate = false;
 
   @override
   void initState() {
     super.initState();
-    selectedDate = widget.initialDate; // Don't default to current date
-    displayDate = EthiopianDate(
-      year: (widget.initialDate ?? EthiopianDate.now()).year,
-      month: (widget.initialDate ?? EthiopianDate.now()).month,
-      day: 1,
-    );
-    today = EthiopianDate.now();
-    // Only mark as selected if initialDate was explicitly provided and it's not just today's date
-    // We'll be more conservative - never show initially, only after user selection
-    userHasSelected = false;
+    _selectedDate = widget.initialDate;
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        HibirGlassActionButton(
-          label: widget.buttonText,
-          tooltip: widget.buttonText,
-          onPressed: _showCalendarDialog,
-          width: 216,
-          height: 52,
-          icon: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.calendar_month_outlined),
-              const SizedBox(width: AppTheme.spaceSm),
-              Flexible(
-                child: Text(
-                  widget.buttonText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    fontFamilyFallback: AppTheme.fontFallback,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
-              ),
-            ],
+        OutlinedButton.icon(
+          onPressed: _showDateDialog,
+          icon: const Icon(Icons.calendar_month_rounded),
+          label: Text(widget.buttonText),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            ),
           ),
         ),
-        // Only show date if showSelectedDate is true AND user has actually selected a date
-        if (widget.showSelectedDate &&
-            userHasSelected &&
-            selectedDate != null) ...[
-          const SizedBox(height: 10),
+        if (widget.showSelectedDate && _hasSelectedDate && _selectedDate != null) ...[
+          const SizedBox(height: AppTheme.spaceSm),
           Text(
-            selectedDate!.toString(),
-            style: TextStyle(
-              fontSize: 16,
-              fontFamilyFallback: AppTheme.fontFallback,
-              color: cs.onSurface,
-              decoration: TextDecoration.none,
-            ),
+            _selectedDate.toString(),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
           ),
         ],
       ],
     );
   }
 
-  void _showCalendarDialog() {
-    final currentDate = selectedDate ?? EthiopianDate.now();
-    showDialog(
+  Future<void> _showDateDialog() async {
+    final now = EthiopianDate.now();
+    final initial = _selectedDate ?? now;
+    final result = await showDialog<EthiopianDate>(
       context: context,
-      builder: (context) => _SamsungStyleDatePicker(
-        initialDay: currentDate.day,
-        initialMonth: currentDate.month,
-        initialYear: currentDate.year,
-        onDateSelected: (day, month, year) {
-          setState(() {
-            selectedDate = EthiopianDate(year: year, month: month, day: day);
-            userHasSelected = true; // Mark that user has made a selection
-          });
-          widget.onDateSelected(selectedDate!);
-        },
-      ),
+      builder: (dialogContext) => _EthiopianDateDialog(initialDate: initial),
     );
+    if (!mounted || result == null) return;
+    setState(() {
+      _selectedDate = result;
+      _hasSelectedDate = true;
+    });
+    widget.onDateSelected(result);
   }
 }
 
-class _SamsungStyleDatePicker extends StatefulWidget {
-  final int initialDay;
-  final int initialMonth;
-  final int initialYear;
-  final Function(int day, int month, int year) onDateSelected;
+class _EthiopianDateDialog extends StatefulWidget {
+  final EthiopianDate initialDate;
 
-  const _SamsungStyleDatePicker({
-    required this.initialDay,
-    required this.initialMonth,
-    required this.initialYear,
-    required this.onDateSelected,
-  });
+  const _EthiopianDateDialog({required this.initialDate});
 
   @override
-  State<_SamsungStyleDatePicker> createState() =>
-      _SamsungStyleDatePickerState();
+  State<_EthiopianDateDialog> createState() => _EthiopianDateDialogState();
 }
 
-class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
-  late FixedExtentScrollController dayController;
-  late FixedExtentScrollController monthController;
-  late FixedExtentScrollController yearController;
-
-  late int selectedDay;
-  late int selectedMonth;
-  late int selectedYear;
-  late int minYear;
-  late int maxYear;
-  late EthiopianDate today;
+class _EthiopianDateDialogState extends State<_EthiopianDateDialog> {
+  late int _day;
+  late int _month;
+  late int _year;
 
   @override
   void initState() {
     super.initState();
-    today = EthiopianDate.now();
-    // For pregnancy dating, only show current year and previous year
-    minYear = today.year - 1;
-    maxYear = today.year;
-
-    selectedDay = widget.initialDay;
-    selectedMonth = widget.initialMonth;
-    selectedYear = widget.initialYear.clamp(minYear, maxYear);
-
-    // Prevent defaulting to a future date - clamp to today if needed
-    final initialCandidate = EthiopianDate(
-      year: selectedYear,
-      month: selectedMonth,
-      day: selectedDay,
-    );
-    if (initialCandidate.toGregorian().isAfter(today.toGregorian())) {
-      selectedYear = today.year;
-      selectedMonth = today.month;
-      selectedDay = today.day;
-    }
-
-    // For infinite scroll on day and month, start from middle of large array
-    final dayStartIndex =
-        (selectedDay - 1) +
-        (EthiopianDate(
-              year: selectedYear,
-              month: selectedMonth,
-              day: 1,
-            ).daysInMonth *
-            500);
-    final monthStartIndex = (selectedMonth - 1) + (13 * 500);
-
-    dayController = FixedExtentScrollController(initialItem: dayStartIndex);
-    monthController = FixedExtentScrollController(initialItem: monthStartIndex);
-    yearController = FixedExtentScrollController(
-      initialItem: (selectedYear - minYear).clamp(0, maxYear - minYear),
-    );
+    _day = widget.initialDate.day;
+    _month = widget.initialDate.month;
+    _year = widget.initialDate.year;
   }
 
-  @override
-  void dispose() {
-    dayController.dispose();
-    monthController.dispose();
-    yearController.dispose();
-    super.dispose();
-  }
-
-  int get maxDaysInSelectedMonth {
-    final tempDate = EthiopianDate(
-      year: selectedYear,
-      month: selectedMonth,
-      day: 1,
-    );
-    return tempDate.daysInMonth;
-  }
+  int get _daysInMonth =>
+      EthiopianDate(year: _year, month: _month, day: 1).daysInMonth;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final currentYear = EthiopianDate.now().year;
+    final years = List<int>.generate(201, (index) => currentYear - 100 + index);
+    final days = List<int>.generate(_daysInMonth, (index) => index + 1);
 
     return Dialog(
-      elevation: 0,
       backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: HibirGlassSurface(
-        padding: const EdgeInsets.all(AppTheme.spaceXl),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         radius: AppTheme.radiusXl,
         clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          height: 400,
-          width: 280,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
           child: Column(
-          children: [
-            const SizedBox(height: 20),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Select Ethiopian date',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  )),
+              const SizedBox(height: AppTheme.spaceXs),
+              Text('Choose the day, month and year.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  )),
+              const SizedBox(height: AppTheme.spaceLg),
+              Row(
                 children: [
-                  // Day picker
-                  SizedBox(
-                    width: 80,
-                    child: _buildScrollPicker(
-                      controller: dayController,
-                      itemCount: maxDaysInSelectedMonth,
-                      itemBuilder: (index) => '${index + 1}',
-                      onSelectedItemChanged: (index) {
-                        setState(() {
-                          selectedDay = index + 1;
-                          // Prevent selecting future dates
-                          final tentative = EthiopianDate(
-                            year: selectedYear,
-                            month: selectedMonth,
-                            day: selectedDay,
-                          );
-                          if (tentative.toGregorian().isAfter(
-                            today.toGregorian(),
-                          )) {
-                            selectedDay = today.day;
-                            selectedMonth = today.month;
-                            selectedYear = today.year;
-                          }
-                        });
-                      },
-                      label: 'ቀን',
+                  Expanded(
+                    flex: 2,
+                    child: _dropdown<int>(
+                      label: 'Day',
+                      value: _day,
+                      items: days,
+                      itemLabel: (value) => '$value',
+                      onChanged: (value) => setState(() => _day = value!),
                     ),
                   ),
-                  // Month picker
-                  SizedBox(
-                    width: 80,
-                    child: _buildScrollPicker(
-                      controller: monthController,
-                      itemCount: 13,
-                      itemBuilder: (index) =>
-                          EthiopianDate.monthsAmharic[index],
-                      onSelectedItemChanged: (index) {
+                  const SizedBox(width: AppTheme.spaceSm),
+                  Expanded(
+                    flex: 3,
+                    child: _dropdown<int>(
+                      label: 'Month',
+                      value: _month,
+                      items: List<int>.generate(13, (index) => index + 1),
+                      itemLabel: (value) => EthiopianDate.monthsAmharic[value - 1],
+                      onChanged: (value) {
                         setState(() {
-                          selectedMonth = index + 1;
-                          // Adjust day if it exceeds the new month's days
-                          final maxDays = EthiopianDate(
-                            year: selectedYear,
-                            month: selectedMonth,
-                            day: 1,
-                          ).daysInMonth;
-                          if (selectedDay > maxDays) {
-                            selectedDay = maxDays;
-                            // Use smoother animation for day adjustment with infinite scroll
-                            final newDayIndex =
-                                (selectedDay - 1) + (maxDays * 500);
-                            dayController.animateToItem(
-                              newDayIndex,
-                              duration: const Duration(milliseconds: 400),
-                              curve: Curves.easeInOutCubic,
-                            );
-                          }
-                          // Prevent selecting future dates
-                          final tentative = EthiopianDate(
-                            year: selectedYear,
-                            month: selectedMonth,
-                            day: selectedDay,
-                          );
-                          if (tentative.toGregorian().isAfter(
-                            today.toGregorian(),
-                          )) {
-                            selectedDay = today.day;
-                            selectedMonth = today.month;
-                            selectedYear = today.year;
-                          }
+                          _month = value!;
+                          if (_day > _daysInMonth) _day = _daysInMonth;
                         });
                       },
-                      label: 'ወር',
                     ),
                   ),
-                  // Year picker
-                  SizedBox(
-                    width: 80,
-                    child: _buildScrollPicker(
-                      controller: yearController,
-                      itemCount: maxYear - minYear + 1,
-                      itemBuilder: (index) => '${minYear + index}',
-                      onSelectedItemChanged: (index) {
-                        setState(() {
-                          selectedYear = minYear + index;
-                          // Clamp selected date to today if user scrolls into future
-                          final tentative = EthiopianDate(
-                            year: selectedYear,
-                            month: selectedMonth,
-                            day: selectedDay,
-                          );
-                          if (tentative.toGregorian().isAfter(
-                            today.toGregorian(),
-                          )) {
-                            selectedYear = today.year;
-                            selectedMonth = today.month;
-                            selectedDay = today.day;
-                          }
-                          // Adjust day if needed for leap year calculations
-                          final maxDays = EthiopianDate(
-                            year: selectedYear,
-                            month: selectedMonth,
-                            day: 1,
-                          ).daysInMonth;
-                          if (selectedDay > maxDays) {
-                            selectedDay = maxDays;
-                            final newDayIndex =
-                                (selectedDay - 1) + (maxDays * 500);
-                            dayController.animateToItem(
-                              newDayIndex,
-                              duration: const Duration(milliseconds: 400),
-                              curve: Curves.easeInOutCubic,
-                            );
-                          }
-                        });
-                      },
-                      label: 'ዓመት',
+                  const SizedBox(width: AppTheme.spaceSm),
+                  Expanded(
+                    flex: 2,
+                    child: _dropdown<int>(
+                      label: 'Year',
+                      value: _year.clamp(years.first, years.last),
+                      items: years,
+                      itemLabel: (value) => '$value',
+                      onChanged: (value) => setState(() => _year = value!),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(
-                    'ዝጋ',
-                    style: TextStyle(color: cs.onSurfaceVariant, fontSize: 16),
+              const SizedBox(height: AppTheme.spaceMd),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppTheme.spaceMd),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest.withAlpha(100),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                ),
+                child: Text(
+                  EthiopianDate(year: _year, month: _month, day: _day).toString(),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                ElevatedButton(
-                  onPressed: () {
-                    var chosen = EthiopianDate(
-                      year: selectedYear,
-                      month: selectedMonth,
-                      day: selectedDay,
-                    );
-                    if (chosen.toGregorian().isAfter(today.toGregorian())) {
-                      chosen = today;
-                    }
-                    widget.onDateSelected(
-                      chosen.day,
-                      chosen.month,
-                      chosen.year,
-                    );
-                    Navigator.of(context).pop();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: cs.primary,
-                    foregroundColor: cs.onPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
-                    ),
-                    elevation: 2,
-                    shadowColor: cs.primary.withValues(alpha: 0.3),
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel'),
                   ),
-                  child: const Text(
-                    'ምረጥ',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamilyFallback: AppTheme.fontFallback,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(width: AppTheme.spaceSm),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(
+                      context,
+                      EthiopianDate(year: _year, month: _month, day: _day),
                     ),
+                    child: const Text('Use date'),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             ],
           ),
         ),
@@ -409,108 +220,31 @@ class _SamsungStyleDatePickerState extends State<_SamsungStyleDatePicker> {
     );
   }
 
-  Widget _buildScrollPicker({
-    required FixedExtentScrollController controller,
-    required int itemCount,
-    required String Function(int) itemBuilder,
-    required ValueChanged<int> onSelectedItemChanged,
+  Widget _dropdown<T>({
     required String label,
+    required T value,
+    required List<T> items,
+    required String Function(T) itemLabel,
+    required ValueChanged<T?> onChanged,
   }) {
-    final cs = Theme.of(context).colorScheme;
-
-    // For infinite scroll, we'll use a large number of items and handle wrapping
-    final bool isInfinite =
-        label == 'ቀን' || label == 'ወር'; // Make day and month infinite
-    final int totalItems = isInfinite
-        ? itemCount * 1000
-        : itemCount; // Large multiplier for infinite effect
-
-    return Stack(
-      children: [
-        // Scroll wheel with proper snapping physics
-        ListWheelScrollView.useDelegate(
-          controller: controller,
-          itemExtent: 50,
-          perspective: 0.005,
-          diameterRatio: 1.2,
-          physics:
-              const FixedExtentScrollPhysics(), // This provides proper snapping
-          onSelectedItemChanged: (index) {
-            if (isInfinite) {
-              // Calculate the actual index by wrapping around
-              final actualIndex = index % itemCount;
-              onSelectedItemChanged(actualIndex);
-            } else {
-              onSelectedItemChanged(index);
-            }
-          },
-          childDelegate: ListWheelChildBuilderDelegate(
-            childCount: totalItems,
-            builder: (context, index) {
-              final actualIndex = isInfinite ? index % itemCount : index;
-
-              return AnimatedBuilder(
-                animation: controller,
-                builder: (context, child) {
-                  double distance = 0;
-                  if (controller.hasClients) {
-                    final centerIndex = controller.selectedItem;
-                    distance = (index - centerIndex).abs().toDouble();
-                  }
-
-                  // Calculate opacity and scale based on distance from center
-                  double opacity = 1.0;
-                  double scale = 1.0;
-                  if (distance >= 1) {
-                    opacity = 0.4; // Less transparent for better visibility
-                    scale = 0.85; // Slightly smaller for non-selected items
-                  } else if (distance > 0) {
-                    opacity = 1.0 - (distance * 0.6); // Gradual fade
-                    scale = 1.0 - (distance * 0.15); // Gradual scale
-                  }
-
-                  return Transform.scale(
-                    scale: scale,
-                    child: Opacity(
-                      opacity: opacity,
-                      child: Center(
-                        child: AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 200),
-                          style: TextStyle(
-                            color: cs.onSurface,
-                            fontSize: distance == 0
-                                ? 20
-                                : 18, // Larger text for selected item
-                            fontFamilyFallback: AppTheme.fontFallback,
-                            fontWeight: distance == 0
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                          ),
-                          child: Text(itemBuilder(actualIndex)),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
+    return DropdownButtonFormField<T>(
+      value: value,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         ),
-        // Top divider (above selected item)
-        Center(
-          child: Transform.translate(
-            offset: const Offset(0, -25),
-            child: Container(height: 1, color: cs.outlineVariant),
-          ),
-        ),
-        // Bottom divider (below selected item)
-        Center(
-          child: Transform.translate(
-            offset: const Offset(0, 25),
-            child: Container(height: 1, color: cs.outlineVariant),
-          ),
-        ),
-      ],
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      ),
+      items: items
+          .map((item) => DropdownMenuItem<T>(
+                value: item,
+                child: Text(itemLabel(item), overflow: TextOverflow.ellipsis),
+              ))
+          .toList(),
+      onChanged: onChanged,
     );
   }
 }
