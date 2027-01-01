@@ -147,7 +147,7 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
   Widget _buildReferenceTab(BuildContext context) {
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
+      padding: const EdgeInsets.fromLTRB(AppTheme.pageHorizontalPadding, AppTheme.spaceSm, AppTheme.pageHorizontalPadding, AppTheme.spaceXxl),
       children: [
         _buildSection(
           context,
@@ -319,16 +319,10 @@ class _LabInterpretationScreenState extends State<LabInterpretationScreen>
   }) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: cs.primaryContainer.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: cs.primary.withValues(alpha: 0.25),
-        ),
-      ),
+      accentColor: AppTheme.medicineColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -387,16 +381,10 @@ class _ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: cs.primaryContainer.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: cs.primary.withValues(alpha: 0.3),
-        ),
-      ),
+      accentColor: AppTheme.medicineColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
