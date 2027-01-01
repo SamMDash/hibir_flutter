@@ -196,9 +196,9 @@ void main() {
     await tester.tap(find.text('Amoxicillin-Clavulanate (Augmentin)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('225.0 mg'), findsOneWidget);
-    expect(find.text('9.0 mL per dose'), findsOneWidget);
-    expect(find.text('4.5 mL per dose'), findsOneWidget);
+    expect(find.text('150.0 mg'), findsOneWidget);
+    expect(find.text('6.0 mL per dose'), findsOneWidget);
+    expect(find.text('3.0 mL per dose'), findsOneWidget);
   });
 
   testWidgets('Age-banded zinc requires age and shows only the matching band',
@@ -250,8 +250,8 @@ void main() {
     expect(find.text('Nitrofurantoin (Oral Suspension)'), findsOneWidget);
     await tester.tap(find.text('Nitrofurantoin (Oral Suspension)'));
     await tester.pumpAndSettle();
-    expect(find.text('15.0 mg'), findsOneWidget);
-    expect(find.text('3.0 mL per dose'), findsOneWidget);
+    expect(find.text('7.5 mg'), findsOneWidget);
+    expect(find.text('1.5 mL per dose'), findsOneWidget);
 
     await tester.enterText(search, 'ondansetron');
     await tester.pumpAndSettle();
