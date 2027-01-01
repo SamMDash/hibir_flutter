@@ -171,7 +171,7 @@ class _EthiopianDateDialogState extends State<_EthiopianDateDialog> {
                     flex: 2,
                     child: _dropdown<int>(
                       label: 'Year',
-                      value: _year.clamp(years.first, years.last),
+                      value: _year.clamp(years.first, years.last).toInt(),
                       items: years,
                       itemLabel: (value) => '$value',
                       onChanged: (value) => setState(() => _year = value!),
