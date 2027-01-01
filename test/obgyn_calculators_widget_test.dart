@@ -88,7 +88,12 @@ void main() {
 
       await tester.tap(find.text('Select'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('12 weeks').last);
+      await tester.scrollUntilVisible(
+        find.text('12 weeks').first,
+        240,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text('12 weeks').first);
       await tester.pumpAndSettle();
 
       expect(find.text('Current Gestational Age'), findsOneWidget);
