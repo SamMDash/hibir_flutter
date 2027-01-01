@@ -6,7 +6,6 @@ import '../../../constants/theme.dart';
 import '../../../data/calculator_registry.dart';
 import '../../../models/history_entry.dart';
 import '../../../services/history_database.dart';
-import '../../../widgets/calculator_widgets.dart';
 
 class PediatricDosingCalculator extends StatefulWidget {
   const PediatricDosingCalculator({super.key});
@@ -617,7 +616,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'vitamin_a': {
       'name': 'Vitamin A (Retinol Soft Gelatin Capsules)',
-      'source': 'Ethiopia IMNCI Guideline 2022; age-specific supplementation guidance.'
+      'source': 'Ethiopia IMNCI Guideline 2022; age-specific supplementation guidance.',
       'category': 'Nutrition & GI',
       'dosePerKg': 0.0,
       'unit': 'oral capsule',
