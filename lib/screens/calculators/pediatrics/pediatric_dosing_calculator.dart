@@ -23,8 +23,6 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
   String? _selectedMedicationId;
   String _weight = '';
-  // ignore: unused_field
-  String _ageYears = '';
   String _patientId = '';
   String _ageMonths = '';
   String _searchQuery = '';
@@ -52,6 +50,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     // === ANTIBIOTICS ===
     'amoxicillin': {
       'name': 'Amoxicillin (Oral Suspension)',
+      'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian EML 7th edition 2024 (strengths).',
       'category': 'Antibiotics',
       'dosePerKg': 45.0,
       'dosePerKgMax': 45.0,
@@ -67,21 +66,23 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'amox_clav': {
       'name': 'Amoxicillin-Clavulanate (Augmentin)',
+      'source': 'Ethiopian Standard Treatment Guidelines for General Hospitals, 4th edition 2021; Ethiopian EML 2024 (strengths).',
       'category': 'Antibiotics',
       'dosePerKg': 45.0,
-      'dosePerKgMax': 90.0,
+      'dosePerKgMax': 45.0,
       'unit': 'mg/kg/day (amoxicillin component)',
       'dividedDoses': 2,
       'frequency': 'Divided twice daily with food for 7–10 days',
       'indication': 'Persistent otitis media, sinusitis, animal bites, complicated skin infections',
       'suspensionOptions': [
-        {'strengthMg': 156, 'volumeMl': 5, 'label': '156.25 mg / 5 mL (125/31.25)'},
-        {'strengthMg': 312, 'volumeMl': 5, 'label': '312.5 mg / 5 mL (250/62.5)'},
+        {'strengthMg': 125, 'volumeMl': 5, 'label': '156.25 mg / 5 mL (125 mg amoxicillin + 31.25 mg clavulanate)'},
+        {'strengthMg': 250, 'volumeMl': 5, 'label': '312.5 mg / 5 mL (250 mg amoxicillin + 62.5 mg clavulanate)'},
       ],
       'maxDailyDoseMg': 2000,
     },
     'ampicillin': {
       'name': 'Ampicillin (IV / IM)',
+      'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian Pediatric Hospital Care guidance.',
       'category': 'Antibiotics',
       'dosePerKg': 50.0,
       'dosePerKgMax': 50.0,
@@ -97,9 +98,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'ceftriaxone': {
       'name': 'Ceftriaxone (IV / IM)',
+      'source': 'Ethiopian Standard Treatment Guidelines for General Hospitals, 4th edition 2021.',
       'category': 'Antibiotics',
       'dosePerKg': 50.0,
-      'dosePerKgMax': 100.0,
+      'dosePerKgMax': 50.0,
       'unit': 'mg/kg/dose (routine regimen; meningitis requires a separate protocol)',
       'dividedDoses': 1,
       'frequency': 'Once daily IV infusion over 30 min (or deep IM reconstituted with 1% lidocaine)',
@@ -112,6 +114,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'cefixime': {
       'name': 'Cefixime (Oral Suspension)',
+      'source': 'Ethiopian Standard Treatment Guidelines for General Hospitals, 4th edition 2021; Ethiopian EML 2024 (strengths).',
       'category': 'Antibiotics',
       'dosePerKg': 8.0,
       'dosePerKgMax': 8.0,
@@ -121,11 +124,14 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'indication': 'Uncomplicated UTI, shigellosis, switch therapy for respiratory infections',
       'suspensionOptions': [
         {'strengthMg': 100, 'volumeMl': 5, 'label': '100 mg / 5 mL'},
+        {'strengthMg': 200, 'volumeMl': 5, 'label': '200 mg / 5 mL'},
+        {'strengthMg': 500, 'volumeMl': 5, 'label': '500 mg / 5 mL'},
       ],
       'maxDailyDoseMg': 400,
     },
     'gentamicin': {
       'name': 'Gentamicin (IV / IM)',
+      'source': 'Ethiopia IMNCI Guideline 2022 and national pediatric infection protocols; neonatal dosing is excluded from this calculator.',
       'category': 'Antibiotics',
       'dosePerKg': 5.0,
       'dosePerKgMax': 5.0,
@@ -141,6 +147,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'metronidazole': {
       'name': 'Metronidazole (Oral / IV)',
+      'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; Ethiopian EML 2024 (formulations).',
       'category': 'Antibiotics',
       'dosePerKg': 10.0,
       'dosePerKgMax': 10.0,
@@ -156,6 +163,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'azithromycin': {
       'name': 'Azithromycin (Oral Suspension)',
+      'source': 'WHO AWaRe Antibiotic Book 2022; Ethiopian EML 2024 (Watch classification and formulations).',
       'category': 'Antibiotics',
       'dosePerKg': 10.0,
       'dosePerKgMax': 10.0,
@@ -170,6 +178,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'cotrimoxazole': {
       'name': 'Cotrimoxazole (TMP-SMX Oral Suspension)',
+      'source': 'Ethiopia IMNCI Guideline 2022; dose expressed as trimethoprim component.',
       'category': 'Antibiotics',
       'dosePerKg': 4.0,
       'dosePerKgMax': 4.0,
@@ -184,9 +193,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'crystalline_penicillin': {
       'name': 'Crystalline Penicillin G (IV / IM)',
+      'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; indication-specific regimens must be checked.',
       'category': 'Antibiotics',
       'dosePerKg': 50000.0,
-      'dosePerKgMax': 100000.0,
+      'dosePerKgMax': 50000.0,
       'unit': 'IU/kg/dose',
       'dividedDoses': 4,
       'frequency': 'Every 6 hours IV slow infusion over 15–30 min',
@@ -201,6 +211,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     // === ANTIMALARIALS ===
     'coartem': {
       'name': 'Artemether-Lumefantrine (Coartem 20/120mg)',
+      'source': 'Ethiopian National Malaria Guideline, 5th edition 2022.',
       'category': 'Antimalarials',
       'dosePerKg': 0.0,
       'unit': 'tablets per dose',
@@ -216,6 +227,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'artesunate_iv': {
       'name': 'Artesunate (IV / IM for Severe Malaria)',
+      'source': 'Ethiopian National Malaria Guideline, 5th edition 2022; WHO malaria guidance.',
       'category': 'Antimalarials',
       'dosePerKg': 2.4,
       'dosePerKgMax': 3.0,
@@ -232,9 +244,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     // === EMERGENCY & NEUROLOGY ===
     'diazepam': {
       'name': 'Diazepam (IV / Rectal for Convulsions)',
+      'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; route-specific dosing must be selected.',
       'category': 'Emergency & Neuro',
       'dosePerKg': 0.2,
-      'dosePerKgMax': 0.3,
+      'dosePerKgMax': 0.2,
       'unit': 'mg/kg/dose (IV: 0.2–0.3 mg/kg slowly; Rectal: 0.5 mg/kg)',
       'dividedDoses': 1,
       'frequency': 'Give slowly over 2–3 minutes. Can repeat once after 10 min if seizures continue.',
@@ -246,6 +259,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'phenobarbital': {
       'name': 'Phenobarbital (IV / IM / Oral)',
+      'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; neonatal seizure protocols.',
       'category': 'Emergency & Neuro',
       'dosePerKg': 20.0,
       'dosePerKgMax': 20.0,
@@ -260,6 +274,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'adrenaline': {
       'name': 'Epinephrine / Adrenaline 1:1000 (IM)',
+      'source': 'Ethiopian Primary Health Care Guidelines 2021; anaphylaxis protocol.',
       'category': 'Emergency & Neuro',
       'dosePerKg': 0.01,
       'dosePerKgMax': 0.01,
@@ -274,6 +289,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'dextrose_10': {
       'name': 'Dextrose 10% (Hypoglycemia Bolus)',
+      'source': 'Ethiopian Primary Health Care Guidelines; pediatric emergency hypoglycemia protocol.',
       'category': 'Emergency & Neuro',
       'dosePerKg': 5.0,
       'dosePerKgMax': 5.0,
@@ -281,10 +297,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'dividedDoses': 1,
       'frequency': 'Give 5 mL/kg D10W (0.5 g/kg) IV push over 3–5 min, then maintain with D5W infusion',
       'indication': 'Pediatric hypoglycemia (RBS < 54 mg/dL or < 3 mmol/L). Recheck glucose in 15–30 min.',
-      'maxSingleDoseMg': 250,
     },
     'dexamethasone': {
       'name': 'Dexamethasone (Oral / IV / IM)',
+      'source': 'Ethiopian Primary Health Care Guidelines 2021; indication-specific maximums apply.',
       'category': 'Emergency & Neuro',
       'dosePerKg': 0.6,
       'dosePerKgMax': 0.6,
@@ -299,6 +315,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'hydrocortisone': {
       'name': 'Hydrocortisone (IV / IM)',
+      'source': 'Ethiopian Primary Health Care Guidelines 2021; severe asthma protocol.',
       'category': 'Emergency & Neuro',
       'dosePerKg': 4.0,
       'dosePerKgMax': 4.0,
@@ -315,6 +332,8 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     // === ANALGESICS & ANTIPYRETICS ===
     'paracetamol': {
       'name': 'Paracetamol / Acetaminophen (Syrup & Drops)',
+      'aliases': ['acetaminophen', 'calpol', 'panadol'],
+      'source': 'Ethiopia IMNCI Guideline 2022; Ethiopian EML 2024 (available formulations).',
       'category': 'Analgesics',
       'dosePerKg': 15.0,
       'dosePerKgMax': 15.0,
@@ -332,6 +351,8 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'ibuprofen': {
       'name': 'Ibuprofen (Oral Suspension)',
+      'aliases': ['brufen'],
+      'source': 'Ethiopian EML 7th edition 2024; ibuprofen is not recommended below 3 months.',
       'category': 'Analgesics',
       'dosePerKg': 10.0,
       'dosePerKgMax': 10.0,
@@ -351,6 +372,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     // === NUTRITION & GI ===
     'zinc_sulfate': {
       'name': 'Zinc Sulfate (Dispersible Tablets)',
+      'source': 'Ethiopia IMNCI Guideline 2022.',
       'category': 'Nutrition & GI',
       'dosePerKg': 0.0,
       'unit': 'tablets daily for 10–14 days',
@@ -364,6 +386,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'albendazole': {
       'name': 'Albendazole (Chewable Tablet / Suspension)',
+      'source': 'Ethiopia IMNCI Guideline 2022; age-specific deworming guidance.',
       'category': 'Nutrition & GI',
       'dosePerKg': 0.0,
       'unit': 'single dose',
@@ -439,6 +462,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     },
     'vitamin_a': {
       'name': 'Vitamin A (Retinol Soft Gelatin Capsules)',
+      'source': 'Ethiopia IMNCI Guideline 2022; age-specific supplementation guidance.'
       'category': 'Nutrition & GI',
       'dosePerKg': 0.0,
       'unit': 'oral capsule',
@@ -477,7 +501,6 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     setState(() {
       _selectedMedicationId = null;
       _weight = '';
-      _ageYears = '';
       _ageMonths = '';
       _patientId = '';
       _searchQuery = '';
@@ -510,7 +533,9 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     final canShowResult = selectedMed != null &&
         (selectedMed['isAgeBanded'] == true
             ? ageMonthsVal != null && ageMonthsVal >= 0
-            : weightVal != null && weightVal > 0);
+            : (selectedMed['minAgeMonths'] != null && ageMonthsVal == null)
+                ? false
+                : weightVal != null && weightVal > 0);
 
     return GlassScaffold(
       backgroundColor: Colors.transparent,
@@ -635,7 +660,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                                 suffixText: 'mo',
                                 prefixIcon: Icon(Icons.cake_outlined),
                               ),
-                              onChanged: (v) => setState(() { _ageYears = v; _ageMonths = v; }),
+                              onChanged: (v) => setState(() => _ageMonths = v),
                             ),
                           ),
                           const SizedBox(width: AppTheme.spaceMd),
@@ -821,7 +846,33 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     final medName = med['name'];
     final indication = med['indication'];
     final frequency = med['frequency'];
+    final source = med['source'] as String?;
 
+    final minimumAgeMonths = (med['minAgeMonths'] as num?)?.toInt();
+    if (minimumAgeMonths != null && ageMonths == null) {
+      return HibirGlassSurface(
+        radius: AppTheme.radiusXl,
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        accentColor: AppTheme.warningColor,
+        child: const Text('Enter the child’s age in months before calculating this medicine’s dose. Check age-specific contraindications.'),
+      );
+    }
+    if (minimumAgeMonths != null && ageMonths != null && ageMonths < minimumAgeMonths) {
+      return HibirGlassSurface(
+        radius: AppTheme.radiusXl,
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        accentColor: AppTheme.warningColor,
+        child: Text('Not recommended below $minimumAgeMonths months of age according to the selected reference. Do not calculate a dose.'),
+      );
+    }
+    if (med['neonatalRequiresSpecialist'] == true && ageMonths != null && ageMonths < 1) {
+      return HibirGlassSurface(
+        radius: AppTheme.radiusXl,
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        accentColor: AppTheme.warningColor,
+        child: const Text('Neonatal dosing requires gestational age, postnatal age, renal function and a neonatal dosing protocol. This calculator will not estimate a neonatal dose.'),
+      );
+    }
     if (med['isWeightBanded'] == true) {
       final bands = med['bands'] as List<Map<String, dynamic>>;
       String recommendedBand = 'Enter patient weight to see exact table band';
@@ -872,6 +923,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             ),
             const SizedBox(height: AppTheme.spaceXs),
             Text('Schedule: $frequency', style: TextStyle(fontSize: 12, height: 1.35, color: cs.onSurfaceVariant)),
+            if (source != null) ...[
+              const SizedBox(height: AppTheme.spaceSm),
+              Text('Reference: $source', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+            ],
             const SizedBox(height: AppTheme.spaceMd),
             HibirGlassActionButton(
               label: 'Save pediatric dose to history',
@@ -951,6 +1006,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             }),
             const SizedBox(height: AppTheme.spaceXs),
             Text('Administration: $frequency', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+            if (source != null) ...[
+              const SizedBox(height: AppTheme.spaceSm),
+              Text('Reference: $source', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+            ],
           ],
         ),
       );
@@ -1114,6 +1173,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             ],
             const SizedBox(height: AppTheme.spaceMd),
             Text('Administration: $frequency', style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: cs.onSurfaceVariant)),
+            if (source != null) ...[
+              const SizedBox(height: AppTheme.spaceSm),
+              Text('Reference: $source', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+            ],
             const SizedBox(height: AppTheme.spaceLg),
             HibirGlassActionButton(
               label: 'Save pediatric dose to history',
