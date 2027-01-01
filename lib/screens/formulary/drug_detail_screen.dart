@@ -1793,16 +1793,11 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: widget.color.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: widget.color.withValues(alpha: 0.25),
-        ),
-      ),
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
+      padding: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
+      accentColor: widget.color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
