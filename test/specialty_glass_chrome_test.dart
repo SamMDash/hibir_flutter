@@ -60,9 +60,12 @@ void main() {
     await tester.pump();
 
     expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
+    // The Reference label is a TabBar tab in the sliver app bar, not
+    // content inside a glass card. Verify the actual reference-range section
+    // is hosted by a glass surface instead.
     expect(
       find.ancestor(
-        of: find.text('Reference'),
+        of: find.text('Electrolytes (Adults)'),
         matching: find.byType(HibirGlassSurface),
       ),
       findsOneWidget,
