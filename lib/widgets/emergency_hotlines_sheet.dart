@@ -254,6 +254,7 @@ class _HotlineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
       child: HibirGlassSurface(
