@@ -337,12 +337,12 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                     segments: const [
                       ButtonSegment(
                         value: true,
-                        label: Text('Ethiopian → Gregorian'),
+                        label: Text('Ethiopian'),
                         icon: Icon(Icons.swap_horiz, size: 16),
                       ),
                       ButtonSegment(
                         value: false,
-                        label: Text('Gregorian → Ethiopian'),
+                        label: Text('Gregorian'),
                         icon: Icon(Icons.swap_horiz, size: 16),
                       ),
                     ],
