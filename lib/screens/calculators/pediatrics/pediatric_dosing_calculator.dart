@@ -1230,6 +1230,20 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
           ),
             const SizedBox(height: AppTheme.spaceSm),
             Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+            if (med['aware'] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppTheme.spaceXs),
+                child: Text(
+                  'WHO AWaRe: ${med['aware']}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: med['aware'] == 'Watch'
+                        ? AppTheme.warningColor
+                        : AppTheme.successColor,
+                  ),
+                ),
+              ),
             const Divider(height: AppTheme.spaceXl),
             Row(
               children: [
