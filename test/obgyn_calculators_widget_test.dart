@@ -95,6 +95,28 @@ void main() {
       expect(find.text('Expected Delivery (EDD)'), findsOneWidget);
     });
 
+
+    testWidgets('Gregorian calendar mode opens a Gregorian date picker', (tester) async {
+      tester.view.physicalSize = const Size(500, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(createTestApp(const GestationalAgeCalculator()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Gregorian'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Select LNMP (Gregorian Date)'), findsOneWidget);
+      await tester.tap(find.text('Select LNMP (Gregorian Date)'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Current Gestational Age'), findsNothing);
+    });
+
     testWidgets('BishopScoreCalculator calculates score and displays readiness without text underline', (tester) async {
       tester.view.physicalSize = const Size(500, 1400);
       tester.view.devicePixelRatio = 1.0;
