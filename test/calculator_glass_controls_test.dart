@@ -292,4 +292,43 @@ void main() {
     expect(find.textContaining('0.10 mL per dose'), findsOneWidget);
   });
 
+  testWidgets('Pediatric Dosing blocks neonatal and under-age calculations',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: PediatricDosingCalculator()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, '3');
+    await tester.enterText(find.byType(TextFormField).at(1), '0');
+    final search = find.byWidgetPredicate(
+      (widget) => widget is TextField &&
+          widget.decoration?.hintText == 'Search medicine (e.g. amoxicillin)',
+    );
+
+    await tester.enterText(search, 'gentamicin');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gentamicin (IV / IM)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Neonatal dosing requires gestational age'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) =>
+          widget is HibirGlassActionButton &&
+          widget.tooltip == 'Save to History'),
+      findsNothing,
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(1), '2');
+    await tester.enterText(search, 'ibuprofen');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ibuprofen (Oral Suspension)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Not recommended below 3 months'), findsOneWidget);
+  });
+
 }
