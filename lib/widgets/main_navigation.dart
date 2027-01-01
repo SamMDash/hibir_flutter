@@ -27,9 +27,6 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
-  OverlayEntry? _overlayEntry;
-  Offset? _fabPosition;
-  int? _dragPointer;
 
   final List<Widget> _screens = const [
     FavoritesScreen(),
@@ -62,12 +59,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   @override
-  void dispose() {
-    _overlayEntry?.remove();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.of(context).size.width >= 900;
     if (isWide) {
@@ -79,84 +70,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   Widget _buildMobileLayout(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final mediaQuery = MediaQuery.of(context);
-    final size = mediaQuery.size;
-    final padding = mediaQuery.padding;
-    final moreButtonWidth = (112.0 +
-            (mediaQuery.textScaler.scale(14) - 14) * 4)
-        .clamp(112.0, 168.0)
-        .toDouble();
-
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final defaultX = isRtl ? 14.0 : size.width - moreButtonWidth - 14.0;
-    final defaultY = size.height - 148.0 - padding.bottom;
-
-    final currentX = _fabPosition?.dx ?? defaultX;
-    final currentY = _fabPosition?.dy ?? defaultY;
-
-    final clampedX = currentX.clamp(
-      12.0,
-      (size.width - moreButtonWidth - 12.0).clamp(12.0, double.infinity),
-    );
-    final clampedY = currentY.clamp(
-      padding.top + 12.0,
-      (size.height - 120.0 - padding.bottom).clamp(
-        padding.top + 12.0,
-        double.infinity,
-      ),
-    );
 
     return GlassScaffold(
       backgroundColor: Colors.transparent,
       body: HibirAmbientBackground(
-        child: Stack(
-          children: [
-            IndexedStack(index: _currentIndex, children: _screens),
-            Positioned(
-              left: clampedX,
-              top: clampedY,
-              child: Listener(
-                onPointerDown: (event) => _dragPointer = event.pointer,
-                onPointerMove: (event) {
-                  if (_dragPointer != event.pointer) return;
-                  setState(() {
-                    _fabPosition = Offset(
-                      clampedX + event.delta.dx,
-                      clampedY + event.delta.dy,
-                    );
-                  });
-                },
-                onPointerUp: (event) {
-                  if (_dragPointer == event.pointer) _dragPointer = null;
-                },
-                onPointerCancel: (event) {
-                  if (_dragPointer == event.pointer) _dragPointer = null;
-                },
-                child: HibirGlassActionButton(
-                  label: 'More',
-                  tooltip: 'Open all modules',
-                  width: moreButtonWidth,
-                  height: 52,
-                  icon: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.grid_view_rounded),
-                      const SizedBox(width: 8),
-                      Text(
-                        'More',
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: cs.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                    ],
-                  ),
-                  onPressed: () => _openMoreSheet(context),
-                ),
-              ),
-            ),
-          ],
-        ),
+        child: IndexedStack(index: _currentIndex, children: _screens),
       ),
       bottomBar: Material(
         type: MaterialType.transparency,
@@ -166,13 +84,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             tabs: _buildGlassTabs(),
             selectedIndex: _currentIndex,
             onTabSelected: _onPrimaryTabTapped,
-            horizontalPadding: 14,
+            horizontalPadding: 10,
             verticalPadding: 8,
-            spacing: 4,
-            barHeight: 64,
-            barBorderRadius: 32,
+            spacing: 2,
+            barHeight: 68,
+            barBorderRadius: 28,
             tabPadding: const EdgeInsets.symmetric(horizontal: 2),
-            iconLabelSpacing: 3,
+            iconLabelSpacing: 4,
             labelFontSize: 11,
             selectedIconColor: cs.primary,
             unselectedIconColor: cs.onSurfaceVariant,
@@ -188,16 +106,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   List<GlassTab> _buildGlassTabs() {
-    return _destinations
-        .map(
-          (destination) => GlassTab(
-            icon: destination.icon,
-            activeIcon: destination.selectedIcon,
-            label: destination.label,
-            semanticLabel: destination.label,
-          ),
-        )
-        .toList(growable: false);
+    return [
+      ..._destinations.map(
+        (destination) => GlassTab(
+          icon: destination.icon,
+          activeIcon: destination.selectedIcon,
+          label: destination.label,
+          semanticLabel: destination.label,
+        ),
+      ),
+      const GlassTab(
+        icon: Icon(Icons.grid_view_outlined),
+        activeIcon: Icon(Icons.grid_view_rounded),
+        label: 'More',
+        semanticLabel: 'Open all modules',
+      ),
+    ];
   }
 
   Widget _buildWideLayout(BuildContext context) {
@@ -458,6 +382,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   void _onPrimaryTabTapped(int index) {
+    if (index == _destinations.length) {
+      _openMoreSheet(context);
+      return;
+    }
+    if (index < 0 || index >= _screens.length) return;
     setState(() => _currentIndex = index);
   }
 
