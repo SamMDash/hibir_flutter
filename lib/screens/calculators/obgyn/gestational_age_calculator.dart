@@ -56,7 +56,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
   }
 
   void _calculate() {
-    if (_lnmp == null && _usDate == null) {
+    if (_lnmp == null && (_usDate == null || !_hasUsGestationalAge)) {
       setState(() {
         _results = null;
         _hasCalculated = false;
@@ -84,10 +84,8 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
     }
 
     // 2. U/S-based
-    if (_usDate != null) {
-      if (!_hasUsGestationalAge) {
-        out['us_error'] = 'Select the gestational age (weeks) written on the ultrasound report.';
-      } else if (_usDate!.fixed > EthiopianDate.now().fixed) {
+    if (_usDate != null && _hasUsGestationalAge) {
+      if (_usDate!.fixed > EthiopianDate.now().fixed) {
         out['us_error'] = 'The ultrasound scan date cannot be in the future.';
       } else if (_lnmp != null &&
           _usDate!.fixed < _lnmp!.addDays(_cycleLength - 28).fixed) {
