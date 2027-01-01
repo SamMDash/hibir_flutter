@@ -28,6 +28,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
   int _cycleLength = 28;
   int _usWeeks = 12;
   int _usDays = 0;
+  bool _hasUsGestationalAge = false;
   bool _hasCalculated = false;
   Map<String, String>? _results;
 
@@ -48,6 +49,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
       _cycleLength = 28;
       _usWeeks = 12;
       _usDays = 0;
+      _hasUsGestationalAge = false;
       _hasCalculated = false;
       _results = null;
     });
@@ -83,7 +85,9 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
 
     // 2. U/S-based
     if (_usDate != null) {
-      if (_usDate!.fixed > EthiopianDate.now().fixed) {
+      if (!_hasUsGestationalAge) {
+        out['us_error'] = 'Select the gestational age (weeks) written on the ultrasound report.';
+      } else if (_usDate!.fixed > EthiopianDate.now().fixed) {
         out['us_error'] = 'The ultrasound scan date cannot be in the future.';
       } else if (_lnmp != null &&
           _usDate!.fixed < _lnmp!.addDays(_cycleLength - 28).fixed) {
@@ -597,7 +601,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                   color: cs.onSurfaceVariant,
                   tooltip: 'Clear Ultrasound',
                   onPressed: () {
-                    setState(() => _usDate = null);
+                    setState(() {
+                      _usDate = null;
+                      _hasUsGestationalAge = false;
+                    });
                     _calculate();
                   },
                 ),
@@ -706,7 +713,7 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                                   style: TextStyle(
                                       fontSize: 11,
                                       color: cs.onSurfaceVariant)),
-                              Text('$_usWeeks w',
+                              Text(_hasUsGestationalAge ? '$_usWeeks w' : 'Select',
                                   style: const TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w800)),
@@ -817,7 +824,10 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                             : null,
                         selected: isSel,
                         onTap: () {
-                          setState(() => _usWeeks = w);
+                          setState(() {
+                            _usWeeks = w;
+                            _hasUsGestationalAge = true;
+                          });
                           _calculate();
                           Navigator.pop(ctx);
                         },
