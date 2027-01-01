@@ -74,9 +74,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppTheme.spaceLg,
+                    AppTheme.pageHorizontalPadding,
                     AppTheme.spaceSm,
-                    AppTheme.spaceLg,
+                    AppTheme.pageHorizontalPadding,
                     124,
                   ),
                   sliver: SliverToBoxAdapter(
