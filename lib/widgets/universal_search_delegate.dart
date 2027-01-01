@@ -433,44 +433,24 @@ class _SearchResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final effectiveColor = cs.primary;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF131C2E).withValues(alpha: 0.92)
-            : Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.09)
-              : cs.outlineVariant.withValues(alpha: 0.55),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.20)
-                : Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-            spreadRadius: -3,
-          ),
-        ],
-      ),
-      child: Card(
+    final effectiveColor = color;
+
+    return HibirGlassSurface(
+      margin: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+      padding: EdgeInsets.zero,
+      radius: AppTheme.radiusLg,
+      accentColor: effectiveColor,
+      clipBehavior: Clip.antiAlias,
+      child: Material(
         color: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
             child: Row(
               children: [
                 Container(
@@ -482,7 +462,7 @@ class _SearchResultCard extends StatelessWidget {
                   ),
                   child: Icon(icon, size: 21, color: effectiveColor),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppTheme.spaceMd),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,17 +477,17 @@ class _SearchResultCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppTheme.spaceSm),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                              horizontal: AppTheme.spaceSm,
+                              vertical: AppTheme.spaceXs,
                             ),
                             decoration: BoxDecoration(
                               color: effectiveColor.withValues(
                                 alpha: isDark ? 0.18 : 0.09,
                               ),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                             ),
                             child: Text(
                               badge,
@@ -520,7 +500,7 @@ class _SearchResultCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         subtitle,
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -533,7 +513,7 @@ class _SearchResultCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppTheme.spaceSm),
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 20,
