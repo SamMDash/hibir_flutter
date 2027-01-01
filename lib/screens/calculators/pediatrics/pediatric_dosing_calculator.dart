@@ -393,7 +393,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'dosePerKgMax': 4.0,
       'unit': 'mg/kg/dose',
       'dividedDoses': 1,
-      'Single slow IV dose for moderate asthma when oral prednisolone cannot be given; follow the acute asthma protocol.',
+      'frequency': 'Single slow IV dose for moderate asthma when oral prednisolone cannot be given; follow the acute asthma protocol.',
       'indication': 'Moderate asthma exacerbation when oral prednisolone cannot be given; other indications require separate protocols.',
       'vialOptions': [
         {'strengthMg': 100, 'label': '100 mg vial'},
