@@ -50,9 +50,9 @@ class AboutScreen extends StatelessWidget {
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppTheme.spaceLg,
+                    AppTheme.pageHorizontalPadding,
                     AppTheme.spaceSm,
-                    AppTheme.spaceLg,
+                    AppTheme.pageHorizontalPadding,
                     AppTheme.spaceXxl,
                   ),
                   sliver: SliverToBoxAdapter(
@@ -313,20 +313,10 @@ class AboutScreen extends StatelessWidget {
   Widget _buildFooter(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusLg,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF141E30).withValues(alpha: 0.6)
-            : Colors.white.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.35),
-        ),
-      ),
       child: Text(
         '© ${DateTime.now().year} Hibir Systems. All rights reserved.',
         style: theme.textTheme.bodySmall?.copyWith(
