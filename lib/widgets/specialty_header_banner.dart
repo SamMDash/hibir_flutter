@@ -107,7 +107,7 @@ class SpecialtyHeaderBanner extends StatelessWidget {
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final displayBadge = _cleanBadge(badge);
-    final uniformAccent = cs.primary;
+    final uniformAccent = color;
 
     Widget card = HibirGlassSurface(
       padding: const EdgeInsets.all(AppTheme.spaceLg),
