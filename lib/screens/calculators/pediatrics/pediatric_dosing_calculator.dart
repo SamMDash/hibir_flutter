@@ -227,6 +227,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       ],
     },
     'artesunate_iv': {
+      'showDailyTotal': false,
       'name': 'Artesunate (IV / IM for Severe Malaria)',
       'source': 'Ethiopian National Malaria Guideline, 5th edition 2022; WHO malaria guidance.',
       'category': 'Antimalarials',
@@ -246,6 +247,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     // === EMERGENCY & NEUROLOGY ===
     'diazepam': {
+      'showDailyTotal': false,
       'name': 'Diazepam (IV for Convulsions)',
       'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; route-specific dosing must be selected.',
       'category': 'Emergency & Neuro',
@@ -261,6 +263,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 10,
     },
     'diazepam_rectal': {
+      'showDailyTotal': false,
       'name': 'Diazepam (Rectal for Convulsions)',
       'aliases': ['rectal diazepam', 'stesolid'],
       'category': 'Emergency & Neuro',
@@ -277,6 +280,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; route-specific emergency protocol.',
     },
     'phenobarbital': {
+      'showDailyTotal': false,
       'name': 'Phenobarbital (IV / IM / Oral)',
       'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; neonatal seizure protocols.',
       'category': 'Emergency & Neuro',
@@ -292,6 +296,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 1000,
     },
     'adrenaline': {
+      'showDailyTotal': false,
       'name': 'Epinephrine / Adrenaline 1:1000 (IM)',
       'source': 'Ethiopian Primary Health Care Guidelines 2021; anaphylaxis protocol.',
       'category': 'Emergency & Neuro',
@@ -307,6 +312,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 0.4,
     },
     'dextrose_10': {
+      'showDailyTotal': false,
       'name': 'Dextrose 10% (Hypoglycemia Bolus)',
       'source': 'Ethiopian Primary Health Care Guidelines; pediatric emergency hypoglycemia protocol.',
       'category': 'Emergency & Neuro',
@@ -318,6 +324,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'indication': 'Pediatric hypoglycemia (RBS < 54 mg/dL or < 3 mmol/L). Recheck glucose in 15–30 min.',
     },
     'dexamethasone': {
+      'showDailyTotal': false,
       'name': 'Dexamethasone (Oral / IV / IM)',
       'source': 'Ethiopian Primary Health Care Guidelines 2021; indication-specific maximums apply.',
       'category': 'Emergency & Neuro',
@@ -495,6 +502,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'African Antibiotic Treatment Guidelines 2021; Ethiopian EML 7th edition 2024 (25 mg/5 mL liquid). Avoid in significant renal impairment and G6PD deficiency.',
     },
     'ondansetron': {
+      'showDailyTotal': false,
       'name': 'Ondansetron (Oral Liquid)',
       'aliases': ['zofran'],
       'category': 'Nutrition & GI',
@@ -705,8 +713,9 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                         controller: _weightController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         decoration: const InputDecoration(
-                          labelText: 'Weight (kg) *',
+                          labelText: 'Weight (kg)',
                           hintText: 'e.g., 12.5',
+                          helperText: 'Required for weight-based medicines.',
                           suffixText: 'kg',
                           prefixIcon: Icon(Icons.monitor_weight_outlined),
                         ),
@@ -718,10 +727,11 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                           Expanded(
                             child: TextFormField(
                               controller: _ageController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              keyboardType: TextInputType.number,
                               decoration: const InputDecoration(
                                 labelText: 'Age (months) *',
                                 hintText: 'e.g., 18 (120 = 10 years)',
+                                helperText: '12 months = 1 year',
                                 suffixText: 'mo',
                                 prefixIcon: Icon(Icons.cake_outlined),
                               ),
@@ -1050,7 +1060,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             Text('Indication: $indication', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
             const Divider(height: AppTheme.spaceXl),
             Text(
-              'Age-Stratified Dosage (Ethiopian STG):',
+              'Age-specific dose from the selected reference:',
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: AppTheme.spaceSm),
@@ -1139,6 +1149,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     final summaryText =
         '${displayDose} $amountUnit per dose ($weight kg; ${dividedDoses} dose(s)/day)';
+    final showDailyTotal = med['showDailyTotal'] != false;
 
     return Container(
       width: double.infinity,
@@ -1183,7 +1194,8 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                         '${displayDose} $amountUnit',
                         style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppTheme.pediatricsColor),
                       ),
-                      Text('(${calculatedTotalDailyMg.toStringAsFixed(1)} $amountUnit/day total)', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                      if (showDailyTotal)
+                        Text('(${calculatedTotalDailyMg.toStringAsFixed(1)} $amountUnit/day total)', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
                     ],
                   ),
                 ),
