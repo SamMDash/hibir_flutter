@@ -737,16 +737,11 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
 
     // Show error state
     if (_results!.containsKey('error') && _results!['error'] == true) {
-      return Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-          color: AppTheme.errorColor.withValues(alpha: 0.08),
-          border: Border.all(color: AppTheme.errorColor.withValues(alpha: 0.35)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          child: Column(
+      return HibirGlassSurface(
+        radius: AppTheme.radiusXl,
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        accentColor: AppTheme.errorColor,
+        child: Column(
             children: [
               Row(
                 children: [
@@ -792,16 +787,11 @@ class _VasopressorCalculatorState extends State<VasopressorCalculator>
       );
     }
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        color: AppTheme.successColor.withValues(alpha: 0.08),
-        border: Border.all(color: AppTheme.successColor.withValues(alpha: 0.35)),
-      ),
-      child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spaceLg),
-          child: Column(
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      accentColor: AppTheme.successColor,
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
