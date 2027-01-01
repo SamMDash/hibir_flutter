@@ -29,6 +29,7 @@ class CalendarConverterSheet extends StatefulWidget {
 class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
   // Mode: true = Ethiopian to Gregorian, false = Gregorian to Ethiopian
   bool _isEthiopianToGregorian = true;
+  bool _showAppointmentTools = false;
 
   late EthiopianDate _selectedEthDate;
   late DateTime _selectedGregDate;
@@ -305,13 +306,13 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Dual-Calendar Suite',
+                              'Calendar Converter',
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             Text(
-                              'Ethiopian ↔ Gregorian & Appointment Tools',
+                              'Convert Ethiopian and Gregorian dates',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                                 fontSize: 11,
@@ -336,12 +337,12 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                     segments: const [
                       ButtonSegment(
                         value: true,
-                        label: Text('🇪🇹 Ethiopian → 🌐 Greg'),
+                        label: Text('Ethiopian → Gregorian'),
                         icon: Icon(Icons.swap_horiz, size: 16),
                       ),
                       ButtonSegment(
                         value: false,
-                        label: Text('🌐 Greg → 🇪🇹 Ethiopian'),
+                        label: Text('Gregorian → Ethiopian'),
                         icon: Icon(Icons.swap_horiz, size: 16),
                       ),
                     ],
@@ -382,7 +383,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'CONVERTED CLINICAL DATE',
+                              'Equivalent date',
                               style: theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.5,
@@ -480,7 +481,26 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
                 ),
                 const SizedBox(height: AppTheme.spaceLg),
 
-                // ─────────────────────────────────────────────────────────────
+                                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => setState(
+                      () => _showAppointmentTools = !_showAppointmentTools,
+                    ),
+                    icon: Icon(
+                      _showAppointmentTools
+                          ? Icons.expand_less_rounded
+                          : Icons.event_available_rounded,
+                    ),
+                    label: Text(
+                      _showAppointmentTools
+                          ? 'Hide follow-up planner'
+                          : 'Plan a follow-up',
+                    ),
+                  ),
+                ),
+                if (_showAppointmentTools) ...[
+// ─────────────────────────────────────────────────────────────
                 // ── SECTION 2: APPOINTMENT & CLINIC DAYS PLANNER ─────────────
                 // ─────────────────────────────────────────────────────────────
                 _buildAppointmentSectionHeader(theme, cs),
@@ -562,6 +582,7 @@ class _CalendarConverterSheetState extends State<CalendarConverterSheet> {
 
                 // ── Confirmed Appointment Summary Card ────────────────────────
                 _buildConfirmedAppointmentCard(theme, cs),
+                ],
               ],
             ),
           ),
