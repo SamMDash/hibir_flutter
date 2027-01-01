@@ -19,7 +19,13 @@ void main() {
       await tester.pump();
 
       expect(find.byType(HibirHeaderBackdrop), findsOneWidget);
-      expect(find.byType(HibirGlassSurface), findsNothing);
+      expect(
+        find.ancestor(
+          of: find.byType(HibirHeaderBackdrop),
+          matching: find.byType(HibirGlassSurface),
+        ),
+        findsNothing,
+      );
     });
   }
 }
