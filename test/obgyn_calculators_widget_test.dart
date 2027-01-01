@@ -88,12 +88,13 @@ void main() {
 
       await tester.tap(find.text('Select'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('12 weeks').first,
-        240,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.tap(find.text('12 weeks').first);
+      final weeksList = find.byType(ListView).last;
+      for (var i = 0; i < 3 && find.text('12 weeks').evaluate().isEmpty; i++) {
+        await tester.drag(weeksList, const Offset(0, -420));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('12 weeks'), findsOneWidget);
+      await tester.tap(find.text('12 weeks'));
       await tester.pumpAndSettle();
 
       expect(find.text('Current Gestational Age'), findsOneWidget);
