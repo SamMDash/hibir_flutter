@@ -101,9 +101,9 @@ class _GrowthAssessmentScreenState extends State<GrowthAssessmentScreen> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      AppTheme.spaceLg,
+                      AppTheme.pageHorizontalPadding,
                       AppTheme.spaceSm,
-                      AppTheme.spaceLg,
+                      AppTheme.pageHorizontalPadding,
                       AppTheme.spaceXxl,
                     ),
                     child: Center(
