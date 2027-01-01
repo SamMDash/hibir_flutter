@@ -759,18 +759,16 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Weeks',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      color: cs.onSurfaceVariant)),
-                              Text(_hasUsGestationalAge ? '$_usWeeks w' : 'Select',
-                                  style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800)),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Weeks', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                                Text(_hasUsGestationalAge ? '$_usWeeks w' : 'Select',
+                                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                              ],
+                            ),
                           ),
                           Icon(Icons.arrow_drop_down_circle_outlined,
                               color: cs.primary, size: 22),
@@ -803,18 +801,15 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Days',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      color: cs.onSurfaceVariant)),
-                              Text('$_usDays d',
-                                  style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800)),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Days', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                                Text('$_usDays d', maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                              ],
+                            ),
                           ),
                           Icon(Icons.arrow_drop_down_circle_outlined,
                               color: cs.primary, size: 22),
@@ -1067,52 +1062,40 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
               Divider(color: cs.outlineVariant, height: 1),
               const SizedBox(height: AppTheme.spaceLg),
 
-              // EDD Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // EDD and conception dates wrap on narrow screens.
+              Wrap(
+                spacing: AppTheme.spaceLg,
+                runSpacing: AppTheme.spaceMd,
+                alignment: WrapAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Expected Delivery (EDD)',
-                        style: TextStyle(
-                          color: cs.onSurfaceVariant,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: AppTheme.spaceXs),
-                      Text(
-                        primaryEDD,
-                        style: TextStyle(
-                          color: cs.onSurface,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
+                  SizedBox(
+                    width: 190,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Expected Delivery (EDD)',
+                            style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
+                        const SizedBox(height: AppTheme.spaceXs),
+                        Text(primaryEDD,
+                            style: TextStyle(color: cs.onSurface, fontSize: 16,
+                                fontWeight: FontWeight.w800)),
+                      ],
+                    ),
                   ),
                   if (res['lnmp_conceptionDate'] != null)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          'Estimated Conception',
-                          style: TextStyle(
-                            color: cs.onSurfaceVariant,
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(height: AppTheme.spaceXs),
-                        Text(
-                          res['lnmp_conceptionDate']!,
-                          style: TextStyle(
-                            color: cs.onSurface,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                    SizedBox(
+                      width: 190,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('Estimated Conception',
+                              style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
+                          const SizedBox(height: AppTheme.spaceXs),
+                          Text(res['lnmp_conceptionDate']!,
+                              style: TextStyle(color: cs.onSurface, fontSize: 15,
+                                  fontWeight: FontWeight.w700)),
+                        ],
+                      ),
                     ),
                 ],
               ),
