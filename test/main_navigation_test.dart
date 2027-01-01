@@ -157,7 +157,7 @@ void main() {
       }
     });
 
-    testWidgets('Tapping the More FAB opens All Modules sheet', (tester) async {
+    testWidgets('Tapping the More tab opens All Modules sheet', (tester) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -205,6 +205,6 @@ void main() {
         ),
         findsNothing,
       );
-    });;
+    });
   });
 }
