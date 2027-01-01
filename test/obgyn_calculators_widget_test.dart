@@ -49,14 +49,21 @@ void main() {
       expect(find.text('Patient Name / Card No. (optional)'), findsOneWidget);
       expect(find.text('Last Normal Menstrual Period (LNMP)'), findsOneWidget);
       expect(find.text('Early Ultrasound Dating (Scan)'), findsOneWidget);
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is HibirGlassActionButton &&
-              widget.tooltip == 'Calculate Gestational Age',
-        ),
-        findsOneWidget,
-      );
+      // Results are intentionally absent until a dating input is supplied.
+      expect(find.text('Current Gestational Age'), findsNothing);
+      expect(find.text('Calculate Gestational Age'), findsNothing);
+      expect(find.text('Select LNMP (Ethiopian Date)'), findsOneWidget);
+
+      // Selecting a date should calculate GA and EDD immediately.
+      await tester.tap(find.text('Select LNMP (Ethiopian Date)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select Ethiopian date'), findsOneWidget);
+      await tester.tap(find.text('Use date'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Current Gestational Age'), findsOneWidget);
+      expect(find.text('Expected Delivery (EDD)'), findsOneWidget);
+      expect(find.text('Usual menstrual cycle length'), findsOneWidget);
 
       // Verify no yellow/red double underline decoration across any text
       assertNoUnderlineText(tester);
