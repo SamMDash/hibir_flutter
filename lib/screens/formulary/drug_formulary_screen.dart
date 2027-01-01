@@ -284,7 +284,6 @@ class _DrugFormularyScreenState extends State<DrugFormularyScreen> {
   Widget _buildResultsBanner(ThemeData theme, int count) {
     final cs = theme.colorScheme;
     return HibirGlassSurface(
-      width: double.infinity,
       radius: AppTheme.radiusMd,
       padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceLg, vertical: AppTheme.spaceSm),
       child: Row(
