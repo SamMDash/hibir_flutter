@@ -388,19 +388,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         (output.redFlags != null && output.redFlags!.isNotEmpty) ||
         output.emergencyEscalation != null;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: isCritical
-            ? cs.errorContainer.withValues(alpha: 0.15)
-            : cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: isCritical ? cs.error : cs.outlineVariant.withValues(alpha: 0.4),
-          width: isCritical ? 2 : 1,
-        ),
-      ),
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
+      accentColor: isCritical ? cs.error : cs.primary,
+      borderWidth: isCritical ? 1.8 : 1.0,
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
