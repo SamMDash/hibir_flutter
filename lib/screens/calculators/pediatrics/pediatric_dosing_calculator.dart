@@ -105,7 +105,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'unit': 'mg/kg/dose (routine regimen; meningitis requires a separate protocol)',
       'dividedDoses': 1,
       'frequency': 'Once daily IV infusion over 30 min (or deep IM reconstituted with 1% lidocaine)',
-      'indication': 'Severe bacterial infections, sepsis, bacterial meningitis, pyelonephritis',
+      'indication': 'Selected severe bacterial infections and pyelonephritis; meningitis requires a separate high-dose protocol.',
       'vialOptions': [
         {'strengthMg': 500, 'label': '500 mg vial'},
         {'strengthMg': 1000, 'label': '1 g vial'},
@@ -138,7 +138,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'unit': 'mg/kg/dose (children > 1 month; neonatal dosing is separate)',
       'dividedDoses': 1,
       'frequency': 'Single daily dose IV infusion over 30–60 min or deep IM',
-      'indication': 'Gram-negative sepsis, neonatal sepsis (combined with Ampicillin), acute pyelonephritis',
+      'indication': 'Selected serious gram-negative infections in children older than 1 month; neonatal dosing is excluded.',
       'vialOptions': [
         {'strengthMg': 80, 'volumeMl': 2, 'label': '80 mg / 2 mL ampoule (40 mg/mL)'},
         {'strengthMg': 20, 'volumeMl': 2, 'label': '20 mg / 2 mL ampoule (10 mg/mL for neonates)'},
@@ -169,7 +169,8 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'dosePerKgMax': 10.0,
       'unit': 'mg/kg/dose (Day 1 10 mg/kg; Days 2–5 5 mg/kg)',
       'dividedDoses': 1,
-      'frequency': 'Day 1: 10 mg/kg; Days 2–5: 5 mg/kg once daily 1 hr before or 2 hr after food',
+      'frequency': 'Day 1: 10 mg/kg once; Days 2–5: 5 mg/kg once daily. This result shows both daily dose amounts.',
+      'maintenanceDosePerKg': 5.0,
       'indication': 'Atypical pneumonia, pertussis, trachoma, cholera alternative',
       'suspensionOptions': [
         {'strengthMg': 200, 'volumeMl': 5, 'label': '200 mg / 5 mL'},
@@ -229,8 +230,10 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'name': 'Artesunate (IV / IM for Severe Malaria)',
       'source': 'Ethiopian National Malaria Guideline, 5th edition 2022; WHO malaria guidance.',
       'category': 'Antimalarials',
-      'dosePerKg': 2.4,
+      'dosePerKg': 3.0,
       'dosePerKgMax': 3.0,
+      'weightThresholdKg': 20,
+      'doseAtOrAboveThreshold': 2.4,
       'unit': 'mg/kg/dose (3.0 mg/kg if < 20 kg; 2.4 mg/kg if ≥ 20 kg)',
       'dividedDoses': 1,
       'frequency': 'Given at 0 hours, 12 hours, 24 hours, then once daily until patient can tolerate oral Coartem',
@@ -243,19 +246,35 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     // === EMERGENCY & NEUROLOGY ===
     'diazepam': {
-      'name': 'Diazepam (IV / Rectal for Convulsions)',
+      'name': 'Diazepam (IV for Convulsions)',
       'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; route-specific dosing must be selected.',
       'category': 'Emergency & Neuro',
       'dosePerKg': 0.2,
       'dosePerKgMax': 0.2,
-      'unit': 'mg/kg/dose (IV: 0.2–0.3 mg/kg slowly; Rectal: 0.5 mg/kg)',
+      'unit': 'mg/kg/dose (IV only)',
       'dividedDoses': 1,
-      'frequency': 'Give slowly over 2–3 minutes. Can repeat once after 10 min if seizures continue.',
-      'indication': 'Status epilepticus, acute prolonged febrile seizure (monitor airway and breathing!)',
+      'frequency': 'Give slowly IV over 2–3 minutes. May repeat once after 10 minutes if seizures continue; monitor airway and breathing.',
+      'indication': 'Status epilepticus (IV route; respiratory monitoring and airway support required).',
       'vialOptions': [
         {'strengthMg': 10, 'volumeMl': 2, 'label': '10 mg / 2 mL ampoule (5 mg/mL)'},
       ],
       'maxSingleDoseMg': 10,
+    },
+    'diazepam_rectal': {
+      'name': 'Diazepam (Rectal for Convulsions)',
+      'aliases': ['rectal diazepam', 'stesolid'],
+      'category': 'Emergency & Neuro',
+      'dosePerKg': 0.5,
+      'dosePerKgMax': 0.5,
+      'unit': 'mg/kg/dose',
+      'dividedDoses': 1,
+      'frequency': 'Single rectal dose; may repeat only according to the emergency seizure protocol. Monitor breathing and arrange urgent assessment.',
+      'indication': 'Prolonged convulsive seizure when IV access is not available.',
+      'vialOptions': [
+        {'strengthMg': 10, 'volumeMl': 2, 'label': '10 mg / 2 mL ampoule (5 mg/mL; route-specific use)'},
+      ],
+      'maxSingleDoseMg': 10,
+      'source': 'WHO Pocket Book of Hospital Care for Children, 2nd edition; route-specific emergency protocol.',
     },
     'phenobarbital': {
       'name': 'Phenobarbital (IV / IM / Oral)',
@@ -285,7 +304,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'vialOptions': [
         {'strengthMg': 1, 'volumeMl': 1, 'label': '1 mg / 1 mL ampoule (1:1000 neat)'},
       ],
-      'maxSingleDoseMg': 0.5,
+      'maxSingleDoseMg': 0.4,
     },
     'dextrose_10': {
       'name': 'Dextrose 10% (Hypoglycemia Bolus)',
@@ -306,8 +325,8 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'dosePerKgMax': 0.6,
       'unit': 'mg/kg/dose',
       'dividedDoses': 1,
-      'frequency': 'Single dose for croup; or every 6 hours for bacterial meningitis (before/with 1st antibiotic)',
-      'indication': 'Viral croup (laryngotracheobronchitis), acute asthma, bacterial meningitis adjunctive',
+      'frequency': 'Single oral/IM dose for croup; do not reuse this dose for meningitis or other indications.',
+      'indication': 'Moderate to severe croup (single-dose regimen); other indications require a separate protocol.',
       'vialOptions': [
         {'strengthMg': 4, 'volumeMl': 1, 'label': '4 mg / 1 mL ampoule'},
       ],
@@ -819,6 +838,17 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                             style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                           ),
                         ),
+                      if (selectedMed != null && !canShowResult) ...[
+                        const SizedBox(height: AppTheme.spaceMd),
+                        Text(
+                          selectedMed['isAgeBanded'] == true
+                              ? 'Enter age in months to show the correct age-specific dose.'
+                              : selectedMed['minAgeMonths'] != null && ageMonthsVal == null
+                                  ? 'Enter age in months to check the medicine’s minimum age.'
+                                  : 'Enter a valid weight in kilograms to calculate the dose.',
+                          style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
+                        ),
+                      ],
                       if (canShowResult) ...[
                         const SizedBox(height: AppTheme.spaceXl),
                         _buildMedicationResultCard(context, selectedMed, weightVal, ageMonthsVal),
@@ -1025,7 +1055,12 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         ? 'mL'
         : (normalizedUnit.contains('iu') ? 'IU' : 'mg');
     final isDailyDose = normalizedUnit.contains('/day');
-    final dosePerKg = (med['dosePerKg'] as num).toDouble();
+    var dosePerKg = (med['dosePerKg'] as num).toDouble();
+    final threshold = (med['weightThresholdKg'] as num?)?.toDouble();
+    final aboveThresholdDose = (med['doseAtOrAboveThreshold'] as num?)?.toDouble();
+    if (threshold != null && aboveThresholdDose != null && weight >= threshold) {
+      dosePerKg = aboveThresholdDose;
+    }
     final dividedDoses = (med['dividedDoses'] as num?)?.toInt() ?? 1;
     final maxSingle = (med['maxSingleDoseMg'] as num?)?.toDouble();
     final maxDaily = (med['maxDailyDoseMg'] as num?)?.toDouble();
@@ -1126,6 +1161,25 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             if (isWeightVolume) ...[
               const Divider(height: AppTheme.spaceXl),
               Text('Calculated volume: ${displayDose} mL per dose', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.successColor)),
+            ],
+            if (med['maintenanceDosePerKg'] != null) ...[
+              const Divider(height: AppTheme.spaceXl),
+              Builder(builder: (context) {
+                final maintenanceMg = (med['maintenanceDosePerKg'] as num).toDouble() * weight;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Days 2–5: ${maintenanceMg.toStringAsFixed(1)} mg once daily', style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.pediatricsColor)),
+                    if (suspensionOptions != null)
+                      ...suspensionOptions.map((opt) {
+                        final strength = (opt['strengthMg'] as num).toDouble();
+                        final volume = (opt['volumeMl'] as num).toDouble();
+                        final ml = maintenanceMg * volume / strength;
+                        return Text('${opt['label']}: ${ml.toStringAsFixed(2)} mL once daily');
+                      }),
+                  ],
+                );
+              }),
             ],
             if (suspensionOptions != null && suspensionOptions.isNotEmpty) ...[
               const Divider(height: AppTheme.spaceXl),
