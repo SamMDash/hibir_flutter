@@ -49,6 +49,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
   static const Map<String, Map<String, dynamic>> medicationsData = {
     // === ANTIBIOTICS ===
     'amoxicillin': {
+      'safetyNote': 'Check penicillin allergy; choose the regimen for the specific infection and local guideline.',
       'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Amoxicillin (Oral Suspension)',
@@ -67,6 +68,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 3000,
     },
     'amox_clav': {
+      'safetyNote': 'Calculate using the amoxicillin component only; check penicillin allergy and avoid unnecessary broad-spectrum use.',
       'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Amoxicillin-Clavulanate (Augmentin)',
@@ -85,6 +87,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 2000,
     },
     'ampicillin': {
+      'safetyNote': 'IV/IM administration and interval depend on age and infection severity; neonatal regimen is not calculated here.',
       'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Ampicillin (IV / IM)',
@@ -103,6 +106,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 2000,
     },
     'ceftriaxone': {
+      'safetyNote': 'Avoid in neonates with hyperbilirubinaemia and follow neonatal restrictions; do not use this routine dose for meningitis.',
       'aware': 'Watch',
       'neonatalRequiresSpecialist': true,
       'name': 'Ceftriaxone (IV / IM)',
@@ -140,6 +144,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 400,
     },
     'gentamicin': {
+      'safetyNote': 'Check renal function and urine output; monitor levels where available. Do not use this calculator for neonates.',
       'aware': 'Access',
       'name': 'Gentamicin (IV / IM)',
       'source': 'Ethiopia IMNCI Guideline 2022 and national pediatric infection protocols; neonatal dosing is excluded from this calculator.',
@@ -157,6 +162,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 360,
     },
     'metronidazole': {
+      'safetyNote': 'Dose and duration vary by indication; use a disease-specific regimen.',
       'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Metronidazole (Oral / IV)',
@@ -175,6 +181,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxSingleDoseMg': 500,
     },
     'azithromycin': {
+      'safetyNote': 'Dose schedule is day-specific; use only for an appropriate indication and review QT-prolonging risk.',
       'aware': 'Watch',
       'neonatalRequiresSpecialist': true,
       'name': 'Azithromycin (Oral Suspension)',
@@ -193,6 +200,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDoseMg': 500,
     },
     'cotrimoxazole': {
+      'safetyNote': 'Dose is expressed as trimethoprim; avoid in young infants and check sulfonamide allergy.',
       'aware': 'Access',
       'name': 'Cotrimoxazole (TMP-SMX Oral Suspension)',
       'source': 'Ethiopia IMNCI Guideline 2022; dose expressed as trimethoprim component.',
@@ -210,6 +218,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'minAgeMonths': 2,
     },
     'crystalline_penicillin': {
+      'safetyNote': 'Confirm units (IU), route, indication and interval; high-dose penicillin requires careful preparation.',
       'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Crystalline Penicillin G (IV / IM)',
@@ -390,6 +399,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
 
     // === ANALGESICS & ANTIPYRETICS ===
     'paracetamol': {
+      'safetyNote': 'Check all other paracetamol-containing products and reduce/avoid in significant liver disease.',
       'neonatalRequiresSpecialist': true,
       'name': 'Paracetamol / Acetaminophen (Syrup & Drops)',
       'aliases': ['acetaminophen', 'calpol', 'panadol'],
@@ -410,6 +420,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'maxDailyDosePerKg': 60,
     },
     'ibuprofen': {
+      'safetyNote': 'Avoid in dehydration, renal impairment, active GI bleeding or NSAID hypersensitivity.',
       'name': 'Ibuprofen (Oral Suspension)',
       'aliases': ['brufen'],
       'source': 'Ethiopian EML 7th edition 2024; ibuprofen is not recommended below 3 months.',
@@ -459,6 +470,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       ],
     },
     'ciprofloxacin': {
+      'safetyNote': 'Watch antibiotic: reserve for specific indications such as dysentery under national guidance; not routine for watery diarrhoea.',
       'aware': 'Watch',
       'name': 'Ciprofloxacin (Oral)',
       'aliases': ['cipro'],
@@ -474,6 +486,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'vialOptions': [],
     },
     'cefalexin': {
+      'safetyNote': 'Check beta-lactam allergy and renal function; use only for susceptible infections.',
       'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Cefalexin (Oral Suspension)',
@@ -493,6 +506,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'African Antibiotic Treatment Guidelines 2021; Ethiopian EML 7th edition 2024 (formulations).',
     },
     'cloxacillin': {
+      'safetyNote': 'Check penicillin allergy; dose varies with infection severity and neonatal age.',
       'aware': 'Access',
       'neonatalRequiresSpecialist': true,
       'name': 'Cloxacillin (Oral Suspension)',
@@ -524,6 +538,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'Ethiopian Primary Health Care Guidelines 2021.',
     },
     'nitrofurantoin': {
+      'safetyNote': 'Use only for lower UTI/cystitis; not for pyelonephritis or sepsis. Avoid significant renal impairment and G6PD deficiency.',
       'aware': 'Access',
       'name': 'Nitrofurantoin (Oral Suspension)',
       'aliases': ['macrodantin', 'macrobid'],
@@ -542,6 +557,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'source': 'African Antibiotic Treatment Guidelines 2021; Ethiopian EML 7th edition 2024 (25 mg/5 mL liquid). Avoid in significant renal impairment and G6PD deficiency.',
     },
     'ondansetron': {
+      'safetyNote': 'Use only after an oral rehydration trial when indicated; consider QT prolongation and electrolyte abnormalities.',
       'showDailyTotal': false,
       'name': 'Ondansetron (Oral Liquid)',
       'aliases': ['zofran'],
@@ -971,6 +987,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
     final indication = med['indication'];
     final frequency = med['frequency'];
     final source = med['source'] as String?;
+    final safetyNote = med['safetyNote'] as String?;
 
     final minimumAgeMonths = (med['minAgeMonths'] as num?)?.toInt();
     if (minimumAgeMonths != null && ageMonths == null) {
@@ -1346,6 +1363,19 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
             ],
             const SizedBox(height: AppTheme.spaceMd),
             Text('Administration: $frequency', style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: cs.onSurfaceVariant)),
+            if (med['category'] == 'Antibiotics')
+              Padding(
+                padding: const EdgeInsets.only(top: AppTheme.spaceSm),
+                child: Text(
+                  'Antimicrobial stewardship: use only for an appropriate bacterial indication; check allergy, cultures when indicated, renal function and the recommended duration.',
+                  style: TextStyle(fontSize: 12, color: AppTheme.warningColor),
+                ),
+              ),
+            if (safetyNote != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppTheme.spaceSm),
+                child: Text('Safety: $safetyNote', style: TextStyle(fontSize: 12, color: AppTheme.warningColor)),
+              ),
             if (source != null) ...[
               const SizedBox(height: AppTheme.spaceSm),
               Text('Reference: $source', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
