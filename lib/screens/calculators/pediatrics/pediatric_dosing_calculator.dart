@@ -395,7 +395,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'vialOptions': [
         {'strengthMg': 100, 'label': '100 mg vial'},
       ],
-      'maxSingleDoseMg': 100,
+      'maxSingleDoseMg': 250,
     },
 
     // === ANALGESICS & ANTIPYRETICS ===
