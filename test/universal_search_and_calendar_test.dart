@@ -185,7 +185,7 @@ void main() {
       // Should find STG protocols and antimalarial drugs
       expect(find.text('Ethiopian STG Clinical Protocols'), findsOneWidget);
       expect(find.text('Essential Medicines Formulary (EFDA/NEML)'), findsOneWidget);
-      expect(find.widgetWithText(Card, 'Malaria'), findsWidgets);
+      expect(find.widgetWithText(HibirGlassSurface, 'Malaria'), findsWidgets);
       expect(find.text('Artemether + Lumefantrine (Coartem)'), findsOneWidget);
     });
   });
@@ -333,7 +333,14 @@ void main() {
       await tester.tap(find.text('Emergency directory'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(HibirGlassSurface), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Ethiopian Emergency Directory'),
+          matching: find.byType(HibirGlassSurface),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(HibirGlassSurface), findsAtLeastNWidgets(1));
       expect(find.text('Ethiopian Emergency Directory'), findsOneWidget);
       expect(find.text('991'), findsOneWidget);
 
