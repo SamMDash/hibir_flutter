@@ -266,16 +266,10 @@ class _GcsCalculatorState extends State<GcsCalculator> {
                       ),
                       if (isComplete && currentGcs != null) ...[
                         const SizedBox(height: AppTheme.spaceLg),
-                        Container(
-                          width: double.infinity,
+                        HibirGlassSurface(
+                          radius: AppTheme.radiusXl,
                           padding: const EdgeInsets.all(AppTheme.spaceLg),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                            color: color.withValues(alpha: 0.1),
-                            border: Border.all(
-                              color: color.withValues(alpha: 0.3),
-                            ),
-                          ),
+                          accentColor: color,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
