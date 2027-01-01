@@ -133,9 +133,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       SliverToBoxAdapter(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(
-                            AppTheme.spaceLg,
+                            AppTheme.pageHorizontalPadding,
                             AppTheme.spaceSm,
-                            AppTheme.spaceLg,
+                            AppTheme.pageHorizontalPadding,
                             AppTheme.spaceMd,
                           ),
                           child: Center(
@@ -180,9 +180,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       else
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(
-                            AppTheme.spaceLg,
+                            AppTheme.pageHorizontalPadding,
                             0,
-                            AppTheme.spaceLg,
+                            AppTheme.pageHorizontalPadding,
                             AppTheme.spaceXxl,
                           ),
                           sliver: SliverList(
@@ -201,27 +201,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       constraints: const BoxConstraints(
                                         maxWidth: 1040,
                                       ),
-                                      child: Container(
-                                        padding: const EdgeInsets.all(16),
-                                        decoration: BoxDecoration(
-                                          color: isDark
-                                              ? const Color(0xFF141E30)
-                                                    .withValues(alpha: 0.86)
-                                              : Colors.white.withValues(
-                                                  alpha: 0.88,
-                                                ),
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                          border: Border.all(
-                                            color: isDark
-                                                ? Colors.white.withValues(
-                                                    alpha: 0.12,
-                                                  )
-                                                : Colors.white.withValues(
-                                                    alpha: 0.94,
-                                                  ),
-                                          ),
-                                        ),
+                                      child: HibirGlassSurface(
+                                        padding: const EdgeInsets.all(AppTheme.spaceLg),
+                                        radius: AppTheme.radiusXl,
+                                        accentColor: AppTheme.primaryColor,
                                         child: Row(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.center,
