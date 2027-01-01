@@ -172,16 +172,10 @@ class GADeliveryView extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return Container(
-      width: double.infinity,
+    return HibirGlassSurface(
+      radius: AppTheme.radiusXl,
       padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: cs.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        border: Border.all(
-          color: cs.primary.withValues(alpha: 0.25),
-        ),
-      ),
+      accentColor: cs.primary,
       child: Column(
         children: [
           Row(
