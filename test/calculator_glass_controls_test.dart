@@ -75,13 +75,15 @@ void main() {
     final scheduleChoices =
         find.byWidgetPredicate((widget) => widget is ChoiceChip);
     expect(scheduleChoices, findsNWidgets(2));
-    expect(
-      find.ancestor(
-        of: scheduleChoices,
-        matching: find.byType(HibirGlassSurface),
-      ),
-      findsNWidgets(2),
-    );
+    for (var i = 0; i < scheduleChoices.evaluate().length; i++) {
+      expect(
+        find.ancestor(
+          of: scheduleChoices.at(i),
+          matching: find.byType(HibirGlassSurface),
+        ),
+        findsAtLeastNWidgets(1),
+      );
+    }
   });
 
   testWidgets('Braden Clear All is a glass action and resets every assessment field',
