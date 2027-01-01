@@ -537,7 +537,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
       'category': 'Emergency & Neuro',
       'dosePerKg': 1.0,
       'dosePerKgMax': 1.0,
-      'unit': 'mg/kg/day',
+      'unit': 'mg/kg/dose',
       'dividedDoses': 2,
       'frequency': 'For known asthma after acute exacerbation: twice daily for 4 days as specified by the Ethiopian primary-care guideline.',
       'indication': 'Short oral course after an asthma exacerbation; not for undifferentiated wheeze.',
@@ -546,7 +546,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
         {'strengthMg': 2.5, 'volumeMl': 5, 'label': '2.5 mg / 5 mL syrup'},
         {'strengthMg': 5, 'volumeMl': 1, 'label': '5 mg / 1 mL oral liquid'},
       ],
-      'source': 'Ethiopian Primary Health Care Guidelines 2021.',
+      'source': 'Ethiopian Primary Health Care Guidelines 2021; Ethiopian EML 7th edition 2024 (oral liquid strengths).',
     },
     'nitrofurantoin': {
       'safetyNote': 'Use only for lower UTI/cystitis; not for pyelonephritis or sepsis. Avoid significant renal impairment and G6PD deficiency.',
