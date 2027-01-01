@@ -31,9 +31,6 @@ class ClinicalCalculatorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final highContrast = MediaQuery.maybeOf(context)?.highContrast ?? false;
-
     final lowerBadge = badge.toLowerCase();
     final isAlert = lowerBadge.contains('alert') ||
         lowerBadge.contains('emergency') ||
@@ -58,9 +55,9 @@ class ClinicalCalculatorCard extends StatelessWidget {
               child: InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(AppTheme.radiusXl),
-              splashColor: effectiveAccent.withValues(alpha: 0.08),
-              highlightColor: effectiveAccent.withValues(alpha: 0.04),
-              child: Padding(
+                splashColor: effectiveAccent.withValues(alpha: 0.08),
+                highlightColor: effectiveAccent.withValues(alpha: 0.04),
+                child: Padding(
                 padding: const EdgeInsets.all(AppTheme.spaceLg),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -84,7 +81,7 @@ class ClinicalCalculatorCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
+                ),
               ),
             ),
           ),
