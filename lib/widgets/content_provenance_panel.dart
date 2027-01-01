@@ -18,8 +18,6 @@ class ContentProvenancePanel extends StatelessWidget {
     final cs = theme.colorScheme;
     final warning = metadata.reviewStatus == ContentReviewStatus.reviewRequired;
     final statusColor = warning ? cs.error : AppTheme.successColor;
-    final isDark = theme.brightness == Brightness.dark;
-
     return DefaultTextStyle(
       style: TextStyle(
         color: cs.onSurface,
