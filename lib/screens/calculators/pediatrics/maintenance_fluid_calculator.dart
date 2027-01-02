@@ -1,782 +1,328 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
-import 'package:hibir/widgets/responsive_sliver_padding.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../../constants/theme.dart';
-import '../../../widgets/calculator_widgets.dart';
+import '../../../widgets/responsive_sliver_padding.dart';
+import '../../../utils/maintenance_fluid_math.dart';
 
 class MaintenanceFluidCalculator extends StatefulWidget {
   const MaintenanceFluidCalculator({super.key});
-
   @override
-  State<MaintenanceFluidCalculator> createState() =>
-      _MaintenanceFluidCalculatorState();
+  State<MaintenanceFluidCalculator> createState() => _MaintenanceFluidCalculatorState();
 }
 
-class _MaintenanceFluidCalculatorState
-    extends State<MaintenanceFluidCalculator> {
-  final TextEditingController _weightController = TextEditingController();
-  final TextEditingController _highConcController = TextEditingController();
-  final TextEditingController _lowConcController = TextEditingController();
-  final TextEditingController _desiredConcController = TextEditingController();
+class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator> {
+  final weight = TextEditingController();
+  final age = TextEditingController();
+  final prepVolume = TextEditingController(text: '1000');
+  final bagVolume = TextEditingController(text: '1000');
+  final infusionVolume = TextEditingController(text: '1000');
+  final duration = TextEditingController(text: '24');
+  String method = 'daily', route = 'd5', base = 'NS', factor = '20';
+  String infusionMode = 'maintenance', section = 'requirement';
+  double? dailyMl, hourlyMl, drops, infusionHours;
+  Map<String, double>? preparation, conversion;
 
-  String _selectedMethod = 'holliday-segar';
-  String _selectedWeightUnit = 'kg';
-  Map<String, dynamic>? _results;
+  double? number(TextEditingController c) => double.tryParse(c.text.trim());
 
-  @override
-  void initState() {
-    super.initState();
-    _highConcController.text = '40';
-    _lowConcController.text = '0';
-    _desiredConcController.text = '10';
+  void error(String message) {
+    showDialog<void>(context: context, builder: (context) => HibirGlassDialog(
+      title: const Text('Check the inputs'), content: Text(message),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+    ));
   }
 
-  double calculateHollidaySegarFluid(double weightKg) {
-    double totalFluid = 0.0;
-
-    if (weightKg <= 10) {
-      totalFluid = weightKg * 100;
-    } else if (weightKg <= 20) {
-      totalFluid = 1000 + (weightKg - 10) * 50;
-    } else {
-      totalFluid = 1500 + (weightKg - 20) * 20;
-    }
-
-    if (weightKg > 50 && totalFluid > 2400) {
-      totalFluid = 2400;
-    }
-
-    return totalFluid;
-  }
-
-  double calculateSurfaceAreaBasedFluid(double weightKg) {
-    double estimatedBSA =
-        0.024265 * (weightKg * 0.5378);
-    if (weightKg < 40) {
-      estimatedBSA = 0.05 * weightKg + 0.05;
-    }
-
-    return estimatedBSA * 1500;
-  }
-
-  double convertWeight(double weight, String unit) {
-    if (unit == 'kg') return weight;
-    if (unit == 'lbs') return weight * 0.453592;
-    return weight;
-  }
-
-  String? validateInputs(
-    double? weight,
-    double? highConc,
-    double? lowConc,
-    double? desiredConc,
-  ) {
-    if (weight == null || weight <= 0) {
-      return "Please enter a valid weight greater than 0.";
-    }
-
-    if (weight < 0.5 || weight > 300) {
-      return "Weight should be between 0.5 kg and 300 kg for safety.";
-    }
-
-    if (highConc != null && (highConc < 0 || highConc > 70)) {
-      return "Highest concentration should be between 0% and 70% for safety.";
-    }
-
-    if (lowConc != null && (lowConc < 0 || lowConc > 50)) {
-      return "Lowest concentration should be between 0% and 50%.";
-    }
-
-    if (desiredConc != null && (desiredConc < 0 || desiredConc > 50)) {
-      return "Desired concentration should be between 0% and 50% for safety.";
-    }
-
-    if (lowConc != null && desiredConc != null && lowConc > desiredConc) {
-      return "Lowest concentration must be less than or equal to desired concentration.";
-    }
-
-    if (highConc != null && desiredConc != null && desiredConc > highConc) {
-      return "Desired concentration cannot exceed the highest concentration.";
-    }
-
-    if (highConc != null &&
-        lowConc != null &&
-        highConc == lowConc &&
-        highConc > 0) {
-      return "Cannot mix two identical concentrations. Use direct administration or choose different concentrations.";
-    }
-
-    return null;
-  }
-
-  Map<String, dynamic> calculateDextroseMixing(
-    double totalVolume,
-    double highConc,
-    double lowConc,
-    double desiredConc,
-  ) {
-    double highConcVolume = 0;
-    double lowConcVolume = 0;
-    String mixingInstructions = "";
-    bool isPossible = true;
-
-    if (highConc == lowConc) {
-      if (highConc == desiredConc) {
-        highConcVolume = totalVolume;
-        lowConcVolume = 0;
-        mixingInstructions =
-            "Use ${totalVolume.toStringAsFixed(0)} ml of ${_formatConcentration(highConc)} directly (no mixing required).";
-      } else {
-        isPossible = false;
-        mixingInstructions =
-            "Cannot achieve desired concentration with identical stock solutions.";
-      }
-    } else {
-      if (desiredConc >= lowConc && desiredConc <= highConc) {
-        highConcVolume =
-            ((desiredConc - lowConc) * totalVolume) / (highConc - lowConc);
-        lowConcVolume = totalVolume - highConcVolume;
-
-        if (highConcVolume >= 0 && lowConcVolume >= 0) {
-          mixingInstructions =
-              "Mix ${highConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(highConc)} "
-              "with ${lowConcVolume.toStringAsFixed(1)} ml of ${_formatConcentration(lowConc)} "
-              "to make ${totalVolume.toStringAsFixed(0)} ml of ${_formatConcentration(desiredConc)}.";
-        } else {
-          isPossible = false;
-          mixingInstructions =
-              "Invalid mixing calculation - negative volumes result.";
-        }
-      } else {
-        isPossible = false;
-        mixingInstructions =
-            "Desired concentration ($desiredConc%) is outside the range of available concentrations ($lowConc% - $highConc%).";
-      }
-    }
-
-    return {
-      'highConcVolume': highConcVolume,
-      'lowConcVolume': lowConcVolume,
-      'mixingInstructions': mixingInstructions,
-      'isPossible': isPossible,
-    };
-  }
-
-  String _formatConcentration(double conc) {
-    if (conc == 0) return "Normal Saline (0.9% NaCl)";
-    if (conc == 5) return "D5% (5% Dextrose)";
-    if (conc == 10) return "D10% (10% Dextrose)";
-    if (conc == 25) return "D25% (25% Dextrose)";
-    if (conc == 40) return "D40% (40% Dextrose)";
-    if (conc == 50) return "D50% (50% Dextrose)";
-    return "D${conc.toInt()}% (${conc.toStringAsFixed(1)}% Dextrose)";
-  }
-
-  List<Map<String, dynamic>> getCommonPreparations() {
-    return [
-      {
-        'name': 'D5 from D40 + NS',
-        'desired': 5.0,
-        'high': 40.0,
-        'low': 0.0,
-        'description': 'Prepare D5% from D40% and Normal Saline',
-      },
-      {
-        'name': 'D10 from D40 + NS',
-        'desired': 10.0,
-        'high': 40.0,
-        'low': 0.0,
-        'description': 'Prepare D10% from D40% and Normal Saline',
-      },
-      {
-        'name': 'D15 from D40 + NS',
-        'desired': 15.0,
-        'high': 40.0,
-        'low': 0.0,
-        'description': 'Prepare D15% from D40% and Normal Saline',
-      },
-      {
-        'name': 'D20 from D40 + NS',
-        'desired': 20.0,
-        'high': 40.0,
-        'low': 0.0,
-        'description': 'Prepare D20% from D40% and Normal Saline',
-      },
-      {
-        'name': 'D25 from D40 + D10',
-        'desired': 25.0,
-        'high': 40.0,
-        'low': 10.0,
-        'description': 'Prepare D25% from D40% and D10%',
-      },
-      {
-        'name': 'D5 from D10 + NS',
-        'desired': 5.0,
-        'high': 10.0,
-        'low': 0.0,
-        'description': 'Prepare D5% from D10% and Normal Saline',
-      },
-      {
-        'name': 'D5 from D50 + NS',
-        'desired': 5.0,
-        'high': 50.0,
-        'low': 0.0,
-        'description': 'Prepare D5% from D50% and Normal Saline',
-      },
-      {
-        'name': 'D10 from D50 + NS',
-        'desired': 10.0,
-        'high': 50.0,
-        'low': 0.0,
-        'description': 'Prepare D10% from D50% and Normal Saline',
-      },
-      {
-        'name': 'D12.5 from D25 + NS',
-        'desired': 12.5,
-        'high': 25.0,
-        'low': 0.0,
-        'description': 'Prepare D12.5% from D25% and Normal Saline',
-      },
-      {
-        'name': 'Custom',
-        'desired': 0.0,
-        'high': 0.0,
-        'low': 0.0,
-        'description': 'Enter custom concentrations',
-      },
-    ];
-  }
-
-  Map<String, double> calculateElectrolytes(double weightKg) {
-    return {
-      'sodium': weightKg * 2.0,
-      'potassium': weightKg * 1.5,
-      'chloride': weightKg * 2.0,
-    };
-  }
-
-  void _calculate() {
-    final weightInput = double.tryParse(_weightController.text);
-    final highConc = double.tryParse(_highConcController.text) ?? 40;
-    final lowConc = double.tryParse(_lowConcController.text) ?? 0;
-    final desiredConc = double.tryParse(_desiredConcController.text) ?? 10;
-
-    final weight = weightInput != null
-        ? convertWeight(weightInput, _selectedWeightUnit)
-        : null;
-
-    final validationError = validateInputs(
-      weight,
-      highConc,
-      lowConc,
-      desiredConc,
-    );
-    if (validationError != null) {
-      _showErrorDialog(validationError);
-      return;
-    }
-
-    final weightKg = weight!;
-
-    double totalMF;
-    if (_selectedMethod == 'holliday-segar') {
-      totalMF = calculateHollidaySegarFluid(weightKg);
-    } else {
-      totalMF = calculateSurfaceAreaBasedFluid(weightKg);
-    }
-
-    final hourlyRate = totalMF / 24;
-
-    final volume4hrs = hourlyRate * 4;
-    final volume8hrs = hourlyRate * 8;
-    final volume12hrs = hourlyRate * 12;
-
-    final maintenanceSaline = totalMF * 0.3;
-    final dextroseVolume = totalMF * 0.7;
-
-    final eightHourDextroseVolume = dextroseVolume / 3;
-    final dextroseMixing = calculateDextroseMixing(
-      eightHourDextroseVolume,
-      highConc,
-      lowConc,
-      desiredConc,
-    );
-
-    final mlPerMinute = volume8hrs / (8 * 60);
-    final dropsPerMinute20 = mlPerMinute * 20;
-
-    final electrolytes = calculateElectrolytes(weightKg);
-
-    String highConcLabel = _formatConcentration(highConc);
-    String lowConcLabel = _formatConcentration(lowConc);
-    String desiredConcLabel = _formatConcentration(desiredConc);
-
-    List<String> warnings = [];
-    if (weightKg < 1) {
-      warnings.add("⚠️ Very low weight - consider NICU protocols");
-    }
-    if (weightKg > 100) {
-      warnings.add("⚠️ Adult weight - consider adult fluid protocols");
-    }
-    if (desiredConc > 12.5) {
-      warnings.add("⚠️ High dextrose concentration - monitor glucose levels");
-    }
-    if (totalMF > 3000) {
-      warnings.add("⚠️ High fluid volume - monitor for fluid overload");
-    }
-    if (desiredConc < 5 && weightKg < 10) {
-      warnings.add("⚠️ Low dextrose concentration for pediatric patient");
-    }
-    if (!dextroseMixing['isPossible']) {
-      warnings.add(
-        "⚠️ Dextrose mixing calculation issue - check concentrations",
-      );
-    }
-
-    List<String> recommendations = [];
-    if (weightKg < 10) {
-      recommendations.add(
-        "💡 Consider D10% for maintenance in pediatric patients",
-      );
-    }
-    if (weightKg > 20) {
-      recommendations.add("💡 Consider D5% for maintenance in larger patients");
-    }
-    if (desiredConc == 5.0) {
-      recommendations.add("💡 D5% is commonly used for maintenance fluid");
-    }
-    if (desiredConc == 10.0) {
-      recommendations.add(
-        "💡 D10% provides adequate caloric support for pediatric patients",
-      );
-    }
-
+  void calculateRequirement() {
+    final w = number(weight);
+    if (w == null || w <= 0 || w > 150) { error('Enter a valid patient weight between 0.1 and 150 kg.'); return; }
+    final d = MaintenanceFluidMath.dailyRequirement(w);
+    final h = MaintenanceFluidMath.hourlyRequirement(w);
     setState(() {
-      _results = {
-        'weight': weightKg,
-        'method': _selectedMethod,
-        'totalMF': totalMF,
-        'hourlyRate': hourlyRate,
-        'volume4hrs': volume4hrs,
-        'volume8hrs': volume8hrs,
-        'volume12hrs': volume12hrs,
-        'maintenanceSaline': maintenanceSaline,
-        'dextroseVolume': dextroseVolume,
-        'highConcVolume': dextroseMixing['highConcVolume'],
-        'lowConcVolume': dextroseMixing['lowConcVolume'],
-        'mixingInstructions': dextroseMixing['mixingInstructions'],
-        'mixingPossible': dextroseMixing['isPossible'],
-        'dropsPerMinute20': dropsPerMinute20,
-        'highConcLabel': highConcLabel,
-        'lowConcLabel': lowConcLabel,
-        'desiredConcLabel': desiredConcLabel,
-        'desiredConc': desiredConc,
-        'electrolytes': electrolytes,
-        'warnings': warnings,
-        'recommendations': recommendations,
-        'calculatedAt': DateTime.now(),
-      };
+      dailyMl = method == 'daily' ? d : h * 24;
+      hourlyMl = method == 'daily' ? d / 24 : h;
+      prepVolume.text = dailyMl!.toStringAsFixed(0);
     });
   }
 
-  void _showErrorDialog(String message) {
-    showDialog(
-      context: context,
-      builder: (context) => HibirGlassDialog(
-        title: const Text('Input Error'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
+  void calculatePreparation() {
+    final v = number(prepVolume);
+    if (v == null || v <= 0 || v > 20000) { error('Enter a valid final volume in mL.'); return; }
+    setState(() => preparation = MaintenanceFluidMath.maintenanceRecipe(finalVolumeMl: v, makeD10WithNs: route == 'ns'));
   }
 
-  void _clearAll() {
+  void calculateConversion() {
+    final v = number(bagVolume);
+    if (v == null || v <= 0 || v > 20000) { error('Enter a valid bag volume in mL.'); return; }
+    try {
+      setState(() => conversion = MaintenanceFluidMath.convertBag(bagVolumeMl: v, baseFluid: base, makeD10WithNs: route == 'ns'));
+    } on ArgumentError catch (e) { error(e.message?.toString() ?? 'This bag cannot be converted using the selected route.'); }
+  }
+
+  void calculateInfusion() {
+    final v = number(infusionVolume);
+    final f = double.tryParse(factor);
+    if (v == null || v <= 0 || f == null) { error('Enter a valid volume and giving-set drop factor.'); return; }
+    double hours;
+    if (infusionMode == 'maintenance') {
+      if (hourlyMl == null || hourlyMl! <= 0) { error('Calculate the patient maintenance requirement first.'); return; }
+      hours = v / hourlyMl!;
+    } else {
+      final h = number(duration);
+      if (h == null || h <= 0 || h > 168) { error('Enter a valid duration between 0 and 168 hours.'); return; }
+      hours = h;
+    }
     setState(() {
-      _weightController.clear();
-      _results = null;
+      infusionHours = hours;
+      drops = MaintenanceFluidMath.dropsPerMinute(volumeMl: v, durationHours: hours, dropFactor: f);
+    });
+  }
+
+  void reset() {
+    setState(() {
+      weight.clear(); age.clear(); prepVolume.text = '1000'; bagVolume.text = '1000';
+      infusionVolume.text = '1000'; duration.text = '24';
+      method = 'daily'; route = 'd5'; base = 'NS'; factor = '20';
+      infusionMode = 'maintenance'; section = 'requirement';
+      dailyMl = null; hourlyMl = null; drops = null; infusionHours = null;
+      preparation = null; conversion = null;
     });
   }
 
   @override
   void dispose() {
-    _weightController.dispose();
-    _highConcController.dispose();
-    _lowConcController.dispose();
-    _desiredConcController.dispose();
-    super.dispose();
+    weight.dispose(); age.dispose(); prepVolume.dispose(); bagVolume.dispose();
+    infusionVolume.dispose(); duration.dispose(); super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final color = AppTheme.pediatricsColor;
-
+    final t = Theme.of(context); final cs = t.colorScheme;
     return GlassScaffold(
       backgroundColor: Colors.transparent,
       body: HibirAmbientBackground(
         accentColor: AppTheme.pediatricsColor,
-        child: Material(
-        type: MaterialType.transparency,
-        child: DefaultTextStyle(
-          style: TextStyle(
-            color: cs.onSurface,
-            decoration: TextDecoration.none,
-            fontFamilyFallback: AppTheme.fontFallback,
+        child: Material(type: MaterialType.transparency, child: CustomScrollView(slivers: [
+          SliverAppBar(
+            expandedHeight: 130, pinned: true, backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent, foregroundColor: cs.onSurface,
+            actions: [IconButton(onPressed: reset, tooltip: 'Reset', icon: const Icon(Icons.refresh))],
+            flexibleSpace: FlexibleSpaceBar(
+              titlePadding: const EdgeInsets.fromLTRB(60, 0, 20, 16),
+              title: const Text('Maintenance Fluid'),
+              background: HibirHeaderBackdrop(child: SafeArea(child: Padding(
+                padding: const EdgeInsets.fromLTRB(60, 12, 20, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Pediatrics • Fluids & Electrolytes', style: t.textTheme.labelMedium?.copyWith(color: AppTheme.pediatricsColor)),
+                  const SizedBox(height: 5), Text('Requirement • Preparation • Infusion rate', style: t.textTheme.bodySmall),
+                ]),
+              ))),
+            ),
           ),
-          child: CustomScrollView(
-            slivers: [
-              // ── Collapsible SliverAppBar Header ───────────────────────
-              SliverAppBar(
-                expandedHeight: 140,
-                pinned: true,
-                backgroundColor: Colors.transparent,
-                surfaceTintColor: Colors.transparent,
-                foregroundColor: cs.onSurface,
-                elevation: 0,
-                scrolledUnderElevation: 0,
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.refresh),
-                    onPressed: _clearAll,
-                    tooltip: 'Reset',
-                  ),
-                ],
-                flexibleSpace: FlexibleSpaceBar(
-                  titlePadding: const EdgeInsets.fromLTRB(
-                      60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
-                  title: Text(
-                    'Maintenance Fluid',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  background: HibirHeaderBackdrop(
-                    child: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                            60, AppTheme.spaceSm, AppTheme.spaceLg, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: AppTheme.spaceMd,
-                                  vertical: AppTheme.spaceXs),
-                              decoration: BoxDecoration(
-                                color: color.withAlpha(30),
-                                borderRadius:
-                                    BorderRadius.circular(AppTheme.radiusMd),
-                              ),
-                              child: Text(
-                                '👶 Pediatrics • Fluids & Electrolytes',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: color,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppTheme.spaceXs),
-                            Text(
-                              'Holliday-Segar 100/50/20 & Dextrose Mixing Calculator',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Content ───────────────────────────────────────────────
-              ResponsiveSliverPadding(
-                padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg,
-                    AppTheme.spaceSm, AppTheme.spaceLg, AppTheme.spaceXxl),
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    children: [
-                      _buildInputCard(context, theme, cs),
-                      if (_results != null) ...[
-                        const SizedBox(height: AppTheme.spaceLg),
-                        _buildSimpleResultsCard(context, theme, cs),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          ResponsiveSliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Wrap(spacing: 7, runSpacing: 7, children: [
+                chip('requirement', 'Requirement', Icons.calculate_outlined),
+                chip('prepare', 'Prepare MF', Icons.science_outlined),
+                chip('available', 'Available bag', Icons.water_drop_outlined),
+                chip('infusion', 'Drip rate', Icons.timer_outlined),
+              ]),
+              const SizedBox(height: 14),
+              if (section == 'requirement') requirement(t, cs),
+              if (section == 'prepare') preparationPanel(t, cs),
+              if (section == 'available') availablePanel(t, cs),
+              if (section == 'infusion') infusionPanel(t, cs),
+              const SizedBox(height: 14), safetyPanel(t, cs),
+            ])),
           ),
-        ),
-      ),
+        ])),
       ),
     );
   }
 
-  Widget _buildInputCard(BuildContext context, ThemeData theme, ColorScheme cs) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-            Text(
-              'Patient Information',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-            Wrap(
-              spacing: AppTheme.spaceMd,
-              runSpacing: AppTheme.spaceMd,
-              children: [
-                SizedBox(
-                  width: 200,
-                  child: TextField(
-                    controller: _weightController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Patient Weight',
-                      isDense: true,
-                      prefixIcon: Icon(Icons.monitor_weight),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 130,
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _selectedWeightUnit,
-                    decoration: const InputDecoration(
-                      labelText: 'Unit',
-                      isDense: true,
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'kg', child: Text('kg')),
-                      DropdownMenuItem(value: 'lbs', child: Text('lbs')),
-                    ],
-                    onChanged: (value) =>
-                        setState(() => _selectedWeightUnit = value!),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedMethod,
-              decoration: const InputDecoration(
-                labelText: 'Method',
-                isDense: true,
-              ),
-              items: const [
-                DropdownMenuItem(
-                  value: 'holliday-segar',
-                  child: Text('Holliday-Segar'),
-                ),
-                DropdownMenuItem(
-                  value: 'surface-area',
-                  child: Text('Body Surface Area'),
-                ),
-              ],
-              onChanged: (value) => setState(() => _selectedMethod = value!),
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-            const Divider(),
-            const SizedBox(height: AppTheme.spaceMd),
-            Text(
-              'Dextrose Preparation',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            Wrap(
-              spacing: AppTheme.spaceMd,
-              runSpacing: AppTheme.spaceMd,
-              children: [
-                SizedBox(
-                  width: 145,
-                  child: TextField(
-                    controller: _highConcController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Stock A (%)',
-                      hintText: 'e.g., 40',
-                      isDense: true,
-                      suffixText: '%',
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 145,
-                  child: TextField(
-                    controller: _lowConcController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Stock B (%)',
-                      hintText: 'e.g., 0',
-                      isDense: true,
-                      suffixText: '%',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            TextField(
-              controller: _desiredConcController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Desired Concentration (%)',
-                hintText: 'e.g., 10',
-                isDense: true,
-                suffixText: '%',
-                prefixIcon: Icon(Icons.medical_services),
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceSm),
-            Text(
-              'Example: D10 from D40 (Stock A=40, Stock B=0, Desired=10)',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-            CalculatorActionRow(onCalculate: _calculate, onReset: _clearAll),
-          ],
-        );
-  }
+  Widget chip(String id, String label, IconData icon) => ChoiceChip(
+    selected: section == id, avatar: Icon(icon, size: 17), label: Text(label),
+    onSelected: (_) => setState(() => section = id),
+  );
 
-  Widget _buildSimpleResultsCard(BuildContext context, ThemeData theme, ColorScheme cs) {
-    final results = _results!;
-    final lowConc = double.tryParse(_lowConcController.text) ?? 0;
-
-    return HibirGlassSurface(
-      radius: AppTheme.radiusXl,
-      padding: const EdgeInsets.all(AppTheme.spaceLg),
-      accentColor: cs.primary,
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Fluid Requirements (8-Hour Shift)',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-            _buildFluidRow(
-              context,
-              cs,
-              '8-Hour Volume',
-              '${results['volume8hrs'].toStringAsFixed(0)} ml',
-              isHighlight: true,
-            ),
-            const SizedBox(height: AppTheme.spaceLg),
-            if (lowConc == 0) ...[
-              _buildFluidRow(
-                context,
-                cs,
-                '${results['highConcLabel']} (Stock A)',
-                '${(results['highConcVolume'] / 3).toStringAsFixed(0)} ml',
-              ),
-              const SizedBox(height: AppTheme.spaceSm),
-              _buildFluidRow(
-                context,
-                cs,
-                'Normal Saline (NS)',
-                '${((results['lowConcVolume'] + results['maintenanceSaline']) / 3).toStringAsFixed(0)} ml',
-              ),
-            ] else ...[
-              _buildFluidRow(
-                context,
-                cs,
-                '${results['highConcLabel']} (Stock A)',
-                '${(results['highConcVolume'] / 3).toStringAsFixed(0)} ml',
-              ),
-              const SizedBox(height: AppTheme.spaceSm),
-              _buildFluidRow(
-                context,
-                cs,
-                '${results['lowConcLabel']} (Stock B)',
-                '${(results['lowConcVolume'] / 3).toStringAsFixed(0)} ml',
-              ),
-              const SizedBox(height: AppTheme.spaceSm),
-              _buildFluidRow(
-                context,
-                cs,
-                'Normal Saline',
-                '${(results['maintenanceSaline'] / 3).toStringAsFixed(0)} ml',
-              ),
-            ],
-            const SizedBox(height: AppTheme.spaceMd),
-            const SizedBox(height: AppTheme.spaceLg),
-            _buildFluidRow(
-              context,
-              cs,
-              'Drip Rate (20 drops/ml)',
-              '${results['dropsPerMinute20'].toStringAsFixed(0)} drops/min',
-            ),
-            const SizedBox(height: AppTheme.spaceMd),
-            if (results['mixingPossible'] == true) ...[
-              Container(
-                padding: const EdgeInsets.all(AppTheme.spaceMd),
-                decoration: BoxDecoration(
-                  color: AppTheme.infoColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                ),
-                child: Text(
-                  results['mixingInstructions'],
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: cs.primary,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      );
-  }
-
-  Widget _buildFluidRow(
-    BuildContext context,
-    ColorScheme cs,
-    String label,
-    String value, {
-    bool isHighlight = false,
-  }) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontSize: isHighlight ? 16 : 14,
-            fontWeight: isHighlight ? FontWeight.bold : FontWeight.w500,
-            color: isHighlight ? cs.primary : cs.onSurfaceVariant,
-          ),
-        ),
-        Text(
-          value,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontSize: isHighlight ? 16 : 14,
-            fontWeight: FontWeight.bold,
-            color: isHighlight ? cs.primary : cs.onSurface,
-          ),
-        ),
+  Widget requirement(ThemeData t, ColorScheme cs) => panel(t, '1. Daily maintenance requirement',
+    'Holliday–Segar methods as described in the supplied local reference.', [
+      Row(children: [
+        Expanded(child: field(weight, 'Weight (kg)', Icons.monitor_weight_outlined)),
+        const SizedBox(width: 10), Expanded(child: field(age, 'Age (optional)', Icons.cake_outlined, hint: 'e.g. 14 y')),
+      ]),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: method, decoration: const InputDecoration(labelText: 'Calculation method'),
+        items: const [
+          DropdownMenuItem(value: 'daily', child: Text('24-hour 100 / 50 / 20 method')),
+          DropdownMenuItem(value: 'hourly', child: Text('Hourly 4 / 2 / 1 method')),
+        ],
+        onChanged: (v) => setState(() { method = v ?? 'daily'; dailyMl = null; hourlyMl = null; }),
+      ),
+      const SizedBox(height: 14),
+      FilledButton.icon(onPressed: calculateRequirement, icon: const Icon(Icons.calculate), label: const Text('Calculate requirement')),
+      if (dailyMl != null && hourlyMl != null) ...[
+        const SizedBox(height: 16),
+        result('Daily requirement', fmt(dailyMl!) + ' mL / 24 h', true),
+        result('Hourly equivalent', fmt(hourlyMl!) + ' mL/hour'),
+        result('4-hour volume', fmt(hourlyMl! * 4) + ' mL'),
+        result('8-hour volume', fmt(hourlyMl! * 8) + ' mL'),
+        result('12-hour volume', fmt(hourlyMl! * 12) + ' mL'),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(onPressed: () => setState(() { prepVolume.text = dailyMl!.toStringAsFixed(0); section = 'prepare'; }),
+          icon: const Icon(Icons.science_outlined), label: const Text('Prepare this 24-hour volume')),
+        Text('The daily and hourly methods can produce slightly different totals; the selected method is shown above.', style: t.textTheme.bodySmall),
       ],
-    );
+    ]);
+
+  Widget preparationPanel(ThemeData t, ColorScheme cs) => panel(t, '2. Prepare maintenance fluid',
+    'Local reference recipe: ⅓ normal saline + ⅔ D10%. Enter the desired final volume.', [
+      field(prepVolume, 'Desired final volume (mL)', Icons.water_drop_outlined),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: route, decoration: const InputDecoration(labelText: 'How will you prepare D10%?'),
+        items: const [
+          DropdownMenuItem(value: 'd5', child: Text('D5% + D40%')),
+          DropdownMenuItem(value: 'ns', child: Text('NS + D40%')),
+        ],
+        onChanged: (v) => setState(() { route = v ?? 'd5'; preparation = null; }),
+      ),
+      const SizedBox(height: 8),
+      Text(route == 'ns'
+        ? 'D10% = ¾ NS + ¼ D40%. Combined final recipe = ⅚ NS + ⅙ D40%.'
+        : 'D10% = 6/7 D5% + 1/7 D40%. Combined final recipe = ⅓ NS + 4/7 D5% + 2/21 D40%.',
+        style: t.textTheme.bodySmall),
+      const SizedBox(height: 14),
+      FilledButton.icon(onPressed: calculatePreparation, icon: const Icon(Icons.science), label: const Text('Calculate preparation')),
+      if (preparation != null) ...[
+        const SizedBox(height: 16), result('Final maintenance-fluid volume', fmt(number(prepVolume)!) + ' mL', true),
+        ...preparation!.entries.map((e) => result(e.key == 'NS' ? 'Normal saline (0.9%)' : e.key == 'D5' ? 'D5W' : 'D40%', fmt(e.value) + ' mL')),
+        const SizedBox(height: 8), note('Measure the components, mix aseptically, label the final solution and independently verify the preparation before administration.'),
+      ],
+    ]);
+
+  Widget availablePanel(ThemeData t, ColorScheme cs) {
+    final options = route == 'ns' ? const ['NS', 'D40'] : const ['NS', 'D5', 'D40'];
+    if (!options.contains(base)) base = 'NS';
+    return panel(t, '3. Convert an available bag',
+      'Keep the final volume unchanged: withdraw the calculated volume, then replace it with the required component(s).', [
+        field(bagVolume, 'Starting bag / target final volume (mL)', Icons.water_drop_outlined),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          value: base, decoration: const InputDecoration(labelText: 'Fluid currently in the bag'),
+          items: options.map((v) => DropdownMenuItem(value: v, child: Text(v == 'NS' ? 'Normal saline (0.9%)' : v == 'D5' ? 'D5W' : 'D40%'))).toList(),
+          onChanged: (v) => setState(() { base = v ?? 'NS'; conversion = null; }),
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          value: route, decoration: const InputDecoration(labelText: 'D10% preparation route'),
+          items: const [
+            DropdownMenuItem(value: 'd5', child: Text('D5% + D40%')),
+            DropdownMenuItem(value: 'ns', child: Text('NS + D40%')),
+          ],
+          onChanged: (v) => setState(() { route = v ?? 'd5'; conversion = null; }),
+        ),
+        const SizedBox(height: 14),
+        FilledButton.icon(onPressed: calculateConversion, icon: const Icon(Icons.sync_alt), label: const Text('Calculate bag conversion')),
+        if (conversion != null) ...[
+          const SizedBox(height: 16),
+          result('Retain in original bag', fmt(conversion!['retainMl']!) + ' mL of ' + base, true),
+          result('Withdraw from bag', fmt(conversion!['withdrawMl']!) + ' mL'),
+          ...conversion!.entries.where((e) => e.key != 'retainMl' && e.key != 'withdrawMl').map((e) => result('Add ' + e.key, fmt(e.value) + ' mL')),
+          const SizedBox(height: 8),
+          note('This assumes the starting bag is the selected stock fluid and the stated volume is the final bag volume. Never add concentrate to a full bag without accounting for the volume displaced.'),
+        ],
+      ]);
+  }
+
+  Widget infusionPanel(ThemeData t, ColorScheme cs) => panel(t, '4. Infusion rate and duration',
+    'Enter the prepared volume and choose the prescribed maintenance rate or a specified duration.', [
+      field(infusionVolume, 'Available prepared fluid (mL)', Icons.water_drop_outlined),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: infusionMode, decoration: const InputDecoration(labelText: 'Determine duration using'),
+        items: const [
+          DropdownMenuItem(value: 'maintenance', child: Text('Calculated maintenance hourly rate')),
+          DropdownMenuItem(value: 'duration', child: Text('A duration I specify')),
+        ],
+        onChanged: (v) => setState(() { infusionMode = v ?? 'maintenance'; drops = null; }),
+      ),
+      if (infusionMode == 'maintenance' && hourlyMl != null) ...[
+        const SizedBox(height: 8), result('Maintenance rate', fmt(hourlyMl!) + ' mL/hour'),
+      ],
+      if (infusionMode == 'duration') ...[
+        const SizedBox(height: 12), field(duration, 'Duration (hours)', Icons.schedule),
+      ],
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: factor, decoration: const InputDecoration(labelText: 'Giving-set drop factor'),
+        items: const [
+          DropdownMenuItem(value: '10', child: Text('10 drops/mL')),
+          DropdownMenuItem(value: '15', child: Text('15 drops/mL')),
+          DropdownMenuItem(value: '20', child: Text('20 drops/mL')),
+          DropdownMenuItem(value: '60', child: Text('60 drops/mL (microdrip)')),
+        ],
+        onChanged: (v) => setState(() { factor = v ?? '20'; drops = null; }),
+      ),
+      const SizedBox(height: 14),
+      FilledButton.icon(onPressed: calculateInfusion, icon: const Icon(Icons.timer), label: const Text('Calculate rate and duration')),
+      if (drops != null && infusionHours != null) ...[
+        const SizedBox(height: 16),
+        result('Duration', formatDuration(infusionHours!), true),
+        result('Pump rate', fmt(number(infusionVolume)! / infusionHours!) + ' mL/hour'),
+        result('Gravity drip rate', drops!.round().toString() + ' drops/minute'),
+        result('Giving set', factor + ' drops/mL'),
+      ],
+    ]);
+
+  Widget safetyPanel(ThemeData t, ColorScheme cs) => panel(t, 'Clinical safety note', null, [
+    note('This tool reproduces the supplied local reference calculation. It does not decide whether IV maintenance is indicated or whether this composition is suitable for an individual patient. Account for oral/NG intake, other IV fluids, ongoing losses, glucose, electrolytes, renal/cardiac function and urine output.'),
+    const SizedBox(height: 8),
+    note('The reference mixture (⅓ NS + ⅔ D10) is not a universal contemporary maintenance-fluid prescription. Verify fluid choice and preparation against current facility policy/pharmacy. Do not add potassium automatically.'),
+    const SizedBox(height: 8),
+    Text('Drop rates are estimates. Verify the actual giving set and monitor the infusion.', style: t.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+  ]);
+
+  Widget panel(ThemeData t, String title, String? subtitle, List<Widget> children) => HibirGlassSurface(
+    radius: AppTheme.radiusXl, padding: const EdgeInsets.all(18), accentColor: AppTheme.pediatricsColor,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(title, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      if (subtitle != null) ...[const SizedBox(height: 5), Text(subtitle, style: t.textTheme.bodySmall)],
+      const SizedBox(height: 16), ...children,
+    ]),
+  );
+
+  Widget field(TextEditingController c, String label, IconData icon, {String? hint}) => TextField(
+    controller: c, keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+    decoration: InputDecoration(labelText: label, hintText: hint, prefixIcon: Icon(icon)),
+  );
+
+  Widget result(String label, String value, [bool highlight = false]) {
+    final t = Theme.of(context); final cs = t.colorScheme;
+    return Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Text(label, style: t.textTheme.bodyMedium?.copyWith(
+          color: highlight ? cs.primary : cs.onSurfaceVariant, fontWeight: highlight ? FontWeight.w700 : FontWeight.w500))),
+        const SizedBox(width: 12),
+        Flexible(child: Text(value, textAlign: TextAlign.end, style: t.textTheme.bodyMedium?.copyWith(
+          color: highlight ? cs.primary : cs.onSurface, fontWeight: FontWeight.w800))),
+      ],
+    ));
+  }
+
+  Widget note(String text) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: Theme.of(context).colorScheme.tertiaryContainer.withValues(alpha: 0.35),
+      borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
+    child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+  );
+
+  String fmt(double n) => n.toStringAsFixed(n == n.roundToDouble() ? 0 : 1);
+  String formatDuration(double h) {
+    final mins = (h * 60).round();
+    return '\${mins ~/ 60} hr \${(mins % 60).toString().padLeft(2, '0')} min';
   }
 }
