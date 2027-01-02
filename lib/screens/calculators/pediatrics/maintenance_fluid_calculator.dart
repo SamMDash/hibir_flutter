@@ -205,13 +205,13 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
 
   Widget availablePanel(ThemeData t, ColorScheme cs) {
     final options = route == 'ns' ? const ['NS', 'D40'] : const ['NS', 'D5', 'D40'];
-    if (!options.contains(base)) base = 'NS';
+    final selectedBase = options.contains(base) ? base : 'NS';
     return panel(t, '3. Convert an available bag',
       'Keep the final volume unchanged: withdraw the calculated volume, then replace it with the required component(s).', [
         field(bagVolume, 'Starting bag / target final volume (mL)', Icons.water_drop_outlined),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
-          value: base, decoration: const InputDecoration(labelText: 'Fluid currently in the bag'),
+          value: selectedBase, decoration: const InputDecoration(labelText: 'Fluid currently in the bag'),
           items: options.map((v) => DropdownMenuItem(value: v, child: Text(v == 'NS' ? 'Normal saline (0.9%)' : v == 'D5' ? 'D5W' : 'D40%'))).toList(),
           onChanged: (v) => setState(() { base = v ?? 'NS'; conversion = null; }),
         ),
