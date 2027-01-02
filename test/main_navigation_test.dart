@@ -176,8 +176,15 @@ void main() {
       expect(find.text('Internal Medicine'), findsOneWidget);
       expect(find.text('Surgery'), findsOneWidget);
       // The activity section is below the initial viewport in the scrollable sheet.
-      await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -900));
-      await tester.pump();
+      final sheetScrollable = find.descendant(
+        of: find.byType(CustomScrollView).last,
+        matching: find.byType(Scrollable),
+      ).first;
+      await tester.scrollUntilVisible(
+        find.text('History & Calculations Log'),
+        300,
+        scrollable: sheetScrollable,
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('History & Calculations Log'), findsOneWidget);
       expect(find.byType(GlassContainer), findsAtLeastNWidgets(1));
