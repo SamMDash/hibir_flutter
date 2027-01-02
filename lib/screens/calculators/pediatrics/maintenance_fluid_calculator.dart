@@ -160,6 +160,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
       }),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
+        isExpanded: true,
         value: method, decoration: const InputDecoration(labelText: 'Calculation method'),
         items: const [
           DropdownMenuItem(value: 'daily', child: Text('24-hour 100 / 50 / 20 method')),
@@ -188,6 +189,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
       field(prepVolume, 'Desired final volume (mL)', Icons.water_drop_outlined),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
+        isExpanded: true,
         value: route, decoration: const InputDecoration(labelText: 'How will you prepare D10%?'),
         items: const [
           DropdownMenuItem(value: 'd5', child: Text('D5% + D40%')),
@@ -248,6 +250,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
       field(infusionVolume, 'Available prepared fluid (mL)', Icons.water_drop_outlined),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
+        isExpanded: true,
         value: infusionMode, decoration: const InputDecoration(labelText: 'Determine duration using'),
         items: const [
           DropdownMenuItem(value: 'maintenance', child: Text('Calculated maintenance hourly rate')),
@@ -263,6 +266,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
       ],
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
+        isExpanded: true,
         value: factor, decoration: const InputDecoration(labelText: 'Giving-set drop factor'),
         items: const [
           DropdownMenuItem(value: '10', child: Text('10 drops/mL')),
