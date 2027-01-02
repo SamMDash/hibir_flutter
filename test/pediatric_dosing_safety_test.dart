@@ -156,7 +156,8 @@ void main() {
       ),
     );
     expect(search.controller?.text, 'Amoxicillin (Oral Suspension)');
-    expect(find.text('Amoxicillin (Oral Suspension)'), findsOneWidget);
+    // The selected medicine is shown in the picker and in the selected-item summary.
+    expect(find.text('Amoxicillin (Oral Suspension)'), findsWidgets);
   });
 
 }
