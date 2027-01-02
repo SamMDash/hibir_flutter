@@ -29,24 +29,14 @@ class PediatricsScreen extends StatefulWidget {
 class _PediatricsScreenState extends State<PediatricsScreen> {
   final List<Map<String, dynamic>> calculators = [
     {
-      'id': 'peds_dosing',
-      'name': 'Pediatric Drug Dosing',
+      'id': 'peds_medication_dosing',
+      'name': 'Medication & Dosing',
       'description':
-          'Weight-based dosing & liquid mL conversion for 30+ NEML drugs',
-      'route': 'dosing',
-      'widget': const PediatricDosingCalculator(),
-      'icon': Icons.medication_liquid_rounded,
-      'colorIndex': 0,
-    },
-    {
-      'id': 'peds_drug_formulary',
-      'name': 'Essential Drug Formulary',
-      'description':
-          'Full EFDA/NEML formulary with pediatric suspensions & dosing',
+          'Explore the essential drug formulary and open linked pediatric dose calculations, formulation conversions and safety guidance.',
       'route': 'DrugFormulary',
       'widget': const DrugFormularyScreen(),
-      'icon': Icons.menu_book_rounded,
-      'colorIndex': 5,
+      'icon': Icons.medication_liquid_rounded,
+      'colorIndex': 0,
     },
     {
       'id': 'peds_sam',
