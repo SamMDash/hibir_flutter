@@ -230,7 +230,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
         FilledButton.icon(onPressed: calculateConversion, icon: const Icon(Icons.sync_alt), label: const Text('Calculate bag conversion')),
         if (conversion != null) ...[
           const SizedBox(height: 16),
-          result('Retain in original bag', fmt(conversion!['retainMl']!) + ' mL of ' + base, true),
+          result('Retain in original bag', fmt(conversion!['retainMl']!) + ' mL of ' + selectedBase, true),
           result('Withdraw from bag', fmt(conversion!['withdrawMl']!) + ' mL'),
           ...conversion!.entries.where((e) => e.key != 'retainMl' && e.key != 'withdrawMl').map((e) => result('Add ' + e.key, fmt(e.value) + ' mL')),
           const SizedBox(height: 8),
