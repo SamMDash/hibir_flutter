@@ -20,7 +20,7 @@ class MedicationDosingScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return GlassScaffold(
+    return Scaffold(
       backgroundColor: Colors.transparent,
       body: HibirAmbientBackground(
         accentColor: AppTheme.pediatricsColor,
