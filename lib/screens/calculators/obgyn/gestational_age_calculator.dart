@@ -540,27 +540,14 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       ],
                     ),
                   ),
-                  TextButton.icon(
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (ctx) => HibirGlassDialog(
-                          title: const Text('Change LNMP Date'),
-                          content: ObstetricCalendarDatePicker(
-                            useGregorian: _useGregorianCalendar,
-                            buttonText: 'Pick New Date',
-                            initialDate: _lnmp,
-                            onDateSelected: (newDate) {
-                              Navigator.pop(ctx);
-                              setState(() => _lnmp = newDate);
-                              _calculate();
-                            },
-                          ),
-                        ),
-                      );
+                  ObstetricCalendarDatePicker(
+                    useGregorian: _useGregorianCalendar,
+                    buttonText: 'Change',
+                    initialDate: _lnmp,
+                    onDateSelected: (newDate) {
+                      setState(() => _lnmp = newDate);
+                      _calculate();
                     },
-                    icon: const Icon(Icons.edit_calendar_rounded, size: 16),
-                    label: const Text('Change'),
                   ),
                 ],
               ),
@@ -699,26 +686,14 @@ class _GestationalAgeCalculatorState extends State<GestationalAgeCalculator> {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  TextButton(
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (ctx) => HibirGlassDialog(
-                          title: const Text('Change Scan Date'),
-                          content: ObstetricCalendarDatePicker(
-                            useGregorian: _useGregorianCalendar,
-                            buttonText: 'Pick New Date',
-                            initialDate: _usDate,
-                            onDateSelected: (newDate) {
-                              Navigator.pop(ctx);
-                              setState(() => _usDate = newDate);
-                              _calculate();
-                            },
-                          ),
-                        ),
-                      );
+                  ObstetricCalendarDatePicker(
+                    useGregorian: _useGregorianCalendar,
+                    buttonText: 'Change',
+                    initialDate: _usDate,
+                    onDateSelected: (newDate) {
+                      setState(() => _usDate = newDate);
+                      _calculate();
                     },
-                    child: const Text('Change'),
                   ),
                 ],
               ),
