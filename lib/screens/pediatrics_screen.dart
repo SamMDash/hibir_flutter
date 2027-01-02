@@ -4,7 +4,6 @@ import 'calculators/pediatrics/ga_delivery_calculator.dart';
 import 'calculators/pediatrics/apgar_calculator.dart';
 import 'calculators/pediatrics/maintenance_fluid_calculator.dart';
 import 'calculators/pediatrics/neonate_growth_calculator.dart';
-import 'calculators/pediatrics/pediatric_dosing_calculator.dart';
 import 'calculators/pediatrics/sam_calculator.dart';
 import 'calculators/pediatrics/dehydration_fluid_calculator.dart';
 import 'formulary/drug_formulary_screen.dart';
