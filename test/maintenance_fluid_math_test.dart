@@ -43,7 +43,16 @@ void main() {
       expect(result['D40'], closeTo(166.667, 0.01));
     });
 
-    test('converts an existing D10 bag to the local maintenance mixture', () {\n      final result = MaintenanceFluidMath.convertBag(\n        bagVolumeMl: 1000, baseFluid: 'D10', makeD10WithNs: false,\n      );\n      expect(result['retainMl'], closeTo(666.667, 0.01));\n      expect(result['withdrawMl'], closeTo(333.333, 0.01));\n      expect(result['NS'], closeTo(333.333, 0.01));\n    });\n\n    test('calculates drop rate using the selected drop factor', () {
+    test('converts an existing D10 bag to the local maintenance mixture', () {
+      final result = MaintenanceFluidMath.convertBag(
+        bagVolumeMl: 1000, baseFluid: 'D10', makeD10WithNs: false,
+      );
+      expect(result['retainMl'], closeTo(666.667, 0.01));
+      expect(result['withdrawMl'], closeTo(333.333, 0.01));
+      expect(result['NS'], closeTo(333.333, 0.01));
+    });
+
+    test('calculates drop rate using the selected drop factor', () {
       expect(
         MaintenanceFluidMath.dropsPerMinute(
           volumeMl: 1000,
