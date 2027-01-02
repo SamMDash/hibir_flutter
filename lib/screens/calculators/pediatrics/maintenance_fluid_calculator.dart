@@ -222,7 +222,7 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
             DropdownMenuItem(value: 'd5', child: Text('D5% + D40%')),
             DropdownMenuItem(value: 'ns', child: Text('NS + D40%')),
           ],
-          onChanged: (v) => setState(() { route = v ?? 'd5'; conversion = null; }),
+          onChanged: (v) => setState(() { route = v ?? 'd5'; if (route == 'ns' && base == 'D5') base = 'NS'; conversion = null; }),
         ),
         const SizedBox(height: 14),
         FilledButton.icon(onPressed: calculateConversion, icon: const Icon(Icons.sync_alt), label: const Text('Calculate bag conversion')),
@@ -323,6 +323,6 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
   String fmt(double n) => n.toStringAsFixed(n == n.roundToDouble() ? 0 : 1);
   String formatDuration(double h) {
     final mins = (h * 60).round();
-    return '\${mins ~/ 60} hr \${(mins % 60).toString().padLeft(2, '0')} min';
+    return '${mins ~/ 60} hr ${(mins % 60).toString().padLeft(2, '0')} min';
   }
 }
