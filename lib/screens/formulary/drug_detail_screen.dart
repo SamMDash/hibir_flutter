@@ -2,10 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../constants/theme.dart';
 import '../../models/drug_model.dart';
+import '../calculators/pediatrics/pediatric_dosing_calculator.dart';
 import "../../data/content_catalog.dart";
 import "../../widgets/content_provenance_panel.dart";
 import "../../widgets/specialty_header_banner.dart";
 import 'package:hibir/widgets/hibir_glass_components.dart';
+
+const Map<String, String> _pediatricCalculatorMedicationIds = {
+  'amoxicillin': 'amoxicillin',
+  'amoxicillin_clavulanate': 'amox_clav',
+  'ceftriaxone': 'ceftriaxone',
+  'gentamicin': 'gentamicin',
+  'metronidazole': 'metronidazole',
+  'artemether_lumefantrine': 'coartem',
+  'artesunate': 'artesunate_iv',
+  'paracetamol': 'paracetamol',
+  'ibuprofen': 'ibuprofen',
+  'zinc_sulfate': 'zinc_sulfate',
+};
 
 class DrugDetailScreen extends StatefulWidget {
   final Drug drug;
@@ -79,6 +93,8 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
     final cs = theme.colorScheme;
     final drug = widget.drug;
     final form = drug.dosageForms[_selectedFormIndex.clamp(0, drug.dosageForms.length - 1)];
+    final pediatricCalculatorMedicationId =
+        _pediatricCalculatorMedicationIds[drug.id];
     final abInfo = drug.antibioticInfo;
     final interactions = drug.interactions ?? const [];
     final hasLasa = drug.lasaNote != null ||
@@ -355,6 +371,62 @@ class _DrugDetailScreenState extends State<DrugDetailScreen> {
                   ],
                   color: AppTheme.pediatricsColor,
                 ),
+                if (pediatricCalculatorMedicationId != null) ...[
+                  const SizedBox(height: AppTheme.spaceLg),
+                  HibirGlassSurface(
+                    radius: AppTheme.radiusLg,
+                    padding: const EdgeInsets.all(AppTheme.spaceMd),
+                    accentColor: AppTheme.pediatricsColor,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.calculate_outlined,
+                              color: AppTheme.pediatricsColor,
+                            ),
+                            const SizedBox(width: AppTheme.spaceSm),
+                            Expanded(
+                              child: Text(
+                                'Calculate a child’s dose',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppTheme.spaceXs),
+                        Text(
+                          'Open the linked pediatric regimen with this medicine selected. Confirm the indication, route, age and formulation against the clinical reference before prescribing.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: AppTheme.spaceMd),
+                        HibirGlassActionButton(
+                          label: 'Open pediatric dose calculator',
+                          tooltip: 'Calculate pediatric dose for ${drug.name}',
+                          width: double.infinity,
+                          height: 48,
+                          icon: const Icon(Icons.arrow_forward_rounded),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => PediatricDosingCalculator(
+                                  initialMedicationId:
+                                      pediatricCalculatorMedicationId,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 if (form.frequency != null || form.duration != null) ...[
                   const Divider(height: AppTheme.spaceXl),
                   if (form.frequency != null)
