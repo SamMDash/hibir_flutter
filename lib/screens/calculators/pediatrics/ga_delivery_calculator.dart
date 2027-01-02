@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../constants/theme.dart';
 import '../../../models/ethiopian_date.dart';
 import '../../../utils/ga_calculator.dart';
-import '../../../widgets/ethiopian_calendar_picker.dart';
+import '../../../widgets/obstetric_calendar_date_picker.dart';
 
 class GADeliveryCalculator extends StatelessWidget {
   const GADeliveryCalculator({super.key});
@@ -121,28 +121,92 @@ class GADeliveryView extends StatelessWidget {
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppTheme.spaceMd),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerLow.withValues(alpha: 0.8),
+                          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                          border: Border.all(color: cs.outlineVariant),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Calendar system',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                )),
+                            const SizedBox(height: AppTheme.spaceSm),
+                            SegmentedButton<bool>(
+                              segments: const [
+                                ButtonSegment<bool>(
+                                  value: false,
+                                  label: Text('Ethiopian'),
+                                  icon: Icon(Icons.calendar_month_rounded),
+                                ),
+                                ButtonSegment<bool>(
+                                  value: true,
+                                  label: Text('Gregorian'),
+                                  icon: Icon(Icons.calendar_today_rounded),
+                                ),
+                              ],
+                              selected: {provider.useGregorianCalendar},
+                              onSelectionChanged: (selection) =>
+                                  provider.setCalendarSystem(selection.first),
+                            ),
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              provider.useGregorianCalendar
+                                  ? 'Enter dates using the Gregorian calendar.'
+                                  : 'Enter dates using the Ethiopian calendar (ዓ.ም.).',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppTheme.spaceLg),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          EthiopianCalendarPicker(
-                              buttonText: 'Select LNMP',
-                              showSelectedDate: true,
-                              initialDate:
-                                  provider.lnmp ?? EthiopianDate.now(),
-                              onDateSelected: (date) {
-                                provider.setLnmp(date);
-                              },
+                          ObstetricCalendarDatePicker(
+                            useGregorian: provider.useGregorianCalendar,
+                            buttonText: provider.lnmp == null
+                                ? 'Select LNMP'
+                                : 'Change LNMP',
+                            initialDate: provider.lnmp,
+                            onDateSelected: provider.setLnmp,
+                          ),
+                          if (provider.lnmp != null) ...[
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'LNMP: ${_formatDate(provider.lnmp!, provider.useGregorianCalendar)}',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          const SizedBox(height: AppTheme.spaceMd),
-                          EthiopianCalendarPicker(
-                              buttonText: 'Select DoD',
-                              showSelectedDate: true,
-                              initialDate:
-                                  provider.dod ?? EthiopianDate.now(),
-                              onDateSelected: (date) {
-                                provider.setDod(date);
-                              },
+                          ],
+                          const SizedBox(height: AppTheme.spaceLg),
+                          ObstetricCalendarDatePicker(
+                            useGregorian: provider.useGregorianCalendar,
+                            buttonText: provider.dod == null
+                                ? 'Select Date of Delivery'
+                                : 'Change Date of Delivery',
+                            initialDate: provider.dod,
+                            onDateSelected: provider.setDod,
+                          ),
+                          if (provider.dod != null) ...[
+                            const SizedBox(height: AppTheme.spaceXs),
+                            Text(
+                              'Date of delivery: ${_formatDate(provider.dod!, provider.useGregorianCalendar)}',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
+                          ],
                         ],
                       ),
                       if (provider.results != null) ...[
@@ -163,6 +227,16 @@ class GADeliveryView extends StatelessWidget {
       ),
       ),
     );
+  }
+
+  String _formatDate(EthiopianDate date, bool gregorian) {
+    if (!gregorian) return date.toString();
+    final value = date.toGregorian();
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${value.day.toString().padLeft(2, '0')} ${months[value.month - 1]} ${value.year}';
   }
 
   Widget _buildResultsCard(
@@ -706,6 +780,15 @@ class GADeliveryProvider extends ChangeNotifier {
   EthiopianDate? _lnmp;
   EthiopianDate? _dod;
   GACalculationResult? _results;
+  bool _useGregorianCalendar = false;
+
+  bool get useGregorianCalendar => _useGregorianCalendar;
+
+  void setCalendarSystem(bool useGregorian) {
+    if (_useGregorianCalendar == useGregorian) return;
+    _useGregorianCalendar = useGregorian;
+    notifyListeners();
+  }
 
   EthiopianDate? get lnmp => _lnmp;
   EthiopianDate? get dod => _dod;
