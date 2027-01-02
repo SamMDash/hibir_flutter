@@ -8,7 +8,10 @@ import '../../../models/history_entry.dart';
 import '../../../services/history_database.dart';
 
 class PediatricDosingCalculator extends StatefulWidget {
-  const PediatricDosingCalculator({super.key});
+  /// Optional formulary link used to open the calculator with a medicine selected.
+  final String? initialMedicationId;
+
+  const PediatricDosingCalculator({super.key, this.initialMedicationId});
 
   @override
   State<PediatricDosingCalculator> createState() => _PediatricDosingCalculatorState();
@@ -26,6 +29,19 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
   String _ageMonths = '';
   String _searchQuery = '';
   String _selectedCategory = 'All';
+
+  @override
+  void initState() {
+    super.initState();
+    final initialId = widget.initialMedicationId;
+    final initialMedication =
+        initialId == null ? null : medicationsData[initialId];
+    if (initialMedication != null) {
+      _selectedMedicationId = initialId;
+      _searchQuery = initialMedication['name'] as String? ?? '';
+      _searchController.text = _searchQuery;
+    }
+  }
 
   @override
   void dispose() {
@@ -744,7 +760,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                   titlePadding: const EdgeInsets.fromLTRB(
                       60, 0, AppTheme.spaceLg, AppTheme.spaceMd),
                   title: Text(
-                    'Pediatric Dosing',
+                    'Medication & Dosing',
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -778,7 +794,7 @@ class _PediatricDosingCalculatorState extends State<PediatricDosingCalculator> {
                             ),
                             const SizedBox(height: AppTheme.spaceXs),
                             Text(
-                              'Weight-Based Dosing & Liquid Suspension (mL) Calculator',
+                              'Pediatric weight-based dosing and formulation calculator',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),
