@@ -80,10 +80,12 @@ class MaintenanceFluidMath {
     if (!bagVolumeMl.isFinite || bagVolumeMl <= 0) {
       throw ArgumentError.value(bagVolumeMl, 'bagVolumeMl');
     }
-    final recipe = maintenanceRecipe(
-      finalVolumeMl: bagVolumeMl,
-      makeD10WithNs: makeD10WithNs,
-    );
+    final recipe = baseFluid == 'D10'
+        ? <String, double>{'NS': bagVolumeMl / 3, 'D10': bagVolumeMl * 2 / 3}
+        : maintenanceRecipe(
+            finalVolumeMl: bagVolumeMl,
+            makeD10WithNs: makeD10WithNs,
+          );
     final fraction = recipe[baseFluid];
     if (fraction == null || fraction <= 0) {
       throw ArgumentError('The selected base fluid is not part of this preparation route.');
