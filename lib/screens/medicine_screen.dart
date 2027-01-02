@@ -7,7 +7,7 @@ import 'calculators/medicine/sofa_calculator.dart';
 import 'calculators/medicine/vasopressor_calculator.dart';
 import 'calculators/medicine/egfr_crcl_calculator.dart';
 import 'calculators/medicine/dka_protocol_calculator.dart';
-import 'formulary/drug_formulary_screen.dart';
+import 'medication_dosing_screen.dart';
 import 'lab_interpretation_screen.dart';
 import 'history_screen.dart';
 import '../services/favorites_service.dart';
@@ -53,7 +53,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
       'name': 'Essential Drug Formulary',
       'description': 'EFDA/NEML 50+ drugs, renal adjustments & local brands',
       'route': 'DrugFormulary',
-      'widget': const DrugFormularyScreen(),
+      'widget': const MedicationDosingScreen(),
       'icon': Icons.medication_outlined,
       'colorIndex': 0,
     },
