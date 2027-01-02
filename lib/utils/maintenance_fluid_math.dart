@@ -90,10 +90,12 @@ class MaintenanceFluidMath {
     if (fraction == null || fraction <= 0) {
       throw ArgumentError('The selected base fluid is not part of this preparation route.');
     }
+    // maintenanceRecipe already returns absolute component volumes in mL.
+    // Do not multiply its retained component by the bag volume a second time.
     final retain = fraction;
     return {
-      'retainMl': bagVolumeMl * retain,
-      'withdrawMl': bagVolumeMl * (1 - retain),
+      'retainMl': retain,
+      'withdrawMl': bagVolumeMl - retain,
       ...{
         for (final entry in recipe.entries)
           if (entry.key != baseFluid) entry.key: entry.value,
