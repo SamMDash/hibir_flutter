@@ -13,7 +13,8 @@ import '../screens/favorites_screen.dart';
 // import '../screens/growth_assessment_screen.dart';
 // import '../screens/lab_interpretation_screen.dart';
 import '../screens/history_screen.dart';
-// import '../screens/ward_round/patient_list_screen.dart';
+import '../screens/ehr/patient_chart_screen.dart';
+import '../screens/ward_round/patient_list_screen.dart';
 import 'emergency_hotlines_sheet.dart';
 import 'hibir_glass_components.dart';
 import 'hibir_logo.dart';
@@ -564,41 +565,35 @@ class _MoreFeaturesSheet extends StatelessWidget {
                       */
                       const SizedBox(height: 22),
                       const HibirSectionHeader(
-                        title: 'Records & Activity',
+                        title: 'Patient Care',
+                        icon: Icons.people_alt_rounded,
+                        accentColor: AppTheme.accentTeal,
+                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      ),
+                      const SizedBox(height: 6),
+                      _PatientCareCard(
+                        onOpenChart: () => _go(
+                          context,
+                          screen: const PatientChartScreen(patientId: ''),
+                        ),
+                        onOpenWardRound: () => _go(
+                          context,
+                          screen: const PatientListScreen(),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      const HibirSectionHeader(
+                        title: 'Activity',
                         icon: Icons.history_rounded,
                         accentColor: Color(0xFF64748B),
                         padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                       ),
                       const SizedBox(height: 6),
-                      /*
-                      _FeatureCard(
-                        icon: Icons.people_rounded,
-                        title: 'Ward Round',
-                        subtitle: 'Manage patients, tasks & clinical notes',
-                        color: const Color(0xFF0D9488),
-                        onTap: () => _go(
-                          context,
-                          screen: const PatientListScreen(),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      _FeatureCard(
-                        icon: Icons.monitor_heart_outlined,
-                        title: 'Patient Chart (EHR)',
-                        subtitle: 'Patient overview, notes & visits',
-                        color: const Color(0xFF06B6D4),
-                        onTap: () => _go(
-                          context,
-                          screen: const PatientChartScreen(patientId: '123'),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      */
                       _FeatureCard(
                         icon: Icons.history_rounded,
                         title: 'History & Calculations Log',
                         subtitle:
-                            'Saved calculator runs, protocol reviews & drug lookups',
+                            'Review saved calculator results and recent clinical activity',
                         color: const Color(0xFF64748B),
                         onTap: () => _go(
                           context,
@@ -659,6 +654,164 @@ class _MoreFeaturesSheet extends StatelessWidget {
     Navigator.of(context).pop();
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => screen),
+    );
+  }
+}
+
+class _PatientCareCard extends StatelessWidget {
+  final VoidCallback onOpenChart;
+  final VoidCallback onOpenWardRound;
+
+  const _PatientCareCard({
+    required this.onOpenChart,
+    required this.onOpenWardRound,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF131C2E).withValues(alpha: 0.90)
+            : Colors.white.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.09)
+              : cs.outlineVariant.withValues(alpha: 0.55),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentTeal.withValues(
+                      alpha: isDark ? 0.20 : 0.11,
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.medical_information_rounded,
+                    color: AppTheme.accentTeal,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Patient Workspace',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Patient records, ward-round work and care tasks in one place.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.55)),
+            const SizedBox(height: 8),
+            _PatientCareAction(
+              icon: Icons.folder_shared_outlined,
+              title: 'Patient Chart',
+              subtitle: 'Review task progress, overdue items and next due dates',
+              onTap: onOpenChart,
+            ),
+            const SizedBox(height: 4),
+            _PatientCareAction(
+              icon: Icons.assignment_ind_outlined,
+              title: 'Ward Round',
+              subtitle: 'Add patients, open bedside details and manage clinical tasks',
+              onTap: onOpenWardRound,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PatientCareAction extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _PatientCareAction({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Row(
+            children: [
+              Icon(icon, color: cs.primary, size: 21),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
