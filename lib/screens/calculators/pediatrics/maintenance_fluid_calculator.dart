@@ -308,15 +308,24 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
 
   Widget result(String label, String value, [bool highlight = false]) {
     final t = Theme.of(context); final cs = t.colorScheme;
-    return Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: Text(label, style: t.textTheme.bodyMedium?.copyWith(
-          color: highlight ? cs.primary : cs.onSurfaceVariant, fontWeight: highlight ? FontWeight.w700 : FontWeight.w500))),
-        const SizedBox(width: 12),
-        Flexible(child: Text(value, textAlign: TextAlign.end, style: t.textTheme.bodyMedium?.copyWith(
-          color: highlight ? cs.primary : cs.onSurface, fontWeight: FontWeight.w800))),
-      ],
-    ));
+    final labelText = Text(label, style: t.textTheme.bodyMedium?.copyWith(
+      color: highlight ? cs.primary : cs.onSurfaceVariant,
+      fontWeight: highlight ? FontWeight.w700 : FontWeight.w500));
+    final valueText = Text(value, textAlign: TextAlign.end, style: t.textTheme.bodyMedium?.copyWith(
+      color: highlight ? cs.primary : cs.onSurface, fontWeight: FontWeight.w800));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: LayoutBuilder(builder: (context, constraints) {
+        if (constraints.maxWidth < 360) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            labelText, const SizedBox(height: 3), Align(alignment: Alignment.centerRight, child: valueText),
+          ]);
+        }
+        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: labelText), const SizedBox(width: 12), Flexible(child: valueText),
+        ]);
+      }),
+    );
   }
 
   Widget note(String text) => Container(
