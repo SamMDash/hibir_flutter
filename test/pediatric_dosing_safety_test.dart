@@ -136,4 +136,27 @@ void main() {
     expect(find.textContaining('maximum 0.4 mL'), findsNothing);
   });
 
+  testWidgets('Formulary launch preselects the linked pediatric medication', (tester) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PediatricDosingCalculator(initialMedicationId: 'amoxicillin'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final search = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (widget) => widget is TextField &&
+            widget.decoration?.hintText == 'Search medicine (e.g. amoxicillin)',
+      ),
+    );
+    expect(search.controller?.text, 'Amoxicillin (Oral Suspension)');
+    expect(find.text('Amoxicillin (Oral Suspension)'), findsOneWidget);
+  });
+
 }
