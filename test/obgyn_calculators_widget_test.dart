@@ -4,6 +4,8 @@ import 'package:hibir/constants/theme.dart';
 import 'package:hibir/screens/calculators/obgyn/gestational_age_calculator.dart';
 import 'package:hibir/screens/calculators/obgyn/bishop_score_calculator.dart';
 import 'package:hibir/screens/calculators/obgyn/mgso4_protocol_calculator.dart';
+import 'package:hibir/screens/calculators/pediatrics/ga_delivery_calculator.dart';
+import 'package:hibir/models/ethiopian_date.dart';
 import 'package:hibir/widgets/hibir_glass_components.dart';
 
 Widget createTestApp(Widget child) {
@@ -65,6 +67,15 @@ void main() {
       expect(find.text('Expected Delivery (EDD)'), findsOneWidget);
       expect(find.text('Usual menstrual cycle length'), findsOneWidget);
 
+      // Changing a selected date opens the calendar itself, not a wrapper dialog.
+      await tester.ensureVisible(find.text('Change'));
+      await tester.tap(find.text('Change').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Select Ethiopian date'), findsOneWidget);
+      expect(find.text('Change LNMP Date'), findsNothing);
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+
       // Verify no yellow/red double underline decoration across any text
       assertNoUnderlineText(tester);
     });
@@ -80,6 +91,14 @@ void main() {
       await tester.tap(find.text('Select Scan Date (Ethiopian Date)'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Use date'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Change'));
+      await tester.tap(find.text('Change').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Select Ethiopian date'), findsOneWidget);
+      expect(find.text('Change Scan Date'), findsNothing);
+      await tester.tap(find.text('Cancel').last);
       await tester.pumpAndSettle();
 
       // A scan date alone must not silently assume the default of 12 weeks.
@@ -121,6 +140,51 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(find.text('Current Gestational Age'), findsNothing);
+    });
+
+    testWidgets('Pediatric GA at delivery supports both calendar systems', (tester) async {
+      tester.view.physicalSize = const Size(500, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(createTestApp(const GADeliveryCalculator()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ethiopian'), findsOneWidget);
+      await tester.tap(find.text('Gregorian'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter dates using the Gregorian calendar.'), findsOneWidget);
+
+      await tester.tap(find.text('Select LNMP'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Ethiopian'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Select LNMP'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select Ethiopian date'), findsOneWidget);
+    });
+
+    test('Pediatric GA at delivery uses identical day arithmetic for both calendar inputs', () {
+      final provider = GADeliveryProvider();
+      final lnmp = EthiopianDate.fromGregorian(DateTime(2024, 1, 1));
+      final delivery = EthiopianDate.fromGregorian(DateTime(2024, 10, 7));
+
+      provider.setLnmp(lnmp);
+      provider.setDod(delivery);
+      expect(provider.results, isNotNull);
+      expect(provider.results!.diffInDays, 280);
+      expect(provider.results!.weeks, 40);
+      expect(provider.results!.daysInWeek, 0);
+
+      provider.setCalendarSystem(true);
+      expect(provider.results!.diffInDays, 280);
+      expect(provider.results!.weeks, 40);
+      provider.setCalendarSystem(false);
+      expect(provider.results!.diffInDays, 280);
     });
 
     testWidgets('BishopScoreCalculator calculates score and displays readiness without text underline', (tester) async {
