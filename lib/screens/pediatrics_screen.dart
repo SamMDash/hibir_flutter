@@ -6,7 +6,7 @@ import 'calculators/pediatrics/maintenance_fluid_calculator.dart';
 import 'calculators/pediatrics/neonate_growth_calculator.dart';
 import 'calculators/pediatrics/sam_calculator.dart';
 import 'calculators/pediatrics/dehydration_fluid_calculator.dart';
-import 'formulary/drug_formulary_screen.dart';
+import 'medication_dosing_screen.dart';
 import 'growth_assessment_screen.dart';
 import 'history_screen.dart';
 import '../services/favorites_service.dart';
@@ -33,7 +33,7 @@ class _PediatricsScreenState extends State<PediatricsScreen> {
       'description':
           'Explore the essential drug formulary and open linked pediatric dose calculations, formulation conversions and safety guidance.',
       'route': 'DrugFormulary',
-      'widget': const DrugFormularyScreen(),
+      'widget': const MedicationDosingScreen(),
       'icon': Icons.medication_liquid_rounded,
       'colorIndex': 0,
     },
