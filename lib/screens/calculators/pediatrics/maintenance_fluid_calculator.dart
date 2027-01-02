@@ -55,7 +55,9 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
     final v = number(bagVolume);
     if (v == null || v <= 0 || v > 20000) { error('Enter a valid bag volume in mL.'); return; }
     try {
-      setState(() => conversion = MaintenanceFluidMath.convertBag(bagVolumeMl: v, baseFluid: base, makeD10WithNs: route == 'ns'));
+      final allowed = route == 'ns' ? const ['NS', 'D40', 'D10'] : const ['NS', 'D5', 'D40', 'D10'];
+      final selectedBase = allowed.contains(base) ? base : 'NS';
+      setState(() => conversion = MaintenanceFluidMath.convertBag(bagVolumeMl: v, baseFluid: selectedBase, makeD10WithNs: route == 'ns'));
     } on ArgumentError catch (e) { error(e.message?.toString() ?? 'This bag cannot be converted using the selected route.'); }
   }
 
