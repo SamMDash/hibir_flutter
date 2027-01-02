@@ -150,10 +150,14 @@ class _MaintenanceFluidCalculatorState extends State<MaintenanceFluidCalculator>
 
   Widget requirement(ThemeData t, ColorScheme cs) => panel(t, '1. Daily maintenance requirement',
     'Holliday–Segar methods as described in the supplied local reference.', [
-      Row(children: [
-        Expanded(child: field(weight, 'Weight (kg)', Icons.monitor_weight_outlined)),
-        const SizedBox(width: 10), Expanded(child: field(age, 'Age (optional)', Icons.cake_outlined, hint: 'e.g. 14 y')),
-      ]),
+      LayoutBuilder(builder: (context, constraints) {
+        final weightField = field(weight, 'Weight (kg)', Icons.monitor_weight_outlined);
+        final ageField = field(age, 'Age (optional)', Icons.cake_outlined, hint: 'e.g. 14 y');
+        if (constraints.maxWidth < 420) {
+          return Column(children: [weightField, const SizedBox(height: 12), ageField]);
+        }
+        return Row(children: [Expanded(child: weightField), const SizedBox(width: 10), Expanded(child: ageField)]);
+      }),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
         value: method, decoration: const InputDecoration(labelText: 'Calculation method'),
